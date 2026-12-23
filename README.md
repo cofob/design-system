@@ -118,6 +118,8 @@ npm run test:a11y
 npm run test:visual
 ```
 
+`npm run test:visual` needs a Linux host with Docker and a current `npm run build:site`.
+
 `npm run check` validates type/build contracts, the complete showroom manifest, tests, package contents, and repository-wide styling boundaries.
 
 ## Repository layout

@@ -122,6 +122,8 @@ npm run check:packages
   Declare every workspace that a build reads in its `package.json`, because the build order comes from there.
 - Playwright uses the dev server locally and the static build in CI. To reproduce CI, run `npm run build:site` and
   then `PLAYWRIGHT_SERVER=preview npm run test:e2e`. Tests must pass on both servers.
+- Visual tests run in the Playwright container on a Linux host with Docker, locally and in CI. Run
+  `npm run build:site` before `npm run test:visual`. To accept intentional changes, add `-- --update-snapshots`.
 - Write one Playwright test per route instead of one test that loops over all routes, so that CI can shard them.
 - Interaction changes require targeted Playwright keyboard tests for Native, React, and Svelte.
 - Layout, theme, or component rendering changes require desktop/mobile and light/dark visual review.

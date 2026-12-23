@@ -61,12 +61,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:site
-      - run: npx playwright install --with-deps --only-shell chromium
+      # The runner image already has the browser libraries. `--with-deps` only adds fallback fonts from apt.
+      - run: npx playwright install --only-shell chromium
       - run: npm run test:e2e -- --shard=${{ matrix.shard }}/4
 
   visual:
-    runs-on: macos-15
-    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -75,5 +76,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:site
-      - run: npx playwright install --only-shell chromium
-      - run: npm run test:visual -- --workers=2
+      - run: npm run test:visual

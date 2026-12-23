@@ -32,7 +32,7 @@
     "test:unit": "node --test scripts/publish-npm.test.mjs && node scripts/run-workspaces.mjs test",
     "test:e2e": "playwright test --grep-invert @visual",
     "test:a11y": "playwright test --grep @a11y",
-    "test:visual": "playwright test --grep @visual",
+    "test:visual": "node scripts/test-visual.mjs",
     "check:styles": "node scripts/check-style-boundaries.mjs",
     "check:manifest": "node scripts/check-component-manifest.mjs",
     "check:docs": "node scripts/check-component-docs.mjs",
