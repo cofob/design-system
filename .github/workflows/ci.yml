@@ -8,27 +8,64 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request replaces the previous run. Every commit on main is still checked.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
 jobs:
-  validate:
+  static:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24.11.0
           cache: npm
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: ffmpeg -version
       - run: npm ci
       - run: npm run format:check
       - run: npm run lint
-      - run: npm run check
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: npm run check:static
+
+  packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.11.0
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: ffmpeg -version
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - run: npm run check:packages
+
+  e2e:
+    name: e2e (${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.11.0
+          cache: npm
+      - run: npm ci
+      - run: npm run build:site
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/4
 
   visual:
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -37,12 +74,6 @@ jobs:
           node-version: 24.11.0
           cache: npm
       - run: npm ci
-      - run: npm run build --workspace @cofob/design-system-assets
-      - run: npm run build --workspace @cofob/design-system-css
-      - run: npm run build --workspace @cofob/design-system-asciinema-player
-      - run: npm run build --workspace @cofob/design-system-react
-      - run: npm run build --workspace @cofob/design-system-svelte
-      - run: npm run build --workspace @cofob/design-system-stickers
-      - run: npm run build --workspace @cofob/design-system-showroom
-      - run: npx playwright install chromium
-      - run: npm run test:visual
+      - run: npm run build:site
+      - run: npx playwright install --only-shell chromium
+      - run: npm run test:visual -- --workers=2

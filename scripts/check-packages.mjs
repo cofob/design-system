@@ -1,6 +1,11 @@
-import { spawnSync } from "node:child_process";
+// Checks the publishable packages: archive contents, publint, and type exports.
+//
+//   node scripts/check-packages.mjs [archive] [publint] [exports]
+//
+// With no arguments, all checks run.
+import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import path from "node:path";
 
 const packageRequirements = {
@@ -124,14 +129,15 @@ const packageRequirements = {
   },
 };
 
-const packageDirectories = [
-  "design-system-assets",
-  "design-system-stickers",
-  "design-system-css",
-  "design-system-asciinema-player",
-  "design-system-react",
-  "design-system-svelte",
-];
+const attwArguments = {
+  "design-system-assets": ["--entrypoints", "."],
+  "design-system-stickers": ["--entrypoints", ".", "./react"],
+  "design-system-css": ["--entrypoints", ".", "./types"],
+  "design-system-asciinema-player": ["--entrypoints", ".", "./react"],
+  "design-system-react": ["--entrypoints", ".", "./static", "./client", "./types"],
+  "design-system-svelte": ["--ignore-rules", "internal-resolution-error"],
+};
+const packageDirectories = Object.keys(attwArguments);
 
 function parsePackResult(stdout, packageName) {
   const jsonStart = stdout.lastIndexOf("\n[");
@@ -185,26 +191,85 @@ function assertPackageContents(manifest, pack) {
   }
 }
 
-for (const directory of packageDirectories) {
-  const cwd = new URL(`../packages/${directory}/`, import.meta.url);
-  const manifest = JSON.parse(await readFile(new URL("package.json", cwd), "utf8"));
-  const result = spawnSync("npm", ["pack", "--dry-run", "--json"], {
-    cwd,
-    encoding: "utf8",
-    shell: false,
-    env: {
-      ...process.env,
-      npm_config_cache: process.env.npm_config_cache ?? path.join(tmpdir(), "cofob-design-system-npm-cache"),
-    },
-  });
-  if (result.status !== 0) {
-    console.error(`${manifest.name}: npm pack --dry-run failed\n${result.stderr || result.stdout}`);
-    process.exit(result.status ?? 1);
-  }
+const root = new URL("../", import.meta.url);
 
-  // Lifecycle scripts such as `svelte-package` can write progress messages to
-  // stdout before npm emits its JSON result. Parse the final JSON document.
-  const pack = parsePackResult(result.stdout, manifest.name);
-  assertPackageContents(manifest, pack);
-  console.log(`${manifest.name}: ${pack.entryCount} files, ${pack.size} bytes packed — archive accepted`);
+function run(command, args, options = {}) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { cwd: root, stdio: ["ignore", "pipe", "pipe"], ...options });
+    const stdout = [];
+    const stderr = [];
+    child.stdout.on("data", (chunk) => stdout.push(chunk));
+    child.stderr.on("data", (chunk) => stderr.push(chunk));
+    child.on("error", reject);
+    child.on("close", (status) => {
+      const result = {
+        stdout: Buffer.concat(stdout).toString("utf8"),
+        stderr: Buffer.concat(stderr).toString("utf8"),
+      };
+      if (status === 0) resolve(result);
+      else reject(new Error(`${command} ${args.join(" ")} failed\n${result.stdout}${result.stderr}`));
+    });
+  });
 }
+
+const checks = {
+  async archive(directory) {
+    const cwd = new URL(`packages/${directory}/`, root);
+    const manifest = JSON.parse(await readFile(new URL("package.json", cwd), "utf8"));
+    const { stdout } = await run("npm", ["pack", "--dry-run", "--json"], {
+      cwd,
+      env: {
+        ...process.env,
+        npm_config_cache:
+          process.env.npm_config_cache ?? path.join(tmpdir(), "cofob-design-system-npm-cache"),
+      },
+    });
+
+    // Lifecycle scripts such as `svelte-package` can write progress messages to
+    // stdout before npm emits its JSON result. Parse the final JSON document.
+    const pack = parsePackResult(stdout, manifest.name);
+    assertPackageContents(manifest, pack);
+    return `${manifest.name}: ${pack.entryCount} files, ${pack.size} bytes packed — archive accepted\n`;
+  },
+  async publint(directory) {
+    return (await run("npx", ["--no-install", "publint", `packages/${directory}`])).stdout;
+  },
+  async exports(directory) {
+    const args = ["--no-install", "attw", "--pack", `packages/${directory}`, "--profile", "esm-only"];
+    return (await run("npx", [...args, ...attwArguments[directory]])).stdout;
+  },
+};
+
+const requestedChecks = process.argv.slice(2);
+for (const name of requestedChecks) {
+  if (!Object.hasOwn(checks, name)) throw new Error(`Unknown check: ${name}`);
+}
+const selectedChecks = requestedChecks.length > 0 ? requestedChecks : Object.keys(checks);
+
+async function runCheck(directory, name) {
+  try {
+    process.stdout.write(await checks[name](directory));
+  } catch (error) {
+    console.error(`${directory}: ${name} check failed\n${error.message}`);
+    process.exitCode = 1;
+  }
+}
+
+// Packing runs the `prepack` script, which rewrites the `dist` directory that the other checks read.
+// The checks of a package with this script stay sequential. All other checks run at the same time.
+const queue = [];
+for (const directory of packageDirectories) {
+  const { scripts } = JSON.parse(await readFile(new URL(`packages/${directory}/package.json`, root), "utf8"));
+  const tasks = selectedChecks.map((name) => () => runCheck(directory, name));
+  if (scripts?.prepack) {
+    queue.push(async () => {
+      for (const task of tasks) await task();
+    });
+  } else {
+    queue.push(...tasks);
+  }
+}
+async function runQueuedTasks() {
+  for (let task = queue.shift(); task; task = queue.shift()) await task();
+}
+await Promise.all(Array.from({ length: availableParallelism() }, runQueuedTasks));

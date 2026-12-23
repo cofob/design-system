@@ -226,10 +226,8 @@ test("documents every public component", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("component API pages expose detailed examples and complete parameter tables", async ({ page }) => {
-  test.setTimeout(120_000);
-
-  for (const route of componentRoutes) {
+for (const route of componentRoutes) {
+  test(`${route} exposes detailed examples and a complete parameter table`, async ({ page }) => {
     await page.goto(route);
     const componentName = route
       .split("/")
@@ -250,8 +248,8 @@ test("component API pages expose detailed examples and complete parameter tables
     await expect(page.locator(".astro-code").first()).toContainText(
       `Complete ${componentName} parameter reference`,
     );
-  }
-});
+  });
+}
 
 test("framework exploration actions are real links", async ({ page }) => {
   await page.goto("/");
@@ -448,16 +446,24 @@ test("ChatThread keeps its background dots visible in the light theme", async ({
   for (const framework of frameworkNames) {
     const panel = await selectFramework(page, framework);
     const background = await panel.locator(".cf-chat-thread").evaluate((element) => {
-      const style = getComputedStyle(element);
+      // Resolve the tokens to computed colors: the minified build writes them in a different notation.
+      const resolveColor = (token: string) => {
+        const probe = document.createElement("span");
+        probe.style.color = `var(${token})`;
+        element.append(probe);
+        const { color } = getComputedStyle(probe);
+        probe.remove();
+        return color;
+      };
       return {
-        image: style.backgroundImage,
-        dot: style.getPropertyValue("--cf-color-chat-dot").trim(),
-        softDot: style.getPropertyValue("--cf-color-chat-dot-soft").trim(),
+        image: getComputedStyle(element).backgroundImage,
+        dot: resolveColor("--cf-color-chat-dot"),
+        softDot: resolveColor("--cf-color-chat-dot-soft"),
       };
     });
     expect(background.image).toContain("radial-gradient");
-    expect(background.dot).toBe("rgba(3,105,161,.18)");
-    expect(background.softDot).toBe("rgba(3,105,161,.12)");
+    expect(background.dot).toBe("rgba(3, 105, 161, 0.18)");
+    expect(background.softDot).toBe("rgba(3, 105, 161, 0.12)");
   }
 });
 
@@ -732,10 +738,8 @@ test("AsciinemaPlayer mounts and supports keyboard playback in every adapter", a
   expect(darkBackground).not.toBe(lightBackground);
 });
 
-test("Native, React, and Svelte parity fixtures present the same content", async ({ page }) => {
-  test.setTimeout(120_000);
-
-  for (const fixture of parityFixtures) {
+for (const fixture of parityFixtures) {
+  test(`Native, React, and Svelte ${fixture.slug} fixtures present the same content`, async ({ page }) => {
     await page.goto(`/components/${fixture.slug}/`);
     for (const framework of frameworkNames) {
       const panel = await selectFramework(page, framework);
@@ -746,42 +750,22 @@ test("Native, React, and Svelte parity fixtures present the same content", async
         await expect(panel.getByLabel("Invalid selection")).toHaveValue("");
       }
     }
-  }
-});
+  });
+}
 
-test("all Native, React, and Svelte examples expose the same visible fixture contract", async ({ page }) => {
-  test.setTimeout(180_000);
-  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
-  await page.addInitScript(() => localStorage.setItem("cf-theme", "system"));
-  const mismatches: Array<{
-    route: string;
-    framework: "React" | "Svelte";
-    native: Awaited<ReturnType<typeof previewSignature>>;
-    actual: Awaited<ReturnType<typeof previewSignature>>;
-  }> = [];
-
-  for (const route of componentRoutes) {
+for (const route of componentRoutes) {
+  test(`${route} examples expose the same visible fixture contract in every adapter`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
+    await page.addInitScript(() => localStorage.setItem("cf-theme", "system"));
     await page.goto(route);
-    const signatures = [];
-    for (const framework of frameworkNames) {
-      signatures.push({
-        framework,
-        signature: await previewSignature(await selectFramework(page, framework)),
-      });
-    }
-    const native = signatures[0]?.signature;
-    const react = signatures[1]?.signature;
-    const svelte = signatures[2]?.signature;
-    if (native && react && JSON.stringify(react) !== JSON.stringify(native)) {
-      mismatches.push({ route, framework: "React", native, actual: react });
-    }
-    if (native && svelte && JSON.stringify(svelte) !== JSON.stringify(native)) {
-      mismatches.push({ route, framework: "Svelte", native, actual: svelte });
-    }
-  }
 
-  expect(mismatches).toEqual([]);
-});
+    const native = await previewSignature(await selectFramework(page, "Native"));
+    for (const framework of ["React", "Svelte"] as const) {
+      const actual = await previewSignature(await selectFramework(page, framework));
+      expect.soft(actual, `${framework} differs from Native`).toEqual(native);
+    }
+  });
+}
 
 test("Captcha exposes identical controlled visual states in every adapter", async ({ page }) => {
   await page.goto("/components/captcha/");
@@ -1066,6 +1050,12 @@ test("AnimatedStickerToggle synchronizes the global flag across adapters", async
   await expect(reloadedNativePanel.getByRole("switch", { name: "Animated stickers" })).not.toBeChecked();
 });
 
+// The static build adds a hash to emitted first frames and inlines the small ones as data URLs.
+const firstFrameSource =
+  /(?:first-frame\.[a-f0-9]{12}(?:\.[\w-]{8})?\.webp|^data:image\/webp;base64,[A-Za-z0-9+/=]+)$/u;
+const firstFrameImages =
+  /class="cf-animated-sticker__skeleton"[^>]*>\s*<img\b[^>]*\ssrc="(?:[^"]*first-frame\.[a-f0-9]{12}(?:\.[\w-]{8})?\.webp|data:image\/webp;base64,[A-Za-z0-9+/=]+)"/gu;
+
 test("sticker gallery shards packs, lazy-loads WebM, and copies names or framework snippets", async ({
   page,
 }) => {
@@ -1096,7 +1086,7 @@ test("sticker gallery shards packs, lazy-loads WebM, and copies names or framewo
   const html = await response.text();
   expect(html.match(/class="astro-sticker-card"/gu)).toHaveLength(37);
   expect(html.match(/class="cf-animated-sticker__skeleton"[^>]*>[\s\S]*?<svg\b/gu)).toHaveLength(35);
-  expect(html.match(/first-frame\.[a-f0-9]{12}\.webp/gu)).toHaveLength(1);
+  expect(html.match(firstFrameImages)).toHaveLength(1);
   const videoTags = html.match(/<video\b[^>]*>/gu) ?? [];
   expect(videoTags).toHaveLength(36);
   expect(videoTags.every((tag) => !/\ssrc=/u.test(tag))).toBe(true);
@@ -1138,12 +1128,12 @@ test("sticker gallery shards packs, lazy-loads WebM, and copies names or framewo
   const videoResponse = await page.goto("/stickers/vibe-flag/", { waitUntil: "domcontentloaded" });
   if (!videoResponse) throw new Error("Vibe Flag gallery did not return an HTTP response.");
   const videoHtml = await videoResponse.text();
-  expect(videoHtml.match(/first-frame\.[a-f0-9]{12}\.webp/gu)).toHaveLength(48);
+  expect(videoHtml.match(firstFrameImages)).toHaveLength(48);
   expect(videoHtml.match(/class="cf-animated-sticker__skeleton"[^>]*>[\s\S]*?<img\b/gu)).toHaveLength(48);
   const firstVideoCard = page.locator('.astro-sticker-card[data-sticker-kind="animated"]').first();
   await expect(firstVideoCard.locator(".cf-animated-sticker__skeleton > img")).toHaveAttribute(
     "src",
-    /first-frame\.[a-f0-9]{12}\.webp$/u,
+    firstFrameSource,
   );
 });
 
@@ -1907,29 +1897,29 @@ for (const route of accessibilityRoutes) {
   }
 }
 
-test("@a11y every component detail includes violation-free Native, React, and Svelte panels", async ({
-  page,
-}, testInfo) => {
-  test.skip(testInfo.project.name !== "chromium-desktop", "DOM semantics only need one browser viewport.");
-  test.setTimeout(300_000);
-  expect(componentRoutes.length).toBeGreaterThan(0);
-
-  await page.emulateMedia({ colorScheme: "dark" });
-  await page.addInitScript(() => localStorage.setItem("cf-theme", "system"));
-  const failures: Array<{ route: string; framework: string; violations: unknown[] }> = [];
+// DOM semantics only need one browser viewport. The mobile project leaves out tests with this tag.
+test.describe("component detail accessibility", { tag: "@desktop-only" }, () => {
+  test("@a11y covers at least one component", () => {
+    expect(componentRoutes.length).toBeGreaterThan(0);
+  });
 
   for (const route of componentRoutes) {
-    await page.goto(route);
-    for (const framework of frameworkNames) {
-      const panel = await selectFramework(page, framework);
-      const panelId = await panel.getAttribute("id");
-      if (!panelId) throw new Error(`${route} ${framework} panel has no id.`);
-      const results = await new AxeBuilder({ page }).include(`#${panelId}`).analyze();
-      if (results.violations.length > 0) failures.push({ route, framework, violations: results.violations });
-    }
-  }
+    test(`@a11y ${route} includes violation-free Native, React, and Svelte panels`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: "dark" });
+      await page.addInitScript(() => localStorage.setItem("cf-theme", "system"));
+      await page.goto(route);
 
-  expectNoAxeViolations("Component detail accessibility failures", failures);
+      const failures: Array<{ framework: string; violations: unknown[] }> = [];
+      for (const framework of frameworkNames) {
+        const panel = await selectFramework(page, framework);
+        const panelId = await panel.getAttribute("id");
+        if (!panelId) throw new Error(`${route} ${framework} panel has no id.`);
+        const results = await new AxeBuilder({ page }).include(`#${panelId}`).analyze();
+        if (results.violations.length > 0) failures.push({ framework, violations: results.violations });
+      }
+      expectNoAxeViolations(`${route} accessibility failures`, failures);
+    });
+  }
 });
 
 test("@visual component overview remains stable in explicit and system themes", async ({ page }) => {
