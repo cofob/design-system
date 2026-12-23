@@ -1922,34 +1922,39 @@ test.describe("component detail accessibility", { tag: "@desktop-only" }, () => 
   }
 });
 
+// The first full-page screenshot can change the page height by one pixel. Playwright then needs more attempts
+// to get two equal screenshots, and each attempt on a long page takes seconds on a CI runner.
+const fullPageScreenshot = { fullPage: true, timeout: 30_000 };
+
 test("@visual component overview remains stable in explicit and system themes", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/components/");
   await page.evaluate(() => localStorage.setItem("cf-theme", "light"));
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme-preference", "light");
-  await expect(page).toHaveScreenshot("components-light.png", { fullPage: true });
+  await expect(page).toHaveScreenshot("components-light.png", fullPageScreenshot);
   await page.evaluate(() => localStorage.setItem("cf-theme", "dark"));
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme-preference", "dark");
-  await expect(page).toHaveScreenshot("components-dark.png", { fullPage: true });
+  await expect(page).toHaveScreenshot("components-dark.png", fullPageScreenshot);
 
   await page.emulateMedia({ colorScheme: "dark" });
   await page.evaluate(() => localStorage.setItem("cf-theme", "system"));
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme-preference", "system");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page).toHaveScreenshot("components-system-dark.png", { fullPage: true });
+  await expect(page).toHaveScreenshot("components-system-dark.png", fullPageScreenshot);
 });
 
 test("@visual sticker pack gallery remains stable in both themes", async ({ page }) => {
+  test.setTimeout(120_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/stickers/");
   for (const theme of ["light", "dark"] as const) {
     await page.evaluate((selectedTheme) => localStorage.setItem("cf-theme", selectedTheme), theme);
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme-preference", theme);
-    await expect(page).toHaveScreenshot(`stickers-${theme}.png`, { fullPage: true });
+    await expect(page).toHaveScreenshot(`stickers-${theme}.png`, fullPageScreenshot);
   }
 });
 
@@ -2050,7 +2055,7 @@ test("@visual every React and Svelte component remains stable in both themes", a
     await page.evaluate(() => localStorage.setItem("cf-theme", "light"));
     await page.reload();
     await selectEveryOverviewFramework(page, framework);
-    await expect(page).toHaveScreenshot(`components-${adapter}-light.png`, { fullPage: true });
+    await expect(page).toHaveScreenshot(`components-${adapter}-light.png`, fullPageScreenshot);
 
     await page.evaluate(() => {
       localStorage.setItem("cf-theme", "dark");
@@ -2058,7 +2063,7 @@ test("@visual every React and Svelte component remains stable in both themes", a
       document.documentElement.dataset.themePreference = "dark";
       document.documentElement.style.colorScheme = "dark";
     });
-    await expect(page).toHaveScreenshot(`components-${adapter}-dark.png`, { fullPage: true });
+    await expect(page).toHaveScreenshot(`components-${adapter}-dark.png`, fullPageScreenshot);
   }
 });
 
