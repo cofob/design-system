@@ -13,18 +13,24 @@ const items = Array.from({ length: 600 }, (_, index) => {
   return {
     id,
     emoji: "🦊",
+    componentName: `Foxes${String(index + 1).padStart(3, "0")}`,
     kind: "animated",
     assetPath: `${id}.0123456789ab.webm`,
     files: {
       original: `${id}.original.0123456789ab.tgs`,
       webm: `${id}.0123456789ab.webm`,
+      animatedWebp: `${id}.animated.0123456789ab.webp`,
       webp: `${id}.first-frame.0123456789ab.webp`,
       jpg: `${id}.0123456789ab.jpg`,
     },
     width: 192,
     height: 192,
     alt: {
-      short: { en: `Fox number ${index + 1}`, ru: `Рыжая лиса ${index + 1}`, pl: `Lis ${index + 1}` },
+      short: {
+        en: index === 0 ? 'Fox "number" {1}' : `Fox number ${index + 1}`,
+        ru: `Рыжая лиса ${index + 1}`,
+        pl: `Lis ${index + 1}`,
+      },
       long: { en: "A red fox.", ru: "Рыжая лиса.", pl: "Rudy lis." },
     },
     nsfw: index === 1,
@@ -44,7 +50,16 @@ const catalogs = [
   {
     pack: { slug: "hearts", title: "Hearts", type: "emoji", sourceUrl: "https://t.me/addemoji/Hearts" },
     stickers: [
-      { ...items[0], id: "hearts/001", emoji: "❤", kind: "static", needsRepainting: true, alt: undefined },
+      {
+        ...items[0],
+        id: "hearts/001",
+        emoji: "❤",
+        type: "emoji",
+        componentName: "Hearts001",
+        kind: "static",
+        needsRepainting: true,
+        alt: undefined,
+      },
     ],
   },
   {
@@ -63,6 +78,7 @@ async function open(page: Page, hash = "") {
     const path = new URL(route.request().url()).pathname.slice(1);
     if (path === "index.html") return route.fulfill({ contentType: "text/html", body: html });
     if (path === "catalogs/foxes.json") return route.fulfill({ json: catalogs[0] });
+    if (path === "catalogs/hearts.json") return route.fulfill({ json: catalogs[1] });
     if (indexes.has(path)) return route.fulfill({ json: indexes.get(path) });
     if (path.endsWith(".webm")) return route.fulfill({ status: 404 });
     return route.fulfill({ contentType: "image/gif", body: pixel });
@@ -105,7 +121,13 @@ test("a pack has no video until an item needs it", async ({ page }) => {
 
   await buttons.nth(1).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("list").getByRole("link")).toHaveText(["Original", "WebM", "WebP", "JPEG"]);
+  await expect(dialog.getByRole("list").getByRole("link")).toHaveText([
+    "Original",
+    "WebM",
+    "Animated WebP",
+    "WebP",
+    "JPEG",
+  ]);
   await expect(page.locator("video")).toHaveCount(1);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
@@ -158,7 +180,7 @@ test("the list of all items has a filter by emoji", async ({ page }) => {
 test("a long list keeps few items in the document and its place", async ({ page }) => {
   await open(page, "#/?view=items");
   const buttons = page.locator("#items-list button");
-  await expect(buttons.first()).toHaveAccessibleName("🦊 Fox number 1");
+  await expect(buttons.first()).toHaveAccessibleName('🦊 Fox "number" {1}');
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await expect(page.getByRole("button", { name: "❤️ hearts/001" })).toBeVisible();
   expect(await buttons.count()).toBeLessThan(120);
@@ -210,6 +232,48 @@ test("the search finds descriptions in three languages", async ({ page }) => {
   }
   await page.getByRole("button", { name: "Fox number 600" }).click();
   await expect(page.locator("#item-description p")).toHaveText(["A red fox.", "Рыжая лиса.", "Rudy lis."]);
+});
+
+test("an item has buttons that copy its code", async ({ page }) => {
+  const errors = await open(page, "#foxes");
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async (text: string) => void (document.body.dataset.copied = text) },
+    });
+  });
+  const dialog = page.getByRole("dialog");
+  const copied = page.locator("body");
+  const alt = "Fox &#34;number&#34; &#123;1&#125;";
+  await page.locator("#pack-list button").first().click();
+
+  await dialog.getByRole("button", { name: "Copy HTML" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(dialog.getByRole("button", { name: "HTML copied" })).toBeFocused();
+  await expect(copied).toHaveAttribute(
+    "data-copied",
+    `<picture><source srcset="${base}/foxes/001.first-frame.0123456789ab.webp" media="(prefers-reduced-motion: reduce)"><img src="${base}/foxes/001.animated.0123456789ab.webp" alt="${alt}" width="192" height="192"></picture>`,
+  );
+  await dialog.getByRole("button", { name: "Copy React" }).click();
+  await expect(copied).toHaveAttribute(
+    "data-copied",
+    `import { Foxes001 } from "@cofob2/design-system-stickers/react/foxes";\n\n<Foxes001 alt="${alt}" />`,
+  );
+  await dialog.getByRole("button", { name: "Copy Svelte" }).click();
+  await expect(copied).toHaveAttribute(
+    "data-copied",
+    `<script>\n  import { Foxes001 } from "@cofob2/design-system-stickers/svelte/foxes";\n</script>\n\n<Foxes001 alt="${alt}" />`,
+  );
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
+
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => (location.hash = "#hearts"));
+  await page.getByRole("button", { name: "❤ hearts/001" }).click();
+  await dialog.getByRole("button", { name: "Copy React" }).click();
+  await expect(copied).toHaveAttribute("data-copied", /\n\n<Hearts001 \/>$/u);
+  await dialog.getByRole("button", { name: "Copy HTML" }).click();
+  await expect(copied).toHaveAttribute("data-copied", /^<span .*alt="❤".*drop-shadow.*<\/span>$/u);
+  expect(errors).toEqual([]);
 });
 
 for (const theme of ["light", "dark"] as const) {

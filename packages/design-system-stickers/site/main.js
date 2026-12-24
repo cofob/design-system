@@ -5,6 +5,7 @@ import { createAnimatedStickerController, initDesignSystem } from "@cofob/design
 import { colorEmoji, element } from "./dom.js";
 import { createGrid } from "./grid.js";
 import { createPicker } from "./picker.js";
+import { snippets } from "./snippets.js";
 
 const byId = (id) => document.getElementById(id);
 const packs = JSON.parse(byId("packs-data").textContent);
@@ -54,6 +55,30 @@ function play(root, { src, width, height }) {
   };
 }
 
+/** The copy controller of the design system handles the click. */
+function copyButton([label, code]) {
+  const button = element(
+    "button",
+    { className: "cf-button", type: "button" },
+    element("span", { className: "cf-copy-button__icon", ariaHidden: "true" }),
+    element("span", { textContent: `Copy ${label}` }),
+  );
+  button.lastChild.dataset.cfCopyLabel = "";
+  Object.assign(button.dataset, {
+    cfCopyButton: "",
+    variant: "secondary",
+    size: "sm",
+    copyValue: code,
+    copyLabel: `Copy ${label}`,
+    copiedAriaLabel: `${label} copied`,
+  });
+  const status = element("span", { className: "cf-visually-hidden", ariaLive: "polite" });
+  status.dataset.cfCopyStatus = "";
+  const root = element("span", { className: "cf-copy-button" }, button, status);
+  root.dataset.cfCopyScope = "";
+  return root;
+}
+
 let previewButton;
 let stopPreview = () => {};
 function preview(button, item) {
@@ -79,6 +104,7 @@ async function openItem(item) {
   byId("item-media").replaceChildren(root);
   byId("item-formats").replaceChildren();
   byId("item-description").replaceChildren();
+  byId("item-code").replaceChildren();
   const pack = packs.find((candidate) => candidate.slug === slug);
   byId("item-pack").href = `#${slug}`;
   byId("item-pack").textContent = pack.title;
@@ -99,6 +125,8 @@ async function openItem(item) {
         element("p", { className: "cf-text", lang, textContent }),
       ),
     );
+    const code = snippets(asset, slug, (file) => new URL(`/${file}`, pack.items).href);
+    byId("item-code").replaceChildren(...Object.entries(code).map(copyButton));
     byId("item-formats").replaceChildren(
       ...Object.entries(FORMATS)
         .filter(([format]) => asset.files[format])

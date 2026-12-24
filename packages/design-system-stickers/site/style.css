@@ -193,6 +193,17 @@
   margin-inline: auto;
 }
 
+.catalog-code {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cf-space-2);
+  margin-block-end: var(--cf-space-3);
+}
+
+.catalog-code:empty {
+  display: none;
+}
+
 .catalog-formats {
   display: flex;
   flex-wrap: wrap;
