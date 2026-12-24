@@ -1,0 +1,38 @@
+---
+import type { ComponentExample, ExampleFramework } from "../data/component-examples";
+import CodeBlock from "./CodeBlock.astro";
+import LiveExample from "./LiveExample.astro";
+import ReactExample from "./ReactExample.tsx";
+import SvelteExample from "./SvelteExample.svelte";
+
+interface Props {
+  examples: readonly ComponentExample[];
+  framework: ExampleFramework;
+}
+
+const { examples, framework } = Astro.props;
+const languages = { native: "html", react: "tsx", svelte: "svelte" } as const;
+---
+
+{
+  examples.map(({ key, title, live, code }) => {
+    const example = { code: code[framework], framework, label: `${title} code` };
+    return (
+      <section class="astro-example" data-example={key}>
+        <h2>{title}</h2>
+        {!live && <CodeBlock code={example.code} lang={languages[framework]} label={example.label} />}
+        {live && framework === "native" && <LiveExample {...example} script={`examples/${key}`} />}
+        {live && framework === "react" && (
+          <LiveExample {...example}>
+            <ReactExample example={key} client:idle={{ timeout: 1500 }} />
+          </LiveExample>
+        )}
+        {live && framework === "svelte" && (
+          <LiveExample {...example}>
+            <SvelteExample example={key} client:idle={{ timeout: 1500 }} />
+          </LiveExample>
+        )}
+      </section>
+    );
+  })
+}

@@ -63,7 +63,7 @@
   inset-inline: var(--cf-space-2);
   bottom: var(--cf-space-2);
   inline-size: auto;
-  min-block-size: var(--cf-control-height-md);
+  block-size: calc(var(--cf-control-height-sm) + var(--cf-space-2));
   box-sizing: border-box;
   align-items: center;
   border: 1px solid color-mix(in srgb, var(--cf-color-text-inverse) 18%, transparent);
@@ -112,12 +112,12 @@
 }
 
 .cf-asciinema-player div.ap-control-bar button.ap-button svg {
-  inline-size: 1rem;
-  block-size: 1rem;
+  inline-size: var(--cf-size-4);
+  block-size: var(--cf-size-4);
 }
 
 .cf-asciinema-player div.ap-control-bar button.ap-kbd-button svg {
-  inline-size: 1.125rem;
+  inline-size: var(--cf-size-4-5);
 }
 
 .cf-asciinema-player div.ap-control-bar svg.ap-icon path {
@@ -125,7 +125,7 @@
 }
 
 .cf-asciinema-player div.ap-control-bar span.ap-timer {
-  min-inline-size: 3.25rem;
+  min-inline-size: calc(var(--cf-font-size-xs) * 13 / 3);
   block-size: var(--cf-control-height-sm);
   margin-inline: var(--cf-space-1);
   color: currentcolor;
@@ -143,8 +143,8 @@
 }
 
 .cf-asciinema-player div.ap-control-bar .ap-progressbar .ap-bar .ap-gutter {
-  inset-block-start: calc(50% - 0.1875rem);
-  block-size: 0.375rem;
+  inset-block-start: calc(50% - (var(--cf-size-4) - 0.625rem) / 2);
+  block-size: calc(var(--cf-size-4) - 0.625rem);
   border-radius: var(--cf-radius-full);
 }
 
@@ -177,9 +177,42 @@
   background: var(--cf-color-border-strong);
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .cf-asciinema-player div.ap-player div.ap-control-bar {
+    border-color: var(--cf-color-border);
+    background: color-mix(in srgb, var(--cf-color-surface-raised) 92%, transparent);
+    box-shadow: var(--cf-shadow-md);
+    color: var(--cf-color-text);
+  }
+
+  :root:not([data-theme]) .cf-asciinema-player div.ap-control-bar button.ap-button:hover {
+    background: var(--cf-color-accent-soft);
+    color: var(--cf-color-accent);
+  }
+
+  :root:not([data-theme]) .cf-asciinema-player div.ap-control-bar button.ap-button:active {
+    background: var(--cf-color-accent-soft-hover);
+    color: var(--cf-color-accent-active);
+  }
+
+  :root:not([data-theme]) .cf-asciinema-player div.ap-control-bar .ap-progressbar .ap-bar .ap-gutter-empty {
+    background: var(--cf-color-border-strong);
+  }
+}
+
 .cf-asciinema-player span.ap-marker-container span.ap-marker,
 .cf-asciinema-player span.ap-marker-container span.ap-marker.ap-marker-past {
   background: var(--cf-color-accent);
+}
+
+/* The player sets the distances for a bar of 32px. */
+.cf-asciinema-player span.ap-marker-container span.ap-marker {
+  inset-block: calc(50% - 3px) calc(50% - 4px);
+}
+
+.cf-asciinema-player span.ap-marker-container span.ap-marker:hover,
+.cf-asciinema-player span.ap-marker-container:hover span.ap-marker {
+  inset-block: calc(50% - 5px) calc(50% - 6px);
 }
 
 .cf-asciinema-player .ap-tooltip-container span.ap-tooltip {
@@ -197,8 +230,8 @@
 }
 
 .cf-asciinema-player .ap-wrapper:focus-visible {
-  outline: 3px solid var(--cf-color-focus);
-  outline-offset: -3px;
+  outline: var(--cf-focus-width) solid var(--cf-color-focus);
+  outline-offset: calc(-1 * var(--cf-focus-width));
 }
 
 .cf-asciinema-player .ap-button:focus-visible {
@@ -214,8 +247,8 @@
 
 .cf-asciinema-player .ap-overlay-start .ap-play-button span::before {
   display: inline-block;
-  inline-size: 3.25rem;
-  block-size: 3.75rem;
+  inline-size: calc(3.25rem * var(--cf-density-scale));
+  block-size: calc(3.75rem * var(--cf-density-scale));
   background: var(--term-color-foreground);
   clip-path: polygon(8% 0, 100% 50%, 8% 100%);
   content: "";
@@ -247,7 +280,7 @@
   }
 
   .cf-asciinema-player div.ap-control-bar span.ap-timer {
-    min-inline-size: 2.75rem;
+    min-inline-size: calc(var(--cf-font-size-xs) * 11 / 3);
     margin-inline: 0;
   }
 
@@ -260,6 +293,10 @@
   .cf-asciinema-player__stage,
   .cf-asciinema-player .ap-control-bar {
     border-color: CanvasText;
+  }
+
+  .cf-asciinema-player div.ap-player div.ap-term {
+    border-color: Canvas;
   }
 
   .cf-asciinema-player .ap-overlay-start .ap-play-button span::before {

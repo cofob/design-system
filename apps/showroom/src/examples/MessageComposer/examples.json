@@ -1,0 +1,50 @@
+[
+  {
+    "id": "basic",
+    "title": "Basic"
+  },
+  {
+    "id": "async",
+    "title": "Pending and error"
+  },
+  {
+    "id": "controlled",
+    "title": "Controlled"
+  },
+  {
+    "id": "actions",
+    "title": "More buttons"
+  },
+  {
+    "id": "suggestions",
+    "title": "Suggestions"
+  },
+  {
+    "id": "attachments",
+    "title": "Attachments"
+  },
+  {
+    "id": "form",
+    "title": "Native form"
+  },
+  {
+    "id": "states",
+    "title": "States"
+  },
+  {
+    "id": "labels",
+    "title": "Translated"
+  },
+  {
+    "id": "reply",
+    "title": "Answer to a message"
+  },
+  {
+    "id": "files",
+    "title": "Pasted and dropped files"
+  },
+  {
+    "id": "formatting",
+    "title": "Formatting"
+  }
+]

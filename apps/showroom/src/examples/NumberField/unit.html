@@ -1,0 +1,67 @@
+<div class="cf-stack">
+  <div class="cf-field cf-number-field" data-cf-number-field>
+    <label class="cf-field__label" id="angle-label" for="angle">Angle</label>
+    <div class="cf-number-field__control">
+      <button
+        class="cf-number-field__step"
+        type="button"
+        id="angle-decrement"
+        tabindex="-1"
+        aria-label="Decrease"
+        aria-labelledby="angle-decrement angle-label"
+        aria-controls="angle"
+        data-cf-number-decrement
+      ></button>
+      <input
+        class="cf-number-field__input"
+        id="angle"
+        name="angle"
+        type="number"
+        inputmode="decimal"
+        step="15"
+        value="45"
+        aria-valuetext="45°"
+      /><span class="cf-number-field__unit" aria-hidden="true">°</span
+      ><button
+        class="cf-number-field__step"
+        type="button"
+        id="angle-increment"
+        tabindex="-1"
+        aria-label="Increase"
+        aria-labelledby="angle-increment angle-label"
+        aria-controls="angle"
+        data-cf-number-increment
+      ></button>
+    </div>
+
+    <span class="cf-visually-hidden" aria-live="polite" data-cf-number-status></span>
+  </div>
+  <div class="cf-field cf-number-field" data-cf-number-field>
+    <label class="cf-field__label" id="width-label" for="width">Width</label>
+    <div class="cf-number-field__control">
+      <span class="cf-number-field__leading" aria-hidden="true"
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m18 8 4 4-4 4M2 12h20M6 8l-4 4 4 4" /></svg
+      ></span>
+      <input
+        class="cf-number-field__input"
+        id="width"
+        name="width"
+        type="number"
+        inputmode="decimal"
+        value="210"
+        aria-valuetext="210 mm"
+      /><span class="cf-number-field__unit" aria-hidden="true">mm</span>
+    </div>
+
+    <span class="cf-visually-hidden" aria-live="polite" data-cf-number-status></span>
+  </div>
+</div>

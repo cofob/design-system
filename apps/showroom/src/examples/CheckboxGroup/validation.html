@@ -1,0 +1,29 @@
+<form class="cf-stack" id="order-form">
+  <fieldset class="cf-checkbox-group" aria-describedby="toppings-error">
+    <legend class="cf-checkbox-group__legend">Toppings</legend>
+    <div class="cf-checkbox-group__options">
+      <label class="cf-checkbox">
+        <input type="checkbox" name="toppings" value="cheese" />
+        <span class="cf-checkbox__control" aria-hidden="true"></span>
+        <span class="cf-checkbox__content"><span>Cheese</span></span>
+      </label>
+      <label class="cf-checkbox">
+        <input type="checkbox" name="toppings" value="olives" />
+        <span class="cf-checkbox__control" aria-hidden="true"></span>
+        <span class="cf-checkbox__content"><span>Olives</span></span>
+      </label>
+    </div>
+    <div class="cf-checkbox-group__error" id="toppings-error" role="alert"></div>
+  </fieldset>
+  <button class="cf-button" type="submit">Order</button>
+</form>
+
+<script type="module">
+  const form = document.querySelector("#order-form");
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const selected = new FormData(form).has("toppings");
+    form.querySelector("fieldset").dataset.invalid = String(!selected);
+    form.querySelector("#toppings-error").textContent = selected ? "" : "Select at least one topping.";
+  });
+</script>

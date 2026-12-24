@@ -1,0 +1,18 @@
+[
+  {
+    "id": "basic",
+    "title": "Basic"
+  },
+  {
+    "id": "details",
+    "title": "Cards with links"
+  },
+  {
+    "id": "static",
+    "title": "Without moving"
+  },
+  {
+    "id": "labels",
+    "title": "Translated"
+  }
+]

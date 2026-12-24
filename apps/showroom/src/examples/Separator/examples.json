@@ -1,0 +1,5 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "vertical", "title": "Vertical" },
+  { "id": "decorative", "title": "Decorative" }
+]

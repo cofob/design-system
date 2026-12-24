@@ -1,0 +1,34 @@
+<div class="cf-combobox" data-cf-combobox>
+  <label class="cf-combobox__label" for="office">Office</label>
+  <div class="cf-combobox__input-wrap">
+    <input
+      class="cf-input cf-combobox__input"
+      id="office"
+      role="combobox"
+      autocomplete="off"
+      aria-autocomplete="list"
+      aria-controls="office-options"
+      aria-expanded="false"
+      data-cf-combobox-input
+    />
+  </div>
+  <div
+    class="cf-combobox__listbox"
+    id="office-options"
+    role="listbox"
+    aria-label="Office"
+    data-cf-combobox-listbox
+    hidden
+  >
+    <div class="cf-combobox__group" role="group" aria-labelledby="office-europe">
+      <div class="cf-combobox__group-label" id="office-europe">Europe</div>
+      <div class="cf-combobox__option" role="option" data-value="tallinn">Tallinn</div>
+      <div class="cf-combobox__option" role="option" data-value="berlin">Berlin</div>
+    </div>
+    <div class="cf-combobox__group" role="group" aria-labelledby="office-asia">
+      <div class="cf-combobox__group-label" id="office-asia">Asia</div>
+      <div class="cf-combobox__option" role="option" data-value="tokyo">Tokyo</div>
+      <div class="cf-combobox__option" role="option" data-value="seoul">Seoul</div>
+    </div>
+  </div>
+</div>

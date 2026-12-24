@@ -1,0 +1,68 @@
+<div class="cf-table-selection" data-cf-table-selection>
+  <div
+    class="cf-table-container"
+    role="group"
+    aria-label="Members"
+    tabindex="0"
+    style="--cf-table-min-width: 20rem"
+  >
+    <table class="cf-table" aria-label="Members" data-striped="true">
+      <thead>
+        <tr>
+          <th scope="col">
+            <label class="cf-checkbox cf-table-checkbox"
+              ><input type="checkbox" aria-label="Select all members" data-cf-table-select-all /><span
+                class="cf-checkbox__control"
+                aria-hidden="true"
+              ></span
+            ></label>
+          </th>
+          <th scope="col">Name</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <label class="cf-checkbox cf-table-checkbox"
+              ><input type="checkbox" aria-label="Select Ada" value="Ada" data-cf-table-select-row /><span
+                class="cf-checkbox__control"
+                aria-hidden="true"
+              ></span
+            ></label>
+          </td>
+          <th scope="row">Ada</th>
+        </tr>
+        <tr>
+          <td>
+            <label class="cf-checkbox cf-table-checkbox"
+              ><input type="checkbox" aria-label="Select Grace" value="Grace" data-cf-table-select-row /><span
+                class="cf-checkbox__control"
+                aria-hidden="true"
+              ></span
+            ></label>
+          </td>
+          <th scope="row">Grace</th>
+        </tr>
+        <tr>
+          <td>
+            <label class="cf-checkbox cf-table-checkbox" data-disabled="true"
+              ><input
+                type="checkbox"
+                aria-label="Select Linus"
+                value="Linus"
+                data-cf-table-select-row
+                disabled /><span class="cf-checkbox__control" aria-hidden="true"></span
+            ></label>
+          </td>
+          <th scope="row">Linus</th>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <span
+    class="cf-visually-hidden"
+    role="status"
+    data-cf-table-selection-status
+    data-label="Rows selected"
+  ></span>
+</div>

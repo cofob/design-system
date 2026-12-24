@@ -1,14 +1,14 @@
 <script lang="ts">
   import type { HTMLAnchorAttributes } from "svelte/elements";
   import { cx } from "../internal.js";
-  import type { PostSummary } from "../types.js";
+  import type { DensityProps, PostSummary } from "../types.js";
 
-  interface Props extends Omit<HTMLAnchorAttributes, "href" | "title"> {
+  interface Props extends Omit<HTMLAnchorAttributes, "href" | "title">, DensityProps {
     post: PostSummary;
     headingLevel?: 2 | 3 | 4;
   }
 
-  let { post, headingLevel = 2, class: className, ...rest }: Props = $props();
+  let { post, headingLevel = 2, density, class: className, ...rest }: Props = $props();
   const image = $derived(post.image ?? post.cover);
   const dateTime = $derived(post.publishedAt ?? post.published);
   const dateLabel = $derived(post.published ?? post.publishedAt);
@@ -18,7 +18,13 @@
   const HeadingElement = $derived(`h${headingLevel}` as "h2" | "h3" | "h4");
 </script>
 
-<a class={cx("cf-post-card", className)} href={post.href} aria-label={post.title} {...rest}>
+<a
+  class={cx("cf-post-card", className)}
+  data-density={density}
+  href={post.href}
+  aria-label={post.title}
+  {...rest}
+>
   {#if image}
     <span class="cf-post-card__media" aria-hidden="true">
       <img

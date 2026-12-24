@@ -1,0 +1,80 @@
+---
+import { curlOf, exampleOf, refName, resolveSchema, typeName, type Operation } from "../data/schema";
+import Code from "./Code.astro";
+import Properties from "./Properties.astro";
+import Since from "./Since.astro";
+
+interface Props {
+  operation: Operation;
+}
+
+const { operation } = Astro.props;
+const { id, method, path, summary, description, since, parameters, body, responses } = operation;
+const bodySchema = body && resolveSchema(body);
+const tones: Record<string, string> = { GET: "info", POST: "success", DELETE: "danger" };
+const result = responses[0];
+---
+
+<h2 id={id}>{summary}</h2>
+<p class="cf-inline" data-gap="sm">
+  <span class="cf-badge" data-tone={tones[method]}>{method}</span>
+  <code>{path}</code>
+  <Since version={since} />
+</p>
+<p>{description}</p>
+
+{
+  parameters.length > 0 && (
+    <Properties
+      label={`Parameters of ${summary}`}
+      properties={parameters.map((parameter) => ({
+        ...parameter,
+        description: `${parameter.description}${parameter.in === "path" ? " In the path." : ""}`,
+      }))}
+    />
+  )
+}
+{
+  bodySchema?.properties && (
+    <Fragment>
+      <p>The body is optional:</p>
+      <Properties
+        label={`Body of ${summary}`}
+        properties={Object.entries(bodySchema.properties).map(([name, schema]) => ({
+          name,
+          schema,
+          description: schema.description,
+        }))}
+      />
+    </Fragment>
+  )
+}
+
+<Code lang="sh" code={curlOf(operation)} meta='title="Request"' />
+{
+  result.schema && (
+    <Code
+      lang="json"
+      code={JSON.stringify(exampleOf(result.schema), null, 2)}
+      meta={`title="Response ${result.status}"`}
+    />
+  )
+}
+
+<ul>
+  {
+    responses.map(({ status, description: text, schema }) => {
+      const reference = schema && (refName(schema) ?? refName(schema.items ?? {}));
+      return (
+        <li>
+          <code>{status}</code> {text}
+          {schema && reference && (
+            <Fragment>
+              Body: <a href={`#${reference.toLowerCase()}`}>{typeName(schema)}</a>.
+            </Fragment>
+          )}
+        </li>
+      );
+    })
+  }
+</ul>

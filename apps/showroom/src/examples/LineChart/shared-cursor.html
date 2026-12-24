@@ -1,0 +1,51 @@
+<div class="cf-stack">
+  <div class="cf-line-chart" id="requests" style="--cf-line-chart-axis-width: 3rem"></div>
+  <div
+    class="cf-line-chart"
+    id="errors"
+    style="--cf-line-chart-axis-width: 3rem; --cf-line-chart-height: 5rem"
+  ></div>
+</div>
+<script type="module">
+  import { createLineChartController } from "@cofob/design-system-css";
+
+  const hours = Array.from({ length: 48 }, (_, hour) => {
+    const day = 1 - Math.cos((hour * Math.PI) / 12);
+    return {
+      time: Date.UTC(2026, 11, 2, hour),
+      requests: Math.round(800 + 1400 * day + 90 * (hour % 5)),
+      errorRate: (hour === 34 ? 9 : 1 + (hour % 4)) / 1000,
+    };
+  });
+  const charts = [];
+  const onCursorChange = (cursor) => {
+    for (const chart of charts) chart.update({ cursor });
+  };
+  charts.push(
+    createLineChartController(document.querySelector("#requests"), {
+      label: "Requests by hour",
+      xType: "time",
+      series: [
+        {
+          label: "Requests",
+          area: true,
+          points: hours.map(({ time, requests }) => ({ x: time, y: requests })),
+        },
+      ],
+      onCursorChange,
+    }),
+    createLineChartController(document.querySelector("#errors"), {
+      label: "Errors by hour",
+      xType: "time",
+      formatY: { style: "percent", maximumFractionDigits: 1 },
+      series: [
+        {
+          label: "Error rate",
+          tone: "danger",
+          points: hours.map(({ time, errorRate }) => ({ x: time, y: errorRate })),
+        },
+      ],
+      onCursorChange,
+    }),
+  );
+</script>

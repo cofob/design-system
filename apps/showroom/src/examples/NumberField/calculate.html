@@ -1,0 +1,42 @@
+<div class="cf-field cf-number-field" data-maximum-fraction-digits="2" data-cf-number-field>
+  <label class="cf-field__label" id="column-width-label" for="column-width">Column width</label>
+  <div class="cf-number-field__control">
+    <button
+      class="cf-number-field__step"
+      type="button"
+      id="column-width-decrement"
+      tabindex="-1"
+      aria-label="Decrease"
+      aria-labelledby="column-width-decrement column-width-label"
+      aria-controls="column-width"
+      data-cf-number-decrement
+    ></button>
+    <input
+      class="cf-number-field__input"
+      id="column-width"
+      name="column-width"
+      type="text"
+      role="spinbutton"
+      inputmode="text"
+      autocomplete="off"
+      spellcheck="false"
+      aria-valuemin="0"
+      aria-valuenow="320"
+      aria-valuetext="320 px"
+      value="320"
+      aria-describedby="column-width-hint"
+    /><span class="cf-number-field__unit" aria-hidden="true">px</span
+    ><button
+      class="cf-number-field__step"
+      type="button"
+      id="column-width-increment"
+      tabindex="-1"
+      aria-label="Increase"
+      aria-labelledby="column-width-increment column-width-label"
+      aria-controls="column-width"
+      data-cf-number-increment
+    ></button>
+  </div>
+  <div class="cf-field__hint" id="column-width-hint">Type 960/7 and press Enter.</div>
+  <span class="cf-visually-hidden" aria-live="polite" data-cf-number-status></span>
+</div>

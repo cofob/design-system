@@ -1,0 +1,17 @@
+<div class="cf-stack" data-gap="sm">
+  <div class="cf-file-upload" data-cf-file-upload>
+    <label class="cf-file-upload__label" for="logs">Logs</label>
+    <label class="cf-file-upload__dropzone" for="logs">
+      <input class="cf-file-upload__input" id="logs" type="file" name="logs" multiple />
+      <span class="cf-file-upload__prompt">Choose files or drag them here</span>
+    </label>
+  </div>
+  <p class="cf-text">Files: <output for="logs" id="logs-count">0</output></p>
+</div>
+
+<script type="module">
+  const input = document.querySelector("#logs");
+  input.addEventListener("change", () => {
+    document.querySelector("#logs-count").value = input.files.length;
+  });
+</script>

@@ -1,0 +1,24 @@
+<form class="cf-stack" id="code-form" novalidate>
+  <div class="cf-field">
+    <label class="cf-field__label" for="code">Code</label>
+    <input
+      class="cf-input"
+      id="code"
+      name="code"
+      autocomplete="one-time-code"
+      aria-describedby="code-error"
+    />
+    <p class="cf-field__error" id="code-error" role="alert"></p>
+  </div>
+  <button class="cf-button" type="submit">Confirm</button>
+</form>
+
+<script type="module">
+  const form = document.querySelector("#code-form");
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const input = form.elements.code;
+    input.setAttribute("aria-invalid", String(!input.value));
+    form.querySelector("#code-error").textContent = input.value ? "" : "Enter the code from the email.";
+  });
+</script>

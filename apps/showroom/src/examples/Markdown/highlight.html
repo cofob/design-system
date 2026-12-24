@@ -1,0 +1,15 @@
+<div id="markdown-highlight"></div>
+
+<script type="module">
+  import { tokenizeBashCommand } from "@cofob/design-system-css";
+  import { createMarkdownController } from "@cofob/design-system-markdown";
+
+  const highlight = (code, language) => (language === "bash" ? tokenizeBashCommand(code) : undefined);
+
+  createMarkdownController(document.querySelector("#markdown-highlight"), {
+    source: `~~~bash
+npm install @cofob/design-system-markdown --save
+~~~`,
+    highlight,
+  });
+</script>

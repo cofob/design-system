@@ -1,0 +1,46 @@
+<div class="cf-audio-player" lang="de" data-cf-audio-player>
+  <audio src="/audio/buzzer.wav" preload="metadata"></audio>
+  <button
+    class="cf-audio-player__button"
+    type="button"
+    aria-label="Abspielen"
+    data-play-label="Abspielen"
+    data-pause-label="Pause"
+    data-cf-audio-play
+  >
+    <span class="cf-audio-player__icon cf-audio-player__play-icon" aria-hidden="true"></span>
+  </button>
+  <input
+    class="cf-audio-player__range cf-audio-player__timeline"
+    type="range"
+    min="0"
+    max="1"
+    step="0.01"
+    value="0"
+    aria-label="Position"
+    data-cf-audio-timeline
+  />
+  <span class="cf-audio-player__time" data-cf-audio-time>0:00 / 0:00</span>
+  <div class="cf-audio-player__volume">
+    <button
+      class="cf-audio-player__button"
+      type="button"
+      aria-label="Stummschalten"
+      data-mute-label="Stummschalten"
+      data-unmute-label="Ton einschalten"
+      data-cf-audio-mute
+    >
+      <span class="cf-audio-player__icon cf-audio-player__volume-icon" aria-hidden="true"></span>
+    </button>
+    <input
+      class="cf-audio-player__range"
+      type="range"
+      min="0"
+      max="1"
+      step="0.01"
+      value="1"
+      aria-label="Lautstärke"
+      data-cf-audio-volume
+    />
+  </div>
+</div>

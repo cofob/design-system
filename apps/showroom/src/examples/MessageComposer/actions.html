@@ -1,0 +1,57 @@
+<form class="cf-message-composer" id="comment-composer" data-cf-message-composer>
+  <div class="cf-message-composer__control">
+    <textarea
+      class="cf-message-composer__input"
+      name="message"
+      rows="1"
+      required
+      aria-label="Comment"
+      placeholder="Comment"
+    ></textarea>
+    <div class="cf-message-composer__actions">
+      <button
+        class="cf-icon-button"
+        type="button"
+        data-variant="ghost"
+        aria-label="Add a smile"
+        title="Add a smile"
+        id="comment-smile"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+          <line x1="9" x2="9.01" y1="9" y2="9" />
+          <line x1="15" x2="15.01" y1="9" y2="9" />
+        </svg>
+      </button>
+      <button
+        class="cf-icon-button"
+        type="submit"
+        data-variant="primary"
+        aria-label="Send"
+        title="Send"
+        data-cf-message-send
+      >
+        <span class="cf-message-composer__send-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</form>
+<script type="module">
+  const form = document.querySelector("#comment-composer");
+  document.querySelector("#comment-smile").addEventListener("click", () => {
+    form.elements.message.value += "🙂";
+    form.elements.message.dispatchEvent(new Event("input"));
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    form.reset();
+  });
+</script>

@@ -1,0 +1,9 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "hint", "title": "Hint and default value" },
+  { "id": "error", "title": "With an error" },
+  { "id": "sizes", "title": "Sizes" },
+  { "id": "counter", "title": "Character counter" },
+  { "id": "autosize", "title": "Grows with the text" },
+  { "id": "controlled", "title": "Controlled" }
+]

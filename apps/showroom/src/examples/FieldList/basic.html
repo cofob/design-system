@@ -1,0 +1,48 @@
+<fieldset class="cf-fieldset cf-field-list" data-cf-field-list data-item-label="Link {position}">
+  <legend class="cf-fieldset__legend">Links</legend>
+  <div class="cf-field-list__rows">
+    <div class="cf-field-list__row">
+      <div class="cf-field-list__fields">
+        <div class="cf-field">
+          <label class="cf-field__label" for="link-name-0">Name</label>
+          <input class="cf-input" id="link-name-0" value="Blog" />
+        </div>
+        <div class="cf-field">
+          <label class="cf-field__label" for="link-url-0">Address</label>
+          <input class="cf-input" id="link-url-0" type="url" value="https://example.com" />
+        </div>
+      </div>
+      <button class="cf-field-list__remove" type="button"></button>
+    </div>
+    <div class="cf-field-list__row">
+      <div class="cf-field-list__fields">
+        <div class="cf-field">
+          <label class="cf-field__label" for="link-name-1">Name</label>
+          <input class="cf-input" id="link-name-1" value="Code" />
+        </div>
+        <div class="cf-field">
+          <label class="cf-field__label" for="link-url-1">Address</label>
+          <input class="cf-input" id="link-url-1" type="url" value="https://example.org" />
+        </div>
+      </div>
+      <button class="cf-field-list__remove" type="button"></button>
+    </div>
+  </div>
+  <template
+    ><div class="cf-field-list__row">
+      <div class="cf-field-list__fields">
+        <div class="cf-field">
+          <label class="cf-field__label" for="link-name-{index}">Name</label>
+          <input class="cf-input" id="link-name-{index}" />
+        </div>
+        <div class="cf-field">
+          <label class="cf-field__label" for="link-url-{index}">Address</label>
+          <input class="cf-input" id="link-url-{index}" type="url" />
+        </div>
+      </div>
+      <button class="cf-field-list__remove" type="button"></button></div
+  ></template>
+  <button class="cf-button cf-field-list__add" type="button" data-variant="secondary" data-size="sm">
+    Add link
+  </button>
+</fieldset>

@@ -1,4 +1,6 @@
 import { addListener, createCleanup } from "./internal/dom.js";
+import { finiteDuration, formatTime } from "./internal/media.js";
+import { getWaveformPath, waveformViewBox } from "./waveform.js";
 import type { Controller } from "./types.js";
 
 export interface AudioPlayerControllerOptions {
@@ -13,14 +15,28 @@ export interface AudioPlayerController extends Controller {
   toggleMute(): void;
 }
 
-function finiteDuration(value: number): number {
-  return Number.isFinite(value) && value > 0 ? value : 0;
-}
-
-function formatTime(value: number): string {
-  const seconds = Math.max(0, Math.floor(Number.isFinite(value) ? value : 0));
-  const minutes = Math.floor(seconds / 60);
-  return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
+/** Draws the levels in `data-waveform` after the timeline. */
+function createWaveform(timeline: HTMLElement, levels: string): SVGSVGElement {
+  const create = <Name extends "svg" | "path">(name: Name) =>
+    timeline.ownerDocument.createElementNS("http://www.w3.org/2000/svg", name);
+  const drawing = create("svg");
+  drawing.setAttribute("class", "cf-audio-player__waveform");
+  drawing.setAttribute("viewBox", waveformViewBox);
+  drawing.setAttribute("preserveAspectRatio", "none");
+  drawing.setAttribute("aria-hidden", "true");
+  const path = getWaveformPath(
+    levels
+      .trim()
+      .split(/[\s,]+/u)
+      .map(Number),
+  );
+  for (let index = 0; index < 2; index += 1) {
+    const bars = create("path");
+    bars.setAttribute("d", path);
+    drawing.append(bars);
+  }
+  timeline.after(drawing);
+  return drawing;
 }
 
 /** Connects the portable audio-player markup to its native media element. */
@@ -34,8 +50,12 @@ export function createAudioPlayerController(
   const time = root.querySelector<HTMLElement>("[data-cf-audio-time]");
   const muteButton = root.querySelector<HTMLButtonElement>("[data-cf-audio-mute]");
   const volume = root.querySelector<HTMLInputElement>("[data-cf-audio-volume]");
-  if (!audio || !playButton || !timeline || !time || !muteButton || !volume) {
-    throw new Error("AudioPlayer requires audio, playback, timeline, time, mute, and volume elements.");
+  const waveform = root.dataset.waveform;
+  if (!audio || !playButton || !timeline || !time) {
+    throw new Error("AudioPlayer requires audio, playback, timeline, and time elements.");
+  }
+  if (waveform === undefined && (!muteButton || !volume)) {
+    throw new Error("AudioPlayer requires mute and volume elements, or a waveform.");
   }
 
   const cleanup = createCleanup();
@@ -44,18 +64,21 @@ export function createAudioPlayerController(
     state: root.getAttribute("data-state"),
     muted: root.getAttribute("data-muted"),
     playLabel: playButton.getAttribute("aria-label"),
-    muteLabel: muteButton.getAttribute("aria-label"),
+    muteLabel: muteButton?.getAttribute("aria-label") ?? null,
     timelineMax: timeline.getAttribute("max"),
     timelineValue: timeline.value,
     timelineStyle: timeline.getAttribute("style"),
-    volumeValue: volume.value,
-    volumeStyle: volume.getAttribute("style"),
+    volumeValue: volume?.value ?? "",
+    volumeStyle: volume?.getAttribute("style") ?? null,
+    timelineText: timeline.getAttribute("aria-valuetext"),
+    volumeText: volume?.getAttribute("aria-valuetext") ?? null,
     timeText: time.textContent,
   };
   const playLabel = playButton.dataset.playLabel ?? "Play audio";
   const pauseLabel = playButton.dataset.pauseLabel ?? "Pause audio";
-  const muteLabel = muteButton.dataset.muteLabel ?? "Mute audio";
-  const unmuteLabel = muteButton.dataset.unmuteLabel ?? "Unmute audio";
+  const muteLabel = muteButton?.dataset.muteLabel ?? "Mute audio";
+  const unmuteLabel = muteButton?.dataset.unmuteLabel ?? "Unmute audio";
+  const drawing = waveform === undefined ? null : createWaveform(timeline, waveform);
   let previousVolume = audio.volume || 1;
 
   const resolvedDuration = () => finiteDuration(audio.duration) || durationHint;
@@ -65,18 +88,26 @@ export function createAudioPlayerController(
     const current = Math.min(Math.max(audio.currentTime || 0, 0), maximum);
     const timelineProgress = duration > 0 ? (current / duration) * 100 : 0;
     const volumeProgress = audio.muted ? 0 : audio.volume * 100;
+    // Live streams and unloaded media have no duration, but still report elapsed time.
+    const elapsed = formatTime(duration > 0 ? current : audio.currentTime);
     timeline.max = String(maximum);
     timeline.value = String(current);
     timeline.style.setProperty("--cf-audio-progress", `${timelineProgress}%`);
-    timeline.setAttribute("aria-valuetext", `${formatTime(current)} of ${formatTime(duration)}`);
-    volume.value = String(audio.muted ? 0 : audio.volume);
-    volume.style.setProperty("--cf-audio-progress", `${volumeProgress}%`);
-    volume.setAttribute("aria-valuetext", `${Math.round(volumeProgress)}%`);
-    time.textContent = `${formatTime(current)} / ${formatTime(duration)}`;
+    timeline.setAttribute("aria-valuetext", `${elapsed} of ${formatTime(duration)}`);
+    drawing?.style.setProperty("--cf-audio-progress", `${timelineProgress}%`);
+    if (volume) {
+      volume.value = String(audio.muted ? 0 : audio.volume);
+      volume.style.setProperty("--cf-audio-progress", `${volumeProgress}%`);
+      volume.setAttribute("aria-valuetext", `${Math.round(volumeProgress)}%`);
+    }
+    // A short recording shows its length until it plays.
+    time.textContent = drawing
+      ? formatTime(audio.paused && !(audio.currentTime > 0) ? duration : audio.currentTime)
+      : `${elapsed} / ${formatTime(duration)}`;
     root.dataset.state = audio.paused ? "paused" : "playing";
     root.dataset.muted = String(audio.muted || audio.volume === 0);
     playButton.setAttribute("aria-label", audio.paused ? playLabel : pauseLabel);
-    muteButton.setAttribute("aria-label", audio.muted || audio.volume === 0 ? unmuteLabel : muteLabel);
+    muteButton?.setAttribute("aria-label", audio.muted || audio.volume === 0 ? unmuteLabel : muteLabel);
   };
   const play = async () => {
     try {
@@ -91,7 +122,8 @@ export function createAudioPlayerController(
     sync();
   };
   const seek = (nextTime: number) => {
-    audio.currentTime = Math.max(0, Math.min(nextTime, Math.max(resolvedDuration(), 0.01)));
+    if (!Number.isFinite(nextTime)) return;
+    audio.currentTime = Math.max(0, Math.min(nextTime, resolvedDuration() || Number.POSITIVE_INFINITY));
     sync();
   };
   const setVolume = (nextVolume: number) => {
@@ -104,7 +136,7 @@ export function createAudioPlayerController(
   const toggleMute = () => {
     if (audio.muted || audio.volume === 0) {
       audio.muted = false;
-      audio.volume = previousVolume || 1;
+      audio.volume = audio.volume || previousVolume || 1;
     } else {
       previousVolume = audio.volume;
       audio.muted = true;
@@ -113,10 +145,21 @@ export function createAudioPlayerController(
   };
 
   cleanup.add(addListener(playButton, "click", () => (audio.paused ? void play() : pause())));
-  cleanup.add(addListener(timeline, "input", () => seek(timeline.valueAsNumber)));
-  cleanup.add(addListener(muteButton, "click", toggleMute));
-  cleanup.add(addListener(volume, "input", () => setVolume(volume.valueAsNumber)));
-  for (const eventName of ["durationchange", "loadedmetadata", "pause", "play", "timeupdate", "ended"]) {
+  cleanup.add(
+    addListener(timeline, "input", () => (resolvedDuration() > 0 ? seek(timeline.valueAsNumber) : sync())),
+  );
+  if (muteButton) cleanup.add(addListener(muteButton, "click", toggleMute));
+  if (volume) cleanup.add(addListener(volume, "input", () => setVolume(volume.valueAsNumber)));
+  for (const eventName of [
+    "durationchange",
+    "loadedmetadata",
+    "pause",
+    "play",
+    "timeupdate",
+    "ended",
+    "emptied",
+    "volumechange",
+  ]) {
     cleanup.add(addListener(audio, eventName, sync));
   }
   sync();
@@ -129,6 +172,7 @@ export function createAudioPlayerController(
     toggleMute,
     destroy() {
       cleanup.destroy();
+      drawing?.remove();
       audio.pause();
       for (const [attribute, value] of [
         ["data-state", original.state],
@@ -139,16 +183,20 @@ export function createAudioPlayerController(
       }
       if (original.playLabel === null) playButton.removeAttribute("aria-label");
       else playButton.setAttribute("aria-label", original.playLabel);
-      if (original.muteLabel === null) muteButton.removeAttribute("aria-label");
-      else muteButton.setAttribute("aria-label", original.muteLabel);
+      if (original.muteLabel === null) muteButton?.removeAttribute("aria-label");
+      else muteButton?.setAttribute("aria-label", original.muteLabel);
       if (original.timelineMax === null) timeline.removeAttribute("max");
       else timeline.setAttribute("max", original.timelineMax);
+      if (original.timelineText === null) timeline.removeAttribute("aria-valuetext");
+      else timeline.setAttribute("aria-valuetext", original.timelineText);
+      if (original.volumeText === null) volume?.removeAttribute("aria-valuetext");
+      else volume?.setAttribute("aria-valuetext", original.volumeText);
       timeline.value = original.timelineValue;
-      volume.value = original.volumeValue;
+      if (volume) volume.value = original.volumeValue;
       if (original.timelineStyle === null) timeline.removeAttribute("style");
       else timeline.setAttribute("style", original.timelineStyle);
-      if (original.volumeStyle === null) volume.removeAttribute("style");
-      else volume.setAttribute("style", original.volumeStyle);
+      if (original.volumeStyle === null) volume?.removeAttribute("style");
+      else volume?.setAttribute("style", original.volumeStyle);
       time.textContent = original.timeText;
     },
   };

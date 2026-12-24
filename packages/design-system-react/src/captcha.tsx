@@ -3,8 +3,10 @@ import type { ButtonHTMLAttributes } from "react";
 import { CAPTCHA_LABELS } from "@cofob/design-system-css";
 import type { CaptchaLabels, CaptchaState } from "@cofob/design-system-css";
 import { cx } from "./utils.js";
+import type { DensityProps } from "./types.js";
 
-export interface CaptchaProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
+export interface CaptchaProps
+  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">, DensityProps {
   /** Controlled visual state. Verification is intentionally handled by the consumer. */
   state?: CaptchaState;
   /** Localized copy for the four visual states. */
@@ -21,6 +23,7 @@ export const Captcha = forwardRef<HTMLButtonElement, CaptchaProps>(function Capt
   {
     state = "idle",
     labels: labelOverrides,
+    density,
     className,
     disabled = false,
     type = "button",
@@ -37,6 +40,7 @@ export const Captcha = forwardRef<HTMLButtonElement, CaptchaProps>(function Capt
       ref={ref}
       type={type}
       className={cx("cf-captcha", className)}
+      data-density={density}
       data-state={visualState}
       data-disabled={disabled || undefined}
       disabled={disabled}

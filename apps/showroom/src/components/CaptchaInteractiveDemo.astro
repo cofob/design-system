@@ -2,35 +2,13 @@
 import NativeCaptcha from "./NativeCaptcha.astro";
 ---
 
-<section
-  class="cf-card"
-  data-padding="lg"
-  data-variant="elevated"
-  data-captcha-interactive
-  aria-labelledby="captcha-simulation-title"
->
-  <div class="cf-stack" data-gap="md">
-    <div class="cf-stack" data-gap="sm">
-      <p class="cf-section__eyebrow">Showroom simulation</p>
-      <h3 class="cf-heading" id="captcha-simulation-title" data-size="xl">Try the visual flow</h3>
-      <p class="cf-text" data-tone="muted">
-        Click the control to simulate verification. The result appears after about 1.4 seconds; click again to
-        retry.
-      </p>
-    </div>
-
-    <NativeCaptcha state="idle" />
-
-    <div class="cf-alert" data-tone="info">
-      <div class="cf-alert__content">
-        <strong class="cf-alert__title">No verification is performed</strong>
-        <p class="cf-alert__description">
-          This showroom wrapper changes visual state only. Production apps must connect their own trusted
-          verification implementation.
-        </p>
-      </div>
-    </div>
-  </div>
+<section class="astro-section" data-captcha-interactive aria-labelledby="captcha-simulation-title">
+  <h2 id="captcha-simulation-title">Simulation</h2>
+  <NativeCaptcha state="idle" />
+  <p class="astro-note">
+    Captcha is visual only. Connect your own verification. The motion is based on the{" "}
+    <a class="cf-link" href="https://github.com/tiagozip/cap">Cap widget</a> (Apache-2.0).
+  </p>
 </section>
 
 <script>

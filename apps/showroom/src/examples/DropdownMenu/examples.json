@@ -1,0 +1,14 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "items", "title": "Links, disabled and destructive items" },
+  { "id": "groups", "title": "Groups, icons, and shortcuts" },
+  { "id": "submenu", "title": "Submenu" },
+  { "id": "checkbox", "title": "Checkbox items" },
+  { "id": "radio", "title": "Radio items" },
+  { "id": "table-row", "title": "In a table row" },
+  { "id": "placement", "title": "Placement" },
+  { "id": "sizes", "title": "Sizes" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "label", "title": "Trigger label" },
+  { "id": "default-open", "title": "Open on load" }
+]

@@ -1,0 +1,28 @@
+<form class="cf-form" id="account-form" data-cf-form>
+  <div class="cf-field">
+    <label class="cf-field__label" for="email"
+      >Email<span class="cf-field__required" aria-hidden="true">*</span></label
+    >
+    <input class="cf-input" id="email" name="email" type="email" value="mira@example.com" required />
+  </div>
+  <button class="cf-button" type="submit">Create account</button>
+</form>
+
+<script type="module">
+  const form = document.querySelector("#account-form");
+  const button = form.querySelector("button");
+
+  async function register(data) {
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    return data.get("email") === "mira@example.com" ? { email: "This address has an account." } : {};
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    form.dataset.pending = "true";
+    button.textContent = "Creating account";
+    form.dataset.cfErrors = JSON.stringify(await register(new FormData(form)));
+    delete form.dataset.pending;
+    button.textContent = "Create account";
+  });
+</script>

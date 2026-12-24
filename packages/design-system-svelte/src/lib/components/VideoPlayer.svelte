@@ -1,7 +1,9 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import type { Snippet } from "svelte";
   import type { HTMLAttributes, HTMLVideoAttributes } from "svelte/elements";
-  import { cx } from "../internal.js";
+  import { cx, finiteDuration, formatTime } from "../internal.js";
+  import type { DensityProps } from "../types.js";
 
   interface VideoPlayerLabels {
     play: string;
@@ -14,7 +16,7 @@
     exitFullscreen: string;
   }
 
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, "children"> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, "children">, DensityProps {
     src: string;
     label: string;
     caption?: string;
@@ -36,6 +38,7 @@
     labels = {},
     videoProps = {},
     children,
+    density,
     class: className,
     style,
     tabindex = -1,
@@ -71,16 +74,21 @@
   const timelineMax = $derived(Math.max(resolvedDuration, 0.01));
   const timelineValue = $derived(Math.min(currentTime, timelineMax));
   const timelineProgress = $derived(resolvedDuration > 0 ? (timelineValue / resolvedDuration) * 100 : 0);
+  // Live streams and unloaded media have no duration, but still report elapsed time.
+  const elapsedTime = $derived(resolvedDuration > 0 ? timelineValue : currentTime);
   const volumeProgress = $derived(muted ? 0 : volume * 100);
 
-  function finiteDuration(value: number) {
-    return Number.isFinite(value) && value > 0 ? value : 0;
+  function syncMedia() {
+    currentTime = video.currentTime;
+    muted = video.muted;
+    playing = !video.paused;
+    volume = video.volume;
+    duration = finiteDuration(video.duration);
+    if (playing) started = true;
   }
 
-  function formatTime(value: number) {
-    const seconds = Math.max(0, Math.floor(Number.isFinite(value) ? value : 0));
-    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-  }
+  // Metadata or autoplay events may have fired before hydration attached the handlers below.
+  onMount(syncMedia);
 
   function syncDuration() {
     duration = finiteDuration(video?.duration) || finiteDuration(durationHint);
@@ -103,7 +111,7 @@
 
   function seek(next: number) {
     if (!video) return;
-    const normalized = Math.max(0, Math.min(next, timelineMax));
+    const normalized = Math.max(0, Math.min(next, resolvedDuration || Number.POSITIVE_INFINITY));
     video.currentTime = normalized;
     currentTime = normalized;
   }
@@ -121,7 +129,7 @@
   function toggleMute() {
     if (!video || disabled) return;
     if (video.muted || volume === 0) {
-      const restored = previousVolume || 1;
+      const restored = video.volume || previousVolume || 1;
       video.muted = false;
       video.volume = restored;
       volume = restored;
@@ -138,6 +146,8 @@
     try {
       if (document.fullscreenElement === root) await document.exitFullscreen?.();
       else await root.requestFullscreen?.();
+    } catch {
+      // Browsers may deny fullscreen; the controls stay usable, so there is nothing to report.
     } finally {
       fullscreen = document.fullscreenElement === root;
       if (fullscreen) root.focus({ preventScroll: true });
@@ -199,6 +209,7 @@
 <figure
   bind:this={root}
   class={cx("cf-video-player", className)}
+  data-density={density}
   data-enhanced={enhanced}
   data-state={playing ? "playing" : "paused"}
   data-muted={muted || volume === 0}
@@ -248,6 +259,14 @@
       ontimeupdate={(event) => {
         videoProps.ontimeupdate?.(event);
         currentTime = event.currentTarget.currentTime;
+      }}
+      onemptied={(event) => {
+        videoProps.onemptied?.(event);
+        syncMedia();
+      }}
+      onvolumechange={(event) => {
+        videoProps.onvolumechange?.(event);
+        syncMedia();
       }}>{@render children?.()}</video
     >
     <button
@@ -269,10 +288,12 @@
         step="0.01"
         value={timelineValue}
         aria-label={copy.timeline}
-        aria-valuetext={`${formatTime(timelineValue)} of ${formatTime(resolvedDuration)}`}
+        aria-valuetext={`${formatTime(elapsedTime)} of ${formatTime(resolvedDuration)}`}
         {disabled}
         style={`--cf-video-progress:${timelineProgress}%`}
-        oninput={(event) => seek(event.currentTarget.valueAsNumber)}
+        oninput={(event) => {
+          if (resolvedDuration > 0) seek(event.currentTarget.valueAsNumber);
+        }}
       />
       <button
         bind:this={playButton}
@@ -284,7 +305,7 @@
       >
         <span class="cf-video-player__icon cf-video-player__play-icon" aria-hidden="true"></span>
       </button>
-      <span class="cf-video-player__time">{formatTime(timelineValue)} / {formatTime(resolvedDuration)}</span>
+      <span class="cf-video-player__time">{formatTime(elapsedTime)} / {formatTime(resolvedDuration)}</span>
       <div class="cf-video-player__volume">
         <button
           class="cf-video-player__button"

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "basic",
+    "title": "Basic"
+  },
+  {
+    "id": "toolbar",
+    "title": "Toolbar"
+  },
+  {
+    "id": "align",
+    "title": "Alignment"
+  },
+  {
+    "id": "list",
+    "title": "List"
+  },
+  {
+    "id": "stretch",
+    "title": "Equal height"
+  },
+  {
+    "id": "no-wrap",
+    "title": "No wrap"
+  },
+  {
+    "id": "field",
+    "title": "Field and button"
+  }
+]

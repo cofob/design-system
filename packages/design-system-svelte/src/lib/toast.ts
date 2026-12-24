@@ -1,54 +1,101 @@
-import { writable } from "svelte/store";
-import type { ToastInput, ToastOptions, ToastRecord } from "./types.js";
+import { createToastFunction } from "@cofob/design-system-css";
+import { getContext } from "svelte";
+import { get, writable } from "svelte/store";
+import type { ToastChanges, ToastFunction, ToastInput, ToastOptions, ToastRecord } from "./types.js";
 
 export const toasts = writable<ToastRecord[]>([]);
-export const activeToastViewport = writable<string | null>(null);
+/** The scope that shows the toasts without a scope: the first one on the page. */
+export const activeToastScope = writable<string | null>(null);
+/** Context key for the scope of the nearest ToastProvider. */
+export const TOAST_SCOPE = Symbol("cf-toast-scope");
 
 let sequence = 0;
-let viewportCount = 0;
-const viewportOrder: string[] = [];
+/** Scopes of the mounted viewports, in mount order. */
+const viewportScopes: string[] = [];
+const inputs = new Map<string, ToastInput>();
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const exitTimers = new Map<string, ReturnType<typeof setTimeout>>();
 const TOAST_EXIT_FALLBACK_MS = 250;
+/** How long an expired toast stays after the user stops reading or using it. */
+const TOAST_HOLD_MS = 1000;
 
-export function toast(input: ToastInput): string;
-export function toast(message: string, options?: ToastOptions): string;
-export function toast(input: string | ToastInput, options: ToastOptions = {}): string {
-  const normalized: ToastInput =
-    typeof input === "string"
-      ? {
-          title: options.title ?? input,
-          ...(options.title ? { description: input } : {}),
-          ...(options.id ? { id: options.id } : {}),
-          ...(options.tone ? { tone: options.tone } : {}),
-          ...(options.duration === undefined ? {} : { duration: options.duration }),
-        }
-      : input;
-  const id = normalized.id ?? `cf-toast-${++sequence}`;
-  const duration = normalized.duration ?? 5000;
-  const record: ToastRecord = {
+/** Hovered or focused notifications must not expire under the user. */
+function isToastHeld(id: string): boolean {
+  return Array.from(document.querySelectorAll<HTMLElement>("[data-cf-toast-id]")).some(
+    (node) =>
+      node.dataset.cfToastId === id && (node.matches(":hover") || node.contains(document.activeElement)),
+  );
+}
+
+function fromMessage(message: string, options: ToastOptions): ToastInput {
+  const { id, title, tone, duration, actionLabel, onAction } = options;
+  return {
+    title: title ?? message,
+    ...(title ? { description: message } : {}),
+    ...(id ? { id } : {}),
+    ...(tone ? { tone } : {}),
+    ...(duration === undefined ? {} : { duration }),
+    ...(actionLabel ? { action: { label: actionLabel, onClick: () => onAction?.() } } : {}),
+  };
+}
+
+/** Stores the input of a toast and starts its timer. */
+function createRecord(id: string, input: ToastInput, scope: string | undefined): ToastRecord {
+  const duration = input.duration ?? 5000;
+  inputs.set(id, input);
+  clearTimeout(timers.get(id));
+  timers.delete(id);
+  if (!input.pending && duration > 0 && Number.isFinite(duration)) {
+    const expire = () => {
+      if (isToastHeld(id)) timers.set(id, setTimeout(expire, TOAST_HOLD_MS));
+      else dismissToast(id);
+    };
+    timers.set(id, setTimeout(expire, duration));
+  }
+  return {
     id,
-    title: normalized.title,
-    tone: normalized.tone ?? "neutral",
+    title: input.title,
+    tone: input.tone ?? "neutral",
     duration,
     state: "open",
-    ...(normalized.description === undefined ? {} : { description: normalized.description }),
-    ...(typeof input === "string" && options.actionLabel ? { actionLabel: options.actionLabel } : {}),
-    ...(typeof input === "string" && options.onAction ? { onAction: options.onAction } : {}),
+    ...(input.description === undefined ? {} : { description: input.description }),
+    ...(input.action ? { actionLabel: input.action.label, onAction: input.action.onClick } : {}),
+    ...(input.pending ? { pending: true } : {}),
+    ...(scope === undefined ? {} : { scope }),
   };
+}
 
-  if (typeof window === "undefined") return id;
+function updateToast(id: string, changes: ToastChanges): boolean {
+  const input = inputs.get(id);
+  const current = get(toasts).find((item) => item.id === id && item.state === "open");
+  if (!input || !current) return false;
+  const record = createRecord(id, { ...input, ...changes } as ToastInput, current.scope);
+  toasts.update((items) => items.map((item) => (item === current ? record : item)));
+  return true;
+}
 
-  finishToastDismissal(id);
-  toasts.update((current) => [...current.filter((item) => item.id !== id), record]);
+function createScopedToast(scope?: string): ToastFunction {
+  const add = (input: string | ToastInput, options: ToastOptions = {}): string => {
+    const normalized = typeof input === "string" ? fromMessage(input, options) : input;
+    const id = normalized.id ?? `cf-toast-${++sequence}`;
+    if (typeof window === "undefined") return id;
+    finishToastDismissal(id);
+    const record = createRecord(id, normalized, scope);
+    toasts.update((items) => [...items, record]);
+    return id;
+  };
+  const { update, promise } = createToastFunction<ToastInput>(add, updateToast);
+  return Object.assign(add, { update, promise });
+}
 
-  if (duration > 0) {
-    timers.set(
-      id,
-      setTimeout(() => dismissToast(id), duration),
-    );
-  }
-  return id;
+/** Shows a toast in the first provider on the page. */
+export const toast: ToastFunction = /* @__PURE__ */ createScopedToast();
+
+/** The toasts of the nearest ToastProvider. Call it during component initialization. */
+export function useToast(): { toast: ToastFunction; dismiss: (id: string) => void } {
+  const scope = getContext<string | undefined>(TOAST_SCOPE);
+  if (scope === undefined) throw new Error("useToast must be used inside ToastProvider");
+  return { toast: createScopedToast(scope), dismiss: dismissToast };
 }
 
 export function dismissToast(id: string): void {
@@ -83,6 +130,7 @@ export function finishToastDismissal(id: string): void {
   const exitTimer = exitTimers.get(id);
   if (exitTimer) clearTimeout(exitTimer);
   exitTimers.delete(id);
+  inputs.delete(id);
   toasts.update((current) => current.filter((item) => item.id !== id));
 }
 
@@ -91,24 +139,22 @@ export function clearToasts(): void {
   for (const timer of exitTimers.values()) clearTimeout(timer);
   timers.clear();
   exitTimers.clear();
+  inputs.clear();
   toasts.set([]);
 }
 
-export function registerToastViewport(id: string): () => void {
-  viewportCount += 1;
-  if (!viewportOrder.includes(id)) viewportOrder.push(id);
-  activeToastViewport.update((current) => current ?? viewportOrder[0] ?? null);
+export function registerToastViewport(scope: string): () => void {
+  viewportScopes.push(scope);
+  activeToastScope.set(viewportScopes[0]!);
   let active = true;
   return () => {
     if (!active) return;
     active = false;
-    viewportCount = Math.max(0, viewportCount - 1);
-    const index = viewportOrder.indexOf(id);
-    if (index >= 0) viewportOrder.splice(index, 1);
-    activeToastViewport.update((current) => (current === id ? (viewportOrder[0] ?? null) : current));
-    if (viewportCount === 0) {
-      activeToastViewport.set(null);
-      clearToasts();
+    viewportScopes.splice(viewportScopes.indexOf(scope), 1);
+    activeToastScope.set(viewportScopes[0] ?? null);
+    if (viewportScopes.length === 0) clearToasts();
+    else if (!viewportScopes.includes(scope)) {
+      for (const item of get(toasts)) if (item.scope === scope) finishToastDismissal(item.id);
     }
   };
 }

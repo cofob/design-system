@@ -1,0 +1,39 @@
+<div
+  class="cf-combobox"
+  id="person-combobox"
+  data-loading-label="Searching"
+  data-load-error-label="Search is offline. Try again later."
+>
+  <label class="cf-combobox__label" for="person">Person</label>
+  <div class="cf-combobox__input-wrap">
+    <input
+      class="cf-input cf-combobox__input"
+      id="person"
+      role="combobox"
+      autocomplete="off"
+      aria-autocomplete="list"
+      aria-controls="person-options"
+      aria-expanded="false"
+      data-cf-combobox-input
+    />
+  </div>
+  <div
+    class="cf-combobox__listbox"
+    id="person-options"
+    role="listbox"
+    aria-label="Person"
+    data-cf-combobox-listbox
+    hidden
+  ></div>
+</div>
+
+<script type="module">
+  import { createComboboxController } from "@cofob/design-system-css";
+
+  async function findPeople() {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    throw new Error("Offline");
+  }
+
+  createComboboxController(document.querySelector("#person-combobox"), { loadOptions: findPeople });
+</script>

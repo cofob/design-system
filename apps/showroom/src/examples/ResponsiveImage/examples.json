@@ -1,0 +1,8 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "caption", "title": "With a caption" },
+  { "id": "dark", "title": "Dark theme image" },
+  { "id": "fit", "title": "Aspect ratio and fit" },
+  { "id": "priority", "title": "Priority" },
+  { "id": "sources", "title": "Image sizes", "live": false }
+]

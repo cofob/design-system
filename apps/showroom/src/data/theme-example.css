@@ -1,0 +1,12 @@
+/* light-dark(light value, dark value) */
+:root {
+  --cf-color-accent: light-dark(#6d28d9, #a78bfa);
+  --cf-color-accent-hover: light-dark(#5b21b6, #c4b5fd);
+  --cf-color-accent-active: light-dark(#4c1d95, #ddd6fe);
+  --cf-color-accent-contrast: light-dark(#fff, #2e1065);
+  --cf-color-accent-soft: light-dark(#ede9fe, #2e1065);
+  --cf-color-accent-soft-hover: light-dark(#ddd6fe, #4c1d95);
+  --cf-color-marker: light-dark(#c4b5fd, #6d28d9);
+  --cf-color-marker-contrast: light-dark(#2e1065, #fafafa);
+  --cf-color-focus: light-dark(#7c3aed, #a78bfa);
+}

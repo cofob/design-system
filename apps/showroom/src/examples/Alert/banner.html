@@ -1,0 +1,22 @@
+<div class="cf-alert" id="maintenance-banner" data-variant="banner" data-tone="warning" role="status">
+  <div class="cf-alert__content">
+    <div class="cf-alert__description">The editor is read-only on Sunday from 02:00 to 04:00.</div>
+  </div>
+  <button class="cf-alert__dismiss" type="button" aria-label="Dismiss banner">
+    <span aria-hidden="true">×</span>
+  </button>
+</div>
+<button class="cf-button" id="show-maintenance-banner" type="button" hidden>Show banner</button>
+
+<script type="module">
+  const banner = document.querySelector("#maintenance-banner");
+  const show = document.querySelector("#show-maintenance-banner");
+
+  function toggle(open) {
+    banner.hidden = !open;
+    show.hidden = open;
+  }
+
+  banner.querySelector(".cf-alert__dismiss").addEventListener("click", () => toggle(false));
+  show.addEventListener("click", () => toggle(true));
+</script>

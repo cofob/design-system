@@ -1,0 +1,54 @@
+<form id="quote-composer" data-cf-message-composer class="cf-message-composer">
+  <div class="cf-message-composer__control">
+    <div class="cf-message-composer__header">
+      <div class="cf-message-quote">
+        <div class="cf-message-quote__content">
+          <span class="cf-message-quote__author">Ada</span>
+          <span class="cf-message-quote__text">Can you bring the map?</span>
+        </div>
+        <button
+          type="button"
+          class="cf-icon-button"
+          data-variant="ghost"
+          data-size="sm"
+          aria-label="Remove quote"
+          title="Remove quote"
+        >
+          <span class="cf-message-quote__remove-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+    <textarea
+      rows="1"
+      required
+      aria-label="Answer"
+      class="cf-message-composer__input"
+      name="message"
+      placeholder="Answer"
+    ></textarea>
+    <div class="cf-message-composer__actions">
+      <button
+        type="submit"
+        class="cf-icon-button"
+        data-variant="primary"
+        aria-label="Send"
+        title="Send"
+        aria-disabled="true"
+        data-cf-message-send
+      >
+        <span class="cf-message-composer__send-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</form>
+<script type="module">
+  const composer = document.querySelector("#quote-composer");
+  const header = composer.querySelector(".cf-message-composer__header");
+
+  header.querySelector("button").addEventListener("click", () => header.remove());
+  composer.addEventListener("submit", (event) => {
+    event.preventDefault();
+    header.remove();
+    composer.reset();
+  });
+</script>

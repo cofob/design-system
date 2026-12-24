@@ -1,0 +1,7 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "value-label", "title": "Value label" },
+  { "id": "indeterminate", "title": "Indeterminate" },
+  { "id": "animated", "title": "Animated" },
+  { "id": "controlled", "title": "Controlled" }
+]

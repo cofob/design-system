@@ -1,0 +1,50 @@
+<div class="cf-stack" data-gap="sm" data-align="start">
+  <button
+    class="cf-button"
+    type="button"
+    data-variant="secondary"
+    data-size="sm"
+    data-cf-menu-trigger="move-track"
+  >
+    Move
+  </button>
+  <div class="cf-menu" id="move-track" role="menu" aria-label="Move" popover data-cf-menu>
+    <button class="cf-menu__item" type="button" role="menuitem" data-direction="up">Move up</button>
+    <button class="cf-menu__item" type="button" role="menuitem" data-direction="down">Move down</button>
+    <button class="cf-menu__item" type="button" role="menuitem" data-direction="in">
+      Move into the item above
+    </button>
+    <button class="cf-menu__item" type="button" role="menuitem" data-direction="out">Move out</button>
+  </div>
+  <ul class="cf-tree" id="tracks" aria-label="Tracks">
+    <li class="cf-tree__item">
+      <div class="cf-tree__row" data-value="album" data-expanded="true">
+        <span class="cf-tree__label">Album</span>
+      </div>
+      <ul class="cf-tree__group">
+        <li class="cf-tree__item">
+          <div class="cf-tree__row" data-value="intro"><span class="cf-tree__label">Intro</span></div>
+        </li>
+        <li class="cf-tree__item">
+          <div class="cf-tree__row" data-value="song" data-selected="true">
+            <span class="cf-tree__label">Song</span>
+          </div>
+        </li>
+      </ul>
+    </li>
+    <li class="cf-tree__item">
+      <div class="cf-tree__row" data-value="bonus"><span class="cf-tree__label">Bonus</span></div>
+    </li>
+  </ul>
+</div>
+<script type="module">
+  import { createTreeController } from "@cofob/design-system-css";
+
+  const tracks = createTreeController(document.querySelector("#tracks"), {
+    onMove: (move) => console.log(move),
+  });
+  document.querySelector("#move-track").addEventListener("click", (event) => {
+    const { direction } = event.target.dataset;
+    if (direction) tracks.move(direction);
+  });
+</script>

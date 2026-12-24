@@ -1,0 +1,6 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "multiple", "title": "Multiple open items" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "content", "title": "Rich content" }
+]

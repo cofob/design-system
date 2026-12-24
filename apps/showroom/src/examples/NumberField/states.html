@@ -1,0 +1,73 @@
+<div class="cf-stack">
+  <div class="cf-field cf-number-field" data-invalid="true" data-cf-number-field>
+    <label class="cf-field__label" id="copies-label" for="copies">Copies</label>
+    <div class="cf-number-field__control">
+      <button
+        class="cf-number-field__step"
+        type="button"
+        id="copies-decrement"
+        tabindex="-1"
+        aria-label="Decrease"
+        aria-labelledby="copies-decrement copies-label"
+        aria-controls="copies"
+        data-cf-number-decrement
+      ></button>
+      <input
+        class="cf-number-field__input"
+        id="copies"
+        name="copies"
+        type="number"
+        inputmode="decimal"
+        aria-invalid="true"
+        aria-describedby="copies-error"
+      />
+      <button
+        class="cf-number-field__step"
+        type="button"
+        id="copies-increment"
+        tabindex="-1"
+        aria-label="Increase"
+        aria-labelledby="copies-increment copies-label"
+        aria-controls="copies"
+        data-cf-number-increment
+      ></button>
+    </div>
+    <div class="cf-field__error" id="copies-error" role="alert">Enter the number of copies.</div>
+    <span class="cf-visually-hidden" aria-live="polite" data-cf-number-status></span>
+  </div>
+  <div class="cf-field cf-number-field" data-cf-number-field>
+    <label class="cf-field__label" id="seats-label" for="seats">Seats</label>
+    <div class="cf-number-field__control">
+      <button
+        class="cf-number-field__step"
+        type="button"
+        id="seats-decrement"
+        tabindex="-1"
+        aria-label="Decrease"
+        aria-labelledby="seats-decrement seats-label"
+        aria-controls="seats"
+        data-cf-number-decrement
+      ></button>
+      <input
+        class="cf-number-field__input"
+        id="seats"
+        name="seats"
+        type="number"
+        inputmode="decimal"
+        value="5"
+        disabled
+      />
+      <button
+        class="cf-number-field__step"
+        type="button"
+        id="seats-increment"
+        tabindex="-1"
+        aria-label="Increase"
+        aria-labelledby="seats-increment seats-label"
+        aria-controls="seats"
+        data-cf-number-increment
+      ></button>
+    </div>
+    <span class="cf-visually-hidden" aria-live="polite" data-cf-number-status></span>
+  </div>
+</div>

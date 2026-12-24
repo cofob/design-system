@@ -22,8 +22,12 @@ import {
   createDialogController,
 } from "@cofob/design-system-css";
 
-// Render getThemeScript() synchronously in <head> during SSR.
-const designSystem = initDesignSystem(document);
+// Render getThemeScript("site-theme", "dark") synchronously in <head> during SSR.
+// The options are not required.
+const designSystem = initDesignSystem(document, {
+  theme: { storageKey: "site-theme", defaultPreference: "dark" },
+  copyResetAfter: 3000,
+});
 const dialog = createDialogController(document.querySelector("dialog"));
 
 // Dispose listeners when the application boundary is removed.
@@ -56,12 +60,30 @@ const controller = createAsciinemaPlayerController(figure, {
 
 await controller.ready;
 controller.destroy();`,
-  stickers: `import AnimatedChris001 from "@cofob/design-system-stickers/react/AnimatedChris001";
-import animatedChris from "@cofob/design-system-stickers/catalogs/animated-chris" with { type: "json" };
+  markdown: `import "@cofob/design-system-css/index.css";
+import "@cofob/design-system-markdown/styles.css";
+import { createMarkdownController, renderMarkdown } from "@cofob/design-system-markdown";
 
-// Copy published media to /stickers during the application build.
-// cf-stickers copy --out-dir public/stickers
-const firstSticker = animatedChris.stickers[0];`,
+const html = renderMarkdown("**Hello**", { headingIds: true });
+
+const controller = createMarkdownController(element, { source: "**Hello**" });
+controller.setSource("**Hello**, world");
+controller.destroy();`,
+  editor: `import "@cofob/design-system-css/index.css";
+import "@cofob/design-system-editor/styles.css";
+import { createRichTextEditorController } from "@cofob/design-system-editor";
+
+const editor = createRichTextEditorController(root, {
+  formats: ["bold", "italic", "link"],
+  onValueChange: (markdown) => save(markdown),
+});
+editor.execute("bold");
+editor.destroy();`,
+  stickers: `import { AnimatedChris001 } from "@cofob/design-system-stickers/react/animated-chris";
+
+// The media files load from https://sticks.cfb.wtf. To host them yourself, set assetBaseUrl.
+<AnimatedChris001 alt="Chris reacting with surprise" />;
+const { emoji, sourceUrl } = AnimatedChris001.asset;`,
   svelte: `<script lang="ts">
   import "@cofob/design-system-css/index.css";
   import {
@@ -81,35 +103,18 @@ const importPath = (packageName: string, specifier: string) =>
   specifier === "." ? packageName : `${packageName}${specifier.slice(1)}`;
 ---
 
-<Layout
-  title="API reference"
-  description="Published entrypoints, controllers, helpers, and types for every cofob design system package."
->
-  <PageHeader
-    eyebrow="API reference"
-    title="One public contract, three ways to use it."
-    description="Every published entrypoint and non-component export is listed here. Component props, variants, states, and live examples remain on the component pages."
-  />
+<Layout title="API" description="Entrypoints, controllers, helpers, and types of every package.">
+  <PageHeader title="API" />
 
   <nav class="astro-api-jump" aria-label="API packages">
     {
       publicApi.packages.map((packageEntry) => (
-        <a class="cf-button" data-variant="secondary" data-size="sm" href={`#${packageEntry.id}`}>
+        <a class="cf-link" href={`#${packageEntry.id}`}>
           {packageEntry.label}
         </a>
       ))
     }
   </nav>
-
-  <div class="cf-alert" data-tone="info">
-    <div class="cf-alert__content">
-      <strong class="cf-alert__title">CSS is always explicit</strong>
-      <p class="cf-alert__description">
-        React and Svelte never inject styles. Import the full stylesheet or the granular CSS entrypoints once
-        at your application boundary.
-      </p>
-    </div>
-  </div>
 
   {
     publicApi.packages.map((packageEntry) => (
@@ -118,29 +123,33 @@ const importPath = (packageName: string, specifier: string) =>
         id={packageEntry.id}
         aria-labelledby={`${packageEntry.id}-heading`}
       >
-        <div class="astro-section-header">
-          <h2 id={`${packageEntry.id}-heading`}>{packageEntry.label}</h2>
-          <p>
-            <code>{packageEntry.name}</code> · {packageEntry.description}
-          </p>
-        </div>
+        <h2 id={`${packageEntry.id}-heading`}>{packageEntry.label}</h2>
+        <p>{packageEntry.description}</p>
+        <Table
+          label={`${packageEntry.label} entrypoints`}
+          minWidth="40rem"
+          density="compact"
+          headerTone="muted"
+          striped={false}
+        >
+          <thead>
+            <tr>
+              <th scope="col">Entrypoint</th>
+              <th scope="col">Contents</th>
+            </tr>
+          </thead>
+          <tbody>
+            {packageEntry.entrypoints.map((entrypoint) => (
+              <tr>
+                <th scope="row">
+                  <code>{importPath(packageEntry.name, entrypoint.specifier)}</code>
+                </th>
+                <td>{entrypoint.summary}</td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
 
-        <h3>Published entrypoints</h3>
-        <div class="astro-entrypoint-grid">
-          {packageEntry.entrypoints.map((entrypoint) => (
-            <article class="cf-card" data-variant="outlined">
-              <div class="astro-api-item-heading">
-                <code>{importPath(packageEntry.name, entrypoint.specifier)}</code>
-                <span class="cf-badge" data-tone="neutral" data-size="sm">
-                  {entrypoint.kind}
-                </span>
-              </div>
-              <p>{entrypoint.summary}</p>
-            </article>
-          ))}
-        </div>
-
-        <h3>Import pattern</h3>
         <CodeBlock
           code={examples[packageEntry.id]}
           lang={packageEntry.id === "react" ? "tsx" : packageEntry.id === "svelte" ? "svelte" : "typescript"}
@@ -156,7 +165,13 @@ const importPath = (packageName: string, specifier: string) =>
               {group.title}
             </h3>
             <p>{group.description}</p>
-            <Table label={`${packageEntry.label} ${group.title}`} minWidth="58rem">
+            <Table
+              label={`${packageEntry.label} ${group.title}`}
+              minWidth="58rem"
+              density="compact"
+              headerTone="muted"
+              striped={false}
+            >
               <thead>
                 <tr>
                   <th scope="col">Export</th>

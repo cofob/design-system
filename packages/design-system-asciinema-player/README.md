@@ -15,6 +15,16 @@ import "@cofob/design-system-asciinema-player/styles.css";
 The player defaults to a token-driven `cofob` terminal theme. Pass another upstream `theme` through `options`
 to use it instead. Recordings are not preloaded unless `options.preload` is enabled.
 
+Without a bundler, load the files from the CDN. `index.min.js` contains `asciinema-player`:
+
+```html
+<link rel="stylesheet" href="https://design.cofob.dev/cdn/css/VERSION/index.css" />
+<link rel="stylesheet" href="https://design.cofob.dev/cdn/asciinema-player/VERSION/styles.css" />
+<script type="module">
+  import { createAsciinemaPlayerController } from "https://design.cofob.dev/cdn/asciinema-player/VERSION/index.min.js";
+</script>
+```
+
 ## React
 
 ```tsx

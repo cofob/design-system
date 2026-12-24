@@ -5,6 +5,7 @@ import {
   Accordion,
   AudioPlayer,
   VideoPlayer,
+  AnimatedEmoji,
   AnimatedSticker,
   AnimatedStickerToggle,
   CodeBlock,
@@ -186,6 +187,21 @@ describe("client components", () => {
     expect(html).not.toContain("<video");
   });
 
+  it("server-renders an animated emoji in the text color", () => {
+    const emoji = { src: "/heart.webm", firstFrameSrc: "/heart.webp", width: 100, height: 100 };
+    const html = renderToString(
+      <AnimatedEmoji emoji={emoji} alt="heart" className="wide" repaint playback="static" />,
+    );
+    expect(html).toContain('class="cf-animated-sticker cf-animated-emoji wide"');
+    expect(html).toContain('data-repaint="true"');
+    expect(html).toContain('aria-label="heart"');
+    expect(html).not.toContain("<video");
+
+    const decorative = renderToString(<AnimatedEmoji emoji={emoji} alt="" />);
+    expect(decorative).toMatch(/<span aria-hidden="true" class="cf-animated-sticker cf-animated-emoji"/u);
+    expect(decorative).not.toContain("data-repaint");
+  });
+
   it("controls the global animated sticker flag", async () => {
     const onEnabledChange = vi.fn();
     render(
@@ -219,6 +235,18 @@ describe("client components", () => {
     expect(localStorage.getItem("cf-animated-stickers")).toBe("disabled");
     document.documentElement.removeAttribute("data-cf-animated-stickers");
     localStorage.removeItem("cf-animated-stickers");
+  });
+
+  it("uses custom copy labels in the accessible names of the copy buttons", () => {
+    render(
+      <>
+        <CodeBlock code="a" copyLabel="Copy variable" />
+        <CodeBlock code="b" language="css" />
+        <TerminalCodeBlock entries={[{ command: "ls" }, { command: "pwd" }]} copyLabel="Duplicate" />
+      </>,
+    );
+    const names = screen.getAllByRole("button").map((button) => button.getAttribute("aria-label"));
+    expect(names).toEqual(["Copy variable", "Copy css code", "Duplicate 1", "Duplicate 2"]);
   });
 
   it("shows the copy action by default and allows the toolbar to be disabled", () => {
@@ -449,6 +477,7 @@ describe("client components", () => {
     act(() => vi.advanceTimersByTime(1));
     expect(tooltip).toHaveAttribute("data-state", "open");
     fireEvent.mouseLeave(help);
+    vi.advanceTimersByTime(120);
     expect(tooltip).toHaveAttribute("data-state", "closed");
     fireEvent.click(help);
     expect(tooltip).toHaveAttribute("data-state", "open");

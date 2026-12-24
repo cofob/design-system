@@ -1,0 +1,63 @@
+<div class="cf-app-shell">
+  <a class="cf-skip-link" href="#orders">Skip to content</a>
+  <header>
+    <nav
+      class="cf-navbar"
+      aria-label="Primary"
+      data-cf-navbar
+      data-collapse-at="never"
+      data-menu-variant="floating"
+      data-surface="solid"
+    >
+      <a class="cf-navbar__brand" href="/">Shop</a>
+    </nav>
+  </header>
+  <div class="cf-sidebar" data-cf-sidebar>
+    <nav class="cf-sidebar__nav" aria-label="Admin">
+      <div class="cf-sidebar__group">
+        <ul class="cf-sidebar__list">
+          <li>
+            <a class="cf-sidebar__link" href="/admin/orders/" aria-current="page">
+              <span class="cf-sidebar__label">Orders</span>
+            </a>
+          </li>
+          <li>
+            <a class="cf-sidebar__link" href="/admin/customers/">
+              <span class="cf-sidebar__label">Customers</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+    <button
+      class="cf-button cf-sidebar__toggle"
+      type="button"
+      data-variant="secondary"
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls="shop-menu"
+    >
+      Menu
+    </button>
+    <dialog class="cf-drawer" id="shop-menu" data-side="left" aria-labelledby="shop-menu-title">
+      <div class="cf-drawer__surface">
+        <header class="cf-drawer__header">
+          <h2 class="cf-drawer__title" id="shop-menu-title">Admin</h2>
+          <button class="cf-drawer__close" type="button" aria-label="Close menu" data-cf-dialog-close>
+            <span aria-hidden="true">×</span>
+          </button>
+        </header>
+        <div class="cf-drawer__body"></div>
+      </div>
+    </dialog>
+  </div>
+  <main id="orders" tabindex="-1">
+    <div class="cf-container"><h1 class="cf-heading" data-level="1">Orders</h1></div>
+  </main>
+  <footer class="cf-footer">
+    <div class="cf-footer__main">
+      <div class="cf-footer__brand"><strong>Shop</strong></div>
+    </div>
+    <div class="cf-footer__legal">© 2026 Shop</div>
+  </footer>
+</div>

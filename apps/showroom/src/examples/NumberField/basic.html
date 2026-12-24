@@ -1,0 +1,34 @@
+<div class="cf-field cf-number-field" data-cf-number-field>
+  <label class="cf-field__label" id="guests-label" for="guests">Guests</label>
+  <div class="cf-number-field__control">
+    <button
+      class="cf-number-field__step"
+      type="button"
+      id="guests-decrement"
+      tabindex="-1"
+      aria-label="Decrease"
+      aria-labelledby="guests-decrement guests-label"
+      aria-controls="guests"
+      data-cf-number-decrement
+    ></button>
+    <input
+      class="cf-number-field__input"
+      id="guests"
+      name="guests"
+      type="number"
+      inputmode="decimal"
+      value="2"
+    />
+    <button
+      class="cf-number-field__step"
+      type="button"
+      id="guests-increment"
+      tabindex="-1"
+      aria-label="Increase"
+      aria-labelledby="guests-increment guests-label"
+      aria-controls="guests"
+      data-cf-number-increment
+    ></button>
+  </div>
+  <span class="cf-visually-hidden" aria-live="polite" data-cf-number-status></span>
+</div>

@@ -269,7 +269,8 @@ export function createAnimatedStickerController(root: HTMLElement): AnimatedStic
     video && typeof view?.IntersectionObserver === "function"
       ? new view.IntersectionObserver(
           (entries) => {
-            const entry = entries.find((candidate) => candidate.target === root);
+            // One call can have several entries of a fast scroll. The last one is the current state.
+            const entry = entries.at(-1);
             if (!entry) return;
             const nextVisible = entry.isIntersecting;
             if (visible === nextVisible) return;

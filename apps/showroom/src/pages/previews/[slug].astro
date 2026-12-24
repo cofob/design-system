@@ -1,0 +1,30 @@
+---
+// The test fixture of one component. The three frameworks render the same content and states.
+import type { GetStaticPaths } from "astro";
+import CaptchaInteractiveDemo from "../../components/CaptchaInteractiveDemo.astro";
+import FrameworkPreview from "../../components/FrameworkPreview.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import groups from "../../data/components.json";
+import Layout from "../../layouts/Layout.astro";
+
+export const getStaticPaths = (() =>
+  groups.flatMap((group) =>
+    group.components.map(({ name }) => ({
+      params: { slug: name.replaceAll(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase() },
+      props: { name },
+    })),
+  )) satisfies GetStaticPaths;
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+---
+
+<Layout title={name} description={`Test fixture of ${name}.`} index={false}>
+  <PageHeader title={name} />
+  <h2>Fixture</h2>
+  <FrameworkPreview {name} />
+  {name === "Captcha" && <CaptchaInteractiveDemo />}
+</Layout>

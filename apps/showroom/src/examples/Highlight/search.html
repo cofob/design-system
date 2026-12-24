@@ -1,0 +1,18 @@
+<div class="cf-stack">
+  <label class="cf-field">
+    <span class="cf-field__label">Find in the text</span>
+    <input class="cf-input" id="highlight-query" type="search" value="log" />
+  </label>
+  <p class="cf-text">
+    <span class="cf-highlight" id="highlight-text" data-cf-highlight data-query="log"
+      >The relay writes its log to standard output. Set a log level to get fewer lines.</span
+    >
+  </p>
+</div>
+
+<script type="module">
+  const text = document.querySelector("#highlight-text");
+  document.querySelector("#highlight-query").addEventListener("input", (event) => {
+    text.dataset.query = event.target.value;
+  });
+</script>

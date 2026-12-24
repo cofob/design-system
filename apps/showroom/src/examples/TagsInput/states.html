@@ -1,0 +1,36 @@
+<div class="cf-stack">
+  <div class="cf-field cf-tags-input" data-cf-tags-input>
+    <label class="cf-field__label" for="keywords">Keywords</label>
+    <div class="cf-chips">
+      <input
+        class="cf-chips__input"
+        id="keywords"
+        type="text"
+        autocomplete="off"
+        aria-invalid="true"
+        aria-describedby="keywords-error"
+        data-cf-tags-input-control
+      />
+    </div>
+    <select multiple hidden data-cf-tags-input-value></select>
+
+    <div class="cf-field__error" id="keywords-error" role="alert">Add at least one keyword.</div>
+  </div>
+  <div class="cf-field cf-tags-input" data-cf-tags-input>
+    <label class="cf-field__label" for="languages">Languages</label>
+    <div class="cf-chips">
+      <input
+        class="cf-chips__input"
+        id="languages"
+        type="text"
+        autocomplete="off"
+        disabled
+        data-cf-tags-input-control
+      />
+    </div>
+    <select multiple hidden disabled data-cf-tags-input-value>
+      <option selected>English</option>
+      <option selected>Estonian</option>
+    </select>
+  </div>
+</div>

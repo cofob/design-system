@@ -1,0 +1,59 @@
+{
+  "notes": {
+    "html": "Put the code in `<body class=\"cf-app-shell\">` of a page that has the stylesheet and the theme script.",
+    "react": "Put the component in `ThemeProvider` and `ToastProvider`, with a `ToastViewport` after it.",
+    "svelte": "Put the component in `ThemeProvider` and `ToastProvider`."
+  },
+  "templates": [
+    {
+      "id": "sign-in",
+      "title": "Sign in",
+      "description": "A form with an email and a password. It shows the errors at the fields. The demo accepts only the password \"password\"."
+    },
+    {
+      "id": "admin",
+      "title": "Admin",
+      "description": "A page with a header, a sidebar, key numbers, and a table. Narrow screens show the sidebar in a drawer."
+    },
+    {
+      "id": "settings",
+      "title": "Settings",
+      "description": "Links to other settings and a form. It shows all errors after a submit and moves the focus to the first one."
+    },
+    {
+      "id": "list",
+      "title": "List with filters",
+      "description": "A table with search, a status filter, sorting, pages, and selected rows. A dialog asks before the deletion."
+    },
+    {
+      "id": "status",
+      "title": "Status page",
+      "description": "The state of each service in the last 30 days and a list of incidents."
+    },
+    {
+      "id": "not-found",
+      "title": "Page not found (404)",
+      "description": "A message and a link to the home page."
+    },
+    {
+      "id": "server-error",
+      "title": "Server error (500)",
+      "description": "A message, a button to try again, and a code for the support."
+    },
+    {
+      "id": "docs",
+      "title": "Documentation",
+      "description": "A page with a header, a sidebar, a table of contents, and code."
+    },
+    {
+      "id": "article",
+      "title": "Article",
+      "description": "A blog post with a date, tags, code, and an image that opens at full size, and a list of other posts."
+    },
+    {
+      "id": "chat",
+      "title": "Chat",
+      "description": "A thread that scrolls and a field for new messages. Each sent message shows its state."
+    }
+  ]
+}

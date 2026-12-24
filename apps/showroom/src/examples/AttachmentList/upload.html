@@ -1,0 +1,63 @@
+<ul id="upload-list" role="list" aria-label="Files to send" class="cf-attachment-list">
+  <li class="cf-attachment-list__item">
+    <span class="cf-attachment-list__icon" aria-hidden="true">ZIP</span
+    ><span class="cf-attachment-list__content"
+      ><span class="cf-attachment-list__name" title="Plan.zip">Plan.zip</span>
+      <progress class="cf-progress__track" max="100" value="40" aria-label="Plan.zip"></progress></span
+    ><button
+      type="button"
+      class="cf-icon-button"
+      data-variant="ghost"
+      data-size="sm"
+      aria-label="Do not send Plan.zip"
+      title="Do not send Plan.zip"
+    >
+      <span class="cf-message-quote__remove-icon" aria-hidden="true"></span>
+    </button>
+  </li>
+  <li class="cf-attachment-list__item" data-invalid="true">
+    <span class="cf-attachment-list__icon" aria-hidden="true">DOCX</span
+    ><span class="cf-attachment-list__content"
+      ><span class="cf-attachment-list__name" title="Minutes.docx">Minutes.docx</span>
+      <span class="cf-attachment-list__error" role="alert">There is no connection.</span></span
+    ><button
+      type="button"
+      class="cf-icon-button"
+      data-variant="ghost"
+      data-size="sm"
+      aria-label="Upload Minutes.docx again"
+      title="Upload Minutes.docx again"
+    >
+      <span class="cf-attachment-list__retry-icon" aria-hidden="true"></span></button
+    ><button
+      type="button"
+      class="cf-icon-button"
+      data-variant="ghost"
+      data-size="sm"
+      aria-label="Do not send Minutes.docx"
+      title="Do not send Minutes.docx"
+    >
+      <span class="cf-message-quote__remove-icon" aria-hidden="true"></span>
+    </button>
+  </li>
+</ul>
+<script type="module">
+  const list = document.querySelector("#upload-list");
+  list.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    const item = button?.closest("li");
+    if (!item) return;
+    if (!button.querySelector(".cf-attachment-list__retry-icon")) {
+      item.remove();
+      return;
+    }
+    const progress = document.createElement("progress");
+    progress.className = "cf-progress__track";
+    progress.max = 100;
+    progress.value = 0;
+    progress.ariaLabel = item.querySelector(".cf-attachment-list__name").textContent;
+    item.querySelector(".cf-attachment-list__error").replaceWith(progress);
+    item.removeAttribute("data-invalid");
+    button.remove();
+  });
+</script>

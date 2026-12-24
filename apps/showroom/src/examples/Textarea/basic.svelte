@@ -1,0 +1,5 @@
+<script lang="ts">
+  import { Textarea } from "@cofob/design-system-svelte";
+</script>
+
+<Textarea label="Comment" name="comment" />

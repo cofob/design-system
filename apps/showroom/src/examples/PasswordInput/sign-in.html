@@ -1,0 +1,32 @@
+<form class="cf-stack">
+  <div class="cf-field">
+    <label class="cf-field__label" for="email"
+      >Email<span class="cf-field__required" aria-hidden="true">*</span></label
+    >
+    <input class="cf-input" id="email" name="email" type="email" autocomplete="username" required />
+  </div>
+  <div class="cf-field">
+    <label class="cf-field__label" for="account-password"
+      >Password<span class="cf-field__required" aria-hidden="true">*</span></label
+    >
+    <span class="cf-input cf-password-input" data-cf-password-input>
+      <input
+        type="password"
+        autocapitalize="none"
+        spellcheck="false"
+        id="account-password"
+        name="account-password"
+        autocomplete="current-password"
+        required
+      />
+      <button
+        class="cf-input__action"
+        type="button"
+        aria-label="Show password"
+        aria-pressed="false"
+        data-cf-password-toggle
+      ></button>
+    </span>
+  </div>
+  <button class="cf-button" type="submit">Sign in</button>
+</form>

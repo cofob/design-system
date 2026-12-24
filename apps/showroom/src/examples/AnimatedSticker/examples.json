@@ -1,0 +1,6 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "static", "title": "First frame only" },
+  { "id": "svg", "title": "SVG first frame" },
+  { "id": "preload", "title": "Preload" }
+]

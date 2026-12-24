@@ -1,0 +1,8 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "combination", "title": "Key combination" },
+  { "id": "shortcut", "title": "Keys of the platform" },
+  { "id": "sequence", "title": "Key sequence" },
+  { "id": "label", "title": "Spoken label" },
+  { "id": "list", "title": "Shortcut list" }
+]

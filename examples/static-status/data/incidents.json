@@ -1,0 +1,952 @@
+[
+  {
+    "id": "slow-chart-downloads",
+    "title": "Slow chart downloads",
+    "impact": "degraded",
+    "services": ["chart-downloads"],
+    "startedAt": "2026-12-23T07:52:00Z",
+    "resolvedAt": null,
+    "updates": [
+      {
+        "at": "2026-12-23T07:52:00Z",
+        "state": "investigating",
+        "text": "Chart downloads need up to five times longer than normal. All other services work."
+      },
+      {
+        "at": "2026-12-23T08:20:00Z",
+        "state": "identified",
+        "text": "One of two storage servers has a damaged disk. All downloads use the other server."
+      },
+      {
+        "at": "2026-12-23T09:15:00Z",
+        "state": "monitoring",
+        "text": "The new disk is in place and copies its data. Downloads are normal again after about two hours."
+      }
+    ]
+  },
+  {
+    "id": "tide-api-returned-errors-2026-12-10",
+    "title": "Tide API returned errors",
+    "impact": "partial",
+    "services": ["tide-api"],
+    "startedAt": "2026-12-10T06:13:00Z",
+    "resolvedAt": "2026-12-10T06:49:00Z",
+    "updates": [
+      {
+        "at": "2026-12-10T06:13:00Z",
+        "state": "investigating",
+        "text": "Some requests to the Tide API return status 503."
+      },
+      {
+        "at": "2026-12-10T06:24:00Z",
+        "state": "identified",
+        "text": "One of three database copies is full. We moved the requests to the other two."
+      },
+      {
+        "at": "2026-12-10T06:49:00Z",
+        "state": "resolved",
+        "text": "All requests succeed. We added an alert for the free space of the database."
+      }
+    ]
+  },
+  {
+    "id": "search-returned-no-results-2026-11-28",
+    "title": "Search returned no results",
+    "impact": "major",
+    "services": ["chart-search"],
+    "startedAt": "2026-11-28T03:38:00Z",
+    "resolvedAt": "2026-11-28T04:09:00Z",
+    "updates": [
+      {
+        "at": "2026-11-28T03:38:00Z",
+        "state": "investigating",
+        "text": "Each search returns an empty list."
+      },
+      {
+        "at": "2026-11-28T03:47:00Z",
+        "state": "identified",
+        "text": "The new index has a wrong name. We went back to the index of yesterday."
+      },
+      {
+        "at": "2026-11-28T04:09:00Z",
+        "state": "resolved",
+        "text": "The search works. The release now checks the name of the index."
+      }
+    ]
+  },
+  {
+    "id": "late-email-2026-11-24",
+    "title": "Late email",
+    "impact": "degraded",
+    "services": ["email"],
+    "startedAt": "2026-11-24T15:43:00Z",
+    "resolvedAt": "2026-11-24T16:40:00Z",
+    "updates": [
+      {
+        "at": "2026-11-24T15:43:00Z",
+        "state": "investigating",
+        "text": "Email arrives up to 40 minutes late."
+      },
+      {
+        "at": "2026-11-24T16:00:00Z",
+        "state": "identified",
+        "text": "A large list of storm warnings filled the queue. We added two workers."
+      },
+      {
+        "at": "2026-11-24T16:40:00Z",
+        "state": "resolved",
+        "text": "The queue is empty and all messages are sent."
+      }
+    ]
+  },
+  {
+    "id": "no-data-from-14-gauges-2026-11-08",
+    "title": "No data from 14 gauges",
+    "impact": "degraded",
+    "services": ["live-gauges"],
+    "startedAt": "2026-11-08T19:22:00Z",
+    "resolvedAt": "2026-11-08T20:50:00Z",
+    "updates": [
+      {
+        "at": "2026-11-08T19:22:00Z",
+        "state": "investigating",
+        "text": "Fourteen gauges in the north send no data."
+      },
+      {
+        "at": "2026-11-08T19:48:00Z",
+        "state": "identified",
+        "text": "The mobile network in that area has a fault. The operator works on it."
+      },
+      {
+        "at": "2026-11-08T20:50:00Z",
+        "state": "resolved",
+        "text": "All gauges send data. The missing hour is filled in."
+      }
+    ]
+  },
+  {
+    "id": "sign-in-with-passkeys-failed-2026-10-29",
+    "title": "Sign-in with passkeys failed",
+    "impact": "partial",
+    "services": ["sign-in"],
+    "startedAt": "2026-10-29T00:30:00Z",
+    "resolvedAt": "2026-10-29T02:21:00Z",
+    "updates": [
+      {
+        "at": "2026-10-29T00:30:00Z",
+        "state": "investigating",
+        "text": "Passkeys do not work on Android phones. Passwords work."
+      },
+      {
+        "at": "2026-10-29T01:03:00Z",
+        "state": "identified",
+        "text": "The cause is a change in the library that checks passkeys. We removed the change."
+      },
+      {
+        "at": "2026-10-29T02:21:00Z",
+        "state": "resolved",
+        "text": "Passkeys work on all phones."
+      }
+    ]
+  },
+  {
+    "id": "webhooks-were-not-sent-2026-10-15",
+    "title": "Webhooks were not sent",
+    "impact": "partial",
+    "services": ["webhooks"],
+    "startedAt": "2026-10-15T18:14:00Z",
+    "resolvedAt": "2026-10-15T20:34:00Z",
+    "updates": [
+      {
+        "at": "2026-10-15T18:14:00Z",
+        "state": "investigating",
+        "text": "Events of the last 20 minutes are not delivered."
+      },
+      {
+        "at": "2026-10-15T18:56:00Z",
+        "state": "identified",
+        "text": "A wrong address in the settings blocks the queue. We corrected it."
+      },
+      {
+        "at": "2026-10-15T20:34:00Z",
+        "state": "resolved",
+        "text": "The delayed events are delivered in their order."
+      }
+    ]
+  },
+  {
+    "id": "chart-tiles-did-not-load-2026-10-09",
+    "title": "Chart tiles did not load",
+    "impact": "major",
+    "services": ["chart-tiles"],
+    "startedAt": "2026-10-09T01:36:00Z",
+    "resolvedAt": "2026-10-09T02:18:00Z",
+    "updates": [
+      {
+        "at": "2026-10-09T01:36:00Z",
+        "state": "investigating",
+        "text": "Charts stay empty at all zoom levels."
+      },
+      {
+        "at": "2026-10-09T01:49:00Z",
+        "state": "identified",
+        "text": "A certificate expired. We are installing a new one."
+      },
+      {
+        "at": "2026-10-09T02:18:00Z",
+        "state": "resolved",
+        "text": "Charts load again. The certificate now renews 30 days before it expires."
+      }
+    ]
+  },
+  {
+    "id": "payments-by-card-failed-2026-10-01",
+    "title": "Payments by card failed",
+    "impact": "partial",
+    "services": ["billing"],
+    "startedAt": "2026-10-01T04:22:00Z",
+    "resolvedAt": "2026-10-01T06:33:00Z",
+    "updates": [
+      {
+        "at": "2026-10-01T04:22:00Z",
+        "state": "investigating",
+        "text": "About one in five card payments fails."
+      },
+      {
+        "at": "2026-10-01T05:01:00Z",
+        "state": "identified",
+        "text": "The payment provider has a fault. We try failed payments again each hour."
+      },
+      {
+        "at": "2026-10-01T06:33:00Z",
+        "state": "resolved",
+        "text": "All waiting payments are complete."
+      }
+    ]
+  },
+  {
+    "id": "old-forecasts-2026-09-27",
+    "title": "Old forecasts",
+    "impact": "degraded",
+    "services": ["forecast-api"],
+    "startedAt": "2026-09-27T12:42:00Z",
+    "resolvedAt": "2026-09-27T14:55:00Z",
+    "updates": [
+      {
+        "at": "2026-09-27T12:42:00Z",
+        "state": "investigating",
+        "text": "The forecast is from 06:00. The run of 12:00 did not finish."
+      },
+      {
+        "at": "2026-09-27T13:22:00Z",
+        "state": "identified",
+        "text": "The weather model of our supplier arrived two hours late. We started the run again."
+      },
+      {
+        "at": "2026-09-27T14:55:00Z",
+        "state": "resolved",
+        "text": "The forecast is current."
+      }
+    ]
+  },
+  {
+    "id": "failed-chart-downloads-2026-09-21",
+    "title": "Failed chart downloads",
+    "impact": "partial",
+    "services": ["chart-downloads"],
+    "startedAt": "2026-09-21T07:00:00Z",
+    "resolvedAt": "2026-09-21T09:15:00Z",
+    "updates": [
+      {
+        "at": "2026-09-21T07:00:00Z",
+        "state": "investigating",
+        "text": "Files larger than 200 MB stop before the end."
+      },
+      {
+        "at": "2026-09-21T07:41:00Z",
+        "state": "identified",
+        "text": "The limit for the connection time was too short after the release of this morning. We increased it."
+      },
+      {
+        "at": "2026-09-21T09:15:00Z",
+        "state": "resolved",
+        "text": "Downloads of all sizes finish."
+      }
+    ]
+  },
+  {
+    "id": "push-messages-arrived-twice-2026-09-11",
+    "title": "Push messages arrived twice",
+    "impact": "degraded",
+    "services": ["push"],
+    "startedAt": "2026-09-11T16:29:00Z",
+    "resolvedAt": "2026-09-11T17:20:00Z",
+    "updates": [
+      {
+        "at": "2026-09-11T16:29:00Z",
+        "state": "investigating",
+        "text": "Some phones show each warning two times."
+      },
+      {
+        "at": "2026-09-11T16:44:00Z",
+        "state": "identified",
+        "text": "A worker did not mark messages as sent. We stopped it."
+      },
+      {
+        "at": "2026-09-11T17:20:00Z",
+        "state": "resolved",
+        "text": "Each message arrives one time."
+      }
+    ]
+  },
+  {
+    "id": "slow-chart-tiles-in-asia-2026-08-31",
+    "title": "Slow chart tiles in Asia",
+    "impact": "degraded",
+    "services": ["chart-tiles"],
+    "startedAt": "2026-08-31T15:07:00Z",
+    "resolvedAt": "2026-08-31T17:15:00Z",
+    "updates": [
+      {
+        "at": "2026-08-31T15:07:00Z",
+        "state": "investigating",
+        "text": "Chart tiles need more than 3 seconds for visitors in Asia."
+      },
+      {
+        "at": "2026-08-31T15:45:00Z",
+        "state": "identified",
+        "text": "A cache in Singapore restarted and is empty. It fills with new requests."
+      },
+      {
+        "at": "2026-08-31T17:15:00Z",
+        "state": "resolved",
+        "text": "The times are normal."
+      }
+    ]
+  },
+  {
+    "id": "sign-in-was-not-available-2026-08-22",
+    "title": "Sign-in was not available",
+    "impact": "major",
+    "services": ["sign-in"],
+    "startedAt": "2026-08-22T00:54:00Z",
+    "resolvedAt": "2026-08-22T01:18:00Z",
+    "updates": [
+      {
+        "at": "2026-08-22T00:54:00Z",
+        "state": "investigating",
+        "text": "Nobody can sign in. Open sessions continue to work."
+      },
+      {
+        "at": "2026-08-22T01:01:00Z",
+        "state": "identified",
+        "text": "The session store has no free memory. We are moving it to a larger server."
+      },
+      {
+        "at": "2026-08-22T01:18:00Z",
+        "state": "resolved",
+        "text": "Sign-in works. The store now has four times the memory."
+      }
+    ]
+  },
+  {
+    "id": "tide-api-returned-errors-2026-08-09",
+    "title": "Tide API returned errors",
+    "impact": "partial",
+    "services": ["tide-api"],
+    "startedAt": "2026-08-09T15:40:00Z",
+    "resolvedAt": "2026-08-09T18:10:00Z",
+    "updates": [
+      {
+        "at": "2026-08-09T15:40:00Z",
+        "state": "investigating",
+        "text": "Some requests to the Tide API return status 503."
+      },
+      {
+        "at": "2026-08-09T16:25:00Z",
+        "state": "identified",
+        "text": "One of three database copies is full. We moved the requests to the other two."
+      },
+      {
+        "at": "2026-08-09T18:10:00Z",
+        "state": "resolved",
+        "text": "All requests succeed. We added an alert for the free space of the database."
+      }
+    ]
+  },
+  {
+    "id": "search-returned-no-results-2026-08-02",
+    "title": "Search returned no results",
+    "impact": "major",
+    "services": ["chart-search"],
+    "startedAt": "2026-08-02T02:03:00Z",
+    "resolvedAt": "2026-08-02T02:24:00Z",
+    "updates": [
+      {
+        "at": "2026-08-02T02:03:00Z",
+        "state": "investigating",
+        "text": "Each search returns an empty list."
+      },
+      {
+        "at": "2026-08-02T02:09:00Z",
+        "state": "identified",
+        "text": "The new index has a wrong name. We went back to the index of yesterday."
+      },
+      {
+        "at": "2026-08-02T02:24:00Z",
+        "state": "resolved",
+        "text": "The search works. The release now checks the name of the index."
+      }
+    ]
+  },
+  {
+    "id": "late-email-2026-07-20",
+    "title": "Late email",
+    "impact": "degraded",
+    "services": ["email"],
+    "startedAt": "2026-07-20T02:57:00Z",
+    "resolvedAt": "2026-07-20T05:39:00Z",
+    "updates": [
+      {
+        "at": "2026-07-20T02:57:00Z",
+        "state": "investigating",
+        "text": "Email arrives up to 40 minutes late."
+      },
+      {
+        "at": "2026-07-20T03:46:00Z",
+        "state": "identified",
+        "text": "A large list of storm warnings filled the queue. We added two workers."
+      },
+      {
+        "at": "2026-07-20T05:39:00Z",
+        "state": "resolved",
+        "text": "The queue is empty and all messages are sent."
+      }
+    ]
+  },
+  {
+    "id": "no-data-from-14-gauges-2026-07-16",
+    "title": "No data from 14 gauges",
+    "impact": "degraded",
+    "services": ["live-gauges"],
+    "startedAt": "2026-07-16T16:57:00Z",
+    "resolvedAt": "2026-07-16T19:46:00Z",
+    "updates": [
+      {
+        "at": "2026-07-16T16:57:00Z",
+        "state": "investigating",
+        "text": "Fourteen gauges in the north send no data."
+      },
+      {
+        "at": "2026-07-16T17:48:00Z",
+        "state": "identified",
+        "text": "The mobile network in that area has a fault. The operator works on it."
+      },
+      {
+        "at": "2026-07-16T19:46:00Z",
+        "state": "resolved",
+        "text": "All gauges send data. The missing hour is filled in."
+      }
+    ]
+  },
+  {
+    "id": "sign-in-with-passkeys-failed-2026-07-09",
+    "title": "Sign-in with passkeys failed",
+    "impact": "partial",
+    "services": ["sign-in"],
+    "startedAt": "2026-07-09T09:51:00Z",
+    "resolvedAt": "2026-07-09T11:04:00Z",
+    "updates": [
+      {
+        "at": "2026-07-09T09:51:00Z",
+        "state": "investigating",
+        "text": "Passkeys do not work on Android phones. Passwords work."
+      },
+      {
+        "at": "2026-07-09T10:13:00Z",
+        "state": "identified",
+        "text": "The cause is a change in the library that checks passkeys. We removed the change."
+      },
+      {
+        "at": "2026-07-09T11:04:00Z",
+        "state": "resolved",
+        "text": "Passkeys work on all phones."
+      }
+    ]
+  },
+  {
+    "id": "webhooks-were-not-sent-2026-06-30",
+    "title": "Webhooks were not sent",
+    "impact": "partial",
+    "services": ["webhooks"],
+    "startedAt": "2026-06-30T06:36:00Z",
+    "resolvedAt": "2026-06-30T07:23:00Z",
+    "updates": [
+      {
+        "at": "2026-06-30T06:36:00Z",
+        "state": "investigating",
+        "text": "Events of the last 20 minutes are not delivered."
+      },
+      {
+        "at": "2026-06-30T06:50:00Z",
+        "state": "identified",
+        "text": "A wrong address in the settings blocks the queue. We corrected it."
+      },
+      {
+        "at": "2026-06-30T07:23:00Z",
+        "state": "resolved",
+        "text": "The delayed events are delivered in their order."
+      }
+    ]
+  },
+  {
+    "id": "chart-tiles-did-not-load-2026-06-14",
+    "title": "Chart tiles did not load",
+    "impact": "major",
+    "services": ["chart-tiles"],
+    "startedAt": "2026-06-14T00:51:00Z",
+    "resolvedAt": "2026-06-14T01:16:00Z",
+    "updates": [
+      {
+        "at": "2026-06-14T00:51:00Z",
+        "state": "investigating",
+        "text": "Charts stay empty at all zoom levels."
+      },
+      {
+        "at": "2026-06-14T00:59:00Z",
+        "state": "identified",
+        "text": "A certificate expired. We are installing a new one."
+      },
+      {
+        "at": "2026-06-14T01:16:00Z",
+        "state": "resolved",
+        "text": "Charts load again. The certificate now renews 30 days before it expires."
+      }
+    ]
+  },
+  {
+    "id": "payments-by-card-failed-2026-05-30",
+    "title": "Payments by card failed",
+    "impact": "partial",
+    "services": ["billing"],
+    "startedAt": "2026-05-30T14:14:00Z",
+    "resolvedAt": "2026-05-30T16:24:00Z",
+    "updates": [
+      {
+        "at": "2026-05-30T14:14:00Z",
+        "state": "investigating",
+        "text": "About one in five card payments fails."
+      },
+      {
+        "at": "2026-05-30T14:53:00Z",
+        "state": "identified",
+        "text": "The payment provider has a fault. We try failed payments again each hour."
+      },
+      {
+        "at": "2026-05-30T16:24:00Z",
+        "state": "resolved",
+        "text": "All waiting payments are complete."
+      }
+    ]
+  },
+  {
+    "id": "old-forecasts-2026-05-26",
+    "title": "Old forecasts",
+    "impact": "degraded",
+    "services": ["forecast-api"],
+    "startedAt": "2026-05-26T15:03:00Z",
+    "resolvedAt": "2026-05-26T17:33:00Z",
+    "updates": [
+      {
+        "at": "2026-05-26T15:03:00Z",
+        "state": "investigating",
+        "text": "The forecast is from 06:00. The run of 12:00 did not finish."
+      },
+      {
+        "at": "2026-05-26T15:48:00Z",
+        "state": "identified",
+        "text": "The weather model of our supplier arrived two hours late. We started the run again."
+      },
+      {
+        "at": "2026-05-26T17:33:00Z",
+        "state": "resolved",
+        "text": "The forecast is current."
+      }
+    ]
+  },
+  {
+    "id": "failed-chart-downloads-2026-05-12",
+    "title": "Failed chart downloads",
+    "impact": "partial",
+    "services": ["chart-downloads"],
+    "startedAt": "2026-05-12T07:20:00Z",
+    "resolvedAt": "2026-05-12T09:15:00Z",
+    "updates": [
+      {
+        "at": "2026-05-12T07:20:00Z",
+        "state": "investigating",
+        "text": "Files larger than 200 MB stop before the end."
+      },
+      {
+        "at": "2026-05-12T07:55:00Z",
+        "state": "identified",
+        "text": "The limit for the connection time was too short after the release of this morning. We increased it."
+      },
+      {
+        "at": "2026-05-12T09:15:00Z",
+        "state": "resolved",
+        "text": "Downloads of all sizes finish."
+      }
+    ]
+  },
+  {
+    "id": "push-messages-arrived-twice-2026-05-01",
+    "title": "Push messages arrived twice",
+    "impact": "degraded",
+    "services": ["push"],
+    "startedAt": "2026-05-01T07:43:00Z",
+    "resolvedAt": "2026-05-01T09:45:00Z",
+    "updates": [
+      {
+        "at": "2026-05-01T07:43:00Z",
+        "state": "investigating",
+        "text": "Some phones show each warning two times."
+      },
+      {
+        "at": "2026-05-01T08:20:00Z",
+        "state": "identified",
+        "text": "A worker did not mark messages as sent. We stopped it."
+      },
+      {
+        "at": "2026-05-01T09:45:00Z",
+        "state": "resolved",
+        "text": "Each message arrives one time."
+      }
+    ]
+  },
+  {
+    "id": "slow-chart-tiles-in-asia-2026-04-20",
+    "title": "Slow chart tiles in Asia",
+    "impact": "degraded",
+    "services": ["chart-tiles"],
+    "startedAt": "2026-04-20T13:21:00Z",
+    "resolvedAt": "2026-04-20T15:36:00Z",
+    "updates": [
+      {
+        "at": "2026-04-20T13:21:00Z",
+        "state": "investigating",
+        "text": "Chart tiles need more than 3 seconds for visitors in Asia."
+      },
+      {
+        "at": "2026-04-20T14:02:00Z",
+        "state": "identified",
+        "text": "A cache in Singapore restarted and is empty. It fills with new requests."
+      },
+      {
+        "at": "2026-04-20T15:36:00Z",
+        "state": "resolved",
+        "text": "The times are normal."
+      }
+    ]
+  },
+  {
+    "id": "sign-in-was-not-available-2026-04-06",
+    "title": "Sign-in was not available",
+    "impact": "major",
+    "services": ["sign-in"],
+    "startedAt": "2026-04-06T06:00:00Z",
+    "resolvedAt": "2026-04-06T06:23:00Z",
+    "updates": [
+      {
+        "at": "2026-04-06T06:00:00Z",
+        "state": "investigating",
+        "text": "Nobody can sign in. Open sessions continue to work."
+      },
+      {
+        "at": "2026-04-06T06:07:00Z",
+        "state": "identified",
+        "text": "The session store has no free memory. We are moving it to a larger server."
+      },
+      {
+        "at": "2026-04-06T06:23:00Z",
+        "state": "resolved",
+        "text": "Sign-in works. The store now has four times the memory."
+      }
+    ]
+  },
+  {
+    "id": "tide-api-returned-errors-2026-03-29",
+    "title": "Tide API returned errors",
+    "impact": "partial",
+    "services": ["tide-api"],
+    "startedAt": "2026-03-29T06:39:00Z",
+    "resolvedAt": "2026-03-29T08:17:00Z",
+    "updates": [
+      {
+        "at": "2026-03-29T06:39:00Z",
+        "state": "investigating",
+        "text": "Some requests to the Tide API return status 503."
+      },
+      {
+        "at": "2026-03-29T07:08:00Z",
+        "state": "identified",
+        "text": "One of three database copies is full. We moved the requests to the other two."
+      },
+      {
+        "at": "2026-03-29T08:17:00Z",
+        "state": "resolved",
+        "text": "All requests succeed. We added an alert for the free space of the database."
+      }
+    ]
+  },
+  {
+    "id": "search-returned-no-results-2026-03-15",
+    "title": "Search returned no results",
+    "impact": "major",
+    "services": ["chart-search"],
+    "startedAt": "2026-03-15T07:00:00Z",
+    "resolvedAt": "2026-03-15T07:20:00Z",
+    "updates": [
+      {
+        "at": "2026-03-15T07:00:00Z",
+        "state": "investigating",
+        "text": "Each search returns an empty list."
+      },
+      {
+        "at": "2026-03-15T07:06:00Z",
+        "state": "identified",
+        "text": "The new index has a wrong name. We went back to the index of yesterday."
+      },
+      {
+        "at": "2026-03-15T07:20:00Z",
+        "state": "resolved",
+        "text": "The search works. The release now checks the name of the index."
+      }
+    ]
+  },
+  {
+    "id": "late-email-2026-03-10",
+    "title": "Late email",
+    "impact": "degraded",
+    "services": ["email"],
+    "startedAt": "2026-03-10T08:54:00Z",
+    "resolvedAt": "2026-03-10T09:24:00Z",
+    "updates": [
+      {
+        "at": "2026-03-10T08:54:00Z",
+        "state": "investigating",
+        "text": "Email arrives up to 40 minutes late."
+      },
+      {
+        "at": "2026-03-10T09:03:00Z",
+        "state": "identified",
+        "text": "A large list of storm warnings filled the queue. We added two workers."
+      },
+      {
+        "at": "2026-03-10T09:24:00Z",
+        "state": "resolved",
+        "text": "The queue is empty and all messages are sent."
+      }
+    ]
+  },
+  {
+    "id": "no-data-from-14-gauges-2026-03-02",
+    "title": "No data from 14 gauges",
+    "impact": "degraded",
+    "services": ["live-gauges"],
+    "startedAt": "2026-03-02T20:16:00Z",
+    "resolvedAt": "2026-03-02T22:24:00Z",
+    "updates": [
+      {
+        "at": "2026-03-02T20:16:00Z",
+        "state": "investigating",
+        "text": "Fourteen gauges in the north send no data."
+      },
+      {
+        "at": "2026-03-02T20:54:00Z",
+        "state": "identified",
+        "text": "The mobile network in that area has a fault. The operator works on it."
+      },
+      {
+        "at": "2026-03-02T22:24:00Z",
+        "state": "resolved",
+        "text": "All gauges send data. The missing hour is filled in."
+      }
+    ]
+  },
+  {
+    "id": "sign-in-with-passkeys-failed-2026-02-17",
+    "title": "Sign-in with passkeys failed",
+    "impact": "partial",
+    "services": ["sign-in"],
+    "startedAt": "2026-02-17T16:35:00Z",
+    "resolvedAt": "2026-02-17T17:28:00Z",
+    "updates": [
+      {
+        "at": "2026-02-17T16:35:00Z",
+        "state": "investigating",
+        "text": "Passkeys do not work on Android phones. Passwords work."
+      },
+      {
+        "at": "2026-02-17T16:51:00Z",
+        "state": "identified",
+        "text": "The cause is a change in the library that checks passkeys. We removed the change."
+      },
+      {
+        "at": "2026-02-17T17:28:00Z",
+        "state": "resolved",
+        "text": "Passkeys work on all phones."
+      }
+    ]
+  },
+  {
+    "id": "webhooks-were-not-sent-2026-02-13",
+    "title": "Webhooks were not sent",
+    "impact": "partial",
+    "services": ["webhooks"],
+    "startedAt": "2026-02-13T21:27:00Z",
+    "resolvedAt": "2026-02-13T23:36:00Z",
+    "updates": [
+      {
+        "at": "2026-02-13T21:27:00Z",
+        "state": "investigating",
+        "text": "Events of the last 20 minutes are not delivered."
+      },
+      {
+        "at": "2026-02-13T22:06:00Z",
+        "state": "identified",
+        "text": "A wrong address in the settings blocks the queue. We corrected it."
+      },
+      {
+        "at": "2026-02-13T23:36:00Z",
+        "state": "resolved",
+        "text": "The delayed events are delivered in their order."
+      }
+    ]
+  },
+  {
+    "id": "chart-tiles-did-not-load-2026-01-27",
+    "title": "Chart tiles did not load",
+    "impact": "major",
+    "services": ["chart-tiles"],
+    "startedAt": "2026-01-27T20:57:00Z",
+    "resolvedAt": "2026-01-27T21:07:00Z",
+    "updates": [
+      {
+        "at": "2026-01-27T20:57:00Z",
+        "state": "investigating",
+        "text": "Charts stay empty at all zoom levels."
+      },
+      {
+        "at": "2026-01-27T21:00:00Z",
+        "state": "identified",
+        "text": "A certificate expired. We are installing a new one."
+      },
+      {
+        "at": "2026-01-27T21:07:00Z",
+        "state": "resolved",
+        "text": "Charts load again. The certificate now renews 30 days before it expires."
+      }
+    ]
+  },
+  {
+    "id": "payments-by-card-failed-2026-01-23",
+    "title": "Payments by card failed",
+    "impact": "partial",
+    "services": ["billing"],
+    "startedAt": "2026-01-23T02:52:00Z",
+    "resolvedAt": "2026-01-23T04:18:00Z",
+    "updates": [
+      {
+        "at": "2026-01-23T02:52:00Z",
+        "state": "investigating",
+        "text": "About one in five card payments fails."
+      },
+      {
+        "at": "2026-01-23T03:18:00Z",
+        "state": "identified",
+        "text": "The payment provider has a fault. We try failed payments again each hour."
+      },
+      {
+        "at": "2026-01-23T04:18:00Z",
+        "state": "resolved",
+        "text": "All waiting payments are complete."
+      }
+    ]
+  },
+  {
+    "id": "old-forecasts-2026-01-08",
+    "title": "Old forecasts",
+    "impact": "degraded",
+    "services": ["forecast-api"],
+    "startedAt": "2026-01-08T11:40:00Z",
+    "resolvedAt": "2026-01-08T12:31:00Z",
+    "updates": [
+      {
+        "at": "2026-01-08T11:40:00Z",
+        "state": "investigating",
+        "text": "The forecast is from 06:00. The run of 12:00 did not finish."
+      },
+      {
+        "at": "2026-01-08T11:55:00Z",
+        "state": "identified",
+        "text": "The weather model of our supplier arrived two hours late. We started the run again."
+      },
+      {
+        "at": "2026-01-08T12:31:00Z",
+        "state": "resolved",
+        "text": "The forecast is current."
+      }
+    ]
+  },
+  {
+    "id": "failed-chart-downloads-2026-01-03",
+    "title": "Failed chart downloads",
+    "impact": "partial",
+    "services": ["chart-downloads"],
+    "startedAt": "2026-01-03T13:08:00Z",
+    "resolvedAt": "2026-01-03T15:42:00Z",
+    "updates": [
+      {
+        "at": "2026-01-03T13:08:00Z",
+        "state": "investigating",
+        "text": "Files larger than 200 MB stop before the end."
+      },
+      {
+        "at": "2026-01-03T13:54:00Z",
+        "state": "identified",
+        "text": "The limit for the connection time was too short after the release of this morning. We increased it."
+      },
+      {
+        "at": "2026-01-03T15:42:00Z",
+        "state": "resolved",
+        "text": "Downloads of all sizes finish."
+      }
+    ]
+  },
+  {
+    "id": "push-messages-arrived-twice-2025-12-23",
+    "title": "Push messages arrived twice",
+    "impact": "degraded",
+    "services": ["push"],
+    "startedAt": "2025-12-23T04:48:00Z",
+    "resolvedAt": "2025-12-23T05:39:00Z",
+    "updates": [
+      {
+        "at": "2025-12-23T04:48:00Z",
+        "state": "investigating",
+        "text": "Some phones show each warning two times."
+      },
+      {
+        "at": "2025-12-23T05:03:00Z",
+        "state": "identified",
+        "text": "A worker did not mark messages as sent. We stopped it."
+      },
+      {
+        "at": "2025-12-23T05:39:00Z",
+        "state": "resolved",
+        "text": "Each message arrives one time."
+      }
+    ]
+  }
+]

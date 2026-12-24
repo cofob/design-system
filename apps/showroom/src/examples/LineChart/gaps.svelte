@@ -1,0 +1,13 @@
+<script lang="ts">
+  import { LineChart } from "@cofob/design-system-svelte";
+
+  const level = [62, 64, 63, null, null, null, 58, 57, 55, null, 52, 51].map((y, index) => ({
+    x: Date.UTC(2026, 11, 3, index * 2),
+    y,
+  }));
+
+  const formatY = { style: "unit", unit: "centimeter" } as const;
+  const series = [{ label: "Bridge", points: level }];
+</script>
+
+<LineChart label="Water level" xType="time" minY={40} emptyLabel="No measurement" {formatY} {series} />

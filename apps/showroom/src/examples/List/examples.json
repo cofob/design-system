@@ -1,0 +1,8 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "variants", "title": "Variants" },
+  { "id": "links", "title": "Links" },
+  { "id": "actions", "title": "With actions" },
+  { "id": "settings", "title": "Settings" },
+  { "id": "sessions", "title": "Sessions" }
+]

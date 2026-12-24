@@ -1,7 +1,7 @@
 {
   "name": "@cofob/design-system-stickers",
-  "version": "0.2.0",
-  "description": "Optimized, attributed Telegram sticker assets with generated React and Svelte components.",
+  "version": "0.3.0",
+  "description": "Telegram stickers and emoji with generated React and Svelte components.",
   "type": "module",
   "sideEffects": false,
   "license": "SEE LICENSE IN LICENSE",
@@ -39,9 +39,9 @@
       "default": "./dist/react/index.js"
     },
     "./react/*": {
-      "types": "./dist/react/generated/*.d.ts",
-      "import": "./dist/react/generated/*.js",
-      "default": "./dist/react/generated/*.js"
+      "types": "./dist/react/packs.d.ts",
+      "import": "./dist/react/packs/*.js",
+      "default": "./dist/react/packs/*.js"
     },
     "./svelte": {
       "types": "./dist/svelte/index.d.ts",
@@ -49,18 +49,15 @@
       "default": "./dist/svelte/index.js"
     },
     "./svelte/*": {
-      "types": "./dist/svelte/generated/*.svelte.d.ts",
-      "svelte": "./dist/svelte/generated/*.svelte",
-      "default": "./dist/svelte/generated/*.svelte"
+      "types": "./dist/svelte/packs.d.ts",
+      "svelte": "./dist/svelte/packs/*.js",
+      "default": "./dist/svelte/packs/*.js"
     },
     "./stickers/*": {
-      "types": "./dist/generated/stickers/*.d.ts",
-      "import": "./dist/generated/stickers/*.js",
-      "default": "./dist/generated/stickers/*.js"
+      "types": "./dist/packs.d.ts",
+      "import": "./dist/packs/*.js",
+      "default": "./dist/packs/*.js"
     },
-    "./manifests/*": "./dist/generated/manifests/*.json",
-    "./catalogs/*": "./dist/generated/catalogs/*.json",
-    "./assets/*": "./dist/assets/*",
     "./package.json": "./package.json"
   },
   "bin": {
@@ -70,18 +67,19 @@
     "node": ">=24.11.0"
   },
   "scripts": {
-    "build": "npm run clean && tsc -p tsconfig.build.json && svelte-package -i src/svelte -o dist/svelte && node ./scripts/copy-assets.mjs && node ./scripts/mark-cli.mjs",
+    "build": "npm run clean && tsc -p tsconfig.build.json && svelte-package -i src/svelte -o dist/svelte && node ./scripts/build-packs.mjs && node ./scripts/mark-cli.mjs",
+    "build:site": "node ./scripts/build-site.mjs",
     "clean": "node ./scripts/clean.mjs",
-    "generate": "npm run build --workspace @cofob/design-system-assets && node ./scripts/generate.mjs",
-    "refresh:video-first-frames": "node ./scripts/refresh-video-first-frames.mjs",
+    "generate": "node ./scripts/generate.mjs",
+    "upload": "node ./scripts/upload.mjs",
     "typecheck": "tsc -p tsconfig.build.json --noEmit && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run"
   },
   "peerDependencies": {
-    "@cofob/design-system-react": ">=0.1.0 <1",
-    "@cofob/design-system-svelte": ">=0.1.0 <1",
+    "@cofob/design-system-react": ">=0.6.0 <1",
+    "@cofob/design-system-svelte": ">=0.6.0 <1",
     "react": "^18.3.0 || ^19.0.0",
-    "svelte": "^5.0.0"
+    "svelte": "^5.20.0"
   },
   "peerDependenciesMeta": {
     "@cofob/design-system-react": {
@@ -98,13 +96,17 @@
     }
   },
   "devDependencies": {
-    "@cofob/design-system-assets": "0.1.0",
-    "@cofob/design-system-react": ">=0.4.0",
-    "@cofob/design-system-svelte": ">=0.4.0",
+    "@cofob/design-system-assets": "0.1.1",
+    "@cofob/design-system-css": ">=0.6.0",
+    "@cofob/design-system-react": ">=0.6.0",
+    "@cofob/design-system-svelte": ">=0.6.0",
     "@sveltejs/package": "^2.3.7",
     "@sveltejs/vite-plugin-svelte": "^6.0.0",
     "@types/node": "^24.0.0",
     "@types/react": "^19.1.8",
+    "emojibase-data": "^18.0.0",
+    "esbuild": "^0.28.1",
+    "jsdom": "^26.1.0",
     "react": "^19.1.0",
     "sharp": "^0.35.3",
     "svelte": "^5.0.0",

@@ -1,0 +1,27 @@
+<div class="cf-field cf-rich-text-editor" data-cf-rich-text-editor>
+  <label class="cf-field__label" for="post">Post</label>
+  <div class="cf-rich-text-editor__control">
+    <textarea
+      class="cf-rich-text-editor__source"
+      id="post"
+      name="post"
+      aria-describedby="post-hint"
+      data-cf-rich-text-editor-source
+    ></textarea>
+  </div>
+  <p class="cf-field__hint" id="post-hint">Paste, drop, or select an image.</p>
+</div>
+
+<script type="module">
+  import { createRichTextEditorController } from "@cofob/design-system-editor";
+
+  // Replace this function with a request that returns the URL of the stored image.
+  async function uploadImage(file) {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    return { src: URL.createObjectURL(file), alt: file.name };
+  }
+
+  createRichTextEditorController(document.querySelector("#post").closest("[data-cf-rich-text-editor]"), {
+    onImageUpload: uploadImage,
+  });
+</script>

@@ -1,0 +1,15 @@
+<div
+  class="cf-calendar"
+  id="working-days"
+  data-min="2026-07-06"
+  data-max="2026-08-14"
+  data-today="2026-07-06"
+></div>
+
+<script type="module">
+  import { createCalendarController } from "@cofob/design-system-css";
+
+  createCalendarController(document.querySelector("#working-days"), {
+    isDateDisabled: (date) => [0, 6].includes(new Date(date).getUTCDay()),
+  });
+</script>

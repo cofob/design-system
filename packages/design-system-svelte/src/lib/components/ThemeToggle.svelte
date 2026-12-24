@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { getContext } from "svelte";
+  import { getContext, untrack } from "svelte";
   import type { HTMLButtonAttributes } from "svelte/elements";
   import { cx } from "../internal.js";
-  import { THEME_CONTEXT, type ThemeContext } from "../theme-context.js";
-  import type { ThemePreference } from "../types.js";
+  import { resolvedTheme, THEME_CONTEXT, type ThemeContext } from "../theme-context.js";
+  import type { DensityProps, ThemePreference } from "../types.js";
 
-  interface Props extends HTMLButtonAttributes {
+  interface Props extends HTMLButtonAttributes, DensityProps {
     preference?: ThemePreference;
     cycle?: readonly ThemePreference[];
     labels?: Partial<Record<ThemePreference, string>>;
@@ -16,20 +16,35 @@
   let {
     preference = $bindable<ThemePreference>(),
     cycle = ["system", "light", "dark"],
-    labels = { system: "System theme", light: "Light theme", dark: "Dark theme" },
+    labels: customLabels,
     showLabel = true,
     onPreferenceChange,
+    density,
     class: className,
     onclick,
     ...rest
   }: Props = $props();
 
   const context = getContext<ThemeContext | undefined>(THEME_CONTEXT);
-  const current = $derived(preference ?? context?.preference ?? "system");
+  const labels = $derived({
+    system: "System theme",
+    light: "Light theme",
+    dark: "Dark theme",
+    ...customLabels,
+  });
+  // A toggle without its own preference keeps following the provider, also after it was used.
+  const followsContext = context !== undefined && untrack(() => preference === undefined);
+  const current = $derived(
+    (followsContext ? context?.preference : preference) ?? context?.preference ?? "system",
+  );
   const nextPreference = $derived.by(() => {
-    if (cycle.length === 0) return "system";
-    const index = Math.max(0, cycle.indexOf(current));
-    return cycle[(index + 1) % cycle.length] ?? "system";
+    const index = cycle.indexOf(current);
+    // A preference outside the cycle must still lead to a visible change.
+    const next =
+      index < 0
+        ? cycle.find((option) => option !== resolvedTheme(current))
+        : cycle[(index + 1) % cycle.length];
+    return next ?? cycle[0] ?? "system";
   });
 
   function cycleTheme(event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
@@ -45,9 +60,10 @@
 <button
   type="button"
   class={cx("cf-theme-toggle", className)}
+  data-density={density}
   data-preference={current}
-  aria-label={`${labels[current] ?? current}. Switch to ${labels[nextPreference] ?? nextPreference}.`}
-  title={labels[current] ?? current}
+  aria-label={`${labels[current]}. Switch to ${labels[nextPreference]}.`}
+  title={labels[current]}
   onclick={cycleTheme}
   {...rest}
 >
@@ -57,9 +73,9 @@
       class="cf-theme-toggle__label"
       aria-hidden="true"
       data-cf-theme-label
-      data-label-system={labels.system ?? "System theme"}
-      data-label-light={labels.light ?? "Light theme"}
-      data-label-dark={labels.dark ?? "Dark theme"}
+      data-label-system={labels.system}
+      data-label-light={labels.light}
+      data-label-dark={labels.dark}
     ></span>
   {/if}
 </button>

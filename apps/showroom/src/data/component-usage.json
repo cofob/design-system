@@ -1,0 +1,853 @@
+{
+  "ThemeProvider": {
+    "use": "Put it around the whole app and add ThemeScript."
+  },
+  "ThemeScript": {
+    "use": "Put it in the head of every page. Without it, the page flashes in the wrong theme."
+  },
+  "ThemeToggle": {
+    "use": "Put it in the actions of the Navbar, or on a settings page."
+  },
+  "SkipLink": {
+    "use": "Make it the first element of the page, and give main the ID main-content."
+  },
+  "AppShell": {
+    "use": "Make it the root element of every page, around Navbar, main, and Footer."
+  },
+  "Heading": {
+    "use": "Set the size too. A level without a size is very large. In Prose, use plain h2 and h3 elements."
+  },
+  "Text": {
+    "use": "The muted tone is for secondary data, such as a date. In Prose, use plain p elements."
+  },
+  "Link": {
+    "use": "Use it for another page or a place on this page.",
+    "instead": {
+      "Button": "an action on this page",
+      "Card": "a whole area that is a link"
+    }
+  },
+  "Prose": {
+    "use": "Use it for articles, help pages, and HTML from Markdown. It styles plain headings, lists, tables, media, and code. Put data-not-prose on an element that keeps its own styles.",
+    "instead": {
+      "Text": "one paragraph in an app"
+    }
+  },
+  "Code": {
+    "use": "Use it for a command, a file name, or a value in a sentence of an app. Prose styles plain code elements. Do not put code with a copy action in a link or a button.",
+    "instead": {
+      "CodeBlock": "more than one line",
+      "CopyButton": "a copy button with text",
+      "Kbd": "a key"
+    }
+  },
+  "Highlight": {
+    "use": "Use it in a list or a text that the user searches.",
+    "instead": {
+      "SearchResultCard": "search results that are links to pages"
+    }
+  },
+  "Container": {
+    "use": "One in main is enough. Use the narrow size for forms and settings."
+  },
+  "Section": {
+    "use": "Put it in a Container. It adds the space between the parts of a page."
+  },
+  "Stack": {
+    "use": "Use it for the space between elements, not margins.",
+    "instead": {
+      "Inline": "a row"
+    }
+  },
+  "Inline": {
+    "use": "Use it for buttons, badges, or filters in a row.",
+    "instead": {
+      "Stack": "a column",
+      "Grid": "equal columns",
+      "ButtonGroup": "buttons that belong together"
+    }
+  },
+  "Grid": {
+    "use": "Use it for cards or statistics.",
+    "instead": {
+      "MediaGrid": "images and video",
+      "Table": "data with columns that the reader compares"
+    }
+  },
+  "Split": {
+    "use": "Use it for page navigation, a table of contents, or details next to the content. For details that open in a Drawer on a narrow screen, use Panel or Drawer after a check with useMediaQuery.",
+    "instead": {
+      "Splitter": "areas with sizes that a person changes",
+      "Grid": "equal columns"
+    }
+  },
+  "Splitter": {
+    "use": "Use it for the areas of an app window, such as a file list, an editor, and a preview. A person changes the sizes. The parent needs a height. Set --cf-splitter-target to make the target of the lines larger.",
+    "instead": {
+      "Split": "a side column on a page, with a width that you set and that moves above the content on a narrow screen",
+      "Grid": "equal columns"
+    }
+  },
+  "Panel": {
+    "use": "Use it for an area of an app window: tools, a list with a search field, or details. It has no border of its own.",
+    "instead": {
+      "Card": "a block in the text of a page",
+      "Sidebar": "the navigation of an app",
+      "Drawer": "details that open above the page"
+    }
+  },
+  "StatusBar": {
+    "use": "Use it for facts that a person looks at while they work, such as the number of items. Put the important ones first.",
+    "instead": {
+      "StatusIndicator": "one state",
+      "Alert": "a message that needs attention"
+    }
+  },
+  "ActionBar": {
+    "use": "Use it for the actions of a long page, such as saving a form. Put it last in the element that scrolls, or in the Form.",
+    "instead": {
+      "Panel": "a bar at the bottom of an area that scrolls itself, with footer",
+      "StatusBar": "facts without important actions"
+    }
+  },
+  "Separator": {
+    "use": "Use it only if space alone does not separate two groups."
+  },
+  "VisuallyHidden": {
+    "use": "Use it for a name or a heading that the design does not show."
+  },
+  "Button": {
+    "use": "Use one primary button in each view, secondary for the others, and danger to delete.",
+    "instead": {
+      "Link": "another page",
+      "IconButton": "an icon without text"
+    }
+  },
+  "IconButton": {
+    "use": "Use it where a text label has no space, such as in a table row.",
+    "instead": {
+      "Button": "an action that needs words"
+    }
+  },
+  "ButtonGroup": {
+    "use": "Use it for actions on the same object.",
+    "instead": {
+      "SegmentedControl": "a choice between options"
+    }
+  },
+  "Form": {
+    "use": "Use it for errors that only the server or your own code can find. The values stay in the native fields.",
+    "instead": {
+      "Field": "one control with its own error"
+    }
+  },
+  "Field": {
+    "use": "Use it for a control that is not in this system. Connect the label and the messages with the ID of the control.",
+    "instead": {
+      "TextField": "text",
+      "Select": "a list of options"
+    }
+  },
+  "Fieldset": {
+    "use": "Use it for different fields that belong together, such as an address.",
+    "instead": {
+      "CheckboxGroup": "checkboxes with one name",
+      "RadioGroup": "one of a few options",
+      "FieldList": "a group that repeats"
+    }
+  },
+  "FieldList": {
+    "use": "Use it for links, variables, or guests, where each row has the same few fields.",
+    "instead": {
+      "TagsInput": "several values without other fields",
+      "Fieldset": "a fixed set of fields",
+      "Table": "many rows that the user mostly reads"
+    }
+  },
+  "FieldLayout": {
+    "use": "Use it for settings and property panels with many short fields. Put the fields directly in it, or in a Fieldset in it.",
+    "instead": {
+      "Form": "a form with few fields, with the labels above the controls"
+    }
+  },
+  "FieldRow": {
+    "use": "Use it for values that belong together, such as a width and a height. Each control needs its own name.",
+    "instead": {
+      "Field": "one control",
+      "Fieldset": "fields in several lines"
+    }
+  },
+  "TextField": {
+    "use": "Use it for a name, an email, or a URL. Set the native type.",
+    "instead": {
+      "Textarea": "several lines",
+      "NumberField": "an amount",
+      "DateField": "a date",
+      "PasswordInput": "a password",
+      "SearchField": "a search",
+      "Combobox": "a value from a list"
+    }
+  },
+  "Textarea": {
+    "instead": {
+      "TextField": "one line",
+      "RichTextEditor": "formatted text"
+    }
+  },
+  "RichTextEditor": {
+    "use": "Use it for a formatted text, such as an article or an issue. It reads and writes Markdown.",
+    "instead": {
+      "Textarea": "plain text",
+      "MessageComposer": "a short chat message"
+    }
+  },
+  "PasswordInput": {
+    "use": "Use it for a password or another secret that the user types.",
+    "instead": {
+      "TextField": "a one-time code"
+    }
+  },
+  "SearchField": {
+    "use": "Use it for a search or a filter of the content of a page.",
+    "instead": {
+      "Combobox": "one option from a list",
+      "CommandPalette": "pages and actions of the app"
+    }
+  },
+  "DateField": {
+    "use": "Use it for a date that the user knows or selects from the calendar of the browser.",
+    "instead": {
+      "TimeField": "a time",
+      "Select": "one of a few fixed dates",
+      "Calendar": "a day with data, such as events"
+    }
+  },
+  "TimeField": {
+    "use": "Use it for an exact time.",
+    "instead": {
+      "DateField": "a date",
+      "Select": "one of a few fixed times"
+    }
+  },
+  "Select": {
+    "use": "Use it for a list with more than about five options.",
+    "instead": {
+      "RadioGroup": "few options, or options with a description",
+      "Combobox": "a list that the user must search",
+      "SegmentedControl": "two to five short options"
+    }
+  },
+  "Checkbox": {
+    "use": "Use it for consent, or for a selection in a form or a table.",
+    "instead": {
+      "Switch": "a setting that is on or off",
+      "CheckboxGroup": "several options with one label"
+    }
+  },
+  "Switch": {
+    "use": "The label names the setting, not the state.",
+    "instead": {
+      "Checkbox": "consent or a selection"
+    }
+  },
+  "Radio": {
+    "use": "Use it only for a layout that RadioGroup cannot show.",
+    "instead": {
+      "RadioGroup": "all usual cases"
+    }
+  },
+  "RadioGroup": {
+    "use": "All options are visible, and each one can have a description.",
+    "instead": {
+      "Select": "many options",
+      "SegmentedControl": "short options in one row",
+      "CheckboxGroup": "several answers"
+    }
+  },
+  "Combobox": {
+    "use": "Use it for one or several options from a long list, or from a server search. In an area that scrolls, such as a Panel, the open list makes the content of the area longer. The arrow keys scroll to the active option.",
+    "instead": {
+      "Select": "a list that is short enough to read",
+      "CheckboxGroup": "several options from a short list",
+      "TagsInput": "values that are not in a list",
+      "CommandPalette": "pages and actions of the app"
+    }
+  },
+  "Listbox": {
+    "use": "Use it for objects of an app that stay visible, such as materials, mail, or the steps of a history. The selection has an effect at once. The value is not part of a form.",
+    "instead": {
+      "List": "rows with links or buttons",
+      "RadioGroup": "one of a few answers in a form",
+      "CheckboxGroup": "several answers in a form",
+      "Select": "one option in a form, in little space",
+      "Combobox": "a long list that the user must search",
+      "Tree": "nested items"
+    }
+  },
+  "TagsInput": {
+    "use": "Use it for several values that the user types, such as topics or email addresses.",
+    "instead": {
+      "Combobox": "values from a list",
+      "TextField": "one value"
+    }
+  },
+  "FileUpload": {
+    "use": "It checks the type, the number, and the size, and shows the state of an upload that your code does."
+  },
+  "Slider": {
+    "use": "Use it if an approximate value is enough, such as a volume.",
+    "instead": {
+      "NumberField": "an exact number"
+    }
+  },
+  "SegmentedControl": {
+    "use": "Use it for two to five options, such as list, board, and calendar.",
+    "instead": {
+      "Tabs": "panels with different content",
+      "Select": "more options",
+      "RadioGroup": "options with a description",
+      "ToggleGroup": "options that can all be off"
+    }
+  },
+  "ToggleGroup": {
+    "use": "Use it for toolbars and filters where none, one, or several options are on. The value is not part of a form.",
+    "instead": {
+      "SegmentedControl": "always exactly one value, or a value in a form",
+      "CheckboxGroup": "several answers in a form",
+      "ButtonGroup": "actions"
+    }
+  },
+  "CheckboxGroup": {
+    "use": "Use it for a short list with one label.",
+    "instead": {
+      "RadioGroup": "exactly one option",
+      "Checkbox": "one option"
+    }
+  },
+  "NumberField": {
+    "use": "Use it for an exact amount, such as the number of guests.",
+    "instead": {
+      "Slider": "an approximate number",
+      "TextField": "a phone number, a code, or a year"
+    }
+  },
+  "ColorField": {
+    "use": "Use it for any color without transparency, such as the accent of a theme.",
+    "instead": {
+      "RadioGroup": "one of a few fixed colors"
+    }
+  },
+  "CopyButton": {
+    "use": "Use it for a token, a link, or an ID.",
+    "instead": {
+      "CodeBlock": "source code"
+    }
+  },
+  "Captcha": {
+    "use": "Connect your own verification service and set the state."
+  },
+  "Badge": {
+    "use": "Write the status as text, such as running or failed. The color only repeats it.",
+    "instead": {
+      "Tag": "a topic or a filter",
+      "Alert": "a message that needs a sentence"
+    }
+  },
+  "StatusIndicator": {
+    "use": "Use it for the current state of a service, a device, or a job.",
+    "instead": {
+      "Badge": "a category or a label without a state",
+      "UptimeBar": "the state over time"
+    }
+  },
+  "Tag": {
+    "use": "Use it for the topics of an article, or for a filter that the user can remove.",
+    "instead": {
+      "Badge": "a status"
+    }
+  },
+  "Alert": {
+    "use": "It stays on the page. Say what happened and what to do.",
+    "instead": {
+      "ToastProvider": "a short result of an action",
+      "TextField": "an error of one field, with its error text",
+      "EmptyState": "a list without items"
+    }
+  },
+  "Card": {
+    "use": "Use it for one object in a list, or for a link that covers an area. Do not put a page or a form in a card.",
+    "instead": {
+      "Section": "a part of a page",
+      "PostCard": "an article"
+    }
+  },
+  "EmptyState": {
+    "use": "Use it also for a search without results.",
+    "instead": {
+      "Skeleton": "data that is still loading",
+      "Alert": "data that failed to load"
+    }
+  },
+  "CodeBlock": {
+    "instead": {
+      "TerminalCodeBlock": "commands and their output"
+    }
+  },
+  "Markdown": {
+    "use": "Text that is written in Markdown, such as an article or a chat answer.",
+    "instead": {
+      "Prose": "HTML that you already have"
+    }
+  },
+  "TerminalCodeBlock": {
+    "use": "The copy button copies only the command.",
+    "instead": {
+      "CodeBlock": "source code",
+      "AsciinemaPlayer": "a recording"
+    }
+  },
+  "Log": {
+    "use": "Use it for the output of a service or a build that still runs. It scrolls to new lines only if the user is at the end.",
+    "instead": {
+      "TerminalCodeBlock": "commands to copy",
+      "Table": "entries to sort or select",
+      "ChatThread": "messages"
+    }
+  },
+  "AsciinemaPlayer": {
+    "use": "It is in its own package and has its own stylesheet.",
+    "instead": {
+      "TerminalCodeBlock": "a few commands"
+    }
+  },
+  "Table": {
+    "use": "Write thead, tbody, and th as children. It has no property for columns or data.",
+    "instead": {
+      "DescriptionList": "the properties of one object",
+      "Card": "objects with images or long text"
+    }
+  },
+  "TableSortHeader": {
+    "use": "Use it for a column that the user can sort. Sort the rows yourself. In plain HTML, the controller sorts them."
+  },
+  "TableSelection": {
+    "use": "Use it for actions on several rows. Put it around the table, with a TableCheckbox in each row.",
+    "instead": {
+      "CheckboxGroup": "a few options in a form"
+    }
+  },
+  "TableCheckbox": {
+    "use": "Put it in the first cell of each row, and in the header to select all rows.",
+    "instead": {
+      "Checkbox": "a checkbox outside a TableSelection"
+    }
+  },
+  "TableSkeleton": {
+    "use": "Put it in place of tbody during the first load. If old rows stay visible, set aria-busy on the Table instead.",
+    "instead": {
+      "Skeleton": "content that is not a table"
+    }
+  },
+  "TableEmpty": {
+    "use": "Put it in place of tbody when the header must stay, such as after a filter.",
+    "instead": {
+      "EmptyState": "a page without any data"
+    }
+  },
+  "DescriptionList": {
+    "use": "Use it for the properties of one object, such as an order.",
+    "instead": {
+      "Table": "several objects"
+    }
+  },
+  "List": {
+    "use": "Use it for settings, sessions, repositories, or members.",
+    "instead": {
+      "Table": "columns that the reader compares",
+      "DescriptionList": "the properties of one object",
+      "Listbox": "rows that the user selects"
+    }
+  },
+  "Tree": {
+    "use": "Use it for files, folders, or the objects of a scene. It also shows nested pages if the items have links.",
+    "instead": {
+      "Sidebar": "pages with one level of groups",
+      "Listbox": "items without children",
+      "List": "rows with details that nobody selects",
+      "Accordion": "text that opens and closes"
+    }
+  },
+  "Board": {
+    "use": "Use it for tasks or orders that go through a few states. Each card has a button with a menu, so moving works without dragging and on a touch screen.",
+    "instead": {
+      "Table": "many entries that the user sorts and compares",
+      "List": "one group of entries",
+      "Tree": "nested items"
+    }
+  },
+  "Calendar": {
+    "use": "Use it to show data for each day of a month and to select a day.",
+    "instead": {
+      "DateField": "a date in a form",
+      "Table": "a list of events"
+    }
+  },
+  "Stat": {
+    "use": "Use it on a dashboard, several in a Grid."
+  },
+  "Sparkline": {
+    "use": "Put it next to a number to show its trend. It has no axes.",
+    "instead": {
+      "LineChart": "values that the user reads",
+      "UptimeBar": "a status for each day"
+    }
+  },
+  "LineChart": {
+    "use": "Use it for values that change over time or over another number. The arrow keys read each value. Give up to four series that are not muted. Offer a Table next to it if readers need all numbers.",
+    "instead": {
+      "Sparkline": "the trend of one number, without axes",
+      "UptimeBar": "a status for each day",
+      "Meter": "one value in a range"
+    }
+  },
+  "Swatch": {
+    "use": "Put it before the name of a color or a material. The name is necessary, because the sample is decorative.",
+    "instead": {
+      "ColorField": "a color that the user changes"
+    }
+  },
+  "FormatNumber": {
+    "use": "Use it for a number, a percentage, or a price. In scripts, use formatNumber from the CSS package."
+  },
+  "FormatBytes": {
+    "use": "Use it for the size of a file, a disk, or a transfer. In scripts, use formatBytes from the CSS package."
+  },
+  "RelativeTime": {
+    "use": "Use it for a recent event, such as the last backup. The title shows the exact date. Pass now if the server knows the time of the request, so that the text does not change after the page loads."
+  },
+  "Timeline": {
+    "use": "Use it for releases, changes, or deliveries.",
+    "instead": {
+      "Stepper": "steps that the user completes"
+    }
+  },
+  "Kbd": {
+    "use": "Use it in help text and next to menu items."
+  },
+  "Progress": {
+    "use": "Leave out the value if the length is unknown.",
+    "instead": {
+      "Spinner": "a short wait",
+      "Stepper": "steps with names",
+      "Meter": "a measurement, such as disk space"
+    }
+  },
+  "Meter": {
+    "use": "Use it for a measurement in a known range, such as disk space. It can go up and down.",
+    "instead": {
+      "Progress": "a task that ends at 100%",
+      "Slider": "a value that the user changes"
+    }
+  },
+  "UptimeBar": {
+    "use": "Use it for the history of a service on a status page, with up to about 90 periods.",
+    "instead": {
+      "StatusIndicator": "the current state",
+      "Timeline": "incidents with a description"
+    }
+  },
+  "Spinner": {
+    "use": "Use it for a short wait with an unknown length.",
+    "instead": {
+      "Skeleton": "content with a known layout",
+      "Button": "a wait after a click, with its loading state"
+    }
+  },
+  "CircularProgress": {
+    "use": "Use it for a percentage in a small space.",
+    "instead": {
+      "Progress": "a full-width bar"
+    }
+  },
+  "Skeleton": {
+    "use": "Give it the size of the content, so that the page does not move.",
+    "instead": {
+      "Spinner": "content with an unknown layout"
+    }
+  },
+  "AudioPlayer": {
+    "use": "One audio file."
+  },
+  "VideoPlayer": {
+    "use": "Add the captions as a track element."
+  },
+  "Pagination": {
+    "use": "Use it for a list that is too long for one page.",
+    "instead": {
+      "PageLinks": "the next and the previous article"
+    }
+  },
+  "PageLinks": {
+    "use": "Use it at the end of a post or a documentation page.",
+    "instead": {
+      "Pagination": "the pages of one list"
+    }
+  },
+  "Breadcrumbs": {
+    "use": "Use it for pages that are three or more levels deep."
+  },
+  "Stepper": {
+    "use": "Use it for a fixed order, such as a checkout.",
+    "instead": {
+      "Tabs": "panels in any order",
+      "Timeline": "events in the past"
+    }
+  },
+  "TableOfContents": {
+    "use": "Use it for a long article. Each heading needs an ID."
+  },
+  "Sidebar": {
+    "use": "Use it for the pages of an admin area or of long documentation. Put it in AppShell, before or after the header.",
+    "instead": {
+      "Navbar": "a few pages",
+      "TableOfContents": "the headings of one page",
+      "Tree": "pages in more than two levels"
+    }
+  },
+  "CommandPalette": {
+    "use": "Use it in an app with many pages or actions, with a shortcut.",
+    "instead": {
+      "Combobox": "a value in a form",
+      "DropdownMenu": "a few actions"
+    }
+  },
+  "Dialog": {
+    "use": "Use it for a decision or a short form that the user must finish first.",
+    "instead": {
+      "ConfirmDialog": "a question with two answers",
+      "Drawer": "filters or details with more content",
+      "Popover": "details that do not block the page",
+      "Alert": "a message without a decision"
+    }
+  },
+  "ConfirmDialog": {
+    "use": "Use it for a question before an action that is hard to undo.",
+    "instead": {
+      "Dialog": "a form or more than two answers",
+      "ToastProvider": "the result of an action that the user can undo"
+    }
+  },
+  "Drawer": {
+    "use": "Use it for filters, navigation, or details that need more space than a dialog.",
+    "instead": {
+      "Dialog": "a decision or a short form"
+    }
+  },
+  "Popover": {
+    "use": "The rest of the page stays usable. Use it for details or a few controls.",
+    "instead": {
+      "DropdownMenu": "a list of actions",
+      "Tooltip": "one short description",
+      "Dialog": "a task that blocks the page"
+    }
+  },
+  "DropdownMenu": {
+    "use": "Use it for the actions on one object, such as a table row.",
+    "instead": {
+      "Select": "a value in a form",
+      "Popover": "controls or text"
+    }
+  },
+  "ContextMenu": {
+    "use": "Use it as a shortcut to actions that are also in another place, because many people do not look for it.",
+    "instead": {
+      "DropdownMenu": "actions with a button"
+    }
+  },
+  "MenuBar": {
+    "use": "Use it for the commands of an application such as an editor. It scrolls in a narrow container. For a small screen, give the same items to DropdownMenu.",
+    "instead": {
+      "DropdownMenu": "one menu",
+      "Navbar": "links between pages"
+    }
+  },
+  "Tabs": {
+    "use": "Use it for parts of one page that the reader needs one at a time.",
+    "instead": {
+      "SegmentedControl": "the same data in another view",
+      "Navbar": "different pages",
+      "Accordion": "parts that can be open together"
+    }
+  },
+  "TabNav": {
+    "use": "Use it for the pages of one section that have their own addresses.",
+    "instead": {
+      "Tabs": "parts of one page",
+      "Sidebar": "many pages"
+    }
+  },
+  "Accordion": {
+    "use": "Use it for questions and answers, or for details that few readers need.",
+    "instead": {
+      "Tabs": "parts of the same importance"
+    }
+  },
+  "Disclosure": {
+    "use": "Use it for one optional part, such as advanced settings.",
+    "instead": {
+      "Accordion": "several parts",
+      "Dialog": "a task that needs all the attention"
+    }
+  },
+  "Tooltip": {
+    "use": "The page must be clear without it. Do not put links or buttons in it.",
+    "instead": {
+      "Popover": "links, buttons, or long text"
+    }
+  },
+  "ToastProvider": {
+    "use": "Put it around the app. Use a toast for a short result, such as a saved form.",
+    "instead": {
+      "Alert": "an error or a message that must stay"
+    }
+  },
+  "ToastViewport": {
+    "use": "React needs one in ToastProvider. In Svelte, ToastProvider contains one."
+  },
+  "BlueLine": {
+    "use": "Use it for one title on the page, or for the brand."
+  },
+  "Navbar": {
+    "use": "Mark the current page in the links.",
+    "instead": {
+      "Tabs": "parts of one page",
+      "Breadcrumbs": "the path to a deep page"
+    }
+  },
+  "Footer": {
+    "use": "A site has one. An app usually does not need it."
+  },
+  "PostCard": {
+    "instead": {
+      "SearchResultCard": "results with the search text marked",
+      "Card": "other content"
+    }
+  },
+  "LatestPostCard": {
+    "use": "Use it on a home page.",
+    "instead": {
+      "PostCard": "a list"
+    }
+  },
+  "SearchResultCard": {
+    "use": "It marks the search text in the title and the description.",
+    "instead": {
+      "PostCard": "a list without a search"
+    }
+  },
+  "ResponsiveImage": {
+    "use": "It can have another version for the dark theme.",
+    "instead": {
+      "Avatar": "a person",
+      "Figure": "an image with a number or a credit"
+    }
+  },
+  "Avatar": {
+    "use": "Without an image it shows the initials."
+  },
+  "InlineEmoji": {
+    "use": "A custom emoji in a line of text.",
+    "instead": {
+      "AnimatedEmoji": "animated emoji"
+    }
+  },
+  "MediaGrid": {
+    "use": "Use it for the attachments of a post.",
+    "instead": {
+      "Grid": "cards"
+    }
+  },
+  "Lightbox": {
+    "use": "Use it for photos or screenshots with details that a thumbnail does not show.",
+    "instead": {
+      "ResponsiveImage": "an image that is large enough on the page"
+    }
+  },
+  "Figure": {
+    "use": "Use it if the text refers to the image, or if the image has a credit.",
+    "instead": {
+      "ResponsiveImage": "one image with a simple caption"
+    }
+  },
+  "ChatThread": {
+    "use": "Put a MessageComposer below it, so that the user can answer."
+  },
+  "MessageComposer": {
+    "use": "Use it for new messages in a chat, or for a comment.",
+    "instead": {
+      "Textarea": "a long text in a form with other fields"
+    }
+  },
+  "MessageQuote": {
+    "use": "Use it for the message that an answer belongs to, for a forwarded message, and for a pinned message. It works in a message and in the header of a MessageComposer.",
+    "instead": {
+      "Prose": "a quote in an article"
+    }
+  },
+  "Reactions": {
+    "use": "Use it below a message, a comment, or a post. Change the items in onToggle.",
+    "instead": {
+      "ToggleGroup": "options of a view or a tool"
+    }
+  },
+  "Poll": {
+    "use": "Use it for a vote with a few answers. The results are visible after the person votes.",
+    "instead": {
+      "RadioGroup": "an answer in a form",
+      "Meter": "one value in a range"
+    }
+  },
+  "LinkPreview": {
+    "use": "Use it below a text that contains the link, or for a place with a picture of the map. Your server reads the title and the picture of the page.",
+    "instead": {
+      "PostCard": "an article of the same site",
+      "Link": "a link in a text"
+    }
+  },
+  "AttachmentList": {
+    "use": "Use it for files that a person adds to a message, and for the files of a sent message.",
+    "instead": {
+      "FileUpload": "a form field that selects files",
+      "MediaGrid": "photos and video"
+    }
+  },
+  "EmojiPicker": {
+    "use": "Put it in a Popover next to a text field. It has no emoji of its own: give it the ones that you need.",
+    "instead": {
+      "Reactions": "emoji that people have chosen",
+      "Combobox": "one option of a form"
+    }
+  },
+  "VoiceRecorder": {
+    "use": "Show it in place of the MessageComposer after a press on a microphone button. It needs a page with HTTPS. Play the result with an AudioPlayer that has the waveform.",
+    "instead": {
+      "FileUpload": "an audio file that exists already"
+    }
+  },
+  "Sticker": {
+    "use": "Show the source of the image."
+  },
+  "AnimatedSticker": {
+    "use": "The stickers package has ready components."
+  },
+  "AnimatedEmoji": {
+    "use": "The stickers package has ready components.",
+    "instead": {
+      "InlineEmoji": "static emoji",
+      "AnimatedSticker": "a large sticker outside of text"
+    }
+  },
+  "AnimatedStickerToggle": {
+    "use": "Add one to a site that has animated stickers or emoji."
+  }
+}

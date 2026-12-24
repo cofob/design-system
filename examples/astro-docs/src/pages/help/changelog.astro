@@ -1,0 +1,48 @@
+---
+import { formatDate } from "@cofob/design-system-css";
+import { releases, type Change } from "../../data/releases";
+import { href } from "../../data/site";
+import Docs from "../../layouts/Docs.astro";
+
+const slug = (version: string) => `version-${version.replace(".", "-")}`;
+const headings = releases.map(({ version }) => ({
+  depth: 2,
+  slug: slug(version),
+  text: `Version ${version}`,
+}));
+const tones: Record<Change["type"], string> = {
+  Added: "success",
+  Changed: "info",
+  Fixed: "neutral",
+  Removed: "warning",
+};
+---
+
+<Docs headings={headings} file="help/changelog.astro">
+  {
+    releases.map(({ version, patch, date, changes }) => (
+      <section>
+        <h2 id={slug(version)}>Version {version}</h2>
+        <p class="cf-text" data-tone="muted">
+          <time datetime={date}>{formatDate(date)}</time>. Newest patch: {version}.{patch}.
+        </p>
+        <dl
+          class="cf-description-list"
+          data-layout="side-by-side"
+          style="--cf-description-list-term-width: 5rem"
+        >
+          {changes.map(({ type, text, path }) => (
+            <div>
+              <dt>
+                <span class="cf-badge" data-size="sm" data-tone={tones[type]}>
+                  {type}
+                </span>
+              </dt>
+              <dd>{path ? <a href={href(path)}>{text}</a> : text}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))
+  }
+</Docs>

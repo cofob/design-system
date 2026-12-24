@@ -1,0 +1,7 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "rows", "title": "Items for the clicked row" },
+  { "id": "groups", "title": "Groups, shortcuts, and a submenu" },
+  { "id": "position", "title": "Open from code" },
+  { "id": "sizes", "title": "Sizes" }
+]

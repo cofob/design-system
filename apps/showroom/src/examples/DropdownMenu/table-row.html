@@ -1,0 +1,90 @@
+<div
+  class="cf-table-container"
+  role="group"
+  aria-label="Files"
+  tabindex="0"
+  style="--cf-table-min-width: 20rem"
+>
+  <table class="cf-table" aria-label="Files" data-striped="true">
+    <thead>
+      <tr>
+        <th scope="col">File</th>
+        <th scope="col">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>report.pdf</td>
+        <td>
+          <button
+            class="cf-icon-button"
+            type="button"
+            aria-label="Actions for report.pdf"
+            aria-haspopup="menu"
+            data-cf-menu-trigger="report-actions"
+          >
+            <svg
+              class="cf-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h.01M12 12h.01M19 12h.01" />
+            </svg>
+          </button>
+        </td>
+      </tr>
+      <tr>
+        <td>budget.csv</td>
+        <td>
+          <button
+            class="cf-icon-button"
+            type="button"
+            aria-label="Actions for budget.csv"
+            aria-haspopup="menu"
+            data-cf-menu-trigger="budget-actions"
+          >
+            <svg
+              class="cf-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h.01M12 12h.01M19 12h.01" />
+            </svg>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<div
+  class="cf-menu"
+  id="report-actions"
+  role="menu"
+  aria-label="Actions for report.pdf"
+  popover="auto"
+  data-placement="left"
+  data-cf-menu
+>
+  <button class="cf-menu__item" type="button" role="menuitem">Download</button>
+  <button class="cf-menu__item" type="button" role="menuitem">Rename</button>
+</div>
+<div
+  class="cf-menu"
+  id="budget-actions"
+  role="menu"
+  aria-label="Actions for budget.csv"
+  popover="auto"
+  data-placement="left"
+  data-cf-menu
+>
+  <button class="cf-menu__item" type="button" role="menuitem">Download</button>
+  <button class="cf-menu__item" type="button" role="menuitem">Rename</button>
+</div>

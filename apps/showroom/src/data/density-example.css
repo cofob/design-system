@@ -1,0 +1,16 @@
+/* One step */
+[data-density="compact"] {
+  --cf-control-height-md: 1.875rem;
+}
+
+/* The default step */
+:root:not([data-density]),
+[data-density="comfortable"] {
+  --cf-font-size-md: 0.9375rem;
+}
+
+/* All steps */
+:root,
+[data-density] {
+  --cf-radius-md: 0;
+}

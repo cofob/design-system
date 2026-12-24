@@ -1,0 +1,105 @@
+<div class="cf-stack" data-gap="sm">
+  <ol
+    class="cf-chat-thread"
+    aria-label="Test run"
+    id="test-run"
+    data-scrollable="true"
+    data-cf-chat-thread
+    tabindex="0"
+    style="--cf-chat-max-height: 16rem"
+  >
+    <li class="cf-chat__row" data-group-start="true">
+      <span class="cf-chat__avatar" aria-hidden="true">M</span>
+      <div class="cf-chat__message">
+        <div class="cf-chat__bubble">
+          <p class="cf-chat__author"><strong>Mira</strong></p>
+          <span class="cf-chat__text">The tests run.</span>
+        </div>
+      </div>
+    </li>
+    <li class="cf-chat__row">
+      <span class="cf-chat__avatar" aria-hidden="true">M</span>
+      <div class="cf-chat__message">
+        <div class="cf-chat__bubble">
+          <span class="cf-visually-hidden">Mira: </span>
+          <span class="cf-chat__text">Two tests fail.</span>
+        </div>
+      </div>
+    </li>
+    <li class="cf-chat__row">
+      <span class="cf-chat__avatar" aria-hidden="true">M</span>
+      <div class="cf-chat__message">
+        <div class="cf-chat__bubble">
+          <span class="cf-visually-hidden">Mira: </span>
+          <span class="cf-chat__text">I look at the log.</span>
+        </div>
+      </div>
+    </li>
+    <li class="cf-chat__row">
+      <span class="cf-chat__avatar" aria-hidden="true">M</span>
+      <div class="cf-chat__message">
+        <div class="cf-chat__bubble">
+          <span class="cf-visually-hidden">Mira: </span>
+          <span class="cf-chat__text">The port is in use.</span>
+        </div>
+      </div>
+    </li>
+    <li class="cf-chat__row">
+      <span class="cf-chat__avatar" aria-hidden="true">M</span>
+      <div class="cf-chat__message">
+        <div class="cf-chat__bubble">
+          <span class="cf-visually-hidden">Mira: </span>
+          <span class="cf-chat__text">I changed the port.</span>
+        </div>
+      </div>
+    </li>
+    <li class="cf-chat__row" data-group-end="true">
+      <span class="cf-chat__avatar" aria-hidden="true">M</span>
+      <div class="cf-chat__message">
+        <div class="cf-chat__bubble">
+          <span class="cf-visually-hidden">Mira: </span>
+          <span class="cf-chat__text">All tests pass.</span>
+        </div>
+      </div>
+    </li>
+    <li class="cf-chat__new">
+      <span class="cf-visually-hidden" aria-live="polite" data-cf-chat-status></span>
+      <button class="cf-button" type="button" data-variant="secondary" data-size="sm" data-cf-chat-new hidden>
+        New messages <span class="cf-badge" data-tone="accent" data-cf-chat-new-count></span>
+      </button>
+    </li>
+  </ol>
+  <div class="cf-inline" data-gap="sm">
+    <button class="cf-button" type="button" data-variant="secondary" id="test-run-older">
+      Load older messages
+    </button>
+    <button class="cf-button" type="button" data-variant="secondary" id="test-run-receive">
+      Receive a message
+    </button>
+  </div>
+</div>
+<template id="test-run-message"
+  ><li class="cf-chat__row" data-group-start="true" data-group-end="true">
+    <span class="cf-chat__avatar" aria-hidden="true">M</span>
+    <div class="cf-chat__message">
+      <div class="cf-chat__bubble">
+        <p class="cf-chat__author"><strong>Mira</strong></p>
+        <span class="cf-chat__text"></span>
+      </div>
+    </div></li
+></template>
+<script type="module">
+  const thread = document.querySelector("#test-run");
+
+  function createRow(text) {
+    const row = document.querySelector("#test-run-message").content.cloneNode(true);
+    row.querySelector(".cf-chat__text").textContent = text;
+    return row;
+  }
+  document.querySelector("#test-run-older").addEventListener("click", () => {
+    thread.prepend(...[1, 2, 3].map(() => createRow("An older message.")));
+  });
+  document.querySelector("#test-run-receive").addEventListener("click", () => {
+    thread.querySelector(".cf-chat__new").before(createRow("The next run starts."));
+  });
+</script>

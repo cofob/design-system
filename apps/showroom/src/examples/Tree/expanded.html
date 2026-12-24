@@ -1,0 +1,40 @@
+<div class="cf-stack" data-gap="sm" data-align="start">
+  <button class="cf-button" id="open-regions" type="button" data-variant="secondary" data-size="sm">
+    Open all
+  </button>
+  <ul class="cf-tree" id="regions" aria-label="Regions">
+    <li class="cf-tree__item">
+      <div class="cf-tree__row" data-value="europe"><span class="cf-tree__label">Europe</span></div>
+      <ul class="cf-tree__group">
+        <li class="cf-tree__item">
+          <div class="cf-tree__row" data-value="frankfurt"><span class="cf-tree__label">Frankfurt</span></div>
+        </li>
+        <li class="cf-tree__item">
+          <div class="cf-tree__row" data-value="paris"><span class="cf-tree__label">Paris</span></div>
+        </li>
+      </ul>
+    </li>
+    <li class="cf-tree__item">
+      <div class="cf-tree__row" data-value="asia"><span class="cf-tree__label">Asia</span></div>
+      <ul class="cf-tree__group">
+        <li class="cf-tree__item">
+          <div class="cf-tree__row" data-value="tokyo"><span class="cf-tree__label">Tokyo</span></div>
+        </li>
+      </ul>
+    </li>
+  </ul>
+</div>
+<script type="module">
+  import { createTreeController } from "@cofob/design-system-css";
+
+  const all = ["europe", "asia"];
+  const button = document.querySelector("#open-regions");
+  const showState = (expanded) => {
+    button.textContent = expanded.length < all.length ? "Open all" : "Close all";
+  };
+  const regions = createTreeController(document.querySelector("#regions"), { onExpandedChange: showState });
+  button.addEventListener("click", () => {
+    regions.setExpanded(regions.getExpanded().length < all.length ? all : []);
+    showState(regions.getExpanded());
+  });
+</script>

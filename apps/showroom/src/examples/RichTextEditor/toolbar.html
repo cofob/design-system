@@ -1,0 +1,20 @@
+<div class="cf-field cf-rich-text-editor" data-cf-rich-text-editor>
+  <label class="cf-field__label" for="article">Article</label>
+  <div class="cf-rich-text-editor__control">
+    <textarea
+      class="cf-rich-text-editor__source"
+      id="article"
+      name="article"
+      data-cf-rich-text-editor-source
+    ></textarea>
+  </div>
+</div>
+
+<script type="module">
+  import { createRichTextEditorController } from "@cofob/design-system-editor";
+
+  createRichTextEditorController(document.querySelector("#article").closest("[data-cf-rich-text-editor]"), {
+    headingLevels: [2, 3],
+    toolbar: [["heading"], ["bold", "italic", "link"], ["bullet-list", "ordered-list"], ["undo", "redo"]],
+  });
+</script>

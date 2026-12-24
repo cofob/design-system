@@ -1,0 +1,16 @@
+<div class="cf-stack" data-gap="sm">
+  <label class="cf-switch" data-cf-animated-sticker-toggle-root>
+    <input class="cf-switch__control" type="checkbox" role="switch" checked data-cf-animated-sticker-toggle />
+    <span class="cf-switch__track" aria-hidden="true"><span class="cf-switch__thumb"></span></span>
+    <span class="cf-switch__content">Sticker motion</span>
+  </label>
+  <p class="cf-text" id="motion-status">On</p>
+</div>
+
+<script type="module">
+  import { subscribeAnimatedStickersEnabled } from "@cofob/design-system-css";
+
+  subscribeAnimatedStickersEnabled((enabled) => {
+    document.querySelector("#motion-status").textContent = enabled ? "On" : "Off";
+  });
+</script>

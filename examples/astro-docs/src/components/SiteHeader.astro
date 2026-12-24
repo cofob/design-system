@@ -1,0 +1,45 @@
+---
+import { href } from "../data/site";
+import { releases } from "../data/releases";
+---
+
+<nav class="cf-navbar" data-cf-navbar data-sticky="true" data-collapse-at="never" aria-label="Site">
+  <a class="cf-navbar__brand" href={href("/")}>relay</a>
+  <div class="cf-navbar__navigation" data-cf-navbar-panel>
+    <div class="cf-navbar__actions">
+      <span class="cf-select" data-size="sm">
+        <select id="version" aria-label="Version">
+          {releases.map(({ version }) => <option value={version}>{version}</option>)}
+        </select>
+      </span>
+      <button
+        class="cf-icon-button"
+        type="button"
+        data-variant="ghost"
+        data-size="sm"
+        aria-label="Search"
+        aria-keyshortcuts="Control+K Meta+K"
+        data-shortcut="mod+k"
+        data-cf-button-tooltip="bottom"
+        data-cf-command-palette-trigger="search"
+      >
+        <svg
+          class="cf-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+      </button>
+      <button class="cf-theme-toggle" type="button" data-cf-theme-toggle data-cf-theme-label-auto>
+        <span class="cf-theme-toggle__icon" aria-hidden="true" data-cf-theme-icon></span>
+      </button>
+    </div>
+  </div>
+</nav>

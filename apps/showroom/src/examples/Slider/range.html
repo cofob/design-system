@@ -1,0 +1,28 @@
+<div class="cf-slider">
+  <div class="cf-slider__header">
+    <label class="cf-slider__label" for="quality">Image quality</label>
+    <output class="cf-slider__value" for="quality" id="quality-value">80%</output>
+  </div>
+  <input
+    class="cf-slider__control"
+    id="quality"
+    name="quality"
+    type="range"
+    min="10"
+    max="100"
+    step="10"
+    value="80"
+    aria-valuetext="80%"
+    aria-describedby="quality-hint"
+  />
+  <div class="cf-slider__hint" id="quality-hint">A lower quality makes smaller files.</div>
+</div>
+
+<script type="module">
+  const slider = document.querySelector("#quality");
+  slider.addEventListener("input", () => {
+    const text = `${slider.value}%`;
+    slider.ariaValueText = text;
+    document.querySelector("#quality-value").value = text;
+  });
+</script>

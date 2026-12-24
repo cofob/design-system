@@ -1,0 +1,24 @@
+<div class="cf-stack" data-gap="sm">
+  <fieldset class="cf-radio-group" id="interval">
+    <legend class="cf-radio-group__legend">Summary</legend>
+    <div class="cf-radio-group__options">
+      <label class="cf-radio">
+        <input type="radio" name="interval" value="hourly" />
+        <span class="cf-radio__control" aria-hidden="true"></span>
+        <span class="cf-radio__content"><span>Hourly</span></span>
+      </label>
+      <label class="cf-radio">
+        <input type="radio" name="interval" value="daily" checked />
+        <span class="cf-radio__control" aria-hidden="true"></span>
+        <span class="cf-radio__content"><span>Daily</span></span>
+      </label>
+    </div>
+  </fieldset>
+  <p class="cf-text">Interval: <output id="interval-value">daily</output></p>
+</div>
+
+<script type="module">
+  document.querySelector("#interval").addEventListener("change", (event) => {
+    document.querySelector("#interval-value").value = event.target.value;
+  });
+</script>

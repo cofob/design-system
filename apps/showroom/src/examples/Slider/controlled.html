@@ -1,0 +1,26 @@
+<div class="cf-stack">
+  <div class="cf-slider">
+    <div class="cf-slider__header">
+      <label class="cf-slider__label" for="font-size">Font size</label>
+      <output class="cf-slider__value" for="font-size" id="font-size-value">16</output>
+    </div>
+    <input
+      class="cf-slider__control"
+      id="font-size"
+      name="fontSize"
+      type="range"
+      min="12"
+      max="24"
+      value="16"
+    />
+  </div>
+  <span id="font-size-sample" style="font-size: 16px">Field notes</span>
+</div>
+
+<script type="module">
+  const slider = document.querySelector("#font-size");
+  slider.addEventListener("input", () => {
+    document.querySelector("#font-size-value").value = slider.value;
+    document.querySelector("#font-size-sample").style.fontSize = `${slider.value}px`;
+  });
+</script>

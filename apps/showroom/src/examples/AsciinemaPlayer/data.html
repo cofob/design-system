@@ -1,0 +1,34 @@
+<figure
+  class="cf-asciinema-player"
+  id="tests-recording"
+  aria-label="Tests"
+  aria-busy="true"
+  data-cf-asciinema-player
+  data-state="loading"
+>
+  <div class="cf-stack" data-gap="sm" data-cf-asciinema-player-shell>
+    <div class="cf-card cf-asciinema-player__stage" data-padding="none" data-cf-asciinema-player-stage hidden>
+      <div data-cf-asciinema-player-mount></div>
+    </div>
+    <div class="cf-alert cf-asciinema-player__fallback" role="status" data-cf-asciinema-player-fallback>
+      <div class="cf-alert__content">
+        <p class="cf-alert__title" data-cf-asciinema-player-fallback-title>Terminal recording</p>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<script type="module">
+  import { createAsciinemaPlayerController } from "@cofob/design-system-asciinema-player";
+
+  createAsciinemaPlayerController(document.querySelector("#tests-recording"), {
+    source: {
+      data: [
+        { version: 2, width: 60, height: 4 },
+        [0.2, "o", "$ npm test\r\n"],
+        [1.2, "o", "214 tests passed\r\n"],
+      ],
+    },
+    options: { poster: "npt:2" },
+  });
+</script>

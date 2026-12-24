@@ -1,61 +1,40 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import type {
-  AnimatedStickerAsset,
-  StaticStickerAsset,
-  StickerAssetIndexEntry,
-  StickerPack,
-} from "@cofob/design-system-stickers";
+import { packs, type EmojiAsset, type StickerAsset, type StickerPack } from "@cofob/design-system-stickers";
+
+import {
+  describeCatalog,
+  readDescriptions,
+} from "../../../../packages/design-system-stickers/scripts/lib/descriptions.mjs";
+
+export type GallerySticker = (StickerAsset | EmojiAsset) & { nsfw?: boolean; meta?: boolean };
 
 export interface StickerPackCatalog {
   version: 1;
   pack: StickerPack;
-  stickers: StickerAssetIndexEntry[];
+  stickers: GallerySticker[];
 }
 
-export type GallerySticker = StaticStickerAsset | AnimatedStickerAsset;
+const root = path.resolve(process.cwd(), "../../packages/design-system-stickers");
+let catalogs: Promise<StickerPackCatalog[]> | undefined;
 
-const catalogModules = import.meta.glob<StickerPackCatalog>(
-  "../../../../packages/design-system-stickers/src/generated/catalogs/*.json",
-  { eager: true, import: "default" },
-);
-const mediaModules = import.meta.glob<string>(
-  "../../../../packages/design-system-stickers/assets/**/*.{webm,webp}",
-  { eager: true, import: "default", query: "?url" },
-);
-const manifestRoot = path.resolve(
-  process.cwd(),
-  "../../packages/design-system-stickers/src/generated/manifests",
-);
-const assetMarker = "/packages/design-system-stickers/assets/";
-const mediaUrls = new Map(
-  Object.entries(mediaModules).map(([filename, url]) => {
-    const markerIndex = filename.indexOf(assetMarker);
-    if (markerIndex < 0) throw new Error(`Unexpected sticker media path: ${filename}`);
-    return [filename.slice(markerIndex + assetMarker.length), url];
-  }),
-);
-
-export function loadStickerPackCatalogs(): StickerPackCatalog[] {
-  return Object.values(catalogModules).toSorted((left, right) =>
-    left.pack.title.localeCompare(right.pack.title),
-  );
+async function readCatalog({ slug, catalogPath }: StickerPack): Promise<StickerPackCatalog> {
+  const file = path.join(root, "src/generated/catalogs", catalogPath);
+  const catalog = JSON.parse(await readFile(file, "utf8")) as StickerPackCatalog;
+  const { version, pack, stickers } = describeCatalog(catalog, await readDescriptions(root, slug));
+  const visible = stickers.filter(({ nsfw, meta }) => !nsfw && !meta);
+  return { version, pack: { ...pack, stickerCount: visible.length }, stickers: visible };
 }
 
-export function stickerMediaUrl(sticker: Pick<StickerAssetIndexEntry, "assetPath">): string {
-  const url = mediaUrls.get(sticker.assetPath);
-  if (!url) throw new Error(`Sticker media is missing from the showroom build: ${sticker.assetPath}`);
-  return url;
-}
-
-export async function hydrateSticker(entry: StickerAssetIndexEntry): Promise<GallerySticker> {
-  if (entry.kind === "static") return entry;
-  return JSON.parse(
-    await readFile(path.join(manifestRoot, entry.manifestPath), "utf8"),
-  ) as AnimatedStickerAsset;
-}
-
-export async function hydrateStickerPack(catalog: StickerPackCatalog): Promise<GallerySticker[]> {
-  return Promise.all(catalog.stickers.map(hydrateSticker));
+/**
+ * The catalogs of all packs by title. Items for adults and items about a pack are not in them, the same as on
+ * the page of sticks.cfb.wtf before a visitor turns them on.
+ */
+export function loadStickerPackCatalogs(): Promise<StickerPackCatalog[]> {
+  return (catalogs ??= Promise.all(packs.map(readCatalog)).then((all) =>
+    all
+      .filter(({ stickers }) => stickers.length > 0)
+      .toSorted((left, right) => left.pack.title.localeCompare(right.pack.title)),
+  ));
 }

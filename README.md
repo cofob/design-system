@@ -1,143 +1,65 @@
 # cofob Design System
 
-The shared design language and component system for cofob.dev sites. It keeps the original site's content-first typography, sky accent, zinc surfaces, soft geometry, and direct interactions while making those decisions reusable across standards-based HTML, React, and Svelte.
-
-The system uses authored semantic CSS rather than utility generation or CSS-in-JS. React and Svelte render the same public `cf-*` class and `data-*` state contract provided by the CSS package.
-
-## Packages
-
-| Package                                 | Purpose                                                                                                  |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `@cofob/design-system-assets`           | Node-only Telegram TGS conversion to transparent WebM and an inline SVG manifest                         |
-| `@cofob/design-system-stickers`         | Optimized Telegram sticker assets with sharded catalogs and generated React/Svelte components            |
-| `@cofob/design-system-css`              | Semantic tokens, light/dark themes, Manrope, base/component CSS, PostCSS source, and vanilla controllers |
-| `@cofob/design-system-react`            | Typed React 18.3/19 components                                                                           |
-| `@cofob/design-system-svelte`           | Svelte 5 components compatible with SvelteKit 2                                                          |
-| `@cofob/design-system-asciinema-player` | SSR-safe Native, React, and Svelte adapters for Asciinema Player                                         |
-| `@cofob/design-system-showroom`         | Private Astro application deployed to [design.cofob.dev](https://design.cofob.dev)                       |
-
-The four UI and runtime packages share a fixed Changesets version. The two asset packages are versioned independently. All public packages are published to GitHub Packages as `@cofob/design-system-*` and to npm as `@cofob2/design-system-*`, with the same versions and exports.
-
-## Requirements
-
-- Node.js 24.11 or newer
-- npm 11
-- FFmpeg with `libvpx-vp9` when converting Telegram `.tgs` stickers
-- For GitHub Packages only: a classic GitHub token with `read:packages`
-
-Configure the `@cofob` scope without committing a token:
-
-```ini
-@cofob:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}
-```
+HTML, React, and Svelte components with one stylesheet, for cofob.dev sites. Documentation: [design.cofob.dev](https://design.cofob.dev).
 
 ## Install
 
-For npm, use the `@cofob2` scope in package names and imports. No GitHub token or registry configuration is required:
-
 ```sh
-npm install @cofob2/design-system-css @cofob2/design-system-react lucide-react
+npm install @cofob2/design-system-css                       # HTML
+npm install @cofob2/design-system-react lucide-react        # and React
+npm install @cofob2/design-system-svelte @lucide/svelte     # and Svelte
 ```
 
-```ts
+Import the stylesheet once. The React and Svelte packages do not include it.
+
+```tsx
 import "@cofob2/design-system-css/index.css";
 import { Button } from "@cofob2/design-system-react";
+
+export const Save = () => <Button>Save</Button>;
 ```
 
-The examples below use GitHub Packages. Replace `@cofob/` with `@cofob2/` to use npm.
+[Installation](https://design.cofob.dev/installation/) has the steps for HTML, React, SvelteKit, and static pages. [Examples](https://design.cofob.dev/examples/) shows five complete projects. Their code is in [examples](examples/README.md).
 
-Native HTML, CSS, and optional vanilla controllers:
+## Packages
 
-```sh
-npm install @cofob/design-system-css lucide
-```
+| Package                                                                     | Content                                              |
+| --------------------------------------------------------------------------- | ---------------------------------------------------- |
+| [`design-system-css`](packages/design-system-css)                           | Tokens, themes, styles, and scripts for HTML         |
+| [`design-system-react`](packages/design-system-react)                       | React 18.3 and 19 components                         |
+| [`design-system-svelte`](packages/design-system-svelte)                     | Svelte 5 components                                  |
+| [`design-system-asciinema-player`](packages/design-system-asciinema-player) | Asciinema Player for HTML, React, and Svelte         |
+| [`design-system-markdown`](packages/design-system-markdown)                 | Markdown renderer for HTML, React, and Svelte        |
+| [`design-system-editor`](packages/design-system-editor)                     | Rich text editor for HTML, React, and Svelte         |
+| [`design-system-stickers`](packages/design-system-stickers)                 | Telegram stickers and emoji                          |
+| [`design-system-assets`](packages/design-system-assets)                     | Converter from Telegram `.tgs` files to WebM and SVG |
 
-React:
-
-```sh
-npm install @cofob/design-system-css @cofob/design-system-react lucide-react
-```
-
-Svelte or SvelteKit:
-
-```sh
-npm install @cofob/design-system-css @cofob/design-system-svelte @lucide/svelte
-```
-
-Asciinema Player for Native HTML, React, or Svelte:
-
-```sh
-npm install @cofob/design-system-css @cofob/design-system-asciinema-player
-```
-
-Build-time TGS conversion:
-
-```sh
-npm install --save-dev @cofob/design-system-assets
-cf-tgs convert sticker.tgs --out-dir public/stickers/example --public-base /stickers/example
-```
-
-Reusable sticker packs and generated framework components:
-
-```sh
-npm install @cofob/design-system-stickers
-cf-stickers copy --out-dir public/stickers
-```
-
-Import the complete stylesheet once at the application root:
-
-```ts
-import "@cofob/design-system-css/index.css";
-```
-
-Asciinema consumers also import its compiled upstream base styles and cofob theme:
-
-```ts
-import "@cofob/design-system-asciinema-player/styles.css";
-```
-
-The CSS package also exposes granular `tokens.css`, `fonts.css`, `base.css`, `components.css`, and PostCSS authoring entries. Framework packages never inject styles.
+npm has the packages under `@cofob2`. GitHub Packages has the same versions under `@cofob` and needs a token with `read:packages`. This repository uses the `@cofob` names.
 
 ## Development
 
+You need Node.js 24.11 or newer. The `.tgs` converter also needs FFmpeg with `libvpx-vp9`.
+
 ```sh
-npm install
+npm ci
 npm run build
 npm run dev
 ```
 
-Validation commands:
+| Command                                   | Checks                                                     |
+| ----------------------------------------- | ---------------------------------------------------------- |
+| `npm run check`                           | Types, builds, unit tests, documentation, and packages     |
+| `npm run lint` and `npm run format:check` | Code style                                                 |
+| `npm run check:examples`                  | Component examples                                         |
+| `npm run test:e2e`                        | Behavior and accessibility in the browser                  |
+| `npm run test:examples`                   | The projects in `examples`                                 |
+| `npm run test:visual`                     | Screenshots. Needs Linux, Docker, and `npm run build:site` |
 
-```sh
-npm run check
-npm run lint
-npm run format:check
-npm run test:e2e
-npm run test:a11y
-npm run test:visual
-```
+After you change a prop, a class, or a `data-*` attribute, run `npm run docs:api`. It updates the parameter tables from the source. Describe new parameters in `apps/showroom/src/data/component-contracts.ts`.
 
-`npm run test:visual` needs a Linux host with Docker and a current `npm run build:site`.
+The examples on the component pages are the files in `apps/showroom/src/examples`. `npm run check:examples` fails if a parameter has no example.
 
-`npm run check` validates type/build contracts, the complete showroom manifest, tests, package contents, and repository-wide styling boundaries.
-
-## Repository layout
-
-```text
-packages/
-  design-system-assets/    build-time TGS conversion and manifest generation
-  design-system-stickers/  optimized packs, sharded catalogs, and generated adapters
-  design-system-css/       tokens, CSS, public contracts, vanilla controllers
-  design-system-react/     React adapter
-  design-system-svelte/    Svelte 5 adapter
-  design-system-asciinema-player/  Asciinema controller and Native/React/Svelte adapters
-apps/
-  showroom/                Astro documentation and live examples
-tests/e2e/                 cross-adapter accessibility and interaction checks
-```
-
-See [Design language](docs/DESIGN_LANGUAGE.md), [cofob.dev migration](docs/MIGRATION.md), and [release/deployment operations](docs/OPERATIONS.md).
+More: [design language](docs/DESIGN_LANGUAGE.md), [migration of cofob.dev](docs/MIGRATION.md), [releases and deployment](docs/OPERATIONS.md).
 
 ## License
 

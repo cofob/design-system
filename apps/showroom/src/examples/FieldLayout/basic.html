@@ -1,0 +1,54 @@
+<div class="cf-field-layout">
+  <div class="cf-field">
+    <label class="cf-field__label" for="room-name">Name</label>
+    <input id="room-name" class="cf-input" value="Kitchen" />
+  </div>
+  <div class="cf-field">
+    <label class="cf-field__label" for="room-type">Room type</label>
+    <span class="cf-select">
+      <select id="room-type">
+        <option value="living">Living</option>
+        <option value="storage">Storage</option>
+      </select></span
+    >
+  </div>
+  <div class="cf-field cf-number-field" data-cf-number-field>
+    <label class="cf-field__label" id="room-windows-label" for="room-windows">Windows</label>
+    <div class="cf-number-field__control">
+      <button
+        type="button"
+        class="cf-number-field__step"
+        id="room-windows-decrement"
+        tabindex="-1"
+        aria-label="Decrease"
+        aria-labelledby="room-windows-decrement room-windows-label"
+        aria-controls="room-windows"
+        data-cf-number-decrement
+      ></button>
+      <input
+        inputmode="decimal"
+        id="room-windows"
+        class="cf-number-field__input"
+        type="number"
+        min="0"
+        value="2"
+      />
+      <button
+        type="button"
+        class="cf-number-field__step"
+        id="room-windows-increment"
+        tabindex="-1"
+        aria-label="Increase"
+        aria-labelledby="room-windows-increment room-windows-label"
+        aria-controls="room-windows"
+        data-cf-number-increment
+      ></button>
+    </div>
+    <span class="cf-visually-hidden" aria-live="polite" data-cf-number-status></span>
+  </div>
+  <label class="cf-switch">
+    <input class="cf-switch__control" type="checkbox" role="switch" checked />
+    <span class="cf-switch__track" aria-hidden="true"> <span class="cf-switch__thumb"></span></span>
+    <span>Heating</span>
+  </label>
+</div>

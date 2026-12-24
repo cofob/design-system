@@ -28,4 +28,37 @@ describe("Bash syntax presentation", () => {
     expect(commands).toEqual(["sudo", "rg", "head"]);
     expect(tokens.map((token) => token.value).join("")).toBe(command);
   });
+
+  const commandsIn = (source: string) =>
+    tokenizeBashCommand(source)
+      .filter((token) => token.kind === "command")
+      .map((token) => token.value);
+
+  it("does not mistake redirections, continuations, or assignments for commands", () => {
+    expect(commandsIn("npm test 2>&1 | tee log")).toEqual(["npm", "tee"]);
+    expect(commandsIn("docker run \\\n  --rm \\\n  alpine")).toEqual(["docker"]);
+    expect(commandsIn("FOO=$BAR npm run build")).toEqual(["npm"]);
+    expect(commandsIn("npm install\nnpm test")).toEqual(["npm", "npm"]);
+  });
+
+  it("keeps escaped quotes and nested expansions from swallowing the rest of the command", () => {
+    const escaped = tokenizeBashCommand('echo \\"hi\\" | grep hi');
+    expect(escaped.filter((token) => token.kind === "string")).toEqual([]);
+    expect(commandsIn('echo \\"hi\\" | grep hi')).toEqual(["echo", "grep"]);
+    expect(tokenizeBashCommand("echo ${A:-${B}}").at(-1)).toEqual({
+      kind: "variable",
+      value: "${A:-${B}}",
+    });
+  });
+
+  it.each(['echo "unterminated', "echo 'x", "echo ${x", "echo $(x", "echo \\", "\\\r\n", "$", "<<<;;&>>"])(
+    "preserves malformed source %j exactly",
+    (source) => {
+      expect(
+        tokenizeBashCommand(source)
+          .map((token) => token.value)
+          .join(""),
+      ).toBe(source);
+    },
+  );
 });

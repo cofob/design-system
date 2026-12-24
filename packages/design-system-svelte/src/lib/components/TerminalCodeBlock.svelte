@@ -7,9 +7,10 @@
     tokenizeTerminalOutput,
   } from "@cofob/design-system-css";
   import type { TerminalCodeEntry, TerminalOutputToken, TerminalTextStyle } from "@cofob/design-system-css";
-  import { cx } from "../internal.js";
+  import { accessibleLabel, cx, managedCopy } from "../internal.js";
+  import type { DensityProps } from "../types.js";
 
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children">, DensityProps {
     entries: readonly TerminalCodeEntry[];
     label?: string;
     prompt?: string;
@@ -23,7 +24,7 @@
 
   let {
     entries,
-    label = "Terminal",
+    label: callerLabel,
     prompt = "$",
     copyable = true,
     copyLabel = "Copy command",
@@ -31,10 +32,14 @@
     copyErrorLabel = "Try again",
     copyResetAfter = 1800,
     outputLabel = "Command output",
+    density,
     class: className,
     ...rest
   }: Props = $props();
 
+  const label = $derived(callerLabel ?? "Terminal");
+  // Landmarks need distinct names, so only a caller-provided one makes the block a region.
+  const isRegion = $derived(Boolean(callerLabel || rest["aria-label"] || rest["aria-labelledby"]));
   let copyStates = $state<Record<number, "copied" | "error">>({});
   const resetTimers = new Map<number, ReturnType<typeof setTimeout>>();
 
@@ -47,6 +52,7 @@
     } catch {
       copyStates[index] = "error";
     }
+    clearTimeout(resetTimers.get(index));
     resetTimers.set(
       index,
       setTimeout(() => {
@@ -126,7 +132,13 @@
   {:else}{token.value}{/if}
 {/snippet}
 
-<div class={cx("cf-terminal-code-block", className)} role="region" aria-label={label} {...rest}>
+<div
+  class={cx("cf-terminal-code-block", className)}
+  data-density={density}
+  role={isRegion ? "region" : "group"}
+  aria-label={label}
+  {...rest}
+>
   <div class="cf-terminal-code-block__toolbar">
     <span class="cf-terminal-code-block__label">{label}</span>
   </div>
@@ -148,13 +160,19 @@
               type="button"
               class="cf-code-copy"
               data-cf-copy-button
-              data-cf-copy-managed="true"
+              use:managedCopy
+              data-copied-label={copiedLabel}
+              data-copy-error-label={copyErrorLabel}
               data-copy-state={state}
               aria-label={state === "copied"
-                ? `Command ${index + 1} copied to clipboard`
+                ? accessibleLabel(copiedLabel, `Command ${index + 1} copied to clipboard`, index + 1)
                 : state === "error"
-                  ? `Could not copy command ${index + 1}. Try again`
-                  : `Copy command ${index + 1}`}
+                  ? accessibleLabel(
+                      copyErrorLabel,
+                      `Could not copy command ${index + 1}. Try again`,
+                      index + 1,
+                    )
+                  : accessibleLabel(copyLabel, `Copy command ${index + 1}`, index + 1)}
               onclick={() => copyCommand(index, entry.command)}
             >
               <span data-cf-copy-label
@@ -168,7 +186,7 @@
           <!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard access for horizontally scrollable output) -->
           <pre
             class="cf-terminal-code-block__output"
-            role="region"
+            role="group"
             tabindex="0"
             aria-label={`${outputLabel} ${index + 1}`}><code
               >{#each outputRuns as run}{#if run.href && !run.tokens.every((token) => token.style.concealed)}<a

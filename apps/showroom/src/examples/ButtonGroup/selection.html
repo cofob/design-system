@@ -1,0 +1,16 @@
+<div class="cf-button-group" id="view-switch" role="group" aria-label="View" data-attached="true">
+  <button class="cf-button" type="button" data-variant="primary" aria-pressed="true">List</button>
+  <button class="cf-button" type="button" data-variant="secondary" aria-pressed="false">Board</button>
+</div>
+
+<script type="module">
+  const buttons = [...document.querySelectorAll("#view-switch button")];
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      for (const item of buttons) {
+        item.ariaPressed = String(item === button);
+        item.dataset.variant = item === button ? "primary" : "secondary";
+      }
+    });
+  }
+</script>

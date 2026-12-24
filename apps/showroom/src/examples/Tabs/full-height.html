@@ -1,0 +1,84 @@
+<div style="block-size: 14rem">
+  <div class="cf-tabs" data-cf-tabs data-full-height="true">
+    <div class="cf-tabs__list" role="tablist" aria-label="Address book">
+      <button
+        id="address-book-tab-contacts"
+        class="cf-tabs__tab"
+        type="button"
+        role="tab"
+        aria-selected="true"
+        aria-controls="address-book-panel-contacts"
+      >
+        Contacts
+      </button>
+      <button
+        id="address-book-tab-groups"
+        class="cf-tabs__tab"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        aria-controls="address-book-panel-groups"
+      >
+        Groups
+      </button>
+    </div>
+    <div
+      id="address-book-panel-contacts"
+      class="cf-tabs__panel"
+      role="tabpanel"
+      aria-labelledby="address-book-tab-contacts"
+      tabindex="0"
+    >
+      <section class="cf-panel" data-cf-panel aria-label="Contacts">
+        <div class="cf-panel__bar">
+          <div class="cf-panel__toolbar">
+            <span class="cf-input cf-search-field" data-size="sm" data-cf-search-field>
+              <span class="cf-search-field__icon" aria-hidden="true"></span>
+              <input
+                id="contacts-query"
+                enterkeyhint="search"
+                aria-label="Search contacts"
+                type="search"
+                placeholder="Search contacts" />
+              <button
+                type="button"
+                class="cf-input__action"
+                aria-label="Clear search"
+                data-cf-search-clear
+              ></button
+            ></span>
+          </div>
+        </div>
+        <div class="cf-panel__body">
+          <ul class="cf-list" role="list" data-variant="plain">
+            <li class="cf-list__item">
+              <div class="cf-list__content"><div class="cf-list__title">Ada</div></div>
+            </li>
+            <li class="cf-list__item">
+              <div class="cf-list__content"><div class="cf-list__title">Grace</div></div>
+            </li>
+            <li class="cf-list__item">
+              <div class="cf-list__content"><div class="cf-list__title">Linus</div></div>
+            </li>
+            <li class="cf-list__item">
+              <div class="cf-list__content"><div class="cf-list__title">Margaret</div></div>
+            </li>
+            <li class="cf-list__item">
+              <div class="cf-list__content"><div class="cf-list__title">Tim</div></div>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </div>
+    <div
+      id="address-book-panel-groups"
+      class="cf-tabs__panel"
+      role="tabpanel"
+      aria-labelledby="address-book-tab-groups"
+      tabindex="0"
+      hidden
+    >
+      No groups.
+    </div>
+  </div>
+</div>

@@ -1,0 +1,45 @@
+<button
+  class="cf-button"
+  type="button"
+  data-variant="secondary"
+  aria-haspopup="dialog"
+  data-cf-dialog-trigger="filters"
+>
+  Open filters
+</button>
+<dialog
+  class="cf-drawer"
+  id="filters"
+  data-side="right"
+  aria-labelledby="filters-title"
+  aria-describedby="filters-description"
+>
+  <div class="cf-drawer__surface">
+    <header class="cf-drawer__header">
+      <div>
+        <h2 class="cf-drawer__title" id="filters-title">Filters</h2>
+        <p class="cf-drawer__description" id="filters-description">Choose which notes to show.</p>
+      </div>
+      <button class="cf-drawer__close" type="button" aria-label="Close drawer" data-cf-dialog-close>
+        <span aria-hidden="true">×</span>
+      </button>
+    </header>
+    <div class="cf-drawer__body">
+      <div class="cf-stack" data-gap="md">
+        <label class="cf-checkbox">
+          <input type="checkbox" name="drafts" />
+          <span class="cf-checkbox__control" aria-hidden="true"></span>
+          <span class="cf-checkbox__content"><span>Drafts</span></span>
+        </label>
+        <label class="cf-checkbox">
+          <input type="checkbox" name="archived" />
+          <span class="cf-checkbox__control" aria-hidden="true"></span>
+          <span class="cf-checkbox__content"><span>Archived notes</span></span>
+        </label>
+      </div>
+    </div>
+    <footer class="cf-drawer__footer">
+      <button class="cf-button" type="button" data-cf-dialog-close>Show results</button>
+    </footer>
+  </div>
+</dialog>

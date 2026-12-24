@@ -1,0 +1,36 @@
+<div class="cf-stack" data-gap="sm" data-align="start">
+  <button class="cf-button" id="rename-chapter" type="button" data-variant="secondary" data-size="sm">
+    Rename
+  </button>
+  <ul class="cf-tree" id="chapters" aria-label="Chapters" data-rename-label="New title">
+    <li class="cf-tree__item">
+      <div class="cf-tree__row" data-value="part-1" data-expanded="true">
+        <span class="cf-tree__label">Part one</span>
+      </div>
+      <ul class="cf-tree__group">
+        <li class="cf-tree__item">
+          <div class="cf-tree__row" data-value="arrival" data-selected="true">
+            <span class="cf-tree__label">Arrival</span>
+          </div>
+        </li>
+        <li class="cf-tree__item">
+          <div class="cf-tree__row" data-value="harbor"><span class="cf-tree__label">The harbor</span></div>
+        </li>
+      </ul>
+    </li>
+    <li class="cf-tree__item">
+      <div class="cf-tree__row" data-value="notes"><span class="cf-tree__label">Notes</span></div>
+    </li>
+  </ul>
+</div>
+<script type="module">
+  import { createTreeController } from "@cofob/design-system-css";
+
+  const chapters = createTreeController(document.querySelector("#chapters"), {
+    onRename: (id, label) => console.log(id, label),
+  });
+  document.querySelector("#rename-chapter").addEventListener("click", () => {
+    const [selected] = chapters.getValue();
+    if (selected) chapters.rename(selected);
+  });
+</script>

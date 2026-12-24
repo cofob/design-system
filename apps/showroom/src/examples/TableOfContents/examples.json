@@ -1,0 +1,6 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "nested", "title": "Subsections and title" },
+  { "id": "initial", "title": "Initial section" },
+  { "id": "scroll-area", "title": "Controlled, in a scroll area" }
+]

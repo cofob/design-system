@@ -1,0 +1,75 @@
+<div class="cf-stack" data-gap="sm" data-align="stretch">
+  <div id="people-picker" class="cf-emoji-picker" data-size="md" data-cf-emoji-picker>
+    <input
+      class="cf-input"
+      type="search"
+      data-size="sm"
+      aria-label="Search"
+      placeholder="Search"
+      autocomplete="off"
+      data-cf-emoji-search
+    />
+    <div class="cf-emoji-picker__groups">
+      <div class="cf-emoji-picker__group" role="group" aria-labelledby="people-picker-people">
+        <div class="cf-emoji-picker__label"><span id="people-picker-people">People</span></div>
+        <div class="cf-emoji-picker__items">
+          <button
+            type="button"
+            class="cf-emoji-picker__item"
+            aria-label="Smile"
+            title="Smile"
+            data-keywords="happy"
+          >
+            🙂</button
+          ><button
+            type="button"
+            class="cf-emoji-picker__item"
+            aria-label="Laugh"
+            title="Laugh"
+            data-keywords="happy joke"
+          >
+            😄</button
+          ><button
+            type="button"
+            class="cf-emoji-picker__item"
+            aria-label="Thumbs up"
+            title="Thumbs up"
+            data-keywords="yes ok"
+          >
+            👍
+          </button>
+        </div>
+      </div>
+      <div class="cf-emoji-picker__group" role="group" aria-labelledby="people-picker-nature">
+        <div class="cf-emoji-picker__label"><span id="people-picker-nature">Nature</span></div>
+        <div class="cf-emoji-picker__items">
+          <button
+            type="button"
+            class="cf-emoji-picker__item"
+            aria-label="Tree"
+            title="Tree"
+            data-keywords="forest"
+          >
+            🌳</button
+          ><button
+            type="button"
+            class="cf-emoji-picker__item"
+            aria-label="Sun"
+            title="Sun"
+            data-keywords="weather"
+          >
+            ☀️
+          </button>
+        </div>
+      </div>
+      <p class="cf-emoji-picker__empty" data-cf-emoji-empty hidden>Nothing found</p>
+    </div>
+  </div>
+  <p class="cf-text" data-size="md" id="people-chosen" role="status"></p>
+</div>
+<script type="module">
+  document.querySelector("#people-picker").addEventListener("click", (event) => {
+    const item = event.target.closest(".cf-emoji-picker__item");
+    if (item) document.querySelector("#people-chosen").textContent = item.title;
+  });
+</script>

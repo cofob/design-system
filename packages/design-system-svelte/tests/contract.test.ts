@@ -19,6 +19,7 @@ import type {
 } from "../src/lib/index.js";
 import Accordion from "../src/lib/components/Accordion.svelte";
 import Alert from "../src/lib/components/Alert.svelte";
+import AnimatedEmoji from "../src/lib/components/AnimatedEmoji.svelte";
 import AnimatedSticker from "../src/lib/components/AnimatedSticker.svelte";
 import AnimatedStickerToggle from "../src/lib/components/AnimatedStickerToggle.svelte";
 import AppShell from "../src/lib/components/AppShell.svelte";
@@ -26,6 +27,7 @@ import Avatar from "../src/lib/components/Avatar.svelte";
 import BlueLine from "../src/lib/components/BlueLine.svelte";
 import Button from "../src/lib/components/Button.svelte";
 import Captcha from "../src/lib/components/Captcha.svelte";
+import Card from "../src/lib/components/Card.svelte";
 import ChatThread from "../src/lib/components/ChatThread.svelte";
 import Checkbox from "../src/lib/components/Checkbox.svelte";
 import CircularProgress from "../src/lib/components/CircularProgress.svelte";
@@ -123,6 +125,7 @@ const componentNames = [
   "ChatThread",
   "Sticker",
   "AnimatedSticker",
+  "AnimatedEmoji",
   "AnimatedStickerToggle",
 ] as const;
 
@@ -163,6 +166,27 @@ describe("Svelte adapter contract", () => {
     expect(staticOutput.body).toContain('data-state="static"');
     expect(staticOutput.body).toContain("<svg");
     expect(staticOutput.body).not.toContain("<video");
+  });
+
+  it("server-renders emoji in the text color", () => {
+    const emoji = { src: "/heart.webm", firstFrameSrc: "/heart.webp", width: 100, height: 100 };
+    const animated = render(AnimatedEmoji, {
+      props: { emoji, alt: "heart", class: "wide", repaint: true, playback: "static" },
+    }).body;
+    expect(animated).toContain('class="cf-animated-sticker cf-animated-emoji wide"');
+    expect(animated).toContain('data-repaint="true"');
+    expect(animated).toContain('aria-label="heart"');
+    expect(animated).not.toContain("<video");
+    const decorative = render(AnimatedEmoji, { props: { emoji, alt: "" } }).body;
+    expect(decorative).toMatch(/<span aria-hidden="true"/u);
+    expect(decorative).not.toContain("data-repaint");
+
+    const image = { src: "/heart.webp", alt: "heart", width: 100, height: 100 };
+    const repainted = render(InlineEmoji, {
+      props: { image, repaint: true, class: "wide", title: "Like" },
+    }).body;
+    expect(repainted).toMatch(/<span class="cf-inline-emoji wide" data-repaint="true"><img src=/u);
+    expect(repainted).toContain('title="Like"');
   });
 
   it("server-renders a WebP first frame for video-based stickers", () => {
@@ -334,6 +358,20 @@ describe("Svelte adapter contract", () => {
     expect(emoji.body).toContain('class="cf-inline-emoji" src="/wave.webp" alt=":wave:" width="20"');
     expect(emoji.body).toContain('referrerpolicy="no-referrer"');
     expect(media.body).toContain('<ul class="cf-media-grid" aria-label="Attachments"><li>Attachment</li>');
+  });
+
+  it("uses custom copy labels in the accessible names of the copy buttons", () => {
+    const code = render(CodeBlock, { props: { code: "a", copyLabel: "Copy variable" } });
+    const terminal = render(TerminalCodeBlock, {
+      props: { entries: [{ command: "ls" }], copyLabel: "Duplicate" },
+    });
+    expect(code.body).toContain('aria-label="Copy variable"');
+    expect(terminal.body).toContain('aria-label="Duplicate 1"');
+  });
+
+  it("renders the requested Card element", () => {
+    expect(render(Card, { props: { as: "article" } }).body).toContain('<article class="cf-card"');
+    expect(render(Card, { props: {} }).body).toContain('<div class="cf-card"');
   });
 
   it("aligns action, selection, and empty-state DOM with the shared adapter contract", () => {
@@ -661,6 +699,10 @@ describe("Svelte adapter contract", () => {
         ],
       },
     });
+
+    // The letters are the same as in Avatar.
+    const chat = render(ChatThread, { props: { messages: [{ id: "1", author: "Ada Reyes", text: "Hi" }] } });
+    expect(chat.body).toMatch(/cf-chat__avatar" aria-hidden="true">AR</);
 
     expect(output.body.match(/class="cf-chat__row"/g)).toHaveLength(4);
     expect(output.body.match(/data-group-start="true"/g)).toHaveLength(2);

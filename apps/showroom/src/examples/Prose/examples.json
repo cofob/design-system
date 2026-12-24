@@ -1,0 +1,10 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "elements", "title": "Elements" },
+  { "id": "lists", "title": "Lists" },
+  { "id": "table", "title": "Table" },
+  { "id": "figure", "title": "Figure" },
+  { "id": "components", "title": "Components inside" },
+  { "id": "sizes", "title": "Sizes" },
+  { "id": "readable", "title": "Readable lines" }
+]

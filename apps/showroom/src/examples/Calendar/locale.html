@@ -1,0 +1,16 @@
+<div
+  class="cf-calendar"
+  id="calendar-pt"
+  lang="pt-BR"
+  data-locale="pt-BR"
+  data-first-day-of-week="7"
+  data-month="2026-07"
+></div>
+
+<script type="module">
+  import { createCalendarController } from "@cofob/design-system-css";
+
+  createCalendarController(document.querySelector("#calendar-pt"), {
+    labels: { previousMonth: "Mês anterior", nextMonth: "Próximo mês" },
+  });
+</script>

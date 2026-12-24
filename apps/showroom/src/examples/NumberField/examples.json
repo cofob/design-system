@@ -1,0 +1,16 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "range", "title": "Range and hint" },
+  { "id": "step", "title": "Step" },
+  { "id": "sizes", "title": "Sizes" },
+  { "id": "states", "title": "Error and disabled" },
+  { "id": "unit", "title": "Unit" },
+  { "id": "scrub", "title": "Drag to change" },
+  { "id": "calculate", "title": "Calculations" },
+  { "id": "mixed", "title": "Different values" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "form", "title": "In a form" },
+  { "id": "table-row", "title": "In a table row" },
+  { "id": "history", "title": "Undo history" },
+  { "id": "property-panel", "title": "In a property panel" }
+]

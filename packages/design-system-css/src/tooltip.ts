@@ -1,14 +1,19 @@
 import {
   addListener,
+  createAttributeStore,
   createCleanup,
   createId,
   discoverControls,
-  eventElement,
+  eventHits,
   normalizeElements,
   ownerDocument,
 } from "./internal/dom.js";
 import { createFloatingPositioner } from "./internal/floating.js";
+import { createLayer } from "./internal/layers.js";
 import type { Controller } from "./types.js";
+
+/** Time to move the pointer across the gap between the trigger and the tooltip. */
+const HOVER_GRACE_MS = 120;
 
 export type TooltipPlacement = "top" | "right" | "bottom" | "left";
 
@@ -43,6 +48,8 @@ export function createTooltipController(
     strategy: "fixed",
     alignment: "center",
   });
+  const layer = createLayer(tooltip);
+  const attributes = createAttributeStore();
   let open = false;
   let pinned = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -52,6 +59,7 @@ export function createTooltipController(
   const originalDescriptions = new Map<Element, string | null>();
   const generatedId = !tooltip.id;
 
+  attributes.remember(tooltip, "id", "role", "popover");
   if (generatedId) tooltip.id = createId("cf-tooltip");
   tooltip.setAttribute("role", "tooltip");
   tooltip.setAttribute("popover", "manual");
@@ -66,6 +74,7 @@ export function createTooltipController(
       /* CSS data-state fallback. */
     }
     open = true;
+    layer.sync(true);
     tooltip.dataset.state = "open";
     positioner.update();
     queueMicrotask(() => positioner.update());
@@ -88,10 +97,15 @@ export function createTooltipController(
       /* CSS data-state fallback. */
     }
     open = false;
+    layer.sync(false);
     tooltip.dataset.state = "closed";
   };
   const hideWhenInactive = () => {
     if (!pinned && hovered.size === 0 && focused.size === 0) hide();
+  };
+  const hideAfterGrace = () => {
+    clearTimeout(timer);
+    if (open) timer = setTimeout(hideWhenInactive, HOVER_GRACE_MS);
   };
 
   for (const trigger of triggers) {
@@ -108,7 +122,7 @@ export function createTooltipController(
     cleanup.add(
       addListener(trigger, "mouseleave", () => {
         hovered.delete(trigger);
-        hideWhenInactive();
+        hideAfterGrace();
       }),
     );
     cleanup.add(
@@ -121,11 +135,6 @@ export function createTooltipController(
       addListener(trigger, "blur", () => {
         focused.delete(trigger);
         hideWhenInactive();
-      }),
-    );
-    cleanup.add(
-      addListener(trigger, "keydown", (event) => {
-        if ((event as KeyboardEvent).key === "Escape") hide();
       }),
     );
     cleanup.add(
@@ -148,15 +157,19 @@ export function createTooltipController(
   cleanup.add(
     addListener(tooltip, "mouseleave", () => {
       hovered.delete(tooltip);
-      hideWhenInactive();
+      hideAfterGrace();
+    }),
+  );
+  cleanup.add(
+    addListener(document, "keydown", (event) => {
+      if ((event as KeyboardEvent).key !== "Escape") return;
+      if (open && layer.ownsEscape(event)) event.preventDefault();
+      hide();
     }),
   );
   cleanup.add(
     addListener(document, "pointerdown", (event) => {
-      if (!pinned) return;
-      const target = eventElement(event);
-      if (target && !tooltip.contains(target) && !triggers.some((trigger) => trigger.contains(target)))
-        hide();
+      if (pinned && !eventHits(event, tooltip, ...triggers)) hide();
     }),
   );
   cleanup.add(() => positioner.destroy());
@@ -180,7 +193,7 @@ export function createTooltipController(
         if (description === null) trigger.removeAttribute("aria-describedby");
         else trigger.setAttribute("aria-describedby", description);
       }
-      if (generatedId) tooltip.removeAttribute("id");
+      attributes.restore();
     },
   };
 }

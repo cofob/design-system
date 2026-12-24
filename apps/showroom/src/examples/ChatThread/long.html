@@ -1,0 +1,91 @@
+<ol
+  class="cf-chat-thread"
+  aria-label="Project"
+  id="project-thread"
+  data-scrollable="true"
+  data-focusable-messages="true"
+  tabindex="0"
+  style="max-block-size: 20rem"
+>
+  <li class="cf-chat__new">
+    <span class="cf-visually-hidden" aria-live="polite" data-cf-chat-status></span>
+    <button type="button" class="cf-button" data-variant="secondary" data-size="sm" data-cf-chat-new hidden>
+      New messages <span class="cf-badge" data-tone="accent" data-cf-chat-new-count></span>
+    </button>
+    <button
+      type="button"
+      class="cf-icon-button"
+      aria-label="Latest messages"
+      title="Latest messages"
+      data-cf-chat-end
+      hidden
+    >
+      <span class="cf-chat__end-icon" aria-hidden="true"></span>
+    </button>
+  </li>
+</ol>
+<template id="project-message"
+  ><li class="cf-chat__row" tabindex="-1">
+    <span class="cf-chat__avatar" aria-hidden="true"></span>
+    <div class="cf-chat__message">
+      <div class="cf-chat__bubble">
+        <p class="cf-chat__author"><strong></strong></p>
+        <span class="cf-visually-hidden"></span><span class="cf-chat__text"></span>
+      </div>
+    </div></li
+></template>
+<script type="module">
+  import { createChatThreadController } from "@cofob/design-system-css";
+
+  const thread = document.querySelector("#project-thread");
+  const template = document.querySelector("#project-message");
+  const total = 2000;
+  const size = 80;
+  let start;
+
+  // Jonas writes one message, and then Ada writes four.
+  function createRow(id) {
+    const row = template.content.firstElementChild.cloneNode(true);
+    const own = id % 5 === 1;
+    const author = own ? "Jonas" : "Ada";
+    const isFirst = own || id % 5 === 2;
+    row.dataset.messageId = id;
+    if (own) row.dataset.own = true;
+    if (isFirst) row.dataset.groupStart = true;
+    if (own || id % 5 === 0) row.dataset.groupEnd = true;
+    row.querySelector(".cf-chat__avatar").textContent = author[0];
+    row.querySelector("strong").textContent = author;
+    row.querySelector(".cf-visually-hidden").textContent = `${author}: `;
+    row.querySelector(isFirst ? ".cf-visually-hidden" : ".cf-chat__author").remove();
+    row.querySelector(".cf-chat__text").textContent = `Message ${id}`;
+    return row;
+  }
+
+  // Rows that stay keep their element, so the focus and the position stay too.
+  function show(next) {
+    start = Math.min(total - size, Math.max(0, next));
+    const rows = new Map(
+      [...thread.querySelectorAll(".cf-chat__row")].map((row) => [Number(row.dataset.messageId), row]),
+    );
+    for (const [id, row] of rows) if (id <= start || id > start + size) row.remove();
+    let previous = null;
+    for (let id = start + 1; id <= start + size; id += 1) {
+      let row = rows.get(id);
+      if (!row) {
+        row = createRow(id);
+        if (previous) previous.after(row);
+        else thread.prepend(row);
+      }
+      previous = row;
+    }
+    thread.dataset.hasOlder = start > 0;
+    thread.dataset.hasNewer = start + size < total;
+  }
+
+  show(total - size);
+  createChatThreadController(thread, {
+    onLoadOlder: () => show(start - size / 2),
+    onLoadNewer: () => show(start + size / 2),
+    onJumpToEnd: () => show(total - size),
+  });
+</script>

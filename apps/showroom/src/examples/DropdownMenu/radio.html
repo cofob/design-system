@@ -1,0 +1,35 @@
+<div class="cf-stack" data-gap="sm" data-align="center">
+  <p class="cf-text" id="density-status">Density: compact</p>
+  <button
+    class="cf-button"
+    type="button"
+    data-variant="secondary"
+    aria-haspopup="menu"
+    data-cf-menu-trigger="view-menu"
+  >
+    View
+  </button>
+  <div class="cf-menu" id="view-menu" role="menu" aria-label="View" popover="auto" data-cf-menu>
+    <div role="group" aria-labelledby="view-density">
+      <div class="cf-menu__group-label" id="view-density">Density</div>
+      <button class="cf-menu__item" type="button" role="menuitemradio" aria-checked="true" value="compact">
+        Compact
+      </button>
+      <button
+        class="cf-menu__item"
+        type="button"
+        role="menuitemradio"
+        aria-checked="false"
+        value="comfortable"
+      >
+        Comfortable
+      </button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  document.querySelector("#view-menu").addEventListener("change", (event) => {
+    document.querySelector("#density-status").textContent = `Density: ${event.target.value}`;
+  });
+</script>

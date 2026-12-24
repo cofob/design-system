@@ -1,0 +1,89 @@
+/* Layout of the pages. The components have their own styles. */
+
+/* The navbar, the sidebar, the text, and the contents are one block in the center of a wide screen. */
+body {
+  max-inline-size: 86rem;
+  margin-inline: auto;
+}
+
+/* Diagrams */
+.docs-diagram__image {
+  overflow-x: auto;
+  border: 1px solid var(--cf-color-border);
+  border-radius: var(--cf-radius-lg);
+  background: var(--cf-color-surface);
+  padding: var(--cf-space-4);
+}
+
+.docs-diagram svg {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 36rem;
+  max-inline-size: 45rem;
+  block-size: auto;
+  margin-inline: auto;
+}
+
+.docs-diagram rect {
+  fill: var(--cf-color-surface-raised);
+  stroke: var(--cf-color-border-strong);
+}
+
+.docs-diagram rect.group {
+  fill: none;
+  stroke-dasharray: 4 4;
+}
+
+.docs-diagram text {
+  dominant-baseline: central;
+  fill: var(--cf-color-text-strong);
+  font: var(--cf-font-weight-medium) 14px var(--cf-font-sans);
+  text-anchor: middle;
+}
+
+.docs-diagram text.muted {
+  fill: var(--cf-color-text-muted);
+  font-size: 13px;
+}
+
+.docs-diagram path {
+  fill: none;
+  stroke: var(--cf-color-accent);
+  stroke-width: 1.5;
+}
+
+.docs-diagram path.back {
+  stroke-dasharray: 3 3;
+}
+
+.docs-diagram marker path {
+  fill: var(--cf-color-accent);
+  stroke: none;
+}
+
+.docs-schedule {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.docs-schedule line {
+  stroke: var(--cf-color-border-strong);
+  stroke-width: 2;
+}
+
+.docs-schedule circle {
+  fill: var(--cf-color-canvas);
+  stroke: var(--cf-color-accent);
+  stroke-width: 2;
+}
+
+.docs-schedule circle[data-first] {
+  fill: var(--cf-color-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .docs-schedule circle {
+    transition: cx var(--cf-duration-normal) var(--cf-ease-standard);
+  }
+}

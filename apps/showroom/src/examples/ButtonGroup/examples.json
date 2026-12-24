@@ -1,0 +1,7 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "attached", "title": "Attached" },
+  { "id": "vertical", "title": "Vertical" },
+  { "id": "selection", "title": "Selection" },
+  { "id": "menu", "title": "With a menu" }
+]

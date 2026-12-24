@@ -1,0 +1,15 @@
+<div class="cf-stack" data-gap="sm">
+  <label class="cf-switch">
+    <input class="cf-switch__control" type="checkbox" role="switch" id="online" name="online" checked />
+    <span class="cf-switch__track" aria-hidden="true"><span class="cf-switch__thumb"></span></span>
+    <span class="cf-switch__content"><span>Show online status</span></span>
+  </label>
+  <p class="cf-text"><output for="online" id="online-status">Visible to your team</output></p>
+</div>
+
+<script type="module">
+  const control = document.querySelector("#online");
+  control.addEventListener("change", () => {
+    document.querySelector("#online-status").value = control.checked ? "Visible to your team" : "Hidden";
+  });
+</script>

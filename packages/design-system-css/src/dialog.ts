@@ -1,14 +1,19 @@
 import {
   addListener,
+  createAttributeStore,
   createCleanup,
   discoverControls,
   eventElement,
   firstFocusable,
   focusElement,
+  focusOutside,
   normalizeElements,
   ownerDocument,
+  ownsFocus,
   queryAll,
+  restoreFocus,
 } from "./internal/dom.js";
+import { createScrollFocusController } from "./scroll-focus.js";
 import type { Controller } from "./types.js";
 
 export interface DialogControllerOptions {
@@ -37,8 +42,18 @@ export function createDialogController(
   let previousFocus: Element | null = null;
   let destroyed = false;
   let focusRestoreQueued = false;
+  let pressStartedInside = false;
+  const attributes = createAttributeStore();
 
   const isOpen = () => dialog.open || dialog.hasAttribute("open");
+  const isNativeModal = () => {
+    try {
+      return dialog.matches(":modal");
+    } catch {
+      return false;
+    }
+  };
+  const ownsControl = (element: Element | null | undefined) => element?.closest("dialog") === dialog;
   let openState = isOpen();
   const sync = (open: boolean, notify = true): boolean => {
     const changed = openState !== open;
@@ -48,18 +63,21 @@ export function createDialogController(
     if (changed && notify) options.onOpenChange?.(open);
     return changed;
   };
-  const restoreFocus = () => {
+  const queueFocusRestore = () => {
     if (focusRestoreQueued || !previousFocus) return;
     focusRestoreQueued = true;
     queueMicrotask(() => {
       focusRestoreQueued = false;
-      focusElement(previousFocus);
+      // A late close event must not take focus from something that the user has opened since.
+      if (ownsFocus(dialog)) restoreFocus(previousFocus);
     });
   };
 
-  const open = () => {
+  const open = (trigger?: Element) => {
     if (destroyed || isOpen()) return;
-    previousFocus = document.activeElement;
+    // The platform closed the dialog, for example on Escape, but its close event has not arrived yet.
+    sync(false);
+    previousFocus = focusOutside(dialog) ?? trigger ?? null;
     try {
       if (typeof dialog.showModal === "function") dialog.showModal();
       else dialog.setAttribute("open", "");
@@ -68,7 +86,9 @@ export function createDialogController(
     }
     sync(true);
     queueMicrotask(() => {
-      if (!destroyed && isOpen()) focusElement(firstFocusable(dialog) ?? dialog);
+      // showModal() already honours autofocus; only the attribute fallback needs help.
+      if (!destroyed && isOpen() && !dialog.contains(document.activeElement))
+        focusElement(firstFocusable(dialog) ?? dialog);
     });
   };
 
@@ -80,48 +100,64 @@ export function createDialogController(
     } catch {
       dialog.removeAttribute("open");
     }
-    if (sync(false)) restoreFocus();
+    if (sync(false)) queueFocusRestore();
   };
 
   for (const trigger of triggers) {
+    attributes.remember(trigger, "aria-controls", "aria-expanded");
     if (!trigger.hasAttribute("aria-controls") && dialog.id) trigger.setAttribute("aria-controls", dialog.id);
-    cleanup.add(addListener(trigger, "click", () => open()));
+    cleanup.add(addListener(trigger, "click", () => open(trigger)));
   }
 
-  for (const closeButton of queryAll(dialog, "[data-cf-dialog-close]")) {
+  for (const closeButton of queryAll(dialog, "[data-cf-dialog-close]").filter(ownsControl)) {
     cleanup.add(
       addListener(closeButton, "click", () => close(closeButton.getAttribute("data-cf-dialog-close") ?? "")),
     );
   }
 
+  // A drag that starts inside and ends on the backdrop also reports the dialog as the click target.
+  cleanup.add(
+    addListener(dialog, "pointerdown", (event) => {
+      pressStartedInside = event.target !== dialog;
+    }),
+  );
   cleanup.add(
     addListener(dialog, "click", (event) => {
-      if ((options.closeOnBackdrop ?? true) && event.target === dialog) close();
+      if ((options.closeOnBackdrop ?? true) && event.target === dialog && !pressStartedInside) close();
+      pressStartedInside = false;
     }),
   );
   cleanup.add(
     addListener(dialog, "close", () => {
-      if (sync(false)) restoreFocus();
+      // The event is late, so the dialog can already be open again.
+      if (!isOpen() && sync(false)) queueFocusRestore();
     }),
   );
   cleanup.add(
     addListener(dialog, "keydown", (event) => {
-      const keyboardEvent = event as KeyboardEvent;
-      if (keyboardEvent.key === "Escape" && isOpen()) close();
+      // The platform closes a modal dialog itself, and lets a cancel listener refuse.
+      if (event.defaultPrevented || isNativeModal()) return;
+      if ((event as KeyboardEvent).key === "Escape" && isOpen()) close();
     }),
   );
   cleanup.add(
     addListener(document, "click", (event) => {
-      const target = eventElement(event);
-      if (target?.closest("[data-cf-dialog-close]") && dialog.contains(target)) close();
+      const closeButton = eventElement(event)?.closest("[data-cf-dialog-close]");
+      if (ownsControl(closeButton)) close(closeButton?.getAttribute("data-cf-dialog-close") ?? "");
     }),
   );
+
+  const body = queryAll<HTMLElement>(dialog, ".cf-dialog__body").find(ownsControl);
+  if (body) {
+    const scrollFocus = createScrollFocusController(body);
+    cleanup.add(() => scrollFocus.destroy());
+  }
 
   sync(isOpen(), false);
   if (options.initialOpen && !isOpen()) open();
 
   return {
-    open,
+    open: () => open(),
     close,
     toggle(force) {
       const nextOpen = force ?? !isOpen();
@@ -133,6 +169,7 @@ export function createDialogController(
       if (destroyed) return;
       destroyed = true;
       cleanup.destroy();
+      attributes.restore();
     },
   };
 }

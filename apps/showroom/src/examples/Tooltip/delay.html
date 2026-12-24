@@ -1,0 +1,17 @@
+<div class="cf-inline">
+  <span class="cf-tooltip-root">
+    <a class="cf-link" href="/status/" data-cf-tooltip-trigger="status-tooltip">Status</a>
+    <span class="cf-tooltip" id="status-tooltip" role="tooltip">Opens at once</span>
+  </span>
+  <span class="cf-tooltip-root">
+    <a class="cf-link" href="/changelog/" data-cf-tooltip-trigger="changelog-tooltip">Changelog</a>
+    <span class="cf-tooltip" id="changelog-tooltip" role="tooltip">Opens after 2 seconds</span>
+  </span>
+</div>
+
+<script type="module">
+  import { createTooltipController } from "@cofob/design-system-css";
+
+  createTooltipController(document.querySelector("#status-tooltip"), { delay: 0 });
+  createTooltipController(document.querySelector("#changelog-tooltip"), { delay: 2000 });
+</script>

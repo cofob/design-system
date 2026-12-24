@@ -1,0 +1,54 @@
+<div class="cf-stack" data-gap="sm">
+  <figure
+    class="cf-asciinema-player"
+    id="fallback-recording"
+    aria-label="Checks with a fallback"
+    aria-busy="true"
+    data-cf-asciinema-player
+    data-state="loading"
+  >
+    <div class="cf-stack" data-gap="sm" data-cf-asciinema-player-shell>
+      <div
+        class="cf-card cf-asciinema-player__stage"
+        data-padding="none"
+        data-cf-asciinema-player-stage
+        hidden
+      >
+        <div data-cf-asciinema-player-mount></div>
+      </div>
+      <div class="cf-alert cf-asciinema-player__fallback" role="status" data-cf-asciinema-player-fallback>
+        <div class="cf-alert__content">
+          <p class="cf-alert__title" data-cf-asciinema-player-fallback-title>Loading the recording</p>
+          <div class="cf-alert__description">
+            <a
+              class="cf-link"
+              href="/asciinema/design-system-demo.cast"
+              data-cf-asciinema-player-fallback-link
+              >Download the recording</a
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <p class="cf-text">Player: <span id="recording-status">Loading</span></p>
+</div>
+
+<script type="module">
+  import { createAsciinemaPlayerController } from "@cofob/design-system-asciinema-player";
+
+  const status = document.querySelector("#recording-status");
+
+  createAsciinemaPlayerController(document.querySelector("#fallback-recording"), {
+    source: "/asciinema/design-system-demo.cast",
+    options: { poster: "npt:1" },
+    fallbackHref: "/asciinema/design-system-demo.cast",
+    labels: {
+      loadingTitle: "Loading the recording",
+      errorTitle: "Recording unavailable",
+      fallbackLink: "Download the recording",
+    },
+    onPlayerReady: () => (status.textContent = "Ready"),
+    onPlayerLoadError: () => (status.textContent = "Failed"),
+  });
+</script>

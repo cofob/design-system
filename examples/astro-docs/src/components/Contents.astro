@@ -1,0 +1,40 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+/** Level 3 headings are under the level 2 heading before them. */
+const items: (MarkdownHeading & { children: MarkdownHeading[] })[] = [];
+for (const heading of Astro.props.headings) {
+  if (heading.depth === 2) items.push({ ...heading, children: [] });
+  else if (heading.depth === 3) items.at(-1)?.children.push(heading);
+}
+---
+
+<nav class="cf-table-of-contents" aria-labelledby="contents-title" data-cf-table-of-contents>
+  <p class="cf-table-of-contents__title" id="contents-title">On this page</p>
+  <ol class="cf-table-of-contents__list">
+    {
+      items.map(({ slug, text, children }) => (
+        <li>
+          <a class="cf-table-of-contents__link" href={`#${slug}`}>
+            {text}
+          </a>
+          {children.length > 0 && (
+            <ol class="cf-table-of-contents__list">
+              {children.map((child) => (
+                <li>
+                  <a class="cf-table-of-contents__link" href={`#${child.slug}`}>
+                    {child.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

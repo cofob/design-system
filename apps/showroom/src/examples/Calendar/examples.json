@@ -1,0 +1,22 @@
+[
+  {
+    "id": "basic",
+    "title": "Basic"
+  },
+  {
+    "id": "content",
+    "title": "Content of days"
+  },
+  {
+    "id": "limits",
+    "title": "Limits and disabled days"
+  },
+  {
+    "id": "controlled",
+    "title": "Controlled"
+  },
+  {
+    "id": "locale",
+    "title": "Locale"
+  }
+]

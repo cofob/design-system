@@ -1,0 +1,26 @@
+---
+// All components on one page for the visual tests and for manual review. The site does not link to it.
+import FrameworkPreview from "../../components/FrameworkPreview.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import groups from "../../data/components.json";
+import Layout from "../../layouts/Layout.astro";
+
+const components = groups.flatMap((group) => group.components);
+---
+
+<Layout title="Previews" description="Every component on one page." index={false}>
+  <PageHeader title="Previews" />
+  {
+    components.map(({ name }) => (
+      <section
+        class="astro-section"
+        id={name.replaceAll(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()}
+        aria-label={name}
+        data-preview
+      >
+        <h2>{name}</h2>
+        <FrameworkPreview {name} />
+      </section>
+    ))
+  }
+</Layout>

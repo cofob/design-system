@@ -1,0 +1,51 @@
+<form class="cf-stack" id="report-form">
+  <div class="cf-field cf-rich-text-editor" data-cf-rich-text-editor>
+    <label class="cf-field__label" for="report"
+      >Report<span class="cf-field__required" aria-hidden="true">*</span></label
+    >
+    <div class="cf-rich-text-editor__control">
+      <textarea
+        class="cf-rich-text-editor__source"
+        id="report"
+        name="report"
+        required
+        maxlength="500"
+        aria-describedby="report-hint"
+        data-cf-rich-text-editor-source
+      ></textarea>
+    </div>
+    <p class="cf-field__hint" id="report-hint">Describe the problem in at least 20 characters.</p>
+    <p class="cf-field__error" id="report-error" role="alert" hidden>The report is too short.</p>
+  </div>
+  <div class="cf-inline">
+    <button class="cf-button" type="submit">Send</button>
+    <button class="cf-button" data-variant="secondary" type="reset">Reset</button>
+  </div>
+  <p role="status"></p>
+</form>
+
+<script type="module">
+  import { createRichTextEditorController } from "@cofob/design-system-editor";
+
+  const form = document.querySelector("#report-form");
+  const report = document.querySelector("#report");
+  const error = document.querySelector("#report-error");
+  const status = form.querySelector("[role='status']");
+  const root = report.closest("[data-cf-rich-text-editor]");
+
+  function setInvalid(invalid) {
+    root.dataset.invalid = invalid;
+    report.setAttribute("aria-invalid", invalid);
+    report.setAttribute("aria-describedby", invalid ? "report-hint report-error" : "report-hint");
+    error.hidden = !invalid;
+  }
+
+  createRichTextEditorController(root, { onValueChange: () => setInvalid(false) });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const value = new FormData(form).get("report");
+    setInvalid(value.length < 20);
+    status.textContent = value.length < 20 ? "" : `Sent ${value.length} characters`;
+  });
+</script>

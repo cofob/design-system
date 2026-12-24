@@ -1,0 +1,5 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "credit", "title": "Number and credit" },
+  { "id": "label", "title": "Label and caption position" }
+]

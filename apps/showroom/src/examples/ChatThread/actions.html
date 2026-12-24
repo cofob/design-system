@@ -1,0 +1,53 @@
+<div class="cf-stack" data-gap="sm">
+  <ol class="cf-chat-thread" aria-label="Team" id="team-thread">
+    <li class="cf-chat__row" data-group-start="true" data-group-end="true">
+      <span class="cf-chat__avatar" aria-hidden="true">M</span>
+      <div class="cf-chat__message">
+        <div class="cf-chat__bubble">
+          <p class="cf-chat__author"><strong>Mira</strong></p>
+          <span class="cf-chat__text">The meeting is at ten.</span>
+        </div>
+        <div class="cf-chat__actions">
+          <button
+            class="cf-button"
+            type="button"
+            data-size="sm"
+            data-variant="ghost"
+            aria-label="Answer Mira"
+          >
+            Answer
+          </button>
+        </div>
+      </div>
+    </li>
+    <li class="cf-chat__row" data-own="true" data-group-start="true" data-group-end="true">
+      <span class="cf-chat__avatar" aria-hidden="true">J</span>
+      <div class="cf-chat__message">
+        <div class="cf-chat__bubble">
+          <p class="cf-chat__author"><strong>Jonas</strong></p>
+          <span class="cf-chat__text">I will be there.</span>
+        </div>
+        <div class="cf-chat__actions">
+          <button
+            class="cf-button"
+            type="button"
+            data-size="sm"
+            data-variant="ghost"
+            aria-label="Answer Jonas"
+          >
+            Answer
+          </button>
+        </div>
+      </div>
+    </li>
+  </ol>
+  <p class="cf-text" id="team-answer" role="status"></p>
+</div>
+<script type="module">
+  document.querySelector("#team-thread").addEventListener("click", (event) => {
+    const button = event.target.closest(".cf-chat__actions button");
+    if (!button) return;
+    const { textContent } = button.closest("li").querySelector(".cf-chat__text");
+    document.querySelector("#team-answer").textContent = `Answer to: ${textContent}`;
+  });
+</script>

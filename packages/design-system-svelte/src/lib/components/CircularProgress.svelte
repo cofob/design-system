@@ -1,9 +1,9 @@
 <script lang="ts">
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "../internal.js";
-  import type { Size } from "../types.js";
+  import type { DensityProps, Size } from "../types.js";
 
-  interface Props extends HTMLAttributes<HTMLSpanElement> {
+  interface Props extends HTMLAttributes<HTMLSpanElement>, DensityProps {
     value: number;
     max?: number;
     label: string;
@@ -20,7 +20,8 @@
     size = "md",
     animated = false,
     showValue = true,
-    formatValue = (percentage) => `${percentage}%`,
+    formatValue,
+    density,
     class: className,
     "aria-label": ariaLabel,
     ...rest
@@ -29,10 +30,14 @@
   const resolvedMax = $derived(Number.isFinite(max) && max > 0 ? max : 100);
   const resolvedValue = $derived(Math.min(resolvedMax, Math.max(0, Number.isFinite(value) ? value : 0)));
   const percentage = $derived(Math.round((resolvedValue / resolvedMax) * 100));
+  const formattedValue = $derived(
+    formatValue ? formatValue(percentage, resolvedValue, resolvedMax) : `${percentage}%`,
+  );
 </script>
 
 <span
   class={cx("cf-circular-progress", className)}
+  data-density={density}
   data-size={size}
   data-animated={animated || undefined}
   role="progressbar"
@@ -40,6 +45,7 @@
   aria-valuemin="0"
   aria-valuemax={resolvedMax}
   aria-valuenow={resolvedValue}
+  aria-valuetext={formatValue ? formattedValue : undefined}
   {...rest}
 >
   <svg class="cf-circular-progress__graphic" viewBox="0 0 44 44" aria-hidden="true">
@@ -54,7 +60,5 @@
       stroke-dashoffset={100 - percentage}
     ></circle>
   </svg>
-  {#if showValue}<span class="cf-circular-progress__value"
-      >{formatValue(percentage, resolvedValue, resolvedMax)}</span
-    >{/if}
+  {#if showValue}<span class="cf-circular-progress__value">{formattedValue}</span>{/if}
 </span>

@@ -1,0 +1,19 @@
+<div class="cf-stack" data-gap="sm" data-align="center">
+  <p class="cf-text" id="draft-status">Draft saved</p>
+  <button class="cf-button" type="button" data-variant="secondary" id="discard-draft">Discard draft</button>
+</div>
+
+<script type="module">
+  import { createConfirm } from "@cofob/design-system-css";
+
+  const { confirm } = createConfirm();
+
+  document.querySelector("#discard-draft").addEventListener("click", async () => {
+    const ok = await confirm({
+      title: "Discard the draft?",
+      tone: "danger",
+      confirmLabel: "Discard",
+    });
+    if (ok) document.querySelector("#draft-status").textContent = "Draft discarded";
+  });
+</script>

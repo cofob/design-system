@@ -1,0 +1,34 @@
+<div class="cf-stack">
+  <div class="cf-field cf-rich-text-editor" data-cf-rich-text-editor>
+    <label class="cf-field__label" for="answer">Answer</label>
+    <div class="cf-rich-text-editor__control">
+      <textarea class="cf-rich-text-editor__source" id="answer" name="answer" data-cf-rich-text-editor-source>
+Use the **latest** version.</textarea>
+    </div>
+  </div>
+  <div class="cf-code-block" data-language="html">
+    <div class="cf-code-block__toolbar"><span class="cf-code-block__language">html</span></div>
+    <pre
+      class="cf-code-block__pre"
+      role="group"
+      aria-label="html code"
+      tabindex="0"
+    ><code data-answer-html></code></pre>
+  </div>
+</div>
+
+<script type="module">
+  import { createRichTextEditorController } from "@cofob/design-system-editor";
+
+  const output = document.querySelector("[data-answer-html]");
+
+  const editor = createRichTextEditorController(
+    document.querySelector("#answer").closest("[data-cf-rich-text-editor]"),
+    {
+      onValueChange: () => {
+        output.textContent = editor.getHTML();
+      },
+    },
+  );
+  output.textContent = editor.getHTML();
+</script>

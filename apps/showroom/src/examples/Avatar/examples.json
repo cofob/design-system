@@ -1,0 +1,8 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "initials", "title": "Initials" },
+  { "id": "sizes", "title": "Sizes" },
+  { "id": "with-name", "title": "Next to a name" },
+  { "id": "external", "title": "Loading and referrer policy" },
+  { "id": "badge", "title": "Count and dot" }
+]

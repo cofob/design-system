@@ -1,0 +1,46 @@
+<div class="cf-stack" data-gap="sm" data-align="stretch">
+  <form
+    id="drink-poll"
+    data-vote-label="Abstimmen"
+    data-change-label="Stimme ändern"
+    data-closed-label="Beendet"
+    data-votes-label="Stimmen: {count}"
+    lang="de"
+    class="cf-poll"
+    data-cf-poll
+  >
+    <fieldset class="cf-poll__fieldset">
+      <legend class="cf-poll__question">Tee oder Kaffee?</legend>
+      <label class="cf-poll__option" data-votes="2"
+        ><input type="radio" name="controlled-poll" value="tee" /><span class="cf-poll__label">Tee</span>
+        <span class="cf-poll__share"></span></label
+      ><label class="cf-poll__option" data-votes="5"
+        ><input type="radio" name="controlled-poll" value="kaffee" /><span class="cf-poll__label"
+          >Kaffee</span
+        >
+        <span class="cf-poll__share"></span
+      ></label>
+    </fieldset>
+    <div class="cf-poll__footer">
+      <span class="cf-poll__status" aria-live="polite">Stimmen: 7</span
+      ><button
+        type="submit"
+        data-cf-poll-vote
+        class="cf-button"
+        data-variant="secondary"
+        data-size="sm"
+        aria-disabled="true"
+      >
+        Abstimmen
+      </button>
+    </div>
+  </form>
+  <p class="cf-text" data-size="md" id="drink-vote" role="status">Vote: none</p>
+</div>
+<script type="module">
+  const form = document.querySelector("#drink-poll");
+  form.addEventListener("submit", () => {
+    const answer = new FormData(form).get("controlled-poll");
+    document.querySelector("#drink-vote").textContent = `Vote: ${answer}`;
+  });
+</script>

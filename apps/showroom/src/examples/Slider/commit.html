@@ -1,0 +1,20 @@
+<div class="cf-stack" data-gap="sm">
+  <div class="cf-slider">
+    <div class="cf-slider__header">
+      <label class="cf-slider__label" for="screen-brightness">Screen brightness</label
+      ><output class="cf-slider__value" for="screen-brightness" id="screen-brightness-value">30</output>
+    </div>
+    <input class="cf-slider__control" id="screen-brightness" name="brightness" type="range" value="30" />
+  </div>
+  <p class="cf-text">Saved: <span id="screen-brightness-saved">30</span></p>
+</div>
+
+<script type="module">
+  const brightness = document.querySelector("#screen-brightness");
+  brightness.addEventListener("input", () => {
+    document.querySelector("#screen-brightness-value").value = brightness.value;
+  });
+  brightness.addEventListener("change", () => {
+    document.querySelector("#screen-brightness-saved").textContent = brightness.value;
+  });
+</script>

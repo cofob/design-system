@@ -1,0 +1,12 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "limits", "title": "Several files with limits" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "upload", "title": "Upload states" },
+  { "id": "thumbnails", "title": "Thumbnails" },
+  { "id": "default-files", "title": "Initial files" },
+  { "id": "form", "title": "In a form" },
+  { "id": "error", "title": "With an error" },
+  { "id": "camera", "title": "Camera" },
+  { "id": "disabled", "title": "Disabled" }
+]

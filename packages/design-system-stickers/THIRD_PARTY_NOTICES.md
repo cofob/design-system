@@ -1,12 +1,239 @@
 # Telegram sticker pack notices
 
-The sticker images and animations in this package are third-party material and are not covered by the cofob.dev License. They remain owned by their respective authors. Preserve these canonical source links when using the assets.
+The sticker and emoji images and animations of these packs are third-party material and are not covered by the cofob.dev License. They remain owned by their respective authors. Preserve these canonical source links when using the assets.
 
 - [Крис анимированный @stiky](https://t.me/addstickers/animated_chris) — 37 stickers
-- [PhilippSilverFoxPack](https://t.me/addstickers/PhSilver) — 117 stickers
+- [PhilippSilverFoxPack](https://t.me/addstickers/PhSilver) — 116 stickers
 - [шаурма :: @fStikBot](https://t.me/addstickers/nyyyyyyb_by_fStikBot) — 34 stickers
 - [Врата Оргриммара](https://t.me/addstickers/the_gates_of_orgrimmar) — 120 stickers
 - [Flunky All Stickers :: @fStikBot](https://t.me/addstickers/FlunkyAll_by_fStikBot) — 50 stickers
 - [⚞ᴥ⚟ @noona_stickers](https://t.me/addstickers/Cutecatsmeme) — 120 stickers
 - [Maned Derp Animated](https://t.me/addstickers/ManedDerpAnimated) — 50 stickers
 - [VIBE flag](https://t.me/addstickers/vibe_flag) — 48 stickers
+- [KaimStickers](https://t.me/addstickers/KaimStickers) — 108 stickers
+- [usedsoil on insta](https://t.me/addstickers/usedsoilart) — 116 stickers
+- [Lewdy Hio](https://t.me/addstickers/lewdyhio) — 57 stickers
+- [Kola☆ Cats (twitter.com/DarkKolaa)](https://t.me/addstickers/DarkKolaKun_cats) — 53 stickers
+- [Boykisser :3](https://t.me/addstickers/Boykss_by_fStikBot) — 50 stickers
+- [Kittens mofu_sand 2](https://t.me/addstickers/kittens_mofusand_2) — 120 stickers
+- [Animations by potvoheu2](https://t.me/addstickers/potvoheu2) — 100 stickers
+- [Всякое с Бойкиссером :3](https://t.me/addstickers/BoyniKot) — 118 stickers
+- [Ralsei Sprites](https://t.me/addstickers/coolgoat) — 95 stickers
+- [Release this fucking shit!](https://t.me/addstickers/releasethisfuckingshit) — 4 stickers
+- [Cuteconfy NSFW](https://t.me/addstickers/cuteconfy) — 34 stickers
+- [Citro](https://t.me/addstickers/Citro31205NaL) — 26 stickers
+- [KestralFox](https://t.me/addstickers/KestralFox) — 99 stickers
+- [Kadero](https://t.me/addstickers/Kadero) — 25 stickers
+- [Vin the Bordeaux Collie](https://t.me/addstickers/vincollie) — 69 stickers
+- [Keyyho](https://t.me/addstickers/Keyyho) — 56 stickers
+- [eclectic foxes](https://t.me/addstickers/eclectic_foxes) — 120 stickers
+- [The Binding of Isaac | @windokistickers](https://t.me/addstickers/TheBindingOfIsaacAnimated) — 30 stickers
+- [menheracreditless2](https://t.me/addstickers/menherachancreditless2) — 120 stickers
+- [ам няма](https://t.me/addstickers/AmNumya) — 75 stickers
+- [Крис :: @stickroom](https://t.me/addstickers/chrisvk) — 48 stickers
+- [Raukru](https://t.me/addstickers/raukruPack) — 38 stickers
+- [Sky & Quetz](https://t.me/addstickers/Quetzrow) — 43 stickers
+- [Huzzy the Yeen](https://t.me/addstickers/HuzzHuz) — 60 stickers
+- [F0ЯTH](https://t.me/addstickers/F0RTH) — 17 stickers
+- [Rubi animations](https://t.me/addstickers/RubiAnimations) — 20 stickers
+- [Bowie](https://t.me/addstickers/bowiebucky) — 15 stickers
+- [@senkodev's pack](https://t.me/addstickers/senkodev_by_fStikBot) — 120 stickers
+- [DLW2 :: @fStikBot](https://t.me/addstickers/AllsticDLW2_by_fStikBot) — 111 stickers
+- [EnderSelyaTDark](https://t.me/addstickers/EnderSelyaTDark) — 25 stickers
+- [驼的动态收藏](https://t.me/addstickers/Algizs_video) — 56 stickers
+- [Salebat Favoritos Nsfw](https://t.me/addstickers/Salebatnsfw1) — 120 stickers
+- [Это конец @stlaurentjr](https://t.me/addstickers/this_is_the_end) — 120 stickers
+- [brat (stan's version) by @foxaaron](https://t.me/addstickers/userpack53397_by_stickplusbot) — 95 stickers
+- [Not Seff for Work](https://t.me/addstickers/KingLewd) — 51 stickers
+- [Zozeen unhinged](https://t.me/addstickers/zozeenunhinged) — 4 stickers
+- [Sarity](https://t.me/addstickers/Sarity) — 42 stickers
+- [Denni NSFW (@DenniStickers)](https://t.me/addstickers/DenniCatNSFW) — 65 stickers
+- [VincentWuff](https://t.me/addstickers/VincentWuff) — 120 stickers
+- [Danellos Shepherd (@danellos)](https://t.me/addstickers/danshep) — 54 stickers
+- [Stealth The Fox](https://t.me/addstickers/Stealth_The_Fox) — 106 stickers
+- [@JFETspeaks Animated](https://t.me/addstickers/jfetspeaks) — 38 stickers
+- [Zimt NSFW (@Zimt_der_Fuchs)](https://t.me/addstickers/Zimty) — 96 stickers
+- [oob Pack](https://t.me/addstickers/ooberpack) — 68 stickers
+- [Alazell](https://t.me/addstickers/Alazell97200NL) — 76 stickers
+- [Dakota](https://t.me/addstickers/DakotaFluff) — 120 stickers
+- [Juice Hyena](https://t.me/addstickers/Juiceps) — 84 stickers
+- [MaxwellSpeedmew](https://t.me/addstickers/Speedmew) — 108 stickers
+- [Jinxed](https://t.me/addstickers/Jinxed84910NaL) — 26 stickers
+- [Dolce!](https://t.me/addstickers/dolceraccboi) — 119 stickers
+- [White Tiger](https://t.me/addstickers/WhiteTigerNL) — 120 stickers
+- [Tsūko](https://t.me/addstickers/Tsuuko) — 53 stickers
+- [Von Lycaon](https://t.me/addstickers/Von_Lycaon_Dee) — 17 stickers
+- [Больше стиков тут: @stikery4](https://t.me/addstickers/ZEIQEKALQQ_by_stikeri_stikeri_bot) — 114 stickers
+- [Fox Pack](https://t.me/addstickers/foxflea) — 68 stickers
+- [Nagatoro-san](https://t.me/addstickers/ijiranaidenagatoroo) — 31 stickers
+- [Liné Sticker Pack](https://t.me/addstickers/linefox) — 71 stickers
+- [Fang](https://t.me/addstickers/fangsan) — 36 stickers
+- [Coyotes by Pulexart.com](https://t.me/addstickers/CoyotesbyPulex) — 50 stickers
+- [Maned Wolf Stickers by Pulex](https://t.me/addstickers/ManedWolfbyPulex) — 30 stickers
+- [Red Fox 🎥 @CrazySnep](https://t.me/addstickers/RedFoxVicksyV) — 22 stickers
+- [Padfox & Lambic](https://t.me/addstickers/PadfoxLambic59230NaL) — 26 stickers
+- [Silvia](https://t.me/addstickers/Silviaspack) — 33 stickers
+- [Mfer](https://t.me/addstickers/Mfer2025) — 20 stickers
+- [Kodii](https://t.me/addstickers/KodiiPack) — 120 stickers
+- [Лапки :3 by Gizovich](https://t.me/addstickers/Lapki_31) — 24 stickers
+- [Sadwyn](https://t.me/addstickers/Sadwyn09569NaL) — 61 stickers
+- [@ThatOwen](https://t.me/addstickers/ThatOwen) — 56 stickers
+- [Cinna the Fire Wolf](https://t.me/addstickers/FyrienByKapuOfficial) — 47 stickers
+- [Illegal Sharkkitty](https://t.me/addstickers/SharkkittyIllegal) — 19 stickers
+- [Landon Yeen AD](https://t.me/addstickers/LandonAD) — 20 stickers
+- [Ponasenkov Video Pack](https://t.me/addstickers/Ponasenkov_Video) — 35 stickers
+- [LUNA WORLD DOMINATION 🐈🐈🐈 :: @fStikBot](https://t.me/addstickers/lunaisdabest_by_fStikBot) — 50 stickers
+- [Daniel](https://t.me/addstickers/Daniel_Wolf) — 31 stickers
+- [Кот Пиздос (@dvachannel)](https://t.me/addstickers/ru2ch_pizdos) — 15 stickers
+- [Toony Faust (crazyhusky)](https://t.me/addstickers/ToonyFaustCrazyhusky) — 96 stickers
+- [Kyzer](https://t.me/addstickers/kyzermutt) — 120 stickers
+- [Zaro Draxen Stickers](https://t.me/addstickers/Zaro_Draxen) — 25 stickers
+- [дурні кішки by @piedterre](https://t.me/addstickers/verystupidsillycats) — 95 stickers
+- [Sy Panda](https://t.me/addstickers/sypanda) — 61 stickers
+- [Fuko](https://t.me/addstickers/Fuko33692NaL) — 11 stickers
+- [DLW SFW PACK (owo_9) :: @fStikBot](https://t.me/addstickers/owo_9_by_fStikBot) — 120 stickers
+- [Happening at school](https://t.me/addstickers/happeningatschool) — 30 stickers
+- [Lion — @stckrRobot](https://t.me/addstickers/sp8546529a2130aa2509a750327cf18cac_by_stckrRobot) — 89 stickers
+- [Odysseus](https://t.me/addstickers/Odyssseus) — 32 stickers
+- [LOBO](https://t.me/addstickers/VinceTime) — 72 stickers
+- [Juiceps Animated](https://t.me/addstickers/JuicepsAnim) — 28 stickers
+- [Nightmare stickers](https://t.me/addstickers/stik_furri_by_MoiStikiBot) — 90 stickers
+- [Mykiro](https://t.me/addstickers/mykiro) — 31 stickers
+- [BD Duke](https://t.me/addstickers/BDDuke) — 20 stickers
+- [Засован прямо в зад](https://t.me/addstickers/zasovan) — 120 stickers
+- [Aulder Animated](https://t.me/addstickers/AulderAnimated) — 17 stickers
+- [Leon](https://t.me/addstickers/Leon07572NaL) — 56 stickers
+- [SubFox](https://t.me/addstickers/ellisiumxbackup) — 60 stickers
+- [Arxes](https://t.me/addstickers/Arxes51014NaL) — 26 stickers
+- [Mr.Pipister](https://t.me/addstickers/MrPipister) — 22 stickers
+- [Nagatoro-san Chat @Nagatoro](https://t.me/addstickers/NagatoroChat_by_fStikBot) — 105 stickers
+- [Кошачья марихувана | @EnciiXD](https://t.me/addstickers/Enciikoshki) — 85 stickers
+- [Крис и Кристина :: @stickroom](https://t.me/addstickers/chrisandkristina) — 48 stickers
+- [Linus Torvalds (@stickers_by_utya)](https://t.me/addstickers/Father_of_Linux) — 26 stickers
+- [Sumatchi](https://t.me/addstickers/Sumatchi) — 54 stickers
+- [Hot Cherry](https://t.me/addstickers/HotCherry) — 34 stickers
+- [Snow NSFW](https://t.me/addstickers/snownsfw) — 37 stickers
+- [@TeeganDoggo Animated](https://t.me/addstickers/TeeganDoggoAnimated) — 53 stickers
+- [Микроножковый Стикерпак | @eto_krivo](https://t.me/addstickers/micronozhka) — 104 stickers
+- [Ренегатская хентаешная pack by @QuotLyBot](https://t.me/addstickers/gypxxt05_1001702505263_by_QuotLyBot) — 120 stickers
+- [Cooffee 1 — @stckrRobot](https://t.me/addstickers/sp49ceabde71a9538f5c24e90848f44675_by_stckrRobot) — 108 stickers
+- [Latrus](https://t.me/addstickers/LatrusNL) — 26 stickers
+- [Kofi](https://t.me/addstickers/kofikusna) — 41 stickers
+- [attention dicks](https://t.me/addstickers/attentiondicks) — 68 stickers
+- [Кусок шерсти](https://t.me/addstickers/barsetka_blyat) — 63 stickers
+- [@LiptonFA](https://t.me/addstickers/Lipton) — 115 stickers
+- [electric bungaloo](https://t.me/addstickers/ungabunga) — 79 stickers
+- [Chipflake Official Sticker Pack](https://t.me/addstickers/Chipflake) — 48 stickers
+- [Riyo](https://t.me/addstickers/Riyo49985NaL) — 102 stickers
+- [Felix Stickers](https://t.me/addstickers/Felixtickers) — 120 stickers
+- [Wagnermutt](https://t.me/addstickers/mutt_pack) — 68 stickers
+- [boykisser | new -> https://t.me/addstickers/fwmboys](https://t.me/addstickers/sillykisser) — 120 stickers
+- [Lindleymotes NSFW](https://t.me/addstickers/LindleyNSFW) — 105 stickers
+- [Dires](https://t.me/addstickers/knightbane) — 120 stickers
+- [MLP Dev](https://t.me/addstickers/mlp_dev) — 20 stickers
+- [Carrot](https://t.me/addstickers/Carrot18977NaL) — 116 stickers
+- [4linls](https://t.me/addstickers/chlinls) — 16 stickers
+- [pochli_ebaca @Lucegraph](https://t.me/addstickers/pochli_ebaca) — 15 stickers
+- [Recurve the Fluffderg](https://t.me/addstickers/Einfield) — 97 stickers
+- [Tori Deer](https://t.me/addstickers/DeerTori) — 75 stickers
+- [WraithMoth](https://t.me/addstickers/WraithMoth) — 17 stickers
+- [Modimated](https://t.me/addstickers/modimated) — 35 stickers
+- [BKSP.INK by Danya](https://t.me/addstickers/Pguliptpvrbeng) — 111 stickers
+- [Xyk](https://t.me/addstickers/XykYote) — 101 stickers
+- [Steele](https://t.me/addstickers/SteeleK9) — 63 stickers
+- [Randi & Ammo](https://t.me/addstickers/RandiAmmo) — 33 stickers
+- [Flunky NSFW :: @fStikBot](https://t.me/addstickers/FlunkyNSFW_by_fStikBot) — 64 stickers
+- [Zach](https://t.me/addstickers/ZachTheWolf) — 47 stickers
+- [Gully](https://t.me/addstickers/Gully19272NL) — 21 stickers
+- [Torrik](https://t.me/addstickers/torriks_pack) — 42 stickers
+- [Xefra!](https://t.me/addstickers/Xefras_pack) — 102 stickers
+- [Splice's pet play pack by Loveless Kia](https://t.me/addstickers/SplicePetPlay) — 39 stickers
+- [Azerai](https://t.me/addstickers/AzeraiNL) — 59 stickers
+- [Walf](https://t.me/addstickers/DemonWalf) — 30 stickers
+- [Sandwich the Rat](https://t.me/addstickers/SandwichTheRat) — 44 stickers
+- [Kelix the Fox](https://t.me/addstickers/Kelix91488NaL) — 22 stickers
+- [Shiba Inu](https://t.me/addstickers/RedShibaInu) — 23 stickers
+- [WolfPupTKStickers](https://t.me/addstickers/TKStickers) — 39 stickers
+- [Wolf Stickers by Pulex](https://t.me/addstickers/WolvesbyPulex) — 53 stickers
+- [ааа я бешеный (@emojis_and_stickers)](https://t.me/addstickers/Aaaaaaaaaaaaaaabl) — 80 stickers
+- [Hush](https://t.me/addstickers/Hush59302NaL) — 120 stickers
+- [Ezyl and Auri](https://t.me/addstickers/AuriNEz) — 118 stickers
+- [@SenkyDragon - YCH](https://t.me/addstickers/SenkyYCH) — 113 stickers
+- [Toasty (@Loafingfolf)](https://t.me/addstickers/Tozardo) — 68 stickers
+- [Meru](https://t.me/addstickers/Meru47219NaL) — 26 stickers
+- [Ебакотики 8 by @fenrir784 :: @fStikBot](https://t.me/addstickers/Ebakotiki8_by_fStikBot) — 120 stickers
+- [Numsiri fox](https://t.me/addstickers/numsiri_fox) — 90 stickers
+- [Noms.exe](https://t.me/addstickers/Pwjbejiw) — 120 stickers
+- [Arctic Fox @CrazySnep](https://t.me/addstickers/ArcticFoxFir) — 107 stickers
+- [Camotli's Plaps](https://t.me/addstickers/Camotli) — 34 stickers
+- [Твигги @TgSticker](https://t.me/addstickers/twiggy_vk) — 49 stickers
+- [Red Fox @CrazySnep](https://t.me/addstickers/RedFoxVicksy) — 118 stickers
+- [Gay Furry](https://t.me/addstickers/GayFurry) — 120 stickers
+- [какой fabric! вексельштейн и chen](https://t.me/addstickers/kakoifabric) — 25 stickers
+- [@Summer_fox_21](https://t.me/addstickers/Summer_fox_21) — 45 stickers
+- [Howee](https://t.me/addstickers/HoweeNL) — 120 stickers
+- [Otter!](https://t.me/addstickers/OtterNL) — 118 stickers
+- [Dammys gifs :: @fStikBot](https://t.me/addstickers/Sapphysgifs_by_fStikBot) — 50 stickers
+- [Nugatory](https://t.me/addstickers/Nugatory) — 29 stickers
+- [Furry animations 1 NSFW](https://t.me/addstickers/NSFWfurry_by_fStikBot) — 50 stickers
+- [Бензопак :: @fStikBot](https://t.me/addstickers/entressi_by_fStikBot) — 58 stickers
+- [Arctic Fox @CrazySnep](https://t.me/addemoji/ArcticFoxFirEmoji) — 119 emoji
+- [Boykisser. by @UmkaStickers & @boykisser3](https://t.me/addemoji/boykisseremoji_by_fStikBot) — 200 emoji
+- [☆ @emoji1 ★](https://t.me/addemoji/OdnoklassnikiEmojiPack) — 32 emoji
+- [Animated Emoji](https://t.me/addemoji/RestrictedEmoji) — 997 emoji
+- [Red Fox @CrazySnep](https://t.me/addemoji/RedFoxVicksyEmoji) — 158 emoji
+- [Дуров](https://t.me/addemoji/durovfulllenght) — 97 emoji
+- [𝖧𝗈𝗅𝗅𝗈𝗐 𝖪𝗇𝗂𝗀𝗁𝗍 : @AromaLotus](https://t.me/addemoji/hollowknightfilird) — 192 emoji
+- [chpic.su • @EmojisTG | Кошечка Мия HD](https://t.me/addemoji/KittyMiaVKHD) — 52 emoji
+- [Плутовка HD | @EmojisTG](https://t.me/addemoji/SlyAliceEmoji) — 53 emoji
+- [шорткаты](https://t.me/addemoji/shortcuts_rus) — 54 emoji
+- [Semen Emoji](https://t.me/addemoji/SemenEmoji) — 40 emoji
+- [OF Furry Emoji](https://t.me/addemoji/ofemojifir) — 101 emoji
+- [☆ @emoji1 ★](https://t.me/addemoji/BoyKisserEmojiPack) — 151 emoji
+- [Brilliant Pack](https://t.me/addemoji/BeBrilliant) — 8 emoji
+- [Badges](https://t.me/addemoji/badgess) — 3 emoji
+- [void - @lider](https://t.me/addemoji/h010elp) — 157 emoji
+- [Cursed Emoji | @Onishiki @OniGP](https://t.me/addemoji/CursedEmojees) — 200 emoji
+- [YOBA](https://t.me/addemoji/YobaEmoji) — 103 emoji
+- [Эмодзи блин @technoprint_official](https://t.me/addemoji/Blin_Emoji) — 62 emoji
+- [Minecraft @minecraftemojis](https://t.me/addemoji/Aj7ASzceAAA) — 200 emoji
+- [Minecraft p2 @minecraftemojis](https://t.me/addemoji/minecraft_p2) — 4 emoji
+- [CATS🐈💜 @firdavs7o1](https://t.me/addemoji/catsemojipacks) — 136 emoji
+- [Flags Emoji](https://t.me/addemoji/FlagsEmoji) — 260 emoji
+- [picardia - @lider](https://t.me/addemoji/picardiemoj) — 135 emoji
+- [tgk: @mmmugza](https://t.me/addemoji/piyawkastatuss_by_fStikBot) — 58 emoji
+- [TimeZoneMsk](https://t.me/addemoji/MskTimeZone) — 23 emoji
+- [Goose Emoji](https://t.me/addemoji/GooseEmoji) — 40 emoji
+- [Blobmoji](https://t.me/addemoji/CuteBlobEmoji) — 98 emoji
+- [Retro Emoji](https://t.me/addemoji/RetroEmoji) — 54 emoji
+- [Aeza Emoji Pack](https://t.me/addemoji/AezaEmoji) — 113 emoji
+- [Awoo Emoji](https://t.me/addemoji/WolfEmoji) — 40 emoji
+- [Emoticon Emoji](https://t.me/addemoji/EmoticonEmoji) — 100 emoji
+- [Cursed Emoji](https://t.me/addemoji/CreepyEmoji) — 100 emoji
+- [Kawaii Emoji](https://t.me/addemoji/AnimatedAsianEmoji) — 150 emoji
+- [Pepe Emoji](https://t.me/addemoji/PepeEmoji) — 40 emoji
+- [Flame Emoji](https://t.me/addemoji/FlameEmoji) — 40 emoji
+- [Animated Emoji](https://t.me/addstickers/AnimatedEmojies) — 599 emoji
+- [PockyPack](https://t.me/addstickers/PockyPack) — 64 stickers
+- [Kelix](https://t.me/addstickers/KelixFox) — 120 stickers
+- [Pocky Pack 3](https://t.me/addstickers/PockyPack3) — 36 stickers
+- [𓄂Cu⃑ᴛ͢ie cαᴛ @HANGSEED𖨘](https://t.me/addstickers/HANGSEED_Cat) — 50 stickers
+- [Zephyxus Twitch Emotes](https://t.me/addstickers/ZephyxusTW) — 77 stickers
+- [FlunkyStickers](https://t.me/addstickers/Flunky) — 49 stickers
+- [CliffyOwOlf](https://t.me/addstickers/CliffyOwOlf) — 118 stickers
+- [cocoshark](https://t.me/addstickers/cocoshark) — 74 stickers
+- [Pulex Collection 1](https://t.me/addstickers/PulexCollection1) — 119 stickers
+- [f0rthsp4ce](https://t.me/addstickers/f0rshsp4ce) — 25 stickers
+- [Fun,Happiness and love — @stckrRobot](https://t.me/addstickers/sp36b0c2427fb3798691b1ad861151f520_by_stckrRobot) — 58 stickers
+- [Friendly Telegram](https://t.me/addstickers/friendlytelegram) — 28 stickers
+- [Zephyr Nightfire SFW](https://t.me/addstickers/NightfireZephyr) — 117 stickers
+- [TodoDeku (@TodorokiShouto)](https://t.me/addstickers/TodoIzu) — 107 stickers
+- [KokoPuppy](https://t.me/addstickers/KokoPuppy) — 74 stickers
+- [Shark n pals](https://t.me/addstickers/Shoxnfriends) — 120 stickers
+- [𔒄𝗠𝗼𝗼 ⸾ @HANGSEED⬝](https://t.me/addstickers/HANGSEED4) — 28 stickers
+- [Denni (@DenniStickers)](https://t.me/addstickers/dennicat) — 104 stickers
+- [Pride Flags](https://t.me/addemoji/lgbtprideflags) — 22 emoji
+- [Spoiler - @SOUICdsgn](https://t.me/addemoji/FakeSpoiler) — 6 emoji
+- [NixOS](https://t.me/addemoji/NixOS) — 1 emoji
+- [Luc the Lab](https://t.me/addstickers/Lucthelab) — 102 stickers
+- [TikTok by @tt_digest](https://t.me/addstickers/cats_memes_tiktok) — 69 stickers

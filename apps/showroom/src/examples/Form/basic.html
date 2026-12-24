@@ -1,0 +1,18 @@
+<form class="cf-form" id="project-form" data-cf-form>
+  <div class="cf-field">
+    <label class="cf-field__label" for="slug"
+      >Project address<span class="cf-field__required" aria-hidden="true">*</span></label
+    >
+    <input class="cf-input" id="slug" name="slug" value="field notes" required />
+  </div>
+  <button class="cf-button" type="submit">Create</button>
+</form>
+
+<script type="module">
+  const form = document.querySelector("#project-form");
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const slug = new FormData(form).get("slug");
+    form.dataset.cfErrors = JSON.stringify(slug.includes(" ") ? { slug: "Remove the spaces." } : {});
+  });
+</script>

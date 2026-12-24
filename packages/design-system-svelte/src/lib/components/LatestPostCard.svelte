@@ -1,15 +1,22 @@
 <script lang="ts">
   import type { HTMLAnchorAttributes } from "svelte/elements";
   import { cx } from "../internal.js";
-  import type { PostSummary } from "../types.js";
+  import type { DensityProps, PostSummary } from "../types.js";
 
-  interface Props extends Omit<HTMLAnchorAttributes, "href" | "title"> {
+  interface Props extends Omit<HTMLAnchorAttributes, "href" | "title">, DensityProps {
     post: PostSummary;
     eyebrow?: string;
     headingLevel?: 2 | 3 | 4;
   }
 
-  let { post, eyebrow = "Latest post", headingLevel = 2, class: className, ...rest }: Props = $props();
+  let {
+    post,
+    eyebrow = "Latest post",
+    headingLevel = 2,
+    density,
+    class: className,
+    ...rest
+  }: Props = $props();
   const image = $derived(post.image ?? post.cover);
   const dateTime = $derived(post.publishedAt ?? post.published);
   const dateLabel = $derived(post.published ?? post.publishedAt);
@@ -19,7 +26,13 @@
   const HeadingElement = $derived(`h${headingLevel}` as "h2" | "h3" | "h4");
 </script>
 
-<a class={cx("cf-latest-post-card", className)} href={post.href} aria-label={post.title} {...rest}>
+<a
+  class={cx("cf-latest-post-card", className)}
+  data-density={density}
+  href={post.href}
+  aria-label={post.title}
+  {...rest}
+>
   <div class="cf-latest-post-card__content">
     <p class="cf-latest-post-card__eyebrow">{eyebrow}</p>
     <svelte:element this={HeadingElement} class="cf-latest-post-card__title">{post.title}</svelte:element>

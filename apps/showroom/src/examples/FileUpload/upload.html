@@ -1,0 +1,20 @@
+<div class="cf-file-upload" id="recordings-upload">
+  <label class="cf-file-upload__label" for="recordings">Recordings</label>
+  <label class="cf-file-upload__dropzone" for="recordings">
+    <input class="cf-file-upload__input" id="recordings" type="file" name="recordings" multiple />
+    <span class="cf-file-upload__prompt">Choose files or drag them here</span>
+  </label>
+</div>
+
+<script type="module">
+  import { createFileUploadController } from "@cofob/design-system-css";
+
+  const files = ["interview.mp3", "notes.txt", "video.mp4"].map((name) => new File(["Content"], name));
+  const upload = createFileUploadController(document.querySelector("#recordings-upload"), {
+    onRetry: (file) => upload.setFileState(file, { progress: 10 }),
+  });
+  upload.setFiles(files);
+  upload.setFileState(files[0], { progress: 60 });
+  upload.setFileState(files[1], { progress: 100 });
+  upload.setFileState(files[2], { error: "The connection was lost." });
+</script>

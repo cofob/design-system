@@ -1,0 +1,23 @@
+<div class="cf-field" data-invalid="true">
+  <label class="cf-field__label" for="old-password">Current password</label>
+  <span class="cf-input cf-password-input" data-cf-password-input>
+    <input
+      type="password"
+      autocapitalize="none"
+      spellcheck="false"
+      id="old-password"
+      name="old-password"
+      autocomplete="current-password"
+      aria-invalid="true"
+      aria-describedby="old-password-error"
+    />
+    <button
+      class="cf-input__action"
+      type="button"
+      aria-label="Show password"
+      aria-pressed="false"
+      data-cf-password-toggle
+    ></button>
+  </span>
+  <p class="cf-field__error" id="old-password-error" role="alert">The password is not correct.</p>
+</div>

@@ -1,15 +1,21 @@
 import {
   addListener,
+  createAttributeStore,
   createCleanup,
   discoverControls,
-  eventElement,
-  focusElement,
+  eventHits,
+  firstFocusable,
+  focusOutside,
   normalizeElements,
   ownerDocument,
+  ownsFocus,
   queryAll,
+  restoreFocus,
+  rootOf,
 } from "./internal/dom.js";
 import type { Controller } from "./types.js";
 import { createFloatingPositioner } from "./internal/floating.js";
+import { createLayer } from "./internal/layers.js";
 
 type PopoverPlacement = "top" | "right" | "bottom" | "left";
 
@@ -52,10 +58,15 @@ export function createPopoverController(
     if (originalPlacement === null) popover.removeAttribute("data-placement");
     else popover.setAttribute("data-placement", originalPlacement);
   });
+  const layer = createLayer(popover);
+  cleanup.add(() => layer.sync(false));
+  const attributes = createAttributeStore();
   let previousFocus: Element | null = null;
+  let activeTrigger: Element | null = anchor;
   let destroyed = false;
   let focusRestoreQueued = false;
 
+  attributes.remember(popover, "popover");
   const disableNativeLightDismiss = options.closeOnEscape === false || options.closeOnOutsideClick === false;
   if (disableNativeLightDismiss) popover.setAttribute("popover", "manual");
   else if (!popover.hasAttribute("popover")) popover.setAttribute("popover", "auto");
@@ -75,6 +86,7 @@ export function createPopoverController(
   const sync = (open: boolean, notify = true): boolean => {
     const changed = openState !== open;
     openState = open;
+    layer.sync(open);
     popover.dataset.state = open ? "open" : "closed";
     if (open && fallbackMode) popover.setAttribute("data-cf-fallback-open", "true");
     else popover.removeAttribute("data-cf-fallback-open");
@@ -82,18 +94,24 @@ export function createPopoverController(
     if (changed && notify) options.onOpenChange?.(open);
     return changed;
   };
-  const restoreFocus = () => {
-    if (!(options.returnFocus ?? true) || focusRestoreQueued || !previousFocus) return;
+  const queueFocusRestore = () => {
+    if (!(options.returnFocus ?? true) || focusRestoreQueued || !ownsFocus(popover)) return;
+    const target =
+      previousFocus ??
+      (activeTrigger?.matches("a[href], button, input, select, summary, textarea, [tabindex]")
+        ? activeTrigger
+        : activeTrigger && firstFocusable(activeTrigger));
+    if (!target) return;
     focusRestoreQueued = true;
     queueMicrotask(() => {
       focusRestoreQueued = false;
-      focusElement(previousFocus);
+      restoreFocus(target);
     });
   };
 
   const open = () => {
     if (destroyed || openState) return;
-    previousFocus = document.activeElement;
+    previousFocus = focusOutside(popover);
     try {
       if (!fallbackMode && typeof element.showPopover === "function") element.showPopover();
     } catch {
@@ -104,21 +122,23 @@ export function createPopoverController(
     queueMicrotask(() => positioner.update());
   };
 
-  const close = () => {
+  const close = (returnFocus = true) => {
     if (destroyed || !openState) return;
     try {
       if (typeof element.hidePopover === "function") element.hidePopover();
     } catch {
       // Keep fallback state synchronized even if the native call rejects.
     }
-    if (sync(false)) restoreFocus();
+    if (sync(false) && returnFocus) queueFocusRestore();
   };
 
   for (const trigger of triggers) {
+    attributes.remember(trigger, "aria-controls", "aria-expanded");
     if (!trigger.hasAttribute("aria-controls") && popover.id)
       trigger.setAttribute("aria-controls", popover.id);
     cleanup.add(
       addListener(trigger, "click", () => {
+        activeTrigger = trigger;
         positioner.setTrigger(trigger);
         if (openState) close();
         else open();
@@ -126,40 +146,38 @@ export function createPopoverController(
     );
   }
   for (const closeButton of queryAll(popover, "[data-cf-popover-close]")) {
-    cleanup.add(addListener(closeButton, "click", close));
+    cleanup.add(addListener(closeButton, "click", () => close()));
   }
 
   cleanup.add(
     addListener(popover, "toggle", (event) => {
       const next = (event as Event & { newState?: string }).newState;
       if (next === "open" || next === "closed") {
-        if (next === "open" && !openState) previousFocus = document.activeElement;
+        if (next === "open" && !openState) previousFocus = focusOutside(popover);
         const changed = sync(next === "open");
-        if (next === "closed" && changed) restoreFocus();
+        if (next === "closed" && changed) queueFocusRestore();
       }
     }),
   );
   cleanup.add(
     addListener(document, "keydown", (event) => {
-      if ((event as KeyboardEvent).key === "Escape" && (options.closeOnEscape ?? true)) close();
+      if (!openState || !(options.closeOnEscape ?? true) || !layer.ownsEscape(event)) return;
+      event.preventDefault();
+      close();
     }),
   );
   cleanup.add(
     addListener(document, "pointerdown", (event) => {
       if (!openState || !(options.closeOnOutsideClick ?? true)) return;
-      const target = eventElement(event);
-      if (
-        target &&
-        !popover.contains(target) &&
-        !anchor?.contains(target) &&
-        !triggers.some((trigger) => trigger.contains(target))
-      )
-        close();
+      // Without focus inside there is nothing to return, and a focused trigger would scroll the page.
+      if (!eventHits(event, popover, anchor, ...triggers))
+        close(popover.contains(rootOf(popover).activeElement));
     }),
   );
 
   sync(openState, false);
   if (openState) {
+    previousFocus = focusOutside(popover);
     positioner.update();
     queueMicrotask(() => positioner.update());
   }
@@ -167,7 +185,7 @@ export function createPopoverController(
 
   return {
     open,
-    close,
+    close: () => close(),
     toggle(force) {
       const nextOpen = force ?? !openState;
       if (nextOpen) open();
@@ -178,6 +196,7 @@ export function createPopoverController(
       if (destroyed) return;
       destroyed = true;
       cleanup.destroy();
+      attributes.restore();
     },
   };
 }

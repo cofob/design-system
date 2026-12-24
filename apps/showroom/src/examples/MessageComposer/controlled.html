@@ -1,0 +1,51 @@
+<div class="cf-stack" data-gap="sm">
+  <form class="cf-message-composer" id="answer-composer" data-cf-message-composer>
+    <div class="cf-message-composer__control">
+      <textarea
+        class="cf-message-composer__input"
+        name="message"
+        rows="1"
+        required
+        aria-label="Answer"
+        placeholder="Answer"
+        maxlength="200"
+      >
+Thank you!</textarea>
+      <div class="cf-message-composer__actions">
+        <button
+          class="cf-icon-button"
+          type="submit"
+          data-variant="primary"
+          aria-label="Send"
+          title="Send"
+          data-cf-message-send
+        >
+          <span class="cf-message-composer__send-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </form>
+  <div class="cf-inline" data-gap="sm">
+    <button class="cf-button" type="button" data-variant="secondary" data-size="sm" id="answer-template">
+      Use a template
+    </button>
+    <p class="cf-text"><span id="answer-length">10</span> of 200</p>
+  </div>
+</div>
+<script type="module">
+  const form = document.querySelector("#answer-composer");
+  const input = form.elements.message;
+
+  function setDraft(text) {
+    input.value = text;
+    input.dispatchEvent(new Event("input"));
+  }
+  input.addEventListener("input", () => {
+    document.querySelector("#answer-length").textContent = input.value.length;
+  });
+  document.querySelector("#answer-template").addEventListener("click", () => setDraft("I will check it."));
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    setDraft("");
+  });
+</script>

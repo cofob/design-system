@@ -1,0 +1,31 @@
+<form id="formatted-composer" data-cf-message-composer data-formatting="true" class="cf-message-composer">
+  <div class="cf-message-composer__control">
+    <textarea
+      rows="1"
+      required
+      aria-label="Formatted message"
+      class="cf-message-composer__input"
+      name="message"
+      placeholder="Formatted message"
+    >
+We start at **eleven**.</textarea>
+    <div class="cf-message-composer__actions">
+      <button
+        type="submit"
+        class="cf-icon-button"
+        data-variant="primary"
+        aria-label="Send"
+        title="Send"
+        data-cf-message-send
+      >
+        <span class="cf-message-composer__send-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</form>
+<script type="module">
+  document.querySelector("#formatted-composer").addEventListener("submit", (event) => {
+    event.preventDefault();
+    event.target.reset();
+  });
+</script>

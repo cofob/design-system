@@ -1,0 +1,7 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "icons", "title": "Icons and badges" },
+  { "id": "collapsible", "title": "Collapsible groups" },
+  { "id": "header-footer", "title": "Header and footer" },
+  { "id": "labels", "title": "Labels" }
+]

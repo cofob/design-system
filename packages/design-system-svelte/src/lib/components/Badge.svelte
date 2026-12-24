@@ -2,9 +2,9 @@
   import type { Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "../internal.js";
-  import type { Size, Tone } from "../types.js";
+  import type { DensityProps, Size, Tone } from "../types.js";
 
-  interface Props extends Omit<HTMLAttributes<HTMLSpanElement>, "children"> {
+  interface Props extends Omit<HTMLAttributes<HTMLSpanElement>, "children">, DensityProps {
     tone?: Tone;
     size?: Size;
     variant?: "soft" | "solid" | "outline";
@@ -16,6 +16,7 @@
     size = "md",
     variant = "soft",
     children,
+    density,
     class: className,
     ...rest
   }: Props = $props();
@@ -23,6 +24,7 @@
 
 <span
   class={cx("cf-badge", className)}
+  data-density={density}
   data-tone={tone}
   data-size={size}
   data-variant={variant === "soft" ? undefined : variant}

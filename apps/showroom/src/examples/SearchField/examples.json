@@ -1,0 +1,8 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "placeholder", "title": "Placeholder and clear button" },
+  { "id": "error", "title": "With an error" },
+  { "id": "sizes", "title": "Sizes" },
+  { "id": "filter", "title": "Filter a list" },
+  { "id": "submit", "title": "Search on Enter" }
+]

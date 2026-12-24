@@ -1,0 +1,25 @@
+<nav class="cf-stepper" aria-label="Release" data-orientation="horizontal">
+  <ol class="cf-stepper__list">
+    <li class="cf-stepper__item" data-state="complete">
+      <div class="cf-stepper__trigger">
+        <span class="cf-stepper__indicator" aria-hidden="true">✓</span>
+        <span class="cf-stepper__label">Build</span>
+        <span class="cf-visually-hidden">Completed</span>
+      </div>
+    </li>
+    <li class="cf-stepper__item" data-state="error">
+      <div class="cf-stepper__trigger" aria-current="step">
+        <span class="cf-stepper__indicator" aria-hidden="true">!</span>
+        <span class="cf-stepper__label">Test</span>
+        <span class="cf-visually-hidden">Not passed</span>
+        <span class="cf-stepper__description">2 tests failed</span>
+      </div>
+    </li>
+    <li class="cf-stepper__item" data-state="upcoming">
+      <div class="cf-stepper__trigger">
+        <span class="cf-stepper__indicator" aria-hidden="true">3</span>
+        <span class="cf-stepper__label">Deploy</span>
+      </div>
+    </li>
+  </ol>
+</nav>

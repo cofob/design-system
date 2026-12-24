@@ -1,0 +1,75 @@
+<div class="cf-stack">
+  <div class="cf-field cf-number-field" data-cf-number-field>
+    <label class="cf-field__label" id="opacity-label" for="opacity">Opacity</label>
+    <div class="cf-number-field__control">
+      <button
+        class="cf-number-field__step"
+        type="button"
+        id="opacity-decrement"
+        tabindex="-1"
+        aria-label="Decrease"
+        aria-labelledby="opacity-decrement opacity-label"
+        aria-controls="opacity"
+        data-cf-number-decrement
+      ></button>
+      <input
+        class="cf-number-field__input"
+        id="opacity"
+        name="opacity"
+        type="number"
+        inputmode="decimal"
+        min="0"
+        max="1"
+        step="0.1"
+        value="0.5"
+      />
+      <button
+        class="cf-number-field__step"
+        type="button"
+        id="opacity-increment"
+        tabindex="-1"
+        aria-label="Increase"
+        aria-labelledby="opacity-increment opacity-label"
+        aria-controls="opacity"
+        data-cf-number-increment
+      ></button>
+    </div>
+    <span class="cf-visually-hidden" aria-live="polite" data-cf-number-status></span>
+  </div>
+  <div class="cf-field cf-number-field" data-cf-number-field>
+    <label class="cf-field__label" id="weight-label" for="weight">Weight, kg</label>
+    <div class="cf-number-field__control">
+      <button
+        class="cf-number-field__step"
+        type="button"
+        id="weight-decrement"
+        tabindex="-1"
+        aria-label="Decrease"
+        aria-labelledby="weight-decrement weight-label"
+        aria-controls="weight"
+        data-cf-number-decrement
+      ></button>
+      <input
+        class="cf-number-field__input"
+        id="weight"
+        name="weight"
+        type="number"
+        inputmode="decimal"
+        min="0"
+        step="any"
+        value="2.35"
+      />
+      <button
+        class="cf-number-field__step"
+        type="button"
+        id="weight-increment"
+        tabindex="-1"
+        aria-label="Increase"
+        aria-labelledby="weight-increment weight-label"
+        aria-controls="weight"
+        data-cf-number-increment
+      ></button>
+    </div>
+    <span class="cf-visually-hidden" aria-live="polite" data-cf-number-status></span>
+  </div>
+</div>

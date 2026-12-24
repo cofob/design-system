@@ -1,0 +1,25 @@
+<fieldset class="cf-radio-group" aria-describedby="visibility-description">
+  <legend class="cf-radio-group__legend">Visibility</legend>
+  <div class="cf-radio-group__description" id="visibility-description">You can change this later.</div>
+  <div class="cf-radio-group__options">
+    <label class="cf-radio">
+      <input type="radio" name="visibility" value="public" />
+      <span class="cf-radio__control" aria-hidden="true"></span>
+      <span class="cf-radio__content"
+        ><span>Public</span><span class="cf-radio__description">Anyone can read it.</span></span
+      >
+    </label>
+    <label class="cf-radio">
+      <input type="radio" name="visibility" value="team" checked />
+      <span class="cf-radio__control" aria-hidden="true"></span>
+      <span class="cf-radio__content"
+        ><span>Team</span><span class="cf-radio__description">Only members can read it.</span></span
+      >
+    </label>
+    <label class="cf-radio" data-disabled="true">
+      <input type="radio" name="visibility" value="private" disabled />
+      <span class="cf-radio__control" aria-hidden="true"></span>
+      <span class="cf-radio__content"><span>Private</span></span>
+    </label>
+  </div>
+</fieldset>

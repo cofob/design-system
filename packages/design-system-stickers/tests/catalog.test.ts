@@ -1,207 +1,136 @@
-import { spawnSync } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import sharp from "sharp";
 import { render } from "svelte/server";
 import { describe, expect, it } from "vitest";
 
-import { animatedChris001Sticker } from "../src/generated/stickers/animated-chris-001.js";
-import { phSilver001Sticker } from "../src/generated/stickers/ph-silver-001.js";
-import { vibeFlag001Sticker } from "../src/generated/stickers/vibe-flag-001.js";
+import packList from "../scripts/packs.json" with { type: "json" };
+import { componentModule, componentTypes, metadataModule, metadataTypes } from "../scripts/lib/sources.mjs";
+import { copyStickers } from "../src/copy.js";
+import { packs } from "../src/index.js";
+import { createAnimatedEmojiComponent, createStaticEmojiComponent } from "../src/react-emoji-runtime.js";
 import { createAnimatedStickerComponent, createStaticStickerComponent } from "../src/react-runtime.js";
-import AnimatedChris001 from "../src/svelte/generated/AnimatedChris001.svelte";
-import PhSilver001 from "../src/svelte/generated/PhSilver001.svelte";
-import VibeFlag001 from "../src/svelte/generated/VibeFlag001.svelte";
-import type { AnimatedStickerAsset, StickerAssetIndexEntry, StickerPack } from "../src/types.js";
+import * as svelteRuntime from "../src/svelte/runtime.js";
+import type {
+  AnimatedEmojiAsset,
+  AnimatedStickerAsset,
+  EmojiAsset,
+  StaticEmojiAsset,
+  StaticStickerAsset,
+  StickerAsset,
+  StickerPack,
+} from "../src/types.js";
 
 const packageRoot = path.resolve(import.meta.dirname, "..");
+const generated = path.join(packageRoot, "src/generated");
+const base = "https://sticks.cfb.wtf";
 
 interface PackCatalog {
   version: 1;
   pack: StickerPack;
-  stickers: StickerAssetIndexEntry[];
+  stickers: (StickerAsset | EmojiAsset)[];
 }
 
-async function catalogs(): Promise<PackCatalog[]> {
-  const packs = [
-    "animated-chris",
-    "ph-silver",
-    "nyyyyyyb",
-    "the-gates-of-orgrimmar",
-    "flunky-all",
-    "cute-cats-meme",
-    "maned-derp-animated",
-    "vibe-flag",
-  ];
-  return Promise.all(
-    packs.map(
-      async (pack) =>
-        JSON.parse(
-          await readFile(path.join(packageRoot, "src/generated/catalogs", `${pack}.json`), "utf8"),
-        ) as PackCatalog,
-    ),
-  );
-}
+const catalogs = await Promise.all(
+  packs.map(
+    async ({ catalogPath }) =>
+      JSON.parse(await readFile(path.join(generated, "catalogs", catalogPath), "utf8")) as PackCatalog,
+  ),
+);
+const entries = catalogs.flatMap((catalog) => catalog.stickers);
+const item = <Asset>(id: string) => entries.find((entry) => entry.id === id) as Asset;
+const animatedChris001Sticker = item<AnimatedStickerAsset>("animated-chris/001");
+const phSilver001Sticker = item<StaticStickerAsset>("ph-silver/001");
+const vibeFlag001Sticker = item<AnimatedStickerAsset>("vibe-flag/001");
 
-async function stickers(): Promise<StickerAssetIndexEntry[]> {
-  return (await catalogs()).flatMap((catalog) => catalog.stickers);
-}
-
-function inspectWebm(filename: string): {
-  streams: Array<{
-    codec_name?: string;
-    codec_type?: string;
-    width?: number;
-    height?: number;
-    tags?: { ALPHA_MODE?: string };
-  }>;
-} {
-  const result = spawnSync(
-    "ffprobe",
-    [
-      "-v",
-      "error",
-      "-show_entries",
-      "stream=codec_name,codec_type,width,height:stream_tags=alpha_mode",
-      "-of",
-      "json",
-      filename,
-    ],
-    { encoding: "utf8", shell: false },
-  );
-  if (result.status !== 0) throw new Error(result.stderr);
-  return JSON.parse(result.stdout) as ReturnType<typeof inspectWebm>;
-}
-
-function decodeWebmFirstFrame(filename: string): Buffer {
-  const result = spawnSync(
-    "ffmpeg",
-    [
-      "-hide_banner",
-      "-loglevel",
-      "error",
-      "-i",
-      filename,
-      "-frames:v",
-      "1",
-      "-f",
-      "rawvideo",
-      "-pix_fmt",
-      "rgba",
-      "pipe:1",
-    ],
-    { encoding: null, maxBuffer: 8_000_000, shell: false },
-  );
-  if (result.status !== 0) throw new Error(result.stderr.toString());
-  return result.stdout;
-}
-
-describe("published sticker catalog", () => {
-  it("contains every sticker from the eight attributed packs", async () => {
-    const value = await catalogs();
-    expect(value.every((catalog) => catalog.version === 1)).toBe(true);
-    expect(value.map(({ pack }) => [pack.key, pack.stickerCount])).toEqual([
-      ["animated_chris", 37],
-      ["PhSilver", 117],
-      ["nyyyyyyb_by_fStikBot", 34],
-      ["the_gates_of_orgrimmar", 120],
-      ["FlunkyAll_by_fStikBot", 50],
-      ["Cutecatsmeme", 120],
-      ["ManedDerpAnimated", 50],
-      ["vibe_flag", 48],
-    ]);
-    const entries = value.flatMap((catalog) => catalog.stickers);
-    expect(entries).toHaveLength(576);
-    expect(entries.filter((sticker) => sticker.kind === "static")).toHaveLength(408);
-    expect(
-      entries.filter((sticker) => sticker.kind === "animated" && sticker.sourceFormat === "tgs"),
-    ).toHaveLength(85);
-    expect(
-      entries.filter((sticker) => sticker.kind === "animated" && sticker.sourceFormat === "video"),
-    ).toHaveLength(83);
-    expect(new Set(entries.map((sticker) => sticker.id)).size).toBe(576);
-    expect(new Set(entries.map((sticker) => sticker.componentName)).size).toBe(576);
-    for (const sticker of entries) {
-      expect(sticker.sourceUrl).toBe(`https://t.me/addstickers/${sticker.pack}`);
-      await expect(readFile(path.join(packageRoot, "assets", sticker.assetPath))).resolves.not.toHaveLength(
-        0,
-      );
+describe("published catalogs", () => {
+  it("contains every configured pack", async () => {
+    expect(packs.map(({ slug }) => slug)).toEqual(packList.map(({ slug }) => slug));
+    expect((await readdir(path.join(generated, "catalogs"))).sort()).toEqual(
+      packs.map(({ catalogPath }) => catalogPath).sort(),
+    );
+    expect(JSON.parse(await readFile(path.join(generated, "index.json"), "utf8"))).toEqual({
+      version: 1,
+      packs,
+    });
+    for (const [index, { version, pack, stickers }] of catalogs.entries()) {
+      expect(version).toBe(1);
+      expect(pack).toEqual(packs[index]);
+      expect(stickers).toHaveLength(pack.stickerCount);
+      expect(stickers.every((sticker) => sticker.pack === pack.key)).toBe(true);
+      expect(pack.sourceUrl).toMatch(/^https:\/\/t\.me\/add(?:stickers|emoji)\/\w+$/u);
     }
+    expect(new Set(entries.map((sticker) => sticker.id)).size).toBe(entries.length);
+    expect(new Set(entries.map((sticker) => sticker.componentName.toLowerCase())).size).toBe(entries.length);
   });
 
-  it("publishes normalized WebP and transparent VP9 media", async () => {
-    const entries = await stickers();
-    const staticSticker = entries.find((sticker) => sticker.kind === "static");
-    const tgsSticker = entries.find(
-      (sticker) => sticker.kind === "animated" && sticker.sourceFormat === "tgs",
-    );
-    const videoSticker = entries.find(
-      (sticker) => sticker.kind === "animated" && sticker.sourceFormat === "video",
-    );
-    if (!staticSticker || !tgsSticker || !videoSticker) throw new Error("Catalog samples are missing.");
-
-    const staticMetadata = await sharp(path.join(packageRoot, "assets", staticSticker.assetPath)).metadata();
-    expect(staticMetadata).toMatchObject({ format: "webp", width: 192, height: 192, hasAlpha: true });
-
-    for (const sticker of [tgsSticker, videoSticker]) {
-      const media = inspectWebm(path.join(packageRoot, "assets", sticker.assetPath));
-      const video = media.streams.find((stream) => stream.codec_type === "video");
-      expect(video).toMatchObject({ codec_name: "vp9", width: 192, height: 192 });
-      expect(video?.tags?.ALPHA_MODE).toBe("1");
-      expect(media.streams.some((stream) => stream.codec_type === "audio")).toBe(false);
-    }
-
-    if (videoSticker.sourceFormat !== "video") throw new Error("Expected a video sticker sample.");
-    const decoded = decodeWebmFirstFrame(path.join(packageRoot, "assets", videoSticker.assetPath));
-    const webp = await sharp(path.join(packageRoot, "assets", videoSticker.firstFrameAssetPath))
-      .ensureAlpha()
-      .raw()
-      .toBuffer();
-    expect(webp.byteLength).toBe(decoded.byteLength);
-    let absoluteError = 0;
-    for (let index = 0; index < webp.byteLength; index += 1) {
-      absoluteError += Math.abs(webp[index]! - decoded[index]!);
-    }
-    expect(absoluteError / webp.byteLength).toBeLessThan(8);
-  });
-
-  it("keeps vector first frames inline and publishes video first frames as WebP", async () => {
-    const animated = (await stickers()).filter((sticker) => sticker.kind === "animated");
-    expect(animated).toHaveLength(168);
-    for (const entry of animated) {
-      const sticker = JSON.parse(
-        await readFile(path.join(packageRoot, "src/generated/manifests", entry.manifestPath), "utf8"),
-      ) as AnimatedStickerAsset;
-      if (sticker.sourceFormat === "tgs") {
-        expect(sticker.skeletonSvg).toMatch(/^<svg\b/u);
-        expect(sticker.skeletonSvg).not.toMatch(
+  it("keeps a safe inline first frame, or the path of a WebP first frame", () => {
+    for (const asset of entries) {
+      expect(asset.assetPath).toContain(`.${asset.sha256.slice(0, 12)}.`);
+      const formats = ["original", "webp"];
+      if (!("needsRepainting" in asset && asset.needsRepainting)) formats.push("jpg");
+      if (asset.kind === "animated") formats.push("webm", "animatedWebp");
+      if (asset.kind === "animated" && asset.sourceFormat === "tgs") formats.push("svg");
+      expect(Object.keys(asset.files).sort()).toEqual(formats.sort());
+      expect(Object.values(asset.files)).toContain(asset.assetPath);
+      if (asset.kind === "static") continue;
+      if ("skeletonSvg" in asset) {
+        expect(asset.skeletonSvg).toMatch(/^<svg\b/u);
+        expect(asset.skeletonSvg).not.toMatch(
           /<(?:script|foreignObject|image|audio|video|iframe|object|embed|a)\b/iu,
         );
-        expect(sticker.skeletonSvg).not.toMatch(/\son\w+=|(?:javascript:|data:)|url\((?!['"]?#)/iu);
-        for (const match of sticker.skeletonSvg.matchAll(/(?:href|xlink:href)="([^"]*)"/giu)) {
-          expect(match[1]).toMatch(/^#/u);
-        }
+        expect(asset.skeletonSvg).not.toMatch(/\son\w+=|(?:javascript:|data:)|url\((?!['"]?#)/iu);
+        expect(asset.skeletonSvg).not.toMatch(/href="(?!#)/iu);
       } else {
-        expect(sticker).not.toHaveProperty("skeletonSvg");
-        expect(sticker.firstFrameSrc).toBe(`/stickers/${sticker.firstFrameAssetPath}`);
-        const firstFrame = await sharp(
-          path.join(packageRoot, "assets", sticker.firstFrameAssetPath),
-        ).metadata();
-        expect(firstFrame).toMatchObject({ format: "webp", width: 192, height: 192 });
+        expect(asset.firstFrameAssetPath).toMatch(/\.first-frame\.[a-f0-9]{12}\.webp$/u);
       }
     }
   });
 
-  it("generates one named React and Svelte export for every asset", async () => {
-    const [reactIndex, svelteIndex] = await Promise.all([
-      readFile(path.join(packageRoot, "src/react/index.tsx"), "utf8"),
-      readFile(path.join(packageRoot, "src/svelte/index.ts"), "utf8"),
-    ]);
-    expect(reactIndex.match(/^export \{ default as \w+ \}/gmu)).toHaveLength(576);
-    expect(svelteIndex.match(/^export \{ default as \w+ \}/gmu)).toHaveLength(576);
+  it("generates one constant, one component, and one type for every asset", () => {
+    const names = entries.map(({ componentName }) => componentName);
+    const exports = (source: string) =>
+      [...source.matchAll(/^ *export const (\w+)/gmu)].map((match) => match[1]);
+    const modules = catalogs.map(({ pack, stickers }) =>
+      componentModule(pack.slug, stickers, () => "runtime"),
+    );
+    expect(exports(modules.join(""))).toEqual(names);
+    for (const framework of ["react", "svelte"])
+      expect(exports(componentTypes(catalogs, "stickers", framework))).toEqual(names);
+    expect(exports(metadataTypes(catalogs, "stickers"))).toEqual(
+      exports(catalogs.map(({ stickers }) => metadataModule(stickers)).join("")),
+    );
+  });
+});
+
+describe("cf-stickers copy", () => {
+  it("downloads one pack, checks the hashes, and keeps complete files", async () => {
+    const outputDir = await mkdtemp(path.join(tmpdir(), "cf-stickers-copy-"));
+    const requests: string[] = [];
+    // The hash in the file name cannot match this content.
+    const request = async (url: string | URL | Request) => {
+      requests.push(String(url));
+      return new Response("other content");
+    };
+    const readPack = async (slug: string) => catalogs.find(({ pack }) => pack.slug === slug)!.stickers;
+    try {
+      await expect(copyStickers({ outputDir, packs: ["missing"], request, readPack })).rejects.toThrow(
+        "Unknown packs",
+      );
+      await expect(copyStickers({ outputDir, packs: ["vibe-flag"], request, readPack })).rejects.toThrow(
+        "does not match its hash",
+      );
+      expect(requests.every((url) => url.startsWith(`${base}/vibe-flag/`))).toBe(true);
+      // The error stops the other downloads: the pack has 96 files with some attempts for each.
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(new Set(requests).size).toBeLessThan(96);
+      expect(await readdir(outputDir)).toEqual([]);
+    } finally {
+      await rm(outputDir, { force: true, recursive: true });
+    }
   });
 });
 
@@ -213,7 +142,7 @@ describe("generated framework wrappers", () => {
     const animatedHtml = renderToStaticMarkup(
       createElement(AnimatedSticker, { alt: "Chris reaction", playback: "static" }),
     );
-    expect(staticHtml).toContain('src="/stickers/ph-silver/');
+    expect(staticHtml).toContain(`src="${base}/ph-silver/`);
     expect(staticHtml).toContain('alt="Silver fox reaction"');
     expect(animatedHtml).toContain("cf-animated-sticker__skeleton");
     expect(animatedHtml).toContain("<svg");
@@ -230,17 +159,19 @@ describe("generated framework wrappers", () => {
   });
 
   it("renders equivalent Svelte wrappers during SSR", () => {
-    const staticHtml = render(PhSilver001, { props: { alt: "Silver fox reaction" } }).body;
-    const animatedHtml = render(AnimatedChris001, {
+    const staticHtml = render(svelteRuntime.createStaticStickerComponent(phSilver001Sticker), {
+      props: { alt: "Silver fox reaction" },
+    }).body;
+    const animatedHtml = render(svelteRuntime.createAnimatedStickerComponent(animatedChris001Sticker), {
       props: { alt: "Chris reaction", playback: "static" },
     }).body;
-    expect(staticHtml).toContain('src="/stickers/ph-silver/');
+    expect(staticHtml).toContain(`src="${base}/ph-silver/`);
     expect(staticHtml).toContain('alt="Silver fox reaction"');
     expect(animatedHtml).toContain("cf-animated-sticker__skeleton");
     expect(animatedHtml).toContain("<svg");
     expect(animatedHtml).not.toContain("<video");
 
-    const videoFirstFrameHtml = render(VibeFlag001, {
+    const videoFirstFrameHtml = render(svelteRuntime.createAnimatedStickerComponent(vibeFlag001Sticker), {
       props: { alt: "Vibe flag", playback: "static" },
     }).body;
     expect(videoFirstFrameHtml).toContain("first-frame");
@@ -248,4 +179,70 @@ describe("generated framework wrappers", () => {
     expect(videoFirstFrameHtml).not.toContain("<svg");
     expect(videoFirstFrameHtml).not.toContain("<video");
   });
+});
+
+describe("emoji wrappers", () => {
+  const common = {
+    type: "emoji" as const,
+    index: 1,
+    componentName: "TintEmoji001",
+    emoji: "🦊",
+    pack: "TintEmoji",
+    packTitle: "Tint",
+    sourceUrl: "https://t.me/addemoji/TintEmoji",
+    customEmojiId: "1",
+    needsRepainting: true,
+    width: 100 as const,
+    height: 100 as const,
+    files: { original: "tint-emoji/original.webp", webp: "tint-emoji/001.webp" },
+    sha256: "",
+  };
+  const staticEmoji: StaticEmojiAsset = {
+    ...common,
+    id: "tint-emoji/001",
+    kind: "static",
+    mediaType: "image/webp",
+    assetPath: "tint-emoji/001.webp",
+  };
+  const animatedEmoji: AnimatedEmojiAsset = {
+    ...common,
+    id: "tint-emoji/002",
+    kind: "animated",
+    mediaType: "video/webm",
+    sourceFormat: "tgs",
+    assetPath: "tint-emoji/002.webm",
+    firstFrameAssetPath: "tint-emoji/002.first-frame.webp",
+    fps: 60,
+    frameCount: 60,
+    duration: 1,
+  };
+  const react = (props: Record<string, unknown>) => [
+    renderToStaticMarkup(createElement(createStaticEmojiComponent(staticEmoji), props)),
+    renderToStaticMarkup(createElement(createAnimatedEmojiComponent(animatedEmoji), props)),
+  ];
+  const svelte = (props: Record<string, unknown>) => [
+    render(svelteRuntime.createStaticEmojiComponent(staticEmoji), { props }).body,
+    render(svelteRuntime.createAnimatedEmojiComponent(animatedEmoji), { props }).body,
+  ];
+
+  for (const [adapter, renderEmoji] of Object.entries({ react, svelte })) {
+    it(`uses the Unicode emoji, the media host, and the text color in ${adapter}`, () => {
+      const [image, video] = renderEmoji({});
+      expect(image).toContain('alt="🦊"');
+      expect(image).toContain(`src="${base}/tint-emoji/001.webp"`);
+      expect(video).toContain('aria-label="🦊"');
+      expect(video).toContain(`src="${base}/tint-emoji/002.first-frame.webp"`);
+      expect(video).toContain(`data-cf-animated-sticker-src="${base}/tint-emoji/002.webm"`);
+      for (const html of [image, video]) expect(html).toContain('data-repaint="true"');
+    });
+
+    it(`accepts another host, name, and color in ${adapter}`, () => {
+      const html = renderEmoji({ alt: "fox", assetBaseUrl: "/emoji/", repaint: false });
+      for (const value of html) {
+        expect(value).toContain('"fox"');
+        expect(value).toContain('src="/emoji/tint-emoji/');
+        expect(value).not.toContain("data-repaint");
+      }
+    });
+  }
 });

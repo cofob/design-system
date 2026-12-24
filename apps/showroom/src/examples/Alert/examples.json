@@ -1,0 +1,9 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "tones", "title": "Tones" },
+  { "id": "icon", "title": "Icon" },
+  { "id": "dismissible", "title": "Dismissible" },
+  { "id": "banner", "title": "Page banner" },
+  { "id": "action", "title": "With an action" },
+  { "id": "form", "title": "In a form" }
+]

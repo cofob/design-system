@@ -1,0 +1,23 @@
+<div class="cf-stack" id="note-total" data-gap="md" data-align="start">
+  <button class="cf-button" type="button">Refresh</button>
+  <span class="cf-spinner" role="status" hidden>
+    <span class="cf-visually-hidden">Loading the total</span>
+  </span>
+  <p class="cf-text">Total: 214 notes</p>
+</div>
+
+<script type="module">
+  const root = document.querySelector("#note-total");
+  const spinner = root.querySelector(".cf-spinner");
+  const text = root.querySelector(".cf-text");
+
+  function setLoading(loading) {
+    spinner.hidden = !loading;
+    text.hidden = loading;
+  }
+
+  root.querySelector("button").addEventListener("click", () => {
+    setLoading(true);
+    setTimeout(() => setLoading(false), 2000);
+  });
+</script>

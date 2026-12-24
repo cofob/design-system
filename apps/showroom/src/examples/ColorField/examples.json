@@ -1,0 +1,8 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "sizes", "title": "Sizes" },
+  { "id": "states", "title": "Hint, error, and disabled" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "form", "title": "In a form" },
+  { "id": "table-row", "title": "In a table row" }
+]

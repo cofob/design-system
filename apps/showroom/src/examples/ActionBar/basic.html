@@ -1,0 +1,49 @@
+<form
+  class="cf-form"
+  id="room"
+  aria-label="Room"
+  style="inline-size: 100%; block-size: 16rem; overflow-y: auto"
+>
+  <div class="cf-field">
+    <label class="cf-field__label" for="room-name">Name</label>
+    <input class="cf-input" id="room-name" value="Kitchen" />
+  </div>
+  <div class="cf-field">
+    <label class="cf-field__label" for="room-place">Place</label>
+    <input class="cf-input" id="room-place" value="Ground floor" />
+  </div>
+  <div class="cf-field">
+    <label class="cf-field__label" for="room-owner">Owner</label>
+    <input class="cf-input" id="room-owner" value="Ada" />
+  </div>
+  <div class="cf-field">
+    <label class="cf-field__label" for="room-note">Note</label>
+    <input class="cf-input" id="room-note" value="" />
+  </div>
+  <div class="cf-action-bar">
+    <div class="cf-action-bar__content">
+      <p class="cf-text" data-size="sm" data-tone="muted" role="status">No changes</p>
+    </div>
+    <div class="cf-action-bar__actions">
+      <button class="cf-button" type="button" data-variant="secondary" disabled>Discard</button>
+      <button class="cf-button" type="submit" disabled>Save</button>
+    </div>
+  </div>
+</form>
+
+<script type="module">
+  const form = document.querySelector("#room");
+
+  function update() {
+    const changed = [...form.querySelectorAll("input")].some((input) => input.value !== input.defaultValue);
+    form.querySelector("[role=status]").textContent = changed ? "Not saved" : "No changes";
+    for (const button of form.querySelectorAll("button")) button.disabled = !changed;
+  }
+
+  form.addEventListener("input", update);
+  form.querySelector("[type=button]").addEventListener("click", () => {
+    form.reset();
+    update();
+  });
+  form.addEventListener("submit", (event) => event.preventDefault());
+</script>

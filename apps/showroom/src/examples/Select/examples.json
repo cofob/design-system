@@ -1,0 +1,8 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "placeholder", "title": "Placeholder and hint" },
+  { "id": "groups", "title": "Groups" },
+  { "id": "error", "title": "With an error" },
+  { "id": "sizes", "title": "Sizes" },
+  { "id": "controlled", "title": "Controlled" }
+]

@@ -1,0 +1,20 @@
+<form action="/deploy/">
+  <div class="cf-stack">
+    <div class="cf-field">
+      <label class="cf-field__label" for="branch">Branch</label
+      ><input class="cf-input" id="branch" name="branch" value="main" />
+    </div>
+    <details class="cf-disclosure">
+      <summary class="cf-disclosure__trigger">
+        Advanced settings<span class="cf-disclosure__icon" aria-hidden="true"></span>
+      </summary>
+      <div class="cf-disclosure__content">
+        <div class="cf-field">
+          <label class="cf-field__label" for="command">Build command</label
+          ><input class="cf-input" id="command" name="command" value="npm run build" />
+        </div>
+      </div>
+    </details>
+    <button class="cf-button" type="submit">Deploy</button>
+  </div>
+</form>

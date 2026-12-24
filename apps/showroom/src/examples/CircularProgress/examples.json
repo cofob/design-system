@@ -1,0 +1,7 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "sizes", "title": "Sizes" },
+  { "id": "format", "title": "Custom value" },
+  { "id": "hidden-value", "title": "Hidden value" },
+  { "id": "animated", "title": "Animated" }
+]

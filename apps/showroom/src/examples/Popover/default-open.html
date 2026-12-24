@@ -1,0 +1,12 @@
+<button class="cf-button" type="button" data-variant="secondary" data-cf-popover-trigger="search-tip">
+  Search
+</button>
+<div class="cf-popover" id="search-tip" popover="manual" data-placement="right">
+  Search now includes archived notes.
+</div>
+
+<script type="module">
+  import { createPopoverController } from "@cofob/design-system-css";
+
+  createPopoverController(document.querySelector("#search-tip"), { initialOpen: true });
+</script>

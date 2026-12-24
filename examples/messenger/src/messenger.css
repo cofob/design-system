@@ -1,0 +1,60 @@
+/* One centered column for messages and composer in a wide window */
+.messenger {
+  --cf-chat-content-width: 56rem;
+
+  box-sizing: border-box;
+  block-size: var(--messenger-height, 100dvh);
+  background: var(--cf-color-surface);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+/* The bar for the search or the pinned message is above the thread. */
+.conversation__body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.conversation__body .thread {
+  grid-row: 2;
+}
+
+/* It starts at the same line as the rows. */
+.search__title {
+  padding: var(--cf-space-3) var(--cf-space-3) 0;
+}
+
+/* Only the bar of this panel is used. Its content is in the column of the messages. */
+.conversation__bar > .cf-panel__bar {
+  padding-inline: max(var(--cf-space-2), calc((100% - var(--cf-chat-content-width)) / 2));
+}
+
+.conversation__bar {
+  block-size: auto;
+}
+
+.conversation__bar > .cf-panel__body {
+  display: none;
+}
+
+/* A sticker opens its source. Its size does not depend on the file, so the thread does not jump. */
+.message__sticker {
+  display: grid;
+  inline-size: calc(10rem * var(--cf-density-scale));
+  aspect-ratio: 1;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.message__sticker > * {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.message__emoji {
+  font-size: 3rem;
+  line-height: 1.2;
+}

@@ -1,0 +1,176 @@
+<!-- The header, the sidebar, and the content are one centered block on a wide screen. -->
+<div class="cf-app-shell" style="inline-size: 100%; max-inline-size: 80rem; margin-inline: auto">
+  <a class="cf-skip-link" href="#main-content">Skip to content</a>
+  <header>
+    <nav class="cf-navbar" data-collapse-at="never" aria-label="Main navigation">
+      <a class="cf-navbar__brand" href="/" aria-label="Relay home">Relay</a>
+      <div class="cf-navbar__navigation">
+        <div class="cf-navbar__actions">
+          <button class="cf-theme-toggle" type="button" data-cf-theme-toggle>
+            <span class="cf-theme-toggle__icon" aria-hidden="true" data-cf-theme-icon></span>
+            <span
+              class="cf-theme-toggle__label"
+              aria-hidden="true"
+              data-cf-theme-label
+              data-label-system="System theme"
+              data-label-light="Light theme"
+              data-label-dark="Dark theme"
+            ></span>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <div class="cf-sidebar" data-cf-sidebar>
+    <nav class="cf-sidebar__nav" aria-label="Documentation">
+      <div class="cf-sidebar__group">
+        <p class="cf-sidebar__group-label" id="start">Start</p>
+        <ul class="cf-sidebar__list" aria-labelledby="start">
+          <li>
+            <a class="cf-sidebar__link" href="/docs/installation/"
+              ><span class="cf-sidebar__label">Installation</span></a
+            >
+          </li>
+          <li>
+            <a class="cf-sidebar__link" href="/docs/first-deployment/"
+              ><span class="cf-sidebar__label">First deployment</span></a
+            >
+          </li>
+        </ul>
+      </div>
+      <div class="cf-sidebar__group">
+        <p class="cf-sidebar__group-label" id="guides">Guides</p>
+        <ul class="cf-sidebar__list" aria-labelledby="guides">
+          <li>
+            <a class="cf-sidebar__link" href="/docs/backups/" aria-current="page"
+              ><span class="cf-sidebar__label">Backups</span></a
+            >
+          </li>
+          <li>
+            <a class="cf-sidebar__link" href="/docs/domains/"
+              ><span class="cf-sidebar__label">Domains</span></a
+            >
+          </li>
+        </ul>
+      </div>
+    </nav>
+    <button
+      class="cf-button cf-sidebar__toggle"
+      type="button"
+      data-variant="secondary"
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls="menu"
+    >
+      Menu
+    </button>
+    <dialog class="cf-drawer" id="menu" data-side="left" aria-labelledby="menu-title">
+      <div class="cf-drawer__surface">
+        <header class="cf-drawer__header">
+          <h2 class="cf-drawer__title" id="menu-title">Documentation</h2>
+          <button class="cf-drawer__close" type="button" aria-label="Close menu" data-cf-dialog-close>
+            <span aria-hidden="true">×</span>
+          </button>
+        </header>
+        <!-- The navigation moves here while the drawer is open. -->
+        <div class="cf-drawer__body"></div>
+      </div>
+    </dialog>
+  </div>
+  <main id="main-content" tabindex="-1">
+    <div class="cf-container">
+      <section class="cf-section">
+        <div class="cf-split" data-sticky="true" style="--cf-split-side-width: 12rem">
+          <div class="cf-split__content">
+            <div class="cf-stack" data-gap="lg">
+              <nav class="cf-breadcrumbs" aria-label="Breadcrumb">
+                <ol class="cf-breadcrumbs__list">
+                  <li class="cf-breadcrumbs__item"><a class="cf-breadcrumbs__link" href="/docs/">Docs</a></li>
+                  <li class="cf-breadcrumbs__item">
+                    <a class="cf-breadcrumbs__link" href="/docs/guides/">Guides</a>
+                  </li>
+                  <li class="cf-breadcrumbs__item"><span aria-current="page">Backups</span></li>
+                </ol>
+              </nav>
+              <h1 class="cf-heading" data-level="1" data-size="2xl">Backups</h1>
+              <!-- Prose styles plain elements. They need no classes. -->
+              <article class="cf-prose">
+                <p>A backup contains the files and the database of one service.</p>
+                <h2 id="create">Create a backup</h2>
+                <p>The command prints the name of the backup.</p>
+                <div class="cf-code-block" data-language="bash" data-copyable="true" data-cf-copy-scope>
+                  <div class="cf-code-block__toolbar">
+                    <span class="cf-code-block__language">bash</span>
+                    <button
+                      class="cf-code-copy"
+                      type="button"
+                      aria-label="Copy bash code"
+                      data-cf-copy-button
+                    >
+                      <span data-cf-copy-label>Copy</span>
+                    </button>
+                  </div>
+                  <pre
+                    class="cf-code-block__pre"
+                    role="group"
+                    aria-label="bash code"
+                    tabindex="0"
+                  ><code data-cf-copy-source>relay backup create website</code></pre>
+                  <span class="cf-visually-hidden" aria-live="polite" data-cf-copy-status></span>
+                </div>
+                <h2 id="schedule">Set a schedule</h2>
+                <p>Add the schedule to <code>relay.toml</code>. The time zone is UTC.</p>
+                <div class="cf-code-block" data-language="toml" data-copyable="true" data-cf-copy-scope>
+                  <div class="cf-code-block__toolbar">
+                    <span class="cf-code-block__language">toml</span>
+                    <button
+                      class="cf-code-copy"
+                      type="button"
+                      aria-label="Copy toml code"
+                      data-cf-copy-button
+                    >
+                      <span data-cf-copy-label>Copy</span>
+                    </button>
+                  </div>
+                  <pre
+                    class="cf-code-block__pre"
+                    role="group"
+                    aria-label="toml code"
+                    tabindex="0"
+                  ><code data-cf-copy-source>[backup]
+schedule = "daily"
+time = "02:00"
+keep = 14</code></pre>
+                  <span class="cf-visually-hidden" aria-live="polite" data-cf-copy-status></span>
+                </div>
+                <p>Relay deletes the oldest backup when there are more than 14.</p>
+                <h2 id="restore">Restore a backup</h2>
+                <ol>
+                  <li>Stop the service.</li>
+                  <li>Run <code>relay backup restore</code> with the name of the backup.</li>
+                  <li>Start the service.</li>
+                </ol>
+                <p>Restore a backup on a test service once a month.</p>
+              </article>
+            </div>
+          </div>
+          <div class="cf-split__side">
+            <nav class="cf-table-of-contents" aria-labelledby="contents" data-cf-table-of-contents>
+              <p class="cf-table-of-contents__title" id="contents">On this page</p>
+              <ol class="cf-table-of-contents__list">
+                <li><a class="cf-table-of-contents__link" href="#create">Create a backup</a></li>
+                <li><a class="cf-table-of-contents__link" href="#schedule">Set a schedule</a></li>
+                <li><a class="cf-table-of-contents__link" href="#restore">Restore a backup</a></li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script type="module">
+  import { initDesignSystem } from "@cofob/design-system-css";
+
+  initDesignSystem();
+</script>

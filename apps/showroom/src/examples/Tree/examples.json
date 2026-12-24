@@ -1,0 +1,42 @@
+[
+  {
+    "id": "basic",
+    "title": "Basic"
+  },
+  {
+    "id": "multiple",
+    "title": "Several items"
+  },
+  {
+    "id": "icons",
+    "title": "Icons and states"
+  },
+  {
+    "id": "links",
+    "title": "Links"
+  },
+  {
+    "id": "expanded",
+    "title": "Open all"
+  },
+  {
+    "id": "rename",
+    "title": "New names"
+  },
+  {
+    "id": "move",
+    "title": "Moving items"
+  },
+  {
+    "id": "move-menu",
+    "title": "Moving with a menu"
+  },
+  {
+    "id": "actions",
+    "title": "Buttons in rows"
+  },
+  {
+    "id": "open",
+    "title": "Open and right click"
+  }
+]

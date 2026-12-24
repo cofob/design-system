@@ -1,0 +1,57 @@
+---
+// One template at full size, without the header of the showroom. The template page shows it in a frame.
+import "@cofob/design-system-css/index.css";
+import { getThemeScript } from "@cofob/design-system-css";
+import type { GetStaticPaths } from "astro";
+import LiveFrame from "../../../components/LiveFrame.astro";
+import ReactTemplate from "../../../components/ReactTemplate.tsx";
+import SvelteTemplate from "../../../components/SvelteTemplate.svelte";
+import { templates, type Template } from "../../../data/templates";
+
+export const getStaticPaths = (() =>
+  templates.flatMap((template) =>
+    ["html", "react", "svelte"].map((framework) => ({
+      params: { id: template.id, framework },
+      props: { template },
+    })),
+  )) satisfies GetStaticPaths;
+
+interface Props {
+  template: Template;
+}
+
+const { framework } = Astro.params;
+const { id, title, code } = Astro.props.template;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title}</title>
+    <script is:inline set:html={getThemeScript()} />
+  </head>
+  {
+    framework === "html" ? (
+      <body class="cf-app-shell" data-template={id}>
+        <Fragment set:html={code.native.replace(/<script[\s\S]*?<\/script>/, "")} />
+        <LiveFrame framework="native" script={`templates/${id}`} />
+      </body>
+    ) : (
+      <body>
+        {framework === "react" && <ReactTemplate template={id} client:load />}
+        {framework === "svelte" && <SvelteTemplate template={id} client:load />}
+        <LiveFrame framework={framework === "react" ? "react" : "svelte"} />
+      </body>
+    )
+  }
+  <script>
+    // The pages behind the links do not exist here.
+    document.addEventListener("click", (event) => {
+      const link = event.target instanceof Element && event.target.closest("a[href]");
+      if (link && !link.getAttribute("href")?.startsWith("#")) event.preventDefault();
+    });
+  </script>
+</html>

@@ -1,0 +1,12 @@
+<button class="cf-button" id="upload" type="button">Upload</button>
+<div class="cf-toast-viewport" id="upload-messages" data-position="top-right"></div>
+
+<script type="module">
+  import { createToastController } from "@cofob/design-system-css";
+
+  const { toast } = createToastController(document.querySelector("#upload-messages"));
+
+  document.querySelector("#upload").addEventListener("click", () => {
+    toast({ title: "Upload finished", tone: "success" });
+  });
+</script>

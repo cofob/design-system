@@ -1,0 +1,35 @@
+<div class="cf-combobox" data-cf-combobox>
+  <label class="cf-combobox__label" for="license">License</label>
+  <div class="cf-combobox__input-wrap">
+    <input
+      class="cf-input cf-combobox__input"
+      id="license"
+      role="combobox"
+      autocomplete="off"
+      aria-autocomplete="list"
+      aria-controls="license-options"
+      aria-expanded="false"
+      data-cf-combobox-input
+    />
+  </div>
+  <input type="hidden" value="mit" data-cf-combobox-value />
+  <div
+    class="cf-combobox__listbox"
+    id="license-options"
+    role="listbox"
+    aria-label="License"
+    data-cf-combobox-listbox
+    hidden
+  >
+    <div class="cf-combobox__option" role="option" data-value="mit" data-label="MIT">
+      <span>MIT</span> <span class="cf-combobox__option-description">Short and permissive</span>
+    </div>
+    <div class="cf-combobox__option" role="option" data-value="apache" data-label="Apache 2.0">
+      <span>Apache 2.0</span>
+      <span class="cf-combobox__option-description">Permissive with a patent grant</span>
+    </div>
+    <div class="cf-combobox__option" role="option" data-value="gpl" data-label="GPL 3.0" aria-disabled="true">
+      <span>GPL 3.0</span> <span class="cf-combobox__option-description">Not available for this project</span>
+    </div>
+  </div>
+</div>

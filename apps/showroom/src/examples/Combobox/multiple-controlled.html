@@ -1,0 +1,40 @@
+<div class="cf-stack" data-gap="sm">
+  <div class="cf-combobox" data-cf-combobox>
+    <label class="cf-combobox__label" for="reviewers">Reviewers</label>
+    <div class="cf-combobox__input-wrap cf-chips">
+      <input
+        class="cf-chips__input cf-combobox__input"
+        id="reviewers"
+        role="combobox"
+        autocomplete="off"
+        aria-autocomplete="list"
+        aria-controls="reviewers-options"
+        aria-expanded="false"
+        data-cf-combobox-input
+      />
+    </div>
+    <select id="reviewers-value" multiple hidden data-cf-combobox-value>
+      <option value="ada" selected>Ada</option>
+    </select>
+    <div
+      class="cf-combobox__listbox"
+      id="reviewers-options"
+      role="listbox"
+      aria-label="Reviewers"
+      data-cf-combobox-listbox
+      hidden
+    >
+      <div class="cf-combobox__option" role="option" data-value="ada">Ada</div>
+      <div class="cf-combobox__option" role="option" data-value="grace">Grace</div>
+      <div class="cf-combobox__option" role="option" data-value="linus">Linus</div>
+    </div>
+  </div>
+  <p class="cf-text">Selected: <output for="reviewers" id="reviewers-count">1</output></p>
+</div>
+
+<script type="module">
+  const value = document.querySelector("#reviewers-value");
+  document.querySelector("#reviewers").addEventListener("change", () => {
+    document.querySelector("#reviewers-count").value = value.selectedOptions.length;
+  });
+</script>

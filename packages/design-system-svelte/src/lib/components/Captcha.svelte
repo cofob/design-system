@@ -3,8 +3,9 @@
   import { CAPTCHA_LABELS } from "@cofob/design-system-css";
   import type { CaptchaLabels, CaptchaState } from "@cofob/design-system-css";
   import { cx } from "../internal.js";
+  import type { DensityProps } from "../types.js";
 
-  interface Props extends Omit<HTMLButtonAttributes, "children"> {
+  interface Props extends Omit<HTMLButtonAttributes, "children">, DensityProps {
     /** Controlled visual state. Verification is intentionally handled by the consumer. */
     state?: CaptchaState;
     labels?: Partial<CaptchaLabels>;
@@ -15,6 +16,7 @@
     labels: labelOverrides,
     disabled = false,
     type = "button",
+    density,
     class: className,
     "aria-label": ariaLabel,
     ...rest
@@ -32,6 +34,7 @@
 <button
   {type}
   class={cx("cf-captcha", className)}
+  data-density={density}
   data-state={visualState}
   data-disabled={disabled || undefined}
   {disabled}

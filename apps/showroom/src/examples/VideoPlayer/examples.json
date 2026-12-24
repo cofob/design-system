@@ -1,0 +1,9 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "caption", "title": "Caption" },
+  { "id": "captions", "title": "Poster and subtitles" },
+  { "id": "aspect-ratio", "title": "Aspect ratio" },
+  { "id": "loop", "title": "Muted loop" },
+  { "id": "labels", "title": "Translated labels" },
+  { "id": "disabled", "title": "Disabled" }
+]

@@ -1,0 +1,63 @@
+/* Only the layout of this site. The components come from the design system. */
+.page {
+  padding-block: var(--cf-space-10) var(--cf-space-16);
+}
+
+/* The buttons of the toolbar appear later. The row has their height from the start. */
+.toolbar {
+  min-block-size: var(--cf-control-height-sm);
+}
+
+.start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--cf-space-12);
+}
+
+#stale:empty,
+[data-region="current"]:empty {
+  display: none;
+}
+
+.service__charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6rem;
+  gap: var(--cf-space-6);
+}
+
+/* The three rows have the heights of the uptime bar next to them. */
+.service__times {
+  display: grid;
+  align-content: start;
+  gap: var(--cf-space-2);
+}
+
+.service__time {
+  line-height: calc(var(--cf-font-size-md) * var(--cf-line-height-normal));
+}
+
+.incident__details {
+  font-weight: var(--cf-font-weight-normal);
+}
+
+@media (width >= 100rem) {
+  .start {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+  }
+}
+
+@media print {
+  .page {
+    padding-block: 0;
+  }
+
+  .service,
+  .cf-accordion__item {
+    break-inside: avoid;
+  }
+
+  .start {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,31 +1,73 @@
 ---
-import ComponentCard from "../../components/ComponentCard.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import groups from "../../data/components.json";
 import Layout from "../../layouts/Layout.astro";
+
+const slugOf = (name: string) => name.replaceAll(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 ---
 
-<Layout title="Components" description="Native CSS, React, and Svelte components in the cofob design system.">
-  <PageHeader
-    eyebrow="Components"
-    title="One visual contract, three ways to build."
-    description="Every adapter renders the same cf-* class and data-state vocabulary. Choose the idioms of your framework without forking the design language."
-  />
+<Layout title="Components" description="HTML, React, and Svelte components of the cofob design system.">
+  <PageHeader title="Components" />
+
+  <div class="cf-field astro-component-filter" data-component-filter hidden>
+    <label class="cf-field__label" for="component-filter">Search</label>
+    <input class="cf-input" id="component-filter" type="search" autocomplete="off" />
+    <p class="cf-visually-hidden" role="status" data-component-filter-status></p>
+  </div>
+
   {
     groups.map((group) => (
-      <section class="astro-section">
-        <div class="astro-section-header">
-          <>
-            <h2>{group.category}</h2>
-            <p>{group.description}</p>
-          </>
-        </div>
-        <div class="astro-component-grid">
+      <section
+        class="astro-section"
+        aria-labelledby={`group-${slugOf(group.category.replaceAll(" ", "-"))}`}
+        data-component-group
+      >
+        <h2 id={`group-${slugOf(group.category.replaceAll(" ", "-"))}`}>{group.category}</h2>
+        <ul class="astro-component-list">
           {group.components.map((component) => (
-            <ComponentCard component={component} />
+            <li data-component={`${component.name} ${component.description}`.toLowerCase()}>
+              <a class="cf-link" href={`/components/${slugOf(component.name)}/`}>
+                {component.name}
+              </a>
+              <span>{component.description}</span>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
     ))
   }
+  <p data-component-filter-empty hidden>No components match this search.</p>
 </Layout>
+
+<script>
+  const filter = document.querySelector<HTMLElement>("[data-component-filter]");
+  const input = filter?.querySelector("input");
+  const status = filter?.querySelector("[data-component-filter-status]");
+  const empty = document.querySelector<HTMLElement>("[data-component-filter-empty]");
+  const groups = [...document.querySelectorAll<HTMLElement>("[data-component-group]")];
+
+  function update(): void {
+    const words = (input?.value ?? "").toLowerCase().split(/\s+/u).filter(Boolean);
+    let count = 0;
+    for (const group of groups) {
+      let visible = 0;
+      for (const item of group.querySelectorAll<HTMLElement>("[data-component]")) {
+        item.hidden = !words.every((word) => item.dataset.component?.includes(word));
+        if (!item.hidden) visible += 1;
+      }
+      group.hidden = visible === 0;
+      count += visible;
+    }
+    if (empty) empty.hidden = count > 0;
+    if (status)
+      status.textContent =
+        words.length > 0 ? `${count} ${count === 1 ? "component" : "components"} found` : "";
+  }
+
+  if (filter && input) {
+    filter.hidden = false;
+    input.addEventListener("input", update);
+    // The browser can restore the field value after a back navigation.
+    if (input.value) update();
+  }
+</script>

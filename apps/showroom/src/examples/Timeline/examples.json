@@ -1,0 +1,6 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "tones", "title": "Tones" },
+  { "id": "markers", "title": "Markers" },
+  { "id": "custom", "title": "Custom items" }
+]

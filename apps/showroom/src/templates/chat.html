@@ -1,0 +1,134 @@
+<main>
+  <div class="cf-container" data-size="narrow">
+    <section class="cf-section">
+      <div class="cf-stack">
+        <h1 class="cf-heading" data-level="1" data-size="2xl">Release</h1>
+        <ol
+          class="cf-chat-thread"
+          id="thread"
+          aria-label="Release"
+          data-scrollable="true"
+          data-cf-chat-thread
+          tabindex="0"
+        >
+          <li class="cf-chat__row" data-group-start="true">
+            <span class="cf-chat__avatar" aria-hidden="true">M</span>
+            <div class="cf-chat__message">
+              <div class="cf-chat__bubble">
+                <p class="cf-chat__author"><strong>Mira</strong></p>
+                <span class="cf-chat__text">The build is green again.</span>
+                <time class="cf-chat__timestamp" datetime="09:41">09:41</time>
+              </div>
+            </div>
+          </li>
+          <li class="cf-chat__row" data-group-end="true">
+            <span class="cf-chat__avatar" aria-hidden="true">M</span>
+            <div class="cf-chat__message">
+              <div class="cf-chat__bubble">
+                <span class="cf-visually-hidden">Mira: </span>
+                <span class="cf-chat__text">Can you review the release notes?</span>
+                <time class="cf-chat__timestamp" datetime="09:42">09:42</time>
+              </div>
+            </div>
+          </li>
+          <li class="cf-chat__row" data-own="true" data-group-start="true" data-group-end="true">
+            <span class="cf-chat__avatar" aria-hidden="true">J</span>
+            <div class="cf-chat__message">
+              <div class="cf-chat__bubble">
+                <p class="cf-chat__author"><strong>Jonas</strong></p>
+                <span class="cf-chat__text">Yes. Then I will publish it.</span>
+                <div class="cf-chat__meta">
+                  <time class="cf-chat__timestamp" datetime="09:44">09:44</time
+                  ><span class="cf-chat__status" data-status="sent" aria-live="off">Sent</span>
+                </div>
+              </div>
+            </div>
+          </li>
+          <li class="cf-chat__new">
+            <span class="cf-visually-hidden" aria-live="polite" data-cf-chat-status></span>
+            <button
+              class="cf-button"
+              type="button"
+              data-variant="secondary"
+              data-size="sm"
+              data-cf-chat-new
+              hidden
+            >
+              New messages <span class="cf-badge" data-tone="accent" data-cf-chat-new-count></span>
+            </button>
+          </li>
+        </ol>
+        <form class="cf-message-composer" id="composer" data-cf-message-composer>
+          <div class="cf-message-composer__control">
+            <textarea
+              class="cf-message-composer__input"
+              name="message"
+              rows="1"
+              required
+              aria-label="Message"
+              placeholder="Message"
+            ></textarea>
+            <div class="cf-message-composer__actions">
+              <button
+                class="cf-icon-button"
+                type="submit"
+                data-variant="primary"
+                aria-label="Send"
+                title="Send"
+                data-cf-message-send
+              >
+                <span class="cf-message-composer__send-icon" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- A message after another message of the same person. -->
+<template id="own-message">
+  <li class="cf-chat__row" data-own="true" data-group-end="true">
+    <span class="cf-chat__avatar" aria-hidden="true">J</span>
+    <div class="cf-chat__message">
+      <div class="cf-chat__bubble">
+        <span class="cf-visually-hidden">Jonas: </span>
+        <span class="cf-chat__text"></span>
+        <div class="cf-chat__meta">
+          <time class="cf-chat__timestamp"></time
+          ><span class="cf-chat__status" data-status="sending" aria-live="off">Sending</span>
+        </div>
+      </div>
+    </div>
+  </li>
+</template>
+
+<script type="module">
+  import { initDesignSystem } from "@cofob/design-system-css";
+
+  initDesignSystem();
+
+  const thread = document.querySelector("#thread");
+  const form = document.querySelector("#composer");
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const message = document.querySelector("#own-message").content.firstElementChild.cloneNode(true);
+    const time = message.querySelector("time");
+    const status = message.querySelector(".cf-chat__status");
+    // textContent, not innerHTML: a message can contain markup.
+    message.querySelector(".cf-chat__text").textContent = new FormData(form).get("message").trim();
+    time.textContent = new Date().toLocaleTimeString("en-GB", { timeStyle: "short" });
+    time.dateTime = time.textContent;
+    const end = thread.querySelector(".cf-chat__new");
+    delete end.previousElementSibling.dataset.groupEnd;
+    end.before(message);
+    form.reset();
+    // Send the message to your server here. Set the status "failed" if the server does not answer.
+    setTimeout(() => {
+      status.dataset.status = "sent";
+      status.textContent = "Sent";
+    }, 500);
+  });
+</script>

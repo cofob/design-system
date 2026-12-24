@@ -1,0 +1,33 @@
+<button
+  class="cf-button"
+  type="button"
+  data-variant="secondary"
+  aria-haspopup="dialog"
+  data-cf-dialog-trigger="remove-member"
+>
+  Remove Mira
+</button>
+<dialog
+  class="cf-dialog cf-confirm-dialog"
+  id="remove-member"
+  role="alertdialog"
+  aria-labelledby="remove-member-title"
+  data-cf-confirm-dialog
+>
+  <div class="cf-dialog__surface">
+    <header class="cf-dialog__header">
+      <div>
+        <h2 class="cf-dialog__title" id="remove-member-title">Remove Mira?</h2>
+      </div>
+    </header>
+    <div class="cf-dialog__body"><p class="cf-text">Mira loses access to 3 projects.</p></div>
+    <footer class="cf-dialog__footer">
+      <button class="cf-button" type="button" data-variant="secondary" autofocus data-cf-dialog-close>
+        Cancel
+      </button>
+      <button class="cf-button" type="button" data-variant="danger" data-cf-confirm-dialog-accept>
+        Remove
+      </button>
+    </footer>
+  </div>
+</dialog>

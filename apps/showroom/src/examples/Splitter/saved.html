@@ -1,0 +1,22 @@
+<div style="block-size: 10rem">
+  <div class="cf-splitter" id="saved-splitter" data-orientation="horizontal">
+    <div class="cf-splitter__pane" id="outline" style="--cf-splitter-size: 200px">
+      <section class="cf-panel" data-cf-panel><div class="cf-panel__body">Outline</div></section>
+    </div>
+    <div class="cf-splitter__line" aria-label="Outline"></div>
+    <div class="cf-splitter__pane" id="page">
+      <section class="cf-panel" data-cf-panel><div class="cf-panel__body">Page</div></section>
+    </div>
+  </div>
+</div>
+<p class="cf-text">Saved: <span id="saved-sizes">{"outline":140}</span></p>
+<script type="module">
+  import { createSplitterController } from "@cofob/design-system-css";
+
+  createSplitterController(document.querySelector("#saved-splitter"), {
+    defaultValue: { outline: 140 },
+    onValueCommit: (value) => {
+      document.querySelector("#saved-sizes").textContent = JSON.stringify(value);
+    },
+  });
+</script>

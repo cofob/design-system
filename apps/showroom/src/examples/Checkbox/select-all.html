@@ -1,0 +1,34 @@
+<div class="cf-stack" data-gap="sm" id="folders">
+  <label class="cf-checkbox">
+    <input type="checkbox" id="all-folders" />
+    <span class="cf-checkbox__control" aria-hidden="true"></span>
+    <span class="cf-checkbox__content"><span>All folders</span></span>
+  </label>
+  <label class="cf-checkbox">
+    <input type="checkbox" name="folder" value="Inbox" checked />
+    <span class="cf-checkbox__control" aria-hidden="true"></span>
+    <span class="cf-checkbox__content"><span>Inbox</span></span>
+  </label>
+  <label class="cf-checkbox">
+    <input type="checkbox" name="folder" value="Projects" />
+    <span class="cf-checkbox__control" aria-hidden="true"></span>
+    <span class="cf-checkbox__content"><span>Projects</span></span>
+  </label>
+</div>
+
+<script type="module">
+  const all = document.querySelector("#all-folders");
+  const folders = [...document.querySelectorAll("#folders [name='folder']")];
+
+  function update() {
+    const count = folders.filter((folder) => folder.checked).length;
+    all.checked = count === folders.length;
+    all.indeterminate = count > 0 && count < folders.length;
+  }
+
+  all.addEventListener("change", () => {
+    for (const folder of folders) folder.checked = all.checked;
+  });
+  for (const folder of folders) folder.addEventListener("change", update);
+  update();
+</script>

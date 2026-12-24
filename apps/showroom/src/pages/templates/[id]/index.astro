@@ -1,0 +1,29 @@
+---
+import type { GetStaticPaths } from "astro";
+import ComponentDocs from "../../../components/ComponentDocs.astro";
+import PageHeader from "../../../components/PageHeader.astro";
+import TemplateView from "../../../components/TemplateView.astro";
+import { templates, type Template } from "../../../data/templates";
+import Layout from "../../../layouts/Layout.astro";
+
+export const getStaticPaths = (() =>
+  templates.map((template) => ({
+    params: { id: template.id },
+    props: { template },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  template: Template;
+}
+
+const { template } = Astro.props;
+---
+
+<Layout title={template.title} description={template.description}>
+  <PageHeader title={template.title} description={template.description} />
+  <ComponentDocs>
+    <TemplateView slot="native" {template} framework="native" />
+    <TemplateView slot="react" {template} framework="react" />
+    <TemplateView slot="svelte" {template} framework="svelte" />
+  </ComponentDocs>
+</Layout>

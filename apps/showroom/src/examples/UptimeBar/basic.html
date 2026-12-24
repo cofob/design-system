@@ -1,0 +1,51 @@
+<div class="cf-uptime-bar" data-cf-uptime-bar>
+  <div class="cf-uptime-bar__header"><label class="cf-uptime-bar__label" for="api-week">API</label></div>
+  <div class="cf-uptime-bar__track">
+    <input
+      class="cf-uptime-bar__input"
+      id="api-week"
+      type="range"
+      min="0"
+      max="6"
+      value="6"
+      aria-describedby="api-week-summary"
+    />
+    <div class="cf-uptime-bar__periods" aria-hidden="true">
+      <span
+        class="cf-uptime-bar__period"
+        data-tone="success"
+        data-cf-uptime-period="Monday: Operational"
+      ></span>
+      <span
+        class="cf-uptime-bar__period"
+        data-tone="success"
+        data-cf-uptime-period="Tuesday: Operational"
+      ></span>
+      <span
+        class="cf-uptime-bar__period"
+        data-tone="warning"
+        data-cf-uptime-period="Wednesday: Degraded"
+      ></span>
+      <span
+        class="cf-uptime-bar__period"
+        data-tone="success"
+        data-cf-uptime-period="Thursday: Operational"
+      ></span>
+      <span class="cf-uptime-bar__period" data-tone="danger" data-cf-uptime-period="Friday: Down"></span>
+      <span
+        class="cf-uptime-bar__period"
+        data-tone="success"
+        data-cf-uptime-period="Saturday: Operational"
+      ></span>
+      <span
+        class="cf-uptime-bar__period"
+        data-tone="success"
+        data-cf-uptime-period="Sunday: Operational"
+      ></span>
+    </div>
+  </div>
+  <div class="cf-uptime-bar__details">
+    <span class="cf-uptime-bar__summary" id="api-week-summary">Operational: 5, Degraded: 1, Down: 1</span
+    ><span class="cf-uptime-bar__detail" data-cf-uptime-detail aria-hidden="true"></span>
+  </div>
+</div>

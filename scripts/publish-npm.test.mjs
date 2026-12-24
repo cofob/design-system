@@ -4,14 +4,33 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { isPublished, preparePackage, renamePackages } from "./publish-npm.mjs";
+import { isPublished, preparePackage, publishAll, renamePackages } from "./publish-npm.mjs";
 
-test("rename only the six public package names, including subpaths", () => {
-  for (const name of ["assets", "css", "react", "svelte", "asciinema-player", "stickers"]) {
+test("rename only the eight public package names, including subpaths", () => {
+  for (const name of [
+    "assets",
+    "css",
+    "react",
+    "svelte",
+    "asciinema-player",
+    "markdown",
+    "editor",
+    "stickers",
+  ]) {
     assert.equal(renamePackages(`@cofob/design-system-${name}/types`), `@cofob2/design-system-${name}/types`);
   }
   const unrelated = "@cofob/design-system-showroom @cofob/design-system-css-extra @other/design-system-css";
   assert.equal(renamePackages(unrelated), unrelated);
+});
+
+test("publish the other packages after an error, and then fail", async () => {
+  const published = [];
+  const publish = async (name) => {
+    if (name === "b") throw new Error("no access");
+    published.push(name);
+  };
+  await assert.rejects(publishAll(["a", "b", "c"], publish), /Not published: b/);
+  assert.deepEqual(published, ["a", "c"]);
 });
 
 test("skip published versions; fail on registry and authentication errors", () => {

@@ -37,6 +37,15 @@ describe("Telegram TGS validation", () => {
     expect(() => parseTgs(tgs({ layers: undefined }))).toThrow(/layers array/u);
   });
 
+  it("accepts effects, whose types have the same numbers as image and text layers", () => {
+    const ef = [{ ty: 5, ef: [{ ty: 2, v: { a: 0, k: [1, 0, 0, 1] } }] }];
+
+    expect(() => parseTgs(tgs({ layers: [{ ty: 4, ef, shapes: [] }] }))).not.toThrow();
+    expect(() => parseTgs(tgs({ assets: [{ id: "comp", layers: [{ ty: 5 }] }] }))).toThrow(
+      /images, text, 3D/u,
+    );
+  });
+
   it("rejects raster, text, 3D, and external asset references", () => {
     expect(() => parseTgs(tgs({ layers: [{ ty: 2 }] }))).toThrow(/images, text, 3D/u);
     expect(() => parseTgs(tgs({ layers: [{ ty: 5 }] }))).toThrow(/images, text, 3D/u);

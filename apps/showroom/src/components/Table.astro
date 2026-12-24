@@ -1,8 +1,10 @@
 ---
+import type { Density } from "@cofob/design-system-css";
+
 interface Props {
   label: string;
   caption?: string;
-  density?: "comfortable" | "compact";
+  density?: Density;
   headerTone?: "strong" | "muted";
   striped?: boolean;
   minWidth?: string;
@@ -13,7 +15,7 @@ interface Props {
 const {
   label,
   caption,
-  density = "comfortable",
+  density,
   headerTone = "strong",
   striped = true,
   minWidth = "36rem",
@@ -24,14 +26,15 @@ const {
 
 <div
   class:list={["cf-table-container", containerClass]}
-  role="region"
+  role="group"
   aria-label={label}
   tabindex="0"
+  data-density={density}
   style={`--cf-table-min-width:${minWidth}`}
 >
   <table
+    aria-label={label}
     class:list={["cf-table", className]}
-    data-density={density}
     data-header-tone={headerTone}
     data-striped={striped || undefined}
   >

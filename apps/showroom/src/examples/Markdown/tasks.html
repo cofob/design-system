@@ -1,0 +1,13 @@
+<div id="markdown-tasks"></div>
+
+<script type="module">
+  import { createMarkdownController } from "@cofob/design-system-markdown";
+
+  createMarkdownController(document.querySelector("#markdown-tasks"), {
+    source: `- [x] Write the tests
+- [x] Update the changelog
+- [ ] Publish the packages
+  - [ ] npm
+  - [ ] GitHub Packages`,
+  });
+</script>

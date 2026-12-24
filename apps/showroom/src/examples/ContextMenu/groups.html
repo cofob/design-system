@@ -1,0 +1,35 @@
+<button class="cf-button" type="button" data-variant="secondary" data-cf-context-menu-trigger="note-actions">
+  Shopping list
+</button>
+<div
+  class="cf-menu"
+  id="note-actions"
+  role="menu"
+  aria-label="Note actions"
+  popover="manual"
+  data-cf-context-menu
+>
+  <div role="group">
+    <button class="cf-menu__item" type="button" role="menuitem">
+      <span class="cf-menu__label">Copy</span>
+      <kbd class="cf-menu__shortcut" data-cf-shortcut="mod+c">Ctrl+C</kbd>
+    </button>
+    <button class="cf-menu__item" type="button" role="menuitemcheckbox" aria-checked="true">
+      <span class="cf-menu__label">Pinned</span>
+    </button>
+    <button class="cf-menu__item" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false">
+      <span class="cf-menu__label">Move to</span>
+    </button>
+    <div class="cf-menu" role="menu" aria-label="Move to" popover="manual">
+      <button class="cf-menu__item" type="button" role="menuitem">Work</button>
+      <button class="cf-menu__item" type="button" role="menuitem">Home</button>
+    </div>
+  </div>
+  <div class="cf-menu__separator" role="separator"></div>
+  <div role="group">
+    <button class="cf-menu__item" type="button" role="menuitem" data-tone="danger">
+      <span class="cf-menu__label">Delete</span>
+      <kbd class="cf-menu__shortcut">Delete</kbd>
+    </button>
+  </div>
+</div>

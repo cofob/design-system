@@ -1,0 +1,22 @@
+<form class="cf-stack" id="domain-form" data-gap="md">
+  <div class="cf-alert" data-tone="danger" role="alert" hidden>
+    <div class="cf-alert__content">
+      <p class="cf-alert__title">The domain was not added</p>
+      <div class="cf-alert__description"><a class="cf-link" href="#domain">Enter a domain</a></div>
+    </div>
+  </div>
+  <div class="cf-field">
+    <label class="cf-field__label" for="domain">Domain</label>
+    <input class="cf-input" id="domain" name="domain" />
+  </div>
+  <button class="cf-button" type="submit">Add domain</button>
+</form>
+
+<script type="module">
+  const form = document.querySelector("#domain-form");
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    form.querySelector(".cf-alert").hidden = form.elements.domain.value !== "";
+  });
+</script>

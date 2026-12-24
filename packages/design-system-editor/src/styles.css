@@ -1,0 +1,421 @@
+/* ProseMirror sets the classes without the cf prefix. */
+/* stylelint-disable selector-class-pattern */
+@layer cf.components {
+  .cf-rich-text-editor {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .cf-rich-text-editor__control {
+    min-inline-size: 0;
+    border: 1px solid var(--cf-color-border-strong);
+    border-radius: var(--cf-radius-md);
+    background: var(--cf-color-surface-raised);
+    color: var(--cf-color-text);
+  }
+
+  .cf-rich-text-editor__control:has(
+    > .cf-rich-text-editor__source:focus-visible,
+    > .cf-rich-text-editor__viewport > .cf-rich-text-editor__content:focus
+  ) {
+    outline: var(--cf-focus-width) solid var(--cf-color-focus);
+    outline-offset: var(--cf-focus-offset);
+  }
+
+  .cf-rich-text-editor:is(
+      [data-invalid="true"],
+      :has(> .cf-rich-text-editor__footer > .cf-field__error:not(:empty))
+    )
+    > .cf-rich-text-editor__control {
+    border-color: var(--cf-color-danger);
+  }
+
+  .cf-rich-text-editor__control:has(> .cf-rich-text-editor__source:disabled) {
+    cursor: not-allowed;
+    background: var(--cf-color-surface-muted);
+    opacity: 0.7;
+  }
+
+  .cf-rich-text-editor__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cf-space-1) var(--cf-space-3);
+    border-block-end: 1px solid var(--cf-color-border);
+    padding: var(--cf-space-1);
+  }
+
+  .cf-rich-text-editor__control:has(> .cf-rich-text-editor__source[readonly])
+    > .cf-rich-text-editor__toolbar {
+    display: none;
+  }
+
+  .cf-rich-text-editor__group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cf-space-0-5);
+  }
+
+  .cf-rich-text-editor__toolbar :is(.cf-button, .cf-icon-button) {
+    color: var(--cf-color-text-muted);
+  }
+
+  .cf-rich-text-editor__toolbar :is(.cf-button, .cf-icon-button):focus-visible {
+    outline-offset: -2px;
+  }
+
+  .cf-rich-text-editor__toolbar
+    :is(.cf-button, .cf-icon-button):hover:where(:not(:disabled, [aria-disabled="true"])) {
+    background: var(--cf-color-surface-muted);
+    color: var(--cf-color-text-strong);
+  }
+
+  .cf-rich-text-editor__toolbar [data-cf-rich-text-editor-item][aria-pressed="true"] {
+    background: var(--cf-color-accent-soft);
+    color: var(--cf-color-accent);
+  }
+
+  .cf-rich-text-editor__toolbar .cf-button {
+    gap: var(--cf-space-1);
+    padding-inline: var(--cf-space-2);
+    font-weight: var(--cf-font-weight-medium);
+  }
+
+  /* The name of the text style changes, and the buttons after it must not move. */
+  .cf-rich-text-editor__toolbar [data-cf-rich-text-editor-item="heading"] {
+    min-inline-size: calc(7.25rem * var(--cf-density-scale));
+    justify-content: space-between;
+  }
+
+  .cf-rich-text-editor__toolbar [aria-haspopup="menu"] > .cf-icon:last-child,
+  .cf-rich-text-editor__toolbar [aria-haspopup="menu"] > .cf-icon:last-child > svg {
+    inline-size: var(--cf-size-3-5);
+    block-size: var(--cf-size-3-5);
+    flex: 0 0 var(--cf-size-3-5);
+  }
+
+  .cf-rich-text-editor__toolbar .cf-icon-button[aria-haspopup="menu"] {
+    inline-size: auto;
+    gap: var(--cf-space-0-5);
+    padding-inline: var(--cf-space-2) var(--cf-space-1);
+  }
+
+  .cf-rich-text-editor__toolbar .cf-button .cf-icon > svg {
+    inline-size: var(--cf-size-4);
+    block-size: var(--cf-size-4);
+  }
+
+  .cf-rich-text-editor [aria-checked="true"][role="menuitemradio"] {
+    color: var(--cf-color-accent);
+    font-weight: var(--cf-font-weight-semibold);
+  }
+
+  .cf-rich-text-editor__source,
+  .cf-rich-text-editor__viewport {
+    min-block-size: var(--cf-rich-text-editor-min-height, calc(10rem * var(--cf-density-scale)));
+    max-block-size: var(--cf-rich-text-editor-max-height, none);
+  }
+
+  .cf-rich-text-editor__source {
+    display: block;
+    inline-size: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font-size: var(--cf-font-size-md);
+    line-height: 1.75;
+    padding: var(--cf-space-3);
+    field-sizing: content;
+    resize: vertical;
+  }
+
+  /* The textarea stays in the layout, so that the label and native validation can focus it. */
+  .cf-rich-text-editor[data-state="ready"] .cf-rich-text-editor__source {
+    position: absolute;
+    inline-size: 1px;
+    min-block-size: 0;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    padding: 0;
+    resize: none;
+  }
+
+  .cf-rich-text-editor__viewport {
+    position: relative;
+    display: grid;
+    overflow: auto;
+    cursor: text;
+  }
+
+  .cf-rich-text-editor__control:has(> .cf-rich-text-editor__source:is([readonly], :disabled))
+    > .cf-rich-text-editor__viewport {
+    cursor: auto;
+  }
+
+  .cf-rich-text-editor__anchor {
+    position: absolute;
+    inline-size: 1px;
+    pointer-events: none;
+  }
+
+  .cf-rich-text-editor__content {
+    position: relative;
+    max-inline-size: none;
+    min-inline-size: 0;
+    outline: 0;
+    padding: var(--cf-space-3);
+    font-variant-ligatures: none;
+    overflow-wrap: break-word;
+    white-space: break-spaces;
+  }
+
+  .cf-rich-text-editor[data-size="sm"] {
+    --cf-rich-text-editor-min-height: calc(6rem * var(--cf-density-scale));
+  }
+
+  .cf-rich-text-editor[data-size="lg"] {
+    --cf-rich-text-editor-min-height: calc(14rem * var(--cf-density-scale));
+  }
+
+  .cf-rich-text-editor[data-size="sm"] :is(.cf-rich-text-editor__source, .cf-rich-text-editor__content) {
+    font-size: var(--cf-font-size-sm);
+    padding: var(--cf-space-2) var(--cf-space-3);
+  }
+
+  .cf-rich-text-editor[data-size="lg"] :is(.cf-rich-text-editor__source, .cf-rich-text-editor__content) {
+    font-size: var(--cf-font-size-lg);
+    padding: var(--cf-space-4);
+  }
+
+  /* iOS zooms in on focus if the text of a control is smaller than 1rem. */
+  @media (pointer: coarse) {
+    .cf-rich-text-editor :is(.cf-rich-text-editor__source, .cf-rich-text-editor__content) {
+      font-size: max(1rem, var(--cf-font-size-md));
+    }
+
+    .cf-rich-text-editor[data-size="sm"] :is(.cf-rich-text-editor__source, .cf-rich-text-editor__content) {
+      font-size: max(1rem, 1em);
+    }
+
+    .cf-rich-text-editor[data-size="lg"] :is(.cf-rich-text-editor__source, .cf-rich-text-editor__content) {
+      font-size: max(1rem, var(--cf-font-size-lg));
+    }
+
+    .cf-rich-text-editor .cf-rich-text-editor__task {
+      margin-inline-start: -1.625rem;
+    }
+  }
+
+  .cf-rich-text-editor__content > :first-child {
+    margin-block-start: 0;
+  }
+
+  .cf-rich-text-editor__content > :last-child {
+    margin-block-end: 0;
+  }
+
+  .cf-rich-text-editor__content :where(li > p, li > div > p, blockquote > p:first-child) {
+    margin-block: 0;
+  }
+
+  .cf-rich-text-editor__content :where(li > ul, li > ol, li > div > ul, li > div > ol) {
+    margin-block: 0;
+  }
+
+  .cf-rich-text-editor__content [data-placeholder]::before {
+    block-size: 0;
+    color: var(--cf-color-text-subtle);
+    content: attr(data-placeholder);
+    float: inline-start;
+    pointer-events: none;
+  }
+
+  .cf-rich-text-editor__content pre {
+    white-space: pre-wrap;
+  }
+
+  .cf-rich-text-editor__content .cf-table {
+    min-inline-size: 0;
+  }
+
+  .cf-rich-text-editor__content .cf-table :where(th, td) {
+    position: relative;
+    min-inline-size: calc(5rem * var(--cf-density-scale));
+    border-inline-end: 1px solid var(--cf-color-border);
+  }
+
+  .cf-rich-text-editor__content .cf-table :where(th, td):last-child {
+    border-inline-end: 0;
+  }
+
+  .cf-rich-text-editor__content .cf-table th {
+    background: var(--cf-color-surface-muted);
+  }
+
+  .cf-rich-text-editor__content :is(th, td).selectedCell {
+    background: var(--cf-color-accent-soft);
+  }
+
+  .cf-rich-text-editor__content img {
+    display: inline-block;
+    vertical-align: bottom;
+  }
+
+  .cf-rich-text-editor__content hr {
+    margin-block: 1.5em;
+    border: 0;
+    border-block-start: 1px solid var(--cf-color-border-strong);
+  }
+
+  .cf-rich-text-editor__definition {
+    margin-block: 1em;
+    color: var(--cf-color-text-muted);
+    font-size: var(--cf-font-size-sm);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .cf-rich-text-editor__content .ProseMirror-selectednode {
+    outline: 2px solid var(--cf-color-focus);
+    outline-offset: 2px;
+  }
+
+  /* ProseMirror adds these helper images for browser bugs. */
+  .cf-rich-text-editor__content img.ProseMirror-separator {
+    display: inline;
+    margin: 0;
+    border: 0;
+  }
+
+  .cf-rich-text-editor__content.ProseMirror-hideselection {
+    caret-color: transparent;
+  }
+
+  .cf-rich-text-editor__content.ProseMirror-hideselection *::selection {
+    background: transparent;
+  }
+
+  .cf-rich-text-editor__content .ProseMirror-gapcursor {
+    position: absolute;
+    display: none;
+    pointer-events: none;
+  }
+
+  .cf-rich-text-editor__content .ProseMirror-gapcursor::after {
+    position: absolute;
+    display: block;
+    inline-size: var(--cf-size-5);
+    border-block-start: 1px solid var(--cf-color-text-strong);
+    content: "";
+  }
+
+  .cf-rich-text-editor__content.ProseMirror-focused .ProseMirror-gapcursor {
+    display: block;
+  }
+
+  .cf-rich-text-editor__task {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--cf-space-2);
+    margin-inline-start: calc(-1.625 * var(--cf-font-size-md));
+    list-style: none;
+  }
+
+  .cf-rich-text-editor__task > .cf-checkbox {
+    flex: none;
+    margin-block: calc((1lh - var(--cf-size-4-5)) / 2) 0;
+    margin-inline: 0;
+  }
+
+  .cf-rich-text-editor__task > div {
+    min-inline-size: 0;
+    flex: 1;
+  }
+
+  .cf-rich-text-editor__task:has(> .cf-checkbox:not(:disabled)) > .cf-checkbox {
+    cursor: pointer;
+  }
+
+  .cf-rich-text-editor__selection {
+    background: var(--cf-color-accent-soft-hover);
+  }
+
+  .cf-rich-text-editor__upload {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cf-space-1-5);
+    border: 1px solid var(--cf-color-border);
+    border-radius: var(--cf-radius-sm);
+    color: var(--cf-color-text-muted);
+    font-size: var(--cf-font-size-sm);
+    line-height: var(--cf-line-height-snug);
+    padding: var(--cf-space-0-5) var(--cf-space-2);
+  }
+
+  .cf-rich-text-editor__drop {
+    background: var(--cf-color-focus);
+  }
+
+  .cf-rich-text-editor__form {
+    inline-size: min(20rem, calc(100vw - 2rem));
+    cursor: auto;
+    font-size: var(--cf-font-size-sm);
+    padding: var(--cf-space-3);
+  }
+
+  .cf-rich-text-editor__form > .cf-field {
+    margin-block-end: var(--cf-space-3);
+  }
+
+  .cf-rich-text-editor__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cf-space-2);
+  }
+
+  .cf-rich-text-editor__footer {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: var(--cf-space-1);
+  }
+
+  /* Empty live regions stay on the page and must not move the next text. */
+  .cf-rich-text-editor__footer > :not(:empty, .cf-visually-hidden, :last-child) {
+    margin-inline-end: var(--cf-space-3);
+  }
+
+  /* Without a visible text, the row must not add a gap to the field. */
+  .cf-rich-text-editor__footer:not(:has(> :not(.cf-visually-hidden, :empty))) {
+    margin-block-start: calc(-1 * var(--cf-space-1-5));
+  }
+
+  .cf-rich-text-editor__status,
+  .cf-rich-text-editor__counter {
+    color: var(--cf-color-text-muted);
+    font-size: var(--cf-font-size-sm);
+  }
+
+  .cf-rich-text-editor__status[data-error],
+  .cf-rich-text-editor__counter[data-over-limit] {
+    color: var(--cf-color-danger);
+  }
+
+  @media (forced-colors: active) {
+    .cf-rich-text-editor__toolbar [aria-pressed="true"] {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    .cf-rich-text-editor__toolbar [aria-disabled="true"] {
+      color: GrayText;
+    }
+
+    .cf-rich-text-editor__content :is(th, td).selectedCell,
+    .cf-rich-text-editor__selection {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+}

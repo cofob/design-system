@@ -1,0 +1,20 @@
+<div class="cf-tabs" id="settings" data-orientation="vertical">
+  <div class="cf-tabs__list" role="tablist" aria-label="Settings" aria-orientation="vertical">
+    <button class="cf-tabs__tab" type="button" role="tab" aria-selected="true" aria-controls="profile">
+      Profile
+    </button>
+    <button class="cf-tabs__tab" type="button" role="tab" aria-selected="false" aria-controls="security">
+      Security
+    </button>
+  </div>
+  <div class="cf-tabs__panel" id="profile" role="tabpanel" tabindex="0">Your name and photo.</div>
+  <div class="cf-tabs__panel" id="security" role="tabpanel" tabindex="0" hidden>
+    Your password and sessions.
+  </div>
+</div>
+
+<script type="module">
+  import { createTabsController } from "@cofob/design-system-css";
+
+  createTabsController(document.querySelector("#settings"));
+</script>

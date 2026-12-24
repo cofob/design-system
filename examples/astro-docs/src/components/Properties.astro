@@ -1,0 +1,53 @@
+---
+import { Table } from "@cofob/design-system-react/static";
+import { refName, typeName, type Schema } from "../data/schema";
+import Since from "./Since.astro";
+
+interface Props {
+  label: string;
+  properties: { name: string; required?: boolean; description?: string; schema: Schema }[];
+}
+
+const { label, properties } = Astro.props;
+const details = (schema: Schema) =>
+  [
+    schema.enum && `One of ${schema.enum.join(", ")}.`,
+    schema.default !== undefined && `Default: ${String(schema.default)}.`,
+  ].filter(Boolean);
+---
+
+<Table label={label} headerTone="muted" striped={false} minWidth="32rem">
+  <thead>
+    <tr>
+      <th scope="col">Name</th>
+      <th scope="col">Type</th>
+      <th scope="col">Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    {
+      properties.map(({ name, required, description, schema }) => {
+        const reference = refName(schema) ?? refName(schema.items ?? {});
+        return (
+          <tr>
+            <th scope="row">
+              <code>{name}</code>
+            </th>
+            <td>
+              {reference ? <a href={`#${reference.toLowerCase()}`}>{typeName(schema)}</a> : typeName(schema)}
+            </td>
+            <td>
+              {[description, ...details(schema)].join(" ")}
+              {required && (
+                <span class="cf-text" data-tone="muted">
+                  Required.
+                </span>
+              )}
+              <Since version={schema["x-since"]} />
+            </td>
+          </tr>
+        );
+      })
+    }
+  </tbody>
+</Table>

@@ -1,0 +1,28 @@
+<div class="cf-button-group" role="group" aria-label="Publish actions" data-attached="true">
+  <button class="cf-button" type="button" data-variant="secondary">Publish</button>
+  <div class="cf-dropdown-menu-root">
+    <button
+      class="cf-button"
+      type="button"
+      data-variant="secondary"
+      aria-haspopup="menu"
+      aria-controls="publish-menu"
+      aria-expanded="false"
+      data-cf-menu-trigger="publish-menu"
+    >
+      More
+    </button>
+    <div
+      class="cf-menu"
+      id="publish-menu"
+      role="menu"
+      aria-label="More"
+      popover="auto"
+      data-placement="bottom"
+      data-cf-menu
+    >
+      <button class="cf-menu__item" type="button" role="menuitem">Schedule</button>
+      <button class="cf-menu__item" type="button" role="menuitem" data-tone="danger">Discard</button>
+    </div>
+  </div>
+</div>

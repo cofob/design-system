@@ -1,0 +1,26 @@
+[
+  {
+    "id": "basic",
+    "title": "Basic"
+  },
+  {
+    "id": "duration",
+    "title": "Duration before loading"
+  },
+  {
+    "id": "events",
+    "title": "Playback events"
+  },
+  {
+    "id": "labels",
+    "title": "Translated labels"
+  },
+  {
+    "id": "disabled",
+    "title": "Disabled"
+  },
+  {
+    "id": "waveform",
+    "title": "Voice message"
+  }
+]

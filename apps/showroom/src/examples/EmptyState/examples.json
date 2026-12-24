@@ -1,0 +1,6 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "icon", "title": "Icon and action" },
+  { "id": "content", "title": "Additional content" },
+  { "id": "search", "title": "No search results" }
+]

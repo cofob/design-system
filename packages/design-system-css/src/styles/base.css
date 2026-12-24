@@ -7,6 +7,11 @@
     box-sizing: border-box;
   }
 
+  html {
+    text-size-adjust: 100%;
+    tab-size: 2;
+  }
+
   :where(html, body, h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd) {
     margin: 0;
   }
@@ -27,16 +32,33 @@
     display: block;
     max-inline-size: 100%;
   }
+
+  :where(iframe) {
+    max-inline-size: 100%;
+  }
+
+  :where(hr) {
+    inline-size: 100%;
+    border: 0;
+    border-block-start: 1px solid var(--cf-color-border);
+  }
+
+  /* Keep the aspect ratio of an image that is narrower than its width attribute. */
+  :where(img[width][height], video[width][height]) {
+    block-size: auto;
+  }
 }
 
 @layer cf.base {
   html {
     background: var(--cf-color-canvas);
+    accent-color: var(--cf-color-accent);
     color: var(--cf-color-text);
     font-family: var(--cf-font-sans);
     line-height: var(--cf-line-height-normal);
     overflow-wrap: break-word;
-    scrollbar-gutter: stable;
+    scroll-padding-block-start: var(--cf-scroll-offset);
+    scrollbar-gutter: var(--cf-scrollbar-gutter);
     text-rendering: optimizelegibility;
     -webkit-font-smoothing: antialiased;
   }
@@ -47,13 +69,23 @@
     color: var(--cf-color-text);
   }
 
+  /* A density scope. The font size of <html> stays, because all rem values depend on it. */
+  :where(:root[data-density] > body, [data-density]:not(:root)) {
+    font-size: var(--cf-font-size-md);
+    line-height: var(--cf-line-height-normal);
+  }
+
+  :where(h1, h2, h3, h4, h5, h6) {
+    text-wrap: balance;
+  }
+
   :where(a) {
     color: inherit;
   }
 
   :where(:focus-visible) {
-    outline: 3px solid var(--cf-color-focus);
-    outline-offset: 3px;
+    outline: var(--cf-focus-width) solid var(--cf-color-focus);
+    outline-offset: var(--cf-focus-offset);
   }
 
   :where([hidden]) {
@@ -76,9 +108,21 @@
     *::before,
     *::after {
       scroll-behavior: auto !important;
+
+      /* The initial value is "all": with a duration, each change of the layout would come one frame late. */
+      transition-property: none;
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
+    }
+
+    /* The universal selector does not match these. A separate rule, because an unknown one drops its list. */
+    *::details-content {
+      transition-duration: 0.01ms !important;
+    }
+
+    *::backdrop {
+      animation-duration: 0.01ms !important;
     }
   }
 

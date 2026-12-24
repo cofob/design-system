@@ -201,10 +201,14 @@ export function createFloatingPositioner(
     floating.style.setProperty("left", `${Math.round(left)}px`);
   };
 
+  const updateWhenOpen = () => {
+    if (floating.dataset.state === "open") update();
+  };
+
   setTrigger(initialTrigger);
   if (!anchorSupported) {
-    window?.addEventListener("resize", update);
-    document.addEventListener("scroll", update, true);
+    window?.addEventListener("resize", updateWhenOpen);
+    document.addEventListener("scroll", updateWhenOpen, true);
   }
 
   return {
@@ -216,8 +220,8 @@ export function createFloatingPositioner(
     destroy() {
       if (destroyed) return;
       destroyed = true;
-      window?.removeEventListener("resize", update);
-      document.removeEventListener("scroll", update, true);
+      window?.removeEventListener("resize", updateWhenOpen);
+      document.removeEventListener("scroll", updateWhenOpen, true);
       restoreTrigger();
       for (const [property, stored] of storedFloatingStyles) restoreStyle(floating, property, stored);
       if (originalPositioned === null) floating.removeAttribute("data-cf-positioned");

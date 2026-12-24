@@ -1,0 +1,28 @@
+<div class="cf-inline">
+  <button
+    class="cf-theme-toggle"
+    type="button"
+    aria-label="System theme. Switch to Light theme."
+    data-cf-theme-toggle
+    data-cf-theme-label-auto
+  >
+    <span class="cf-theme-toggle__icon" aria-hidden="true" data-cf-theme-icon></span>
+    <span
+      class="cf-theme-toggle__label"
+      aria-hidden="true"
+      data-cf-theme-label
+      data-label-system="System theme"
+      data-label-light="Light theme"
+      data-label-dark="Dark theme"
+    ></span>
+  </button>
+  <span class="cf-text">Last choice: <output id="theme-choice">none</output></span>
+</div>
+
+<script type="module">
+  const root = document.documentElement;
+  const output = document.querySelector("#theme-choice");
+  new MutationObserver(() => {
+    output.value = root.dataset.themePreference;
+  }).observe(root, { attributeFilter: ["data-theme-preference"] });
+</script>

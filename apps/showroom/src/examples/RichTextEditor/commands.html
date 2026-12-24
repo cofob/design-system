@@ -1,0 +1,36 @@
+<div class="cf-stack">
+  <div class="cf-field cf-rich-text-editor" data-cf-rich-text-editor>
+    <label class="cf-field__label" for="issue">Issue</label>
+    <div class="cf-rich-text-editor__control">
+      <textarea
+        class="cf-rich-text-editor__source"
+        id="issue"
+        name="issue"
+        data-cf-rich-text-editor-source
+      ></textarea>
+    </div>
+  </div>
+  <div class="cf-inline">
+    <button class="cf-button" data-variant="secondary" type="button" data-insert-template>
+      Insert template
+    </button>
+    <button class="cf-button" data-variant="secondary" type="button" data-clear-issue>Clear</button>
+  </div>
+</div>
+
+<script type="module">
+  import { createRichTextEditorController } from "@cofob/design-system-editor";
+
+  const editor = createRichTextEditorController(
+    document.querySelector("#issue").closest("[data-cf-rich-text-editor]"),
+  );
+
+  document.querySelector("[data-insert-template]").addEventListener("click", () => {
+    editor.insert("## Steps\n\nOpen the page.\n\n## Result\n\nThe page is empty.");
+    editor.focus("end");
+  });
+  document.querySelector("[data-clear-issue]").addEventListener("click", () => {
+    editor.setValue("");
+    editor.focus();
+  });
+</script>

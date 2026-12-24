@@ -1,0 +1,34 @@
+<div class="cf-stack" data-gap="sm">
+  <form class="cf-message-composer" id="basic-composer" data-cf-message-composer>
+    <div class="cf-message-composer__control">
+      <textarea
+        class="cf-message-composer__input"
+        name="message"
+        rows="1"
+        required
+        aria-label="Message"
+        placeholder="Message"
+      ></textarea>
+      <div class="cf-message-composer__actions">
+        <button
+          class="cf-icon-button"
+          type="submit"
+          data-variant="primary"
+          aria-label="Send"
+          title="Send"
+          data-cf-message-send
+        >
+          <span class="cf-message-composer__send-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </form>
+  <p class="cf-text">Sent: <span id="basic-sent">nothing</span></p>
+</div>
+<script type="module">
+  document.querySelector("#basic-composer").addEventListener("submit", (event) => {
+    event.preventDefault();
+    document.querySelector("#basic-sent").textContent = new FormData(event.target).get("message").trim();
+    event.target.reset();
+  });
+</script>

@@ -1,0 +1,9 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "actions", "title": "Brand and actions" },
+  { "id": "collapse", "title": "Collapse width" },
+  { "id": "menu", "title": "Menu and surface" },
+  { "id": "sticky", "title": "Sticky" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "default-open", "title": "Open on load" }
+]

@@ -1,0 +1,43 @@
+<div class="cf-grid" data-columns="2">
+  <div class="cf-stack" data-gap="sm">
+    <nav
+      class="cf-table-of-contents"
+      aria-labelledby="terms-contents"
+      data-cf-table-of-contents
+      data-cf-table-of-contents-managed="true"
+    >
+      <p class="cf-table-of-contents__title" id="terms-contents">Terms</p>
+      <ol class="cf-table-of-contents__list">
+        <li><a class="cf-table-of-contents__link" href="#delivery">Delivery</a></li>
+        <li><a class="cf-table-of-contents__link" href="#returns">Returns</a></li>
+        <li><a class="cf-table-of-contents__link" href="#warranty">Warranty</a></li>
+      </ol>
+    </nav>
+    <p class="cf-text">Section: <output id="terms-section">none</output></p>
+  </div>
+  <div
+    class="cf-prose"
+    role="region"
+    aria-label="Terms"
+    tabindex="0"
+    style="block-size: 12rem; overflow-y: auto"
+  >
+    <h3 id="delivery">Delivery</h3>
+    <p>Orders leave the next day.</p>
+    <h3 id="returns">Returns</h3>
+    <p>You have 30 days.</p>
+    <h3 id="warranty">Warranty</h3>
+    <p>It lasts two years.</p>
+  </div>
+</div>
+
+<script type="module">
+  import { createTableOfContentsController } from "@cofob/design-system-css";
+
+  const section = document.querySelector("#terms-section");
+  createTableOfContentsController(document.querySelector("nav[aria-labelledby='terms-contents']"), {
+    onActiveChange(id) {
+      section.value = id ?? "none";
+    },
+  });
+</script>

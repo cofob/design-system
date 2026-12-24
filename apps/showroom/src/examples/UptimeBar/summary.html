@@ -1,0 +1,38 @@
+<div class="cf-uptime-bar" data-cf-uptime-bar>
+  <div class="cf-uptime-bar__header">
+    <label class="cf-uptime-bar__label" for="database-hours">Database</label>
+  </div>
+  <div class="cf-uptime-bar__track">
+    <input
+      class="cf-uptime-bar__input"
+      id="database-hours"
+      type="range"
+      min="0"
+      max="3"
+      value="3"
+      aria-describedby="database-hours-summary"
+    />
+    <div class="cf-uptime-bar__periods" aria-hidden="true">
+      <span
+        class="cf-uptime-bar__period"
+        data-tone="success"
+        data-cf-uptime-period="09:00: Operational"
+      ></span>
+      <span
+        class="cf-uptime-bar__period"
+        data-tone="success"
+        data-cf-uptime-period="10:00: Operational"
+      ></span>
+      <span class="cf-uptime-bar__period" data-tone="info" data-cf-uptime-period="11:00: Maintenance"></span>
+      <span
+        class="cf-uptime-bar__period"
+        data-tone="success"
+        data-cf-uptime-period="12:00: Operational"
+      ></span>
+    </div>
+  </div>
+  <div class="cf-uptime-bar__details">
+    <span class="cf-uptime-bar__summary" id="database-hours-summary">One hour of maintenance today</span
+    ><span class="cf-uptime-bar__detail" data-cf-uptime-detail aria-hidden="true"></span>
+  </div>
+</div>

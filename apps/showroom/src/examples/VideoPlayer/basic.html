@@ -1,0 +1,55 @@
+<figure class="cf-video-player" data-cf-video-player data-started="false">
+  <div class="cf-video-player__frame">
+    <video
+      class="cf-video-player__media"
+      src="https://sticks.cfb.wtf/animated-chris/001.06140375ec88.webm"
+      preload="metadata"
+      aria-label="Chris waves"
+      controls
+      playsinline
+      data-cf-video-media
+    ></video>
+    <button class="cf-video-player__start" type="button" aria-label="Play video" data-cf-video-start>
+      <span class="cf-video-player__start-icon" aria-hidden="true"></span>
+    </button>
+    <div class="cf-video-player__controls">
+      <input
+        class="cf-video-player__range cf-video-player__timeline"
+        type="range"
+        min="0"
+        max="1"
+        step="0.01"
+        value="0"
+        aria-label="Playback position"
+        data-cf-video-timeline
+      />
+      <button class="cf-video-player__button" type="button" aria-label="Play video" data-cf-video-play>
+        <span class="cf-video-player__icon cf-video-player__play-icon" aria-hidden="true"></span>
+      </button>
+      <span class="cf-video-player__time" data-cf-video-time>0:00 / 0:00</span>
+      <div class="cf-video-player__volume">
+        <button class="cf-video-player__button" type="button" aria-label="Mute video" data-cf-video-mute>
+          <span class="cf-video-player__icon cf-video-player__volume-icon" aria-hidden="true"></span>
+        </button>
+        <input
+          class="cf-video-player__range"
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value="1"
+          aria-label="Volume"
+          data-cf-video-volume
+        />
+      </div>
+      <button
+        class="cf-video-player__button cf-video-player__fullscreen"
+        type="button"
+        aria-label="Enter fullscreen"
+        data-cf-video-fullscreen
+      >
+        <span class="cf-video-player__icon cf-video-player__fullscreen-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</figure>

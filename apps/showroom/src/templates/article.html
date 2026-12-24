@@ -1,0 +1,87 @@
+<main>
+  <div class="cf-container" data-size="narrow">
+    <section class="cf-section">
+      <div class="cf-stack" data-gap="xl">
+        <div class="cf-stack" data-gap="lg">
+          <div class="cf-stack" data-gap="md">
+            <a class="cf-link" data-underline="hover" href="/blog/">All posts</a>
+            <h1 class="cf-heading" data-level="1" data-size="2xl">
+              How to set up
+              <span class="cf-blue-line"><span class="cf-blue-line__content">WireGuard</span></span>
+            </h1>
+            <div class="cf-inline" data-gap="sm">
+              <time class="cf-text" data-size="sm" data-tone="muted" datetime="2026-07-19">19 July 2026</time>
+              <span class="cf-tag">linux</span>
+              <span class="cf-tag">network</span>
+            </div>
+          </div>
+          <!-- Prose styles plain elements. They need no classes. -->
+          <article class="cf-prose">
+            <p>
+              <a href="https://www.wireguard.com/">WireGuard</a> connects my phone and my laptop to the server
+              at home.
+            </p>
+            <div class="cf-lightbox" data-cf-lightbox>
+              <figure class="cf-figure">
+                <a
+                  href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1280' height='480' viewBox='0 0 128 48'><path fill='%23e0f2fe' d='M0 0h128v48H0'/><path fill='none' stroke='%230369a1' d='M28 12l36 12 36-12M28 36l36-12'/><path fill='%230369a1' d='M16 6h16v12H16zM16 30h16v12H16zM56 14h16v20H56zM96 6h16v12H96z'/></svg>"
+                  ><img
+                    src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1280' height='480' viewBox='0 0 128 48'><path fill='%23e0f2fe' d='M0 0h128v48H0'/><path fill='none' stroke='%230369a1' d='M28 12l36 12 36-12M28 36l36-12'/><path fill='%230369a1' d='M16 6h16v12H16zM16 30h16v12H16zM56 14h16v20H56zM96 6h16v12H96z'/></svg>"
+                    alt="A phone and a laptop connect to a server, and the server connects to the home network"
+                    width="1280"
+                    height="480"
+                /></a>
+                <figcaption class="cf-figure__caption">All traffic goes through one server.</figcaption>
+              </figure>
+            </div>
+            <h2>Install the server</h2>
+            <p>
+              The package is <code>wireguard</code> on Debian. Create the key of the server after the
+              installation.
+            </p>
+            <div class="cf-code-block" data-language="bash" data-copyable="true" data-cf-copy-scope>
+              <div class="cf-code-block__toolbar">
+                <span class="cf-code-block__language">bash</span>
+                <button class="cf-code-copy" type="button" aria-label="Copy bash code" data-cf-copy-button>
+                  <span data-cf-copy-label>Copy</span>
+                </button>
+              </div>
+              <pre
+                class="cf-code-block__pre"
+                role="group"
+                aria-label="bash code"
+                tabindex="0"
+              ><code data-cf-copy-source>apt install wireguard
+wg genkey &gt; /etc/wireguard/private.key</code></pre>
+              <span class="cf-visually-hidden" aria-live="polite" data-cf-copy-status></span>
+            </div>
+            <h2>Add a client</h2>
+            <ul>
+              <li>Create a key pair for each device.</li>
+              <li>Give each device its own address.</li>
+            </ul>
+          </article>
+        </div>
+        <div class="cf-stack" data-gap="md">
+          <h2 class="cf-heading" data-level="2" data-size="lg">More posts</h2>
+          <a class="cf-post-card" href="/blog/backups/" aria-label="Backups with restic">
+            <div class="cf-post-card__content">
+              <p class="cf-post-card__meta">
+                <span>Published <time datetime="2026-05-02">2 May 2026</time></span>
+              </p>
+              <h3 class="cf-post-card__title">Backups with restic</h3>
+              <p class="cf-post-card__excerpt">One repository, a daily timer, and a monthly restore test.</p>
+              <div class="cf-post-card__tags"><span class="cf-tag">linux</span></div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script type="module">
+  import { initDesignSystem } from "@cofob/design-system-css";
+
+  initDesignSystem();
+</script>

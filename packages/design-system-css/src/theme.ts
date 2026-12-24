@@ -58,6 +58,7 @@ export function createThemeController(options: ThemeControllerOptions = {}): The
   const storage = options.storage === undefined ? browserStorage(root) : options.storage;
   const storageKey = options.storageKey ?? THEME_STORAGE_KEY;
   const view = root?.ownerDocument.defaultView ?? null;
+  const syncsTabs = options.storage === undefined && storage !== null;
   const media = view?.matchMedia?.("(prefers-color-scheme: dark)") ?? null;
   const listeners = new Set<(state: ThemeState) => void>();
   let destroyed = false;
@@ -89,6 +90,15 @@ export function createThemeController(options: ThemeControllerOptions = {}): The
     if (preference === "system") update();
   };
   media?.addEventListener?.("change", onSystemChange);
+  const onStorageChange = (event: StorageEvent) => {
+    // A null key means that another tab cleared the storage.
+    if (event.key !== storageKey && event.key !== null) return;
+    const next = isThemePreference(event.newValue) ? event.newValue : (options.defaultPreference ?? "system");
+    if (next === preference) return;
+    preference = next;
+    update();
+  };
+  if (syncsTabs) view?.addEventListener("storage", onStorageChange);
 
   return {
     getPreference: () => preference,
@@ -113,12 +123,18 @@ export function createThemeController(options: ThemeControllerOptions = {}): The
       if (destroyed) return;
       destroyed = true;
       media?.removeEventListener?.("change", onSystemChange);
+      view?.removeEventListener("storage", onStorageChange);
       listeners.clear();
     },
   };
 }
 
-export function getThemeScript(storageKey = THEME_STORAGE_KEY): string {
+/** Pass the same `defaultPreference` as the runtime provider, or a first visit paints the wrong theme. */
+export function getThemeScript(
+  storageKey = THEME_STORAGE_KEY,
+  defaultPreference: ThemePreference = "system",
+): string {
   const serializedKey = JSON.stringify(storageKey).replaceAll("<", "\\u003c");
-  return `(()=>{try{const e=document.documentElement,k=${serializedKey},v=localStorage.getItem(k),p=v==="light"||v==="dark"||v==="system"?v:"system",d=p==="system"?matchMedia("(prefers-color-scheme: dark)").matches:p==="dark",t=d?"dark":"light";e.dataset.theme=t;e.dataset.themePreference=p;e.style.colorScheme=t}catch{}})();`;
+  const fallback = isThemePreference(defaultPreference) ? defaultPreference : "system";
+  return `(()=>{try{const e=document.documentElement,k=${serializedKey};let v;try{v=localStorage.getItem(k)}catch{}const p=v==="light"||v==="dark"||v==="system"?v:"${fallback}",d=p==="system"?matchMedia("(prefers-color-scheme: dark)").matches:p==="dark",t=d?"dark":"light";e.dataset.theme=t;e.dataset.themePreference=p;e.style.colorScheme=t}catch{}})();`;
 }

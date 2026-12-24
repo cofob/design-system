@@ -1,0 +1,26 @@
+[
+  {
+    "id": "basic",
+    "title": "Basic"
+  },
+  {
+    "id": "multiple",
+    "title": "Several options"
+  },
+  {
+    "id": "details",
+    "title": "Leading content and details"
+  },
+  {
+    "id": "history",
+    "title": "History"
+  },
+  {
+    "id": "open",
+    "title": "Open an option"
+  },
+  {
+    "id": "two-lines",
+    "title": "Two lines"
+  }
+]

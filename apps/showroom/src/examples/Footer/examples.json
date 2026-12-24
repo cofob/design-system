@@ -1,0 +1,7 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "groups", "title": "Link groups" },
+  { "id": "links", "title": "Legal links" },
+  { "id": "no-brand", "title": "Without a brand" },
+  { "id": "content", "title": "Extra content" }
+]

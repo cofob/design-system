@@ -1,0 +1,65 @@
+---
+import { Alert, Table } from "@cofob/design-system-react/static";
+import ConfigBuilder from "../../components/ConfigBuilder";
+import Since from "../../components/Since.astro";
+import { options } from "../../data/options";
+import Docs from "../../layouts/Docs.astro";
+
+const headings = [
+  { depth: 2, slug: "write-the-file", text: "Write the file" },
+  { depth: 2, slug: "options", text: "Options" },
+  { depth: 2, slug: "order-of-the-values", text: "Order of the values" },
+];
+---
+
+<Docs headings={headings} file="reference/configuration.astro">
+  <p>
+    The relay reads <code>relay.json</code> from the current folder. Only <code>target</code> is required.
+  </p>
+
+  <h2 id="write-the-file">Write the file</h2>
+  <ConfigBuilder client:visible />
+
+  <h2 id="options">Options</h2>
+  <p>
+    A dot in a name separates the levels: <code>log.level</code> is the key <code>level</code> in the object <code
+      >log</code
+    >.
+  </p>
+  <Table label="Options" headerTone="muted" striped={false} maxHeight="32rem" minWidth="44rem">
+    <thead>
+      <tr>
+        <th scope="col">Name</th>
+        <th scope="col">Type</th>
+        <th scope="col">Default</th>
+        <th scope="col">Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        options.map(({ name, type, initial, description, since }) => (
+          <tr>
+            <th scope="row">
+              <code>{name}</code>
+            </th>
+            <td>{type}</td>
+            <td>{initial}</td>
+            <td>
+              {description} <Since version={since} />
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </Table>
+
+  <h2 id="order-of-the-values">Order of the values</h2>
+  <p>If an option has more than one value, the relay uses the first one in this list:</p>
+  <ol>
+    <li>Option on the command line, such as <code>--port</code></li>
+    <li>Environment variable, such as <code>RELAY_PORT</code></li>
+    <li>Value in <code>relay.json</code></li>
+    <li>Default</li>
+  </ol>
+  <Alert tone="warning">Restart the relay after you change the file.</Alert>
+</Docs>

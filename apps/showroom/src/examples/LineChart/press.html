@@ -1,0 +1,59 @@
+<div class="cf-stack">
+  <div class="cf-line-chart" id="force"></div>
+  <div class="cf-slider">
+    <div class="cf-slider__header">
+      <label class="cf-slider__label" for="travel">Travel</label>
+      <output class="cf-slider__value" for="travel" id="travel-value">1.4 mm</output>
+    </div>
+    <input
+      class="cf-slider__control"
+      id="travel"
+      type="range"
+      min="0"
+      max="4"
+      step="0.1"
+      value="1.4"
+      aria-valuetext="1.4 mm"
+    />
+  </div>
+</div>
+<script type="module">
+  import { createLineChartController } from "@cofob/design-system-css";
+
+  const getPoints = (peak, end) =>
+    Array.from({ length: 81 }, (_, index) => {
+      const x = index / 20;
+      return { x, y: 30 + 15 * x + peak * Math.exp(-((x - 1.4) ** 2) * 4) + (x > end ? (x - end) * 300 : 0) };
+    });
+  const formatTravel = (value) => `${value.toFixed(1)} mm`;
+  const slider = document.querySelector("#travel");
+  const output = document.querySelector("#travel-value");
+  const showTravel = (value) => {
+    slider.value = value;
+    slider.setAttribute("aria-valuetext", formatTravel(value));
+    output.value = formatTravel(value);
+  };
+  const chart = createLineChartController(document.querySelector("#force"), {
+    label: "Force of a switch",
+    labelHidden: true,
+    yLabel: "Force",
+    xLabel: "Travel",
+    series: [
+      { label: "Brown", points: getPoints(20, 3.8) },
+      { label: "Red", muted: true, points: getPoints(0, 3.7) },
+      { label: "Blue", muted: true, points: getPoints(32, 3.9) },
+    ],
+    references: [{ label: "Registers at 1.9 mm", from: 1.9 }],
+    maxY: 100,
+    formatX: formatTravel,
+    formatY: (value) => `${Math.round(value)} gf`,
+    step: 0.1,
+    cursorMode: "press",
+    cursor: 1.4,
+    onCursorChange: showTravel,
+  });
+  slider.addEventListener("input", () => {
+    showTravel(slider.valueAsNumber);
+    chart.update({ cursor: slider.valueAsNumber });
+  });
+</script>

@@ -1,0 +1,52 @@
+<button class="cf-button" type="button" data-variant="secondary" data-cf-command-palette-trigger="pages">
+  Go to page
+</button>
+<dialog class="cf-command-palette" id="pages" aria-label="Command palette" data-cf-command-palette>
+  <div class="cf-command-palette__surface">
+    <div class="cf-command-palette__search">
+      <input
+        class="cf-command-palette__input"
+        type="text"
+        role="combobox"
+        aria-label="Search commands"
+        aria-controls="pages-list"
+        aria-expanded="false"
+        placeholder="Search commands"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        data-cf-command-palette-input
+      />
+      <button
+        class="cf-command-palette__close"
+        type="button"
+        aria-label="Close command palette"
+        data-cf-command-palette-close
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+    <div
+      class="cf-command-palette__list"
+      id="pages-list"
+      role="listbox"
+      aria-label="Command palette"
+      data-cf-command-palette-list
+    >
+      <div class="cf-command-palette__group" role="group" aria-labelledby="pages-label">
+        <div class="cf-command-palette__group-label" id="pages-label">Pages</div>
+        <a class="cf-command-palette__item" href="/components/" role="option" tabindex="-1">
+          <span class="cf-command-palette__item-content">
+            <span class="cf-command-palette__item-label">Components</span>
+          </span>
+        </a>
+        <a class="cf-command-palette__item" href="/installation/" role="option" tabindex="-1">
+          <span class="cf-command-palette__item-content">
+            <span class="cf-command-palette__item-label">Installation</span>
+          </span>
+        </a>
+      </div>
+    </div>
+    <div class="cf-command-palette__status" role="status" data-cf-command-palette-status></div>
+  </div>
+</dialog>

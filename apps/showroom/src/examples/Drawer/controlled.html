@@ -1,0 +1,36 @@
+<div class="cf-stack" data-gap="sm" data-align="center">
+  <p class="cf-text" id="cart-views">Opened: 0</p>
+  <button
+    class="cf-button"
+    id="cart-trigger"
+    type="button"
+    data-variant="secondary"
+    aria-haspopup="dialog"
+    data-cf-dialog-trigger="cart"
+  >
+    Open cart
+  </button>
+</div>
+<dialog class="cf-drawer" id="cart" data-side="right" aria-labelledby="cart-title">
+  <div class="cf-drawer__surface">
+    <header class="cf-drawer__header">
+      <h2 class="cf-drawer__title" id="cart-title">Cart</h2>
+      <button class="cf-drawer__close" type="button" aria-label="Close drawer" data-cf-dialog-close>
+        <span aria-hidden="true">×</span>
+      </button>
+    </header>
+    <div class="cf-drawer__body"><p class="cf-text">The cart is empty.</p></div>
+    <footer class="cf-drawer__footer">
+      <button class="cf-button" type="button" data-cf-dialog-close>Continue shopping</button>
+    </footer>
+  </div>
+</dialog>
+
+<script type="module">
+  let views = 0;
+
+  document.querySelector("#cart-trigger").addEventListener("click", () => {
+    views += 1;
+    document.querySelector("#cart-views").textContent = `Opened: ${views}`;
+  });
+</script>

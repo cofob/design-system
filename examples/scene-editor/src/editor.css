@@ -1,0 +1,490 @@
+/* The editor fills the window. Only its panels scroll. */
+html {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+
+.editor {
+  display: grid;
+  block-size: 100dvh;
+  min-block-size: 0;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: var(--cf-font-size-sm);
+}
+
+.editor__header {
+  border-block-end: 1px solid var(--cf-color-border);
+  background: var(--cf-color-surface);
+}
+
+.editor__main {
+  min-block-size: 0;
+}
+
+/* Menu row and toolbar */
+.menu-row,
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--cf-space-1);
+  padding: var(--cf-space-1) var(--cf-space-2);
+}
+
+.menu-row {
+  container-type: inline-size;
+  border-block-end: 1px solid var(--cf-color-border);
+}
+
+.menu-row__name {
+  overflow: hidden;
+  min-inline-size: 0;
+  flex: 1;
+  color: var(--cf-color-text-muted);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The menus have the same functions, so these controls give way first. The unit follows the density. */
+@container (inline-size < 88em) {
+  .menu-row__density {
+    display: none;
+  }
+}
+
+@container (inline-size < 66em) {
+  .menu-row__find {
+    display: none;
+  }
+}
+
+/* The position keeps hidden parts of controls, which are absolute, inside the part that scrolls. */
+.toolbar {
+  position: relative;
+  overflow: auto hidden;
+  gap: var(--cf-space-2);
+  scrollbar-width: none;
+}
+
+.toolbar > * {
+  flex: none;
+}
+
+.toolbar > .cf-separator {
+  align-self: center;
+}
+
+.toolbar__end {
+  display: flex;
+  align-items: center;
+  gap: var(--cf-space-2);
+  margin-inline-start: auto;
+}
+
+.form-column {
+  display: grid;
+  gap: var(--cf-space-3);
+}
+
+/* Panels */
+.dock {
+  block-size: 100%;
+  background: var(--cf-color-surface);
+}
+
+.panel__title {
+  color: var(--cf-color-text-strong);
+  font-size: inherit;
+  font-weight: var(--cf-font-weight-semibold);
+}
+
+.panel__title > .cf-badge {
+  font-weight: var(--cf-font-weight-normal);
+  justify-self: start;
+}
+
+.panel__count {
+  white-space: nowrap;
+  color: var(--cf-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.value-field--track .cf-number-field__control,
+.value-field--key .cf-number-field__control {
+  border-color: var(--cf-color-warning-border);
+}
+
+.value-field--key .cf-number-field__control {
+  background: var(--cf-color-warning-surface);
+}
+
+[data-axis="X"] {
+  color: var(--cf-color-danger);
+}
+
+[data-axis="Y"] {
+  color: var(--cf-color-success);
+}
+
+[data-axis="Z"] {
+  color: var(--cf-color-accent);
+}
+
+/* Materials */
+
+.material-swatch {
+  inline-size: var(--cf-size-4);
+  block-size: var(--cf-size-4);
+  flex: none;
+  border: 1px solid var(--cf-color-border-strong);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, rgb(255 255 255 / calc(var(--shine) * 0.9)), transparent 45%),
+    var(--color);
+}
+
+/* Assets */
+.assets {
+  display: grid;
+  gap: var(--cf-space-4);
+}
+
+.asset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5em, 1fr));
+  gap: var(--cf-space-2);
+  padding-block: var(--cf-space-2);
+}
+
+.asset {
+  display: grid;
+  align-content: center;
+  min-block-size: 5em;
+  border: 1px solid var(--cf-color-border);
+  border-radius: var(--cf-radius-md);
+  background: var(--cf-color-surface-raised);
+  cursor: grab;
+  gap: var(--cf-space-1);
+  justify-items: center;
+  padding: var(--cf-space-2);
+}
+
+.asset:hover {
+  border-color: var(--cf-color-accent);
+}
+
+.asset small {
+  color: var(--cf-color-text-muted);
+}
+
+.asset svg {
+  inline-size: var(--cf-size-5);
+  block-size: var(--cf-size-5);
+}
+
+/* Viewport */
+.viewport {
+  position: relative;
+  overflow: hidden;
+  block-size: 100%;
+  background: var(--cf-color-border);
+}
+
+.viewport:focus-visible {
+  outline: none;
+}
+
+.viewport:focus-visible::after {
+  position: absolute;
+  inset: 0;
+  border: var(--cf-focus-width) solid var(--cf-color-focus);
+  content: "";
+  pointer-events: none;
+}
+
+.viewport > canvas {
+  position: absolute;
+  inline-size: 100%;
+  block-size: 100%;
+  inset: 0;
+  touch-action: none;
+}
+
+.viewport__labels {
+  position: absolute;
+  display: grid;
+  grid-template: 1fr / 1fr;
+  inset: 0;
+  pointer-events: none;
+}
+
+.viewport[data-quad] .viewport__labels {
+  grid-template: 1fr 1fr / 1fr 1fr;
+}
+
+.viewport__labels > span {
+  place-self: start start;
+  border-radius: var(--cf-radius-sm);
+  background: var(--cf-color-surface-raised);
+  color: var(--cf-color-text-muted);
+  margin: var(--cf-space-2);
+  padding: var(--cf-space-1) var(--cf-space-2);
+}
+
+.viewport__labels > [data-active] {
+  color: var(--cf-color-accent);
+  font-weight: var(--cf-font-weight-semibold);
+}
+
+.viewport__message {
+  position: absolute;
+  display: grid;
+  inset: var(--cf-space-4);
+  place-items: center;
+}
+
+/* Status line */
+.pointer-position {
+  display: grid;
+  grid-template-columns: repeat(3, 7ch);
+}
+
+/* Playback and timeline */
+
+.frame-field {
+  flex: none;
+  inline-size: 8em;
+}
+
+.timeline {
+  --label-width: clamp(7em, 25%, 16em);
+  --inset: var(--cf-space-6);
+
+  position: relative;
+  display: grid;
+  align-content: start;
+}
+
+.timeline__row {
+  display: grid;
+  min-block-size: var(--cf-row-height-sm);
+  grid-template-columns: var(--label-width) minmax(0, 1fr);
+  border-block-end: 1px solid var(--cf-color-border);
+}
+
+.timeline__row--ruler {
+  position: sticky;
+  z-index: 2;
+  background: var(--cf-color-surface);
+  inset-block-start: 0;
+}
+
+.timeline__row[data-selected] .timeline__label {
+  background: var(--cf-color-accent-soft);
+  color: var(--cf-color-accent);
+}
+
+.timeline__label {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  border-inline-end: 1px solid var(--cf-color-border);
+}
+
+.timeline__label > button {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1;
+  align-items: center;
+  align-self: stretch;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  gap: var(--cf-space-1);
+  padding: 0 var(--cf-space-2);
+  text-align: start;
+}
+
+.timeline__label svg {
+  inline-size: var(--cf-size-4);
+  block-size: var(--cf-size-4);
+  flex: none;
+}
+
+.timeline__label > [aria-expanded="true"] svg {
+  rotate: 90deg;
+}
+
+.timeline__label > button:focus-visible {
+  outline-offset: calc(-1 * var(--cf-focus-width));
+}
+
+.timeline__channel {
+  overflow: hidden;
+  padding-inline-start: calc(var(--cf-size-4) + var(--cf-space-6));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timeline__area {
+  display: grid;
+  padding-inline: var(--inset);
+}
+
+.timeline__track,
+.timeline__ruler {
+  position: relative;
+}
+
+.timeline__ruler {
+  cursor: ew-resize;
+  font-size: var(--cf-font-size-xs);
+  font-variant-numeric: tabular-nums;
+  touch-action: none;
+}
+
+.timeline__ruler > span {
+  position: absolute;
+  color: var(--cf-color-text-muted);
+  inset-block-start: 50%;
+  translate: -50% -50%;
+  user-select: none;
+}
+
+.timeline__catch {
+  position: absolute;
+  inset: 0 calc(-1 * var(--inset));
+}
+
+.timeline__key {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  inline-size: 1.125rem;
+  block-size: 1.5rem;
+  border: 0;
+  background: transparent;
+  cursor: ew-resize;
+  inset-block-start: 50%;
+  padding: 0;
+  place-items: center;
+  touch-action: none;
+  translate: -50% -50%;
+}
+
+.timeline__key::before {
+  inline-size: 9px;
+  block-size: 9px;
+  border: 1px solid var(--cf-color-surface);
+  background: var(--cf-color-text-muted);
+  content: "";
+  rotate: 45deg;
+}
+
+.timeline__key:hover::before {
+  background: var(--cf-color-text-strong);
+}
+
+.timeline__key[aria-pressed="true"]::before {
+  background: var(--cf-color-warning);
+}
+
+.timeline__playhead-area {
+  position: absolute;
+  z-index: 2;
+  inset: 0 var(--inset) 0 calc(var(--label-width) + var(--inset));
+  pointer-events: none;
+}
+
+.timeline__playhead {
+  position: absolute;
+  inline-size: 1px;
+  background: var(--cf-color-focus);
+  inset-block: 0;
+}
+
+/* Curves */
+.curves {
+  display: flex;
+  min-block-size: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.curves__legend {
+  display: flex;
+  min-block-size: var(--cf-control-height-sm);
+  align-items: center;
+  font-weight: var(--cf-font-weight-semibold);
+  gap: var(--cf-space-4);
+  padding: var(--cf-space-1) var(--cf-space-3);
+}
+
+.curves__value {
+  inline-size: 9em;
+}
+
+.curves__chart {
+  position: relative;
+  overflow: hidden;
+  min-block-size: 0;
+  flex: 1;
+}
+
+.curves__chart > svg {
+  position: absolute;
+  max-inline-size: none;
+  touch-action: none;
+}
+
+.curves__grid line {
+  stroke: var(--cf-color-border);
+}
+
+.curves__grid text {
+  fill: var(--cf-color-text-muted);
+  font-size: var(--cf-font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.curves__playhead {
+  stroke: var(--cf-color-focus);
+}
+
+.curves path {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+}
+
+.curves circle {
+  cursor: move;
+  fill: var(--cf-color-surface);
+  stroke: currentcolor;
+  stroke-width: 2;
+}
+
+.curves circle[aria-pressed="true"] {
+  fill: currentcolor;
+}
+
+.curves circle:focus-visible {
+  outline-offset: 2px;
+}
+
+/* Table of objects */
+.object-table {
+  display: flex;
+  min-block-size: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.object-table > * {
+  min-block-size: 0;
+}
+
+.object-table :is(td, th):nth-child(n + 5) {
+  font-variant-numeric: tabular-nums;
+}

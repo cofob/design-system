@@ -1,0 +1,11 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "time", "title": "Time axis" },
+  { "id": "series", "title": "Several series" },
+  { "id": "area", "title": "Area and tone" },
+  { "id": "references", "title": "References" },
+  { "id": "line-labels", "title": "Names at the lines" },
+  { "id": "gaps", "title": "Gaps" },
+  { "id": "shared-cursor", "title": "Shared cursor" },
+  { "id": "press", "title": "Cursor by press" }
+]

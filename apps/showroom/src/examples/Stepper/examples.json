@@ -1,0 +1,7 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "vertical", "title": "Vertical" },
+  { "id": "failed", "title": "Failed step" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "links", "title": "Links" }
+]

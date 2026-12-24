@@ -1,32 +1,49 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import TurndownService from "turndown";
 import turndownPluginGfm from "turndown-plugin-gfm";
+import {
+  readComponents,
+  readGuide,
+  readPackages,
+  readProjects,
+  readPublicApi,
+  readStart,
+  readTemplates,
+  readTokens,
+} from "./llms/data.mjs";
+import {
+  bundlePath,
+  FRAMEWORKS,
+  FULL_PATH,
+  projectSummary,
+  renderApi,
+  renderBundle,
+  renderComponentList,
+  renderComponentPage,
+  renderIndex,
+  renderProjectPage,
+  renderTemplateList,
+  renderTemplatePage,
+  renderTokens,
+  SITE_URL,
+} from "./llms/pages.mjs";
+import { createTypeReader } from "./llms/types.mjs";
 
 const { gfm } = turndownPluginGfm;
 
-const SITE_URL = "https://design.cofob.dev";
 const INDEX_PATH = "/llms.txt";
-const FULL_PATH = "/llms-full.txt";
 const MARKDOWN_DIRECTORY = "llms";
-const SUMMARY =
-  "A content-first design language and component system for cofob.dev sites, with one semantic CSS contract and native, React, and Svelte implementations.";
-const PACKAGES = [
-  "@cofob/design-system-css",
-  "@cofob/design-system-react",
-  "@cofob/design-system-svelte",
-  "@cofob/design-system-asciinema-player",
-  "@cofob/design-system-stickers",
-  "@cofob/design-system-assets",
+/** Pages that are written by hand in Astro. The other files come from the same data as the pages. */
+const HTML_GUIDES = [
+  { route: "/installation/" },
+  { route: "/helpers/" },
+  { route: "/examples/" },
+  { route: "/accessibility/" },
+  { route: "/stickers/", optional: true },
+  { route: "/migration/", optional: true },
 ];
-const GUIDE_ROUTES = [
-  "/foundations/",
-  "/components/",
-  "/stickers/",
-  "/api/",
-  "/accessibility/",
-  "/installation/",
-  "/migration/",
-];
+const PAGE_LINK =
+  /^\/(?:accessibility|api|components|examples|foundations|helpers|installation|migration|stickers|templates)\//;
 const REMOVED_SELECTORS = [
   "script",
   "style",
@@ -39,19 +56,17 @@ const REMOVED_SELECTORS = [
   "source",
   "[hidden]",
   "[data-cf-copy-button]",
-  "[data-framework-panel]",
   "[data-cf-animated-sticker]",
   ".cf-visually-hidden",
   ".cf-sr-only",
-  ".astro-framework-tabs",
   ".cf-code-block__toolbar",
   ".cf-terminal-code-block__toolbar",
+  ".cf-terminal-code-block__prompt",
   ".astro-sticker-card-media",
   ".astro-sticker-card-actions",
   ".astro-sticker-emoji",
   ".astro-sticker-pack-toolbar",
 ].join(",");
-const BREADCRUMB = /^<p><a class="cf-link" href="[^"]+">←[^<]*<\/a><\/p>/;
 
 function decodeHtml(value) {
   return value
@@ -99,6 +114,16 @@ function longestBacktickRun(value) {
   return longest;
 }
 
+const projectFile = (name) => `${MARKDOWN_DIRECTORY}/projects/${name}.md`;
+
+/** Links to a page of this site go to its Markdown version. */
+function absoluteUrl(href) {
+  const project = href.match(/^\/examples\/([^/#?]+)\//)?.[1];
+  if (project) return `${SITE_URL}/${projectFile(project)}`;
+  if (PAGE_LINK.test(href)) return markdownUrl(href.replace(/#.*$/, ""));
+  return href.startsWith("/") ? `${SITE_URL}${href}` : href;
+}
+
 function createTurndown() {
   const service = new TurndownService({
     headingStyle: "atx",
@@ -109,9 +134,7 @@ function createTurndown() {
   });
   service.use(gfm);
   service.addRule("removed", {
-    filter: (node) =>
-      (typeof node.matches === "function" && node.matches(REMOVED_SELECTORS)) ||
-      (node.nodeName === "A" && (node.getAttribute("aria-label") ?? "").endsWith("API and examples")),
+    filter: (node) => typeof node.matches === "function" && node.matches(REMOVED_SELECTORS),
     replacement: () => "",
   });
   service.addRule("tableCell", {
@@ -120,31 +143,6 @@ function createTurndown() {
       const value = content.replaceAll(/\s+/g, " ").replaceAll("|", "\\|").trim();
       const index = Array.prototype.indexOf.call(node.parentNode.childNodes, node);
       return `${index === 0 ? "| " : " "}${value} |`;
-    },
-  });
-  service.addRule("dataTable", {
-    filter: (node) => {
-      if (node.nodeName !== "TABLE") return false;
-      const firstRow = node.rows[0];
-      if (node.tHead || !firstRow) return false;
-      return !Array.from(firstRow.cells).every((cell) => cell.nodeName === "TH");
-    },
-    replacement: (_content, node) => {
-      const rows = Array.from(node.rows).map((row) => {
-        const cells = Array.from(row.cells).map((cell) => {
-          const value = Array.from(cell.childNodes)
-            .map((child) =>
-              child.nodeName === "CODE" ? `\`${child.textContent}\`` : (child.textContent ?? ""),
-            )
-            .join("")
-            .replaceAll(/\s+/g, " ")
-            .trim();
-          return value;
-        });
-        const [key, ...rest] = cells;
-        return rest.length ? `- **${key}**: ${rest.join(" ")}` : `- ${key}`;
-      });
-      return `\n\n${rows.join("\n")}\n\n`;
     },
   });
   service.addRule("badge", {
@@ -160,6 +158,7 @@ function createTurndown() {
       !node.matches(REMOVED_SELECTORS),
     replacement: (content) => (content.trim() ? `\n\n${content.trim()}\n\n` : ""),
   });
+  // Turndown gives priority to the rule that was added last.
   service.addRule("codeBlock", {
     filter: (node) => node.nodeName === "PRE",
     replacement: (_content, node) => {
@@ -176,7 +175,7 @@ function createTurndown() {
     filter: (node) => node.nodeName === "ARTICLE" && node.classList.contains("astro-sticker-card"),
     replacement: (_content, node) => {
       const name = node.querySelector("code")?.textContent?.trim() ?? "";
-      const format = node.querySelector(".cf-badge")?.textContent?.trim() ?? "";
+      const format = node.getAttribute("data-sticker-kind") ?? "";
       return name ? `\n- \`${name}\`${format ? ` (${format})` : ""}` : "";
     },
   });
@@ -185,7 +184,7 @@ function createTurndown() {
     replacement: (content, node) => {
       const href = node.getAttribute("href") ?? "";
       if (!content.trim()) return "";
-      return `[${content.trim()}](${href.startsWith("/") ? `${SITE_URL}${href}` : href})`;
+      return `[${content.trim()}](${absoluteUrl(href)})`;
     },
   });
   return service;
@@ -222,13 +221,16 @@ function cleanupMarkdown(value) {
     .replaceAll(/\n{3,}/g, "\n\n")
     .trim();
   for (let pass = 0; pass < 3; pass += 1) {
-    markdown = markdown.replace(/(^|\n)(#{2,6} [^\n]+)\n+(?=#{1,6} )/g, "$1");
+    // A heading before a heading of the same or a higher level has no content.
+    markdown = markdown.replaceAll(/^(#{2,6}) [^\n]+\n+(?=(#{1,6}) )/gm, (match, level, next) =>
+      next.length > level.length ? match : "",
+    );
   }
   return markdown.replaceAll(/\n{3,}/g, "\n\n").trim();
 }
 
 export function pageMarkdown(html, route) {
-  const main = extractMain(html, route).replace(BREADCRUMB, "");
+  const main = extractMain(html, route);
   const markdown = cleanupMarkdown(createTurndown().turndown(main));
   return `${markdown}\n\nSource: ${SITE_URL}${route}\n`;
 }
@@ -237,36 +239,13 @@ function routeToFile(route) {
   return `${MARKDOWN_DIRECTORY}/${route === "/" ? "index" : route.slice(1, -1)}.md`;
 }
 
-function fileToRoute(pathname) {
-  if (pathname === `/${MARKDOWN_DIRECTORY}/index.md`) return "/";
-  return `${pathname.slice(MARKDOWN_DIRECTORY.length + 1, -".md".length)}/`;
-}
-
 function markdownUrl(route) {
   return `${SITE_URL}/${routeToFile(route)}`;
 }
 
-function parseComponents(html) {
-  const categories = [];
-  for (const chunk of html.split('<section class="astro-section"').slice(1)) {
-    if (!chunk.includes("astro-component-card")) continue;
-    const category = firstElementText(chunk, "h2");
-    const components = [];
-    for (const card of chunk.split('<article class="astro-component-card"').slice(1)) {
-      const openTag = card.slice(0, card.indexOf(">"));
-      const slug = openTag.match(/\bid="([^"]+)"/)?.[1];
-      const name = firstElementText(card, "h3");
-      const description = card.match(/<\/h3>\s*<p>([\s\S]*?)<\/p>/)?.[1] ?? "";
-      if (slug && name) components.push({ slug, name, description: plainText(description) });
-    }
-    if (components.length) categories.push({ category, components });
-  }
-  return categories;
-}
-
 function parsePacks(html) {
   const packs = [];
-  for (const card of html.split('<article class="cf-card astro-sticker-pack-card"').slice(1)) {
+  for (const card of html.split('<article class="astro-sticker-pack-card"').slice(1)) {
     const slug = card.match(/href="\/stickers\/([^/"]+)\//)?.[1];
     const title = firstElementText(card, "h3");
     const note = firstClassText(card, "astro-sticker-pack-kicker");
@@ -275,66 +254,106 @@ function parsePacks(html) {
   return packs;
 }
 
-export async function collectIndex(readPage) {
-  const pages = new Map();
-  const read = async (route) => {
-    if (!pages.has(route)) pages.set(route, await readPage(route));
-    return pages.get(route);
-  };
-  const guides = [];
-  for (const route of ["/", ...GUIDE_ROUTES]) {
-    const html = await read(route);
-    const label =
-      route === "/" ? "Overview" : firstClassText(html, "astro-eyebrow") || firstElementText(html, "h1");
-    guides.push({ route, label, description: metaDescription(html) });
-  }
-  const categories = parseComponents(await read("/components/"));
-  const packs = parsePacks(await read("/stickers/"));
-  if (!categories.length) throw new Error("No components found on /components/.");
+/** Collects the content of every file. `readPage` returns the HTML of a route. */
+async function readSite(readPage) {
+  const [packages, categories, guide, templates, projects, tokens, api] = await Promise.all([
+    readPackages(),
+    readComponents(),
+    readGuide(),
+    readTemplates(),
+    readProjects(),
+    readTokens(),
+    readPublicApi(),
+  ]);
+  const { version } = packages.find(({ name }) => name.endsWith("-css"));
+  const packs = parsePacks(await readPage("/stickers/"));
   if (!packs.length) throw new Error("No sticker packs found on /stickers/.");
-  return { guides, categories, packs };
+  const htmlGuides = await Promise.all(
+    HTML_GUIDES.map(async ({ route, optional = false }) => {
+      const html = await readPage(route);
+      return {
+        file: routeToFile(route),
+        label: firstElementText(html, "h1"),
+        description: metaDescription(html),
+        optional,
+        body: pageMarkdown(html, route),
+      };
+    }),
+  );
+  return {
+    packages,
+    categories,
+    guide,
+    templates,
+    projects: projects.map((project) => ({ ...project, summary: projectSummary(project.readme) })),
+    tokens,
+    api,
+    packs,
+    types: createTypeReader(packages),
+    start: await readStart(version),
+    htmlGuides,
+  };
 }
 
-function allRoutes(index) {
-  return [
-    "/",
-    ...index.guides.filter((guide) => guide.route !== "/").map((guide) => guide.route),
-    ...index.categories.flatMap(({ components }) => components.map(({ slug }) => `/components/${slug}/`)),
-    ...index.packs.map(({ slug }) => `/stickers/${slug}/`),
+const withSource = (markdown, route) => `${markdown}\n\nSource: ${SITE_URL}${route}\n`;
+
+/** Returns the text of every file by its path in the site. */
+export async function renderFiles(readPage) {
+  const site = await readSite(readPage);
+  const { categories, templates, projects, tokens, api, packs, types, htmlGuides } = site;
+  const guides = [
+    {
+      file: routeToFile("/foundations/"),
+      label: "Foundations",
+      description: "Tokens for color, space, type, and motion: names, values, and use.",
+      optional: false,
+      body: withSource(renderTokens(tokens), "/foundations/"),
+    },
+    {
+      file: routeToFile("/api/"),
+      label: "API",
+      description:
+        "Controllers, helpers, and types of every package. Component properties are on the component pages.",
+      optional: false,
+      body: withSource(renderApi(api, categories, types), "/api/"),
+    },
+    ...htmlGuides,
   ];
-}
+  const all = new Map(categories.flatMap(({ components }) => components.map((item) => [item.name, item])));
+  const bundles = new Map(FRAMEWORKS.map((framework) => [framework.id, renderBundle(framework, site)]));
+  const index = renderIndex({ ...site, guides, bundles });
 
-export function renderLlmsTxt(index) {
-  const lines = [
-    "# cofob Design System",
-    "",
-    `> ${SUMMARY}`,
-    "",
-    `Documentation: ${SITE_URL}. Published packages: ${PACKAGES.join(", ")}. Each link below is the Markdown version of a page.`,
-    "",
-    "## Guides",
-    ...index.guides.map((guide) => `- [${guide.label}](${markdownUrl(guide.route)}): ${guide.description}`),
-  ];
-  for (const { category, components } of index.categories) {
-    lines.push("", `## ${category}`);
-    for (const { slug, name, description } of components) {
-      lines.push(`- [${name}](${markdownUrl(`/components/${slug}/`)}): ${description}`);
-    }
-  }
-  lines.push("", "## Sticker packs");
-  for (const { slug, title, note } of index.packs) {
-    lines.push(`- [${title}](${markdownUrl(`/stickers/${slug}/`)}): ${note}`);
-  }
-  lines.push("", "## Optional", `- [Full documentation](${SITE_URL}${FULL_PATH}): every page in one file.`);
-  return `${lines.join("\n").replaceAll(/\n{3,}/g, "\n\n")}\n`;
-}
+  const components = [...all.values()].map((component) => [
+    routeToFile(`/components/${component.slug}/`),
+    renderComponentPage(component, all, types),
+  ]);
+  const templatePages = templates.list.map((template) => [
+    routeToFile(`/templates/${template.id}/`),
+    renderTemplatePage(template, templates.notes),
+  ]);
+  const projectPages = projects.map((project) => [projectFile(project.name), renderProjectPage(project)]);
+  const guidePages = guides.map(({ file, body }) => [file, body]);
+  const packPages = await Promise.all(
+    packs.map(async ({ slug }) => {
+      const route = `/stickers/${slug}/`;
+      return [routeToFile(route), pageMarkdown(await readPage(route), route)];
+    }),
+  );
+  const full = [index, ...[...guidePages, ...templatePages, ...components].map(([, body]) => body)];
 
-async function renderFiles(readPage, index) {
-  const files = new Map();
-  const routes = allRoutes(index);
-  for (const route of routes) files.set(routeToFile(route), pageMarkdown(await readPage(route), route));
-  const full = routes.map((route) => files.get(routeToFile(route))).join("\n\n---\n\n");
-  return { files, full };
+  return new Map([
+    ["llms.txt", index],
+    [FULL_PATH.slice(1), full.join("\n---\n\n")],
+    ...FRAMEWORKS.map((framework) => [bundlePath(framework).slice(1), bundles.get(framework.id)]),
+    [routeToFile("/"), index],
+    [routeToFile("/components/"), renderComponentList(categories)],
+    ...guidePages,
+    [routeToFile("/templates/"), renderTemplateList(templates.list)],
+    ...templatePages,
+    ...projectPages,
+    ...components,
+    ...packPages,
+  ]);
 }
 
 function memoize(load) {
@@ -345,32 +364,15 @@ function memoize(load) {
   };
 }
 
-function isRequestPath(pathname) {
-  return (
-    pathname === INDEX_PATH || pathname === FULL_PATH || /^\/llms\/[a-z0-9][a-z0-9/_-]*\.md$/.test(pathname)
-  );
-}
-
-async function renderRequest(pathname, readPage) {
-  const index = await collectIndex(readPage);
-  if (pathname === FULL_PATH) {
-    const { full } = await renderFiles(readPage, index);
-    return { body: full, contentType: "text/plain; charset=utf-8" };
-  }
-  if (pathname === INDEX_PATH) {
-    return { body: renderLlmsTxt(index), contentType: "text/plain; charset=utf-8" };
-  }
-  const route = fileToRoute(pathname);
-  if (!allRoutes(index).includes(route)) return null;
-  return { body: pageMarkdown(await readPage(route), route), contentType: "text/markdown; charset=utf-8" };
-}
+const isRequestPath = (pathname) =>
+  pathname === INDEX_PATH || /^\/llms(?:-[a-z]+\.txt|\/[a-z0-9][a-z0-9/_-]*\.md)$/.test(pathname);
 
 export default function llmsTxt() {
   return {
     name: "cofob-llms-txt",
     hooks: {
       "astro:server:setup": ({ server }) => {
-        const cache = new Map();
+        let files;
         server.middlewares.use(async (request, response, next) => {
           const pathname = new URL(request.url ?? "/", "http://localhost").pathname;
           if (!isRequestPath(pathname)) {
@@ -378,7 +380,7 @@ export default function llmsTxt() {
             return;
           }
           try {
-            if (!cache.has(pathname)) {
+            if (!files) {
               const origin = server.resolvedUrls?.local?.[0] ?? `http://${request.headers.host}`;
               const readPage = memoize(async (route) => {
                 const pageResponse = await fetch(new URL(route, origin), {
@@ -387,17 +389,21 @@ export default function llmsTxt() {
                 if (!pageResponse.ok) throw new Error(`Failed to read ${route}: ${pageResponse.status}`);
                 return pageResponse.text();
               });
-              cache.set(pathname, await renderRequest(pathname, readPage));
+              files = renderFiles(readPage);
+              files.catch(() => (files = undefined));
             }
-            const entry = cache.get(pathname);
-            if (!entry) {
+            const body = (await files).get(pathname.slice(1));
+            if (body === undefined) {
               next();
               return;
             }
             response.statusCode = 200;
-            response.setHeader("Content-Type", entry.contentType);
+            response.setHeader(
+              "Content-Type",
+              `text/${pathname.endsWith(".md") ? "markdown" : "plain"}; charset=utf-8`,
+            );
             response.setHeader("Cache-Control", "no-store");
-            response.end(entry.body);
+            response.end(body);
           } catch (error) {
             console.error(`[llms-txt] ${error instanceof Error ? error.message : String(error)}`);
             response.statusCode = 500;
@@ -410,16 +416,13 @@ export default function llmsTxt() {
         const readPage = memoize((route) =>
           readFile(new URL(route === "/" ? "index.html" : `${route.slice(1)}index.html`, dir), "utf8"),
         );
-        const index = await collectIndex(readPage);
-        const { files, full } = await renderFiles(readPage, index);
-        await writeFile(new URL("llms.txt", dir), renderLlmsTxt(index));
-        await writeFile(new URL("llms-full.txt", dir), full);
+        const files = await renderFiles(readPage);
         for (const [file, body] of files) {
           const url = new URL(file, dir);
           await mkdir(new URL("./", url), { recursive: true });
           await writeFile(url, body);
         }
-        logger.info(`Generated ${files.size} Markdown pages and llms.txt.`);
+        logger.info(`Generated ${files.size} files for language models.`);
       },
     },
   };

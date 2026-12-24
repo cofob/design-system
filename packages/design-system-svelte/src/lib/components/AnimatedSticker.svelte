@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { onMount } from "svelte";
   import type { HTMLAttributes, HTMLVideoAttributes } from "svelte/elements";
   import { createAnimatedStickerController } from "@cofob/design-system-css";
   import { cx } from "../internal.js";
@@ -15,7 +14,10 @@
   let { sticker, alt, playback = "auto", preload = "metadata", class: className, ...rest }: Props = $props();
   let root: HTMLSpanElement;
 
-  onMount(() => {
+  $effect(() => {
+    // The controller captures its source and mode, so either change needs a fresh one.
+    void sticker.src;
+    void playback;
     const controller = createAnimatedStickerController(root);
     return () => controller.destroy();
   });

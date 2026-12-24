@@ -1,0 +1,19 @@
+<div id="markdown-components"></div>
+
+<script type="module">
+  import { createMarkdownController, escapeHtml } from "@cofob/design-system-markdown";
+
+  createMarkdownController(document.querySelector("#markdown-components"), {
+    source: `Restart the server after the update.
+
+> The restart takes about one minute.
+
+See the [status page](/status).`,
+    components: {
+      blockquote: ({ children }) =>
+        `<div class="cf-alert" data-tone="warning" role="status"><div class="cf-alert__content"><div class="cf-alert__description">${children}</div></div></div>`,
+      link: ({ href, children }) =>
+        `<a class="cf-link" data-quiet="true" href="${escapeHtml(href)}">${children}</a>`,
+    },
+  });
+</script>

@@ -27,7 +27,7 @@ describe("application and publishing CSS contracts", () => {
   it("uses viewport growth, intrinsic inline emoji sizing, and bounded media", () => {
     expect(componentStyles).toMatch(/\.cf-app-shell\s*\{[^}]*min-block-size:\s*100vh/s);
     expect(componentStyles).toMatch(/\.cf-app-shell > main\s*\{[^}]*flex:\s*1 0 auto/s);
-    expect(componentStyles).toMatch(/\.cf-inline-emoji\s*\{[^}]*inline-size:\s*1\.25em/s);
+    expect(componentStyles).toMatch(/\.cf-inline-emoji\s*\{[^}]*--cf-emoji-size:\s*1\.25em/s);
     expect(componentStyles).toMatch(/\.cf-media-grid :where\(img, video\)\s*\{[^}]*max-block-size:/s);
   });
 

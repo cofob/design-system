@@ -1,0 +1,133 @@
+---
+// Only the selected framework is in the document. The others wait in a <template>, so that the IDs in the
+// examples stay unique and the page does not hydrate islands that nobody sees.
+const tabs = [
+  { framework: "native", label: "HTML" },
+  { framework: "react", label: "React" },
+  { framework: "svelte", label: "Svelte" },
+];
+---
+
+<div data-component-docs>
+  <div class="astro-framework-tabs" role="tablist" aria-label="Framework">
+    {
+      tabs.map(({ framework, label }, index) => (
+        <button
+          type="button"
+          role="tab"
+          id={`docs-tab-${framework}`}
+          aria-controls={`docs-${framework}`}
+          aria-selected={index === 0 ? "true" : "false"}
+          tabindex={index === 0 ? 0 : -1}
+          data-framework-tab={framework}
+        >
+          {label}
+        </button>
+      ))
+    }
+  </div>
+  <div id="docs-native" role="tabpanel" aria-labelledby="docs-tab-native" data-framework-view="native">
+    <slot name="native" />
+  </div>
+  <div id="docs-react" role="tabpanel" aria-labelledby="docs-tab-react" data-framework-view="react" hidden>
+    <template><slot name="react" /></template>
+  </div>
+  <div id="docs-svelte" role="tabpanel" aria-labelledby="docs-tab-svelte" data-framework-view="svelte" hidden>
+    <template><slot name="svelte" /></template>
+  </div>
+</div>
+
+<noscript>
+  <style is:inline>
+    .astro-framework-tabs {
+      display: none;
+    }
+  </style>
+</noscript>
+
+<script>
+  import { initDesignSystem } from "@cofob/design-system-css";
+  import { startLiveExamples } from "../live/page";
+  import { withoutLivePreviews } from "../live/page-root";
+
+  const storageKey = "cf-showroom-framework";
+  const root = document.querySelector<HTMLElement>("[data-component-docs]")!;
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-framework-tab]")];
+  const views = [...root.querySelectorAll<HTMLElement>("[data-framework-view]")];
+  const detached = new Map<HTMLElement, DocumentFragment>();
+  const opened = new Set<HTMLElement>();
+
+  const show = (view: HTMLElement) => {
+    const template = view.querySelector<HTMLTemplateElement>(":scope > template");
+    const stored = detached.get(view);
+    if (stored) {
+      view.append(stored);
+      detached.delete(view);
+    } else if (template) {
+      const content = document.importNode(template.content, true);
+      template.remove();
+      view.append(content);
+    }
+    view.hidden = false;
+    if (!opened.has(view)) {
+      opened.add(view);
+      initDesignSystem(withoutLivePreviews(view));
+    }
+    startLiveExamples(view);
+  };
+
+  const hide = (view: HTMLElement) => {
+    view.hidden = true;
+    if (detached.has(view) || view.querySelector(":scope > template")) return;
+    const content = document.createDocumentFragment();
+    content.append(...view.childNodes);
+    detached.set(view, content);
+  };
+
+  const select = (framework: string, focus = false) => {
+    for (const tab of tabs) {
+      const selected = tab.dataset.frameworkTab === framework;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      if (selected && focus) tab.focus();
+    }
+    for (const view of views) if (view.dataset.frameworkView !== framework) hide(view);
+    for (const view of views) if (view.dataset.frameworkView === framework) show(view);
+  };
+
+  const choose = (index: number, focus = false) => {
+    const framework = tabs[(index + tabs.length) % tabs.length]?.dataset.frameworkTab ?? "native";
+    select(framework, focus);
+    try {
+      localStorage.setItem(storageKey, framework);
+    } catch {
+      // The choice then applies to this page only.
+    }
+  };
+
+  for (const [index, tab] of tabs.entries()) {
+    tab.addEventListener("click", () => choose(index));
+    tab.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight") choose(index + 1, true);
+      else if (event.key === "ArrowLeft") choose(index - 1, true);
+      else if (event.key === "Home") choose(0, true);
+      else if (event.key === "End") choose(tabs.length - 1, true);
+      else return;
+      event.preventDefault();
+    });
+  }
+
+  const native = views.find((view) => view.dataset.frameworkView === "native")!;
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(storageKey);
+  } catch {
+    // Without storage the page starts with HTML.
+  }
+  if (saved && saved !== "native" && tabs.some((tab) => tab.dataset.frameworkTab === saved)) select(saved);
+  else {
+    // The page starts the controllers of the first view.
+    opened.add(native);
+    startLiveExamples(native);
+  }
+</script>

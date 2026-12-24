@@ -1,0 +1,10 @@
+<button class="cf-button" id="publish" type="button">Publish</button>
+<div class="cf-toast-viewport" id="publish-messages" data-position="top-left"></div>
+
+<script type="module">
+  import { createToastController } from "@cofob/design-system-css";
+
+  const { toast } = createToastController(document.querySelector("#publish-messages"));
+
+  document.querySelector("#publish").addEventListener("click", () => toast({ title: "Page published" }));
+</script>

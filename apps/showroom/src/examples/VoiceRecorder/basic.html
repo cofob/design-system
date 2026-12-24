@@ -1,0 +1,53 @@
+<div
+  id="voice"
+  class="cf-voice-recorder"
+  role="group"
+  aria-label="Voice message"
+  data-waiting-label="Waiting for the microphone"
+  data-unavailable-label="The microphone is not available."
+  hidden
+>
+  <button type="button" class="cf-button" data-variant="ghost" data-size="sm" data-cf-voice-cancel>
+    Cancel</button
+  ><span class="cf-voice-recorder__status" role="status" data-cf-voice-status></span
+  ><span class="cf-voice-recorder__time" data-cf-voice-time></span
+  ><span class="cf-voice-recorder__levels" aria-hidden="true" data-cf-voice-levels></span
+  ><button
+    type="button"
+    class="cf-icon-button"
+    data-variant="primary"
+    aria-label="Send"
+    title="Send"
+    disabled
+    data-cf-voice-send
+  >
+    <span class="cf-message-composer__send-icon" aria-hidden="true"></span>
+  </button>
+</div>
+<button type="button" class="cf-button" id="voice-start">Record</button
+><audio controls id="voice-result" aria-label="Recording" hidden></audio>
+<script type="module">
+  import { createVoiceRecorderController } from "@cofob/design-system-css";
+
+  const root = document.querySelector("#voice");
+  const button = document.querySelector("#voice-start");
+  const result = document.querySelector("#voice-result");
+
+  function setRecording(recording) {
+    root.hidden = !recording;
+    button.hidden = recording;
+    (recording ? root.querySelector("button") : button).focus();
+  }
+  const recorder = createVoiceRecorderController(root, {
+    onCancel: () => setRecording(false),
+    onSend({ blob }) {
+      setRecording(false);
+      result.src = URL.createObjectURL(blob);
+      result.hidden = false;
+    },
+  });
+  button.addEventListener("click", () => {
+    setRecording(true);
+    recorder.start();
+  });
+</script>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Notes</title>
+    <!-- The output of getThemeScript(). It sets the saved theme before the first paint. -->
+    <script>
+      "THEME_SCRIPT";
+    </script>
+    <link rel="stylesheet" href="https://design.cofob.dev/cdn/css/VERSION/index.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "@cofob/design-system-css": "https://design.cofob.dev/cdn/css/VERSION/index.min.js"
+        }
+      }
+    </script>
+  </head>
+  <body class="cf-app-shell">
+    <a class="cf-skip-link" href="#main-content">Skip to content</a>
+    <nav class="cf-navbar" data-cf-navbar aria-label="Main navigation">
+      <a class="cf-navbar__brand" href="/">Notes</a>
+      <details class="cf-navbar__mobile" data-cf-navbar-disclosure>
+        <summary class="cf-navbar__menu-trigger" data-cf-navbar-trigger>
+          <span class="cf-navbar__menu-icon" aria-hidden="true"></span>
+          <span class="cf-visually-hidden">Menu</span>
+        </summary>
+      </details>
+      <div class="cf-navbar__navigation" data-cf-navbar-panel>
+        <ul class="cf-navbar__links">
+          <li><a class="cf-navbar__link" href="/" aria-current="page">All notes</a></li>
+        </ul>
+        <div class="cf-navbar__actions">
+          <button class="cf-theme-toggle" type="button" data-cf-theme-toggle>
+            <span class="cf-theme-toggle__icon" aria-hidden="true" data-cf-theme-icon></span>
+            <span
+              class="cf-theme-toggle__label"
+              aria-hidden="true"
+              data-cf-theme-label
+              data-label-system="System theme"
+              data-label-light="Light theme"
+              data-label-dark="Dark theme"
+            ></span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <main id="main-content" tabindex="-1">
+      <div class="cf-container">
+        <section class="cf-section">
+          <div class="cf-stack" data-align="start">
+            <h1 class="cf-heading" data-level="1" data-size="2xl">All notes</h1>
+            <p class="cf-text" data-tone="muted">3 notes</p>
+            <button class="cf-button" id="save" type="button">Save</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div data-cf-toast-viewport></div>
+
+    <script type="module">
+      import { initDesignSystem } from "@cofob/design-system-css";
+
+      // Connects the data-cf-* elements that are in the page now.
+      const toasts = initDesignSystem().getToastController();
+
+      document.querySelector("#save").addEventListener("click", () => {
+        toasts.toast({ title: "Notes saved", tone: "success" });
+      });
+    </script>
+  </body>
+</html>

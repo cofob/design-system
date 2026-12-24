@@ -1,0 +1,20 @@
+<div class="cf-stack" data-gap="sm" data-align="start">
+  <div class="cf-progress" id="setup-progress" data-state="determinate">
+    <div class="cf-progress__header">
+      <label class="cf-progress__label" for="setup">Setup</label>
+      <span class="cf-progress__value">Step 1 of 5</span>
+    </div>
+    <progress class="cf-progress__track" id="setup" value="1" max="5"></progress>
+  </div>
+  <button class="cf-button" id="next-step" type="button" data-size="sm">Next step</button>
+</div>
+
+<script type="module">
+  const progress = document.querySelector("#setup");
+  const label = document.querySelector("#setup-progress .cf-progress__value");
+
+  document.querySelector("#next-step").addEventListener("click", () => {
+    progress.value = (progress.value % 5) + 1;
+    label.textContent = `Step ${progress.value} of 5`;
+  });
+</script>

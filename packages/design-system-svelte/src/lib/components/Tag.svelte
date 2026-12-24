@@ -2,9 +2,9 @@
   import type { Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "../internal.js";
-  import type { Size, Tone } from "../types.js";
+  import type { DensityProps, Size, Tone } from "../types.js";
 
-  interface Props extends Omit<HTMLAttributes<HTMLSpanElement>, "children"> {
+  interface Props extends Omit<HTMLAttributes<HTMLSpanElement>, "children">, DensityProps {
     tone?: Tone;
     size?: Size;
     removable?: boolean;
@@ -20,12 +20,13 @@
     removeLabel = "Remove tag",
     children,
     onRemove,
+    density,
     class: className,
     ...rest
   }: Props = $props();
 </script>
 
-<span class={cx("cf-tag", className)} data-tone={tone} data-size={size} {...rest}>
+<span class={cx("cf-tag", className)} data-density={density} data-tone={tone} data-size={size} {...rest}>
   {@render children?.()}
   {#if removable}
     <button type="button" class="cf-tag__remove" aria-label={removeLabel} onclick={() => onRemove?.()}

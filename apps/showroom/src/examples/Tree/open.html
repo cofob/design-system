@@ -1,0 +1,31 @@
+<div class="cf-stack" data-gap="sm">
+  <ul class="cf-tree" id="scene" aria-label="Scene">
+    <li class="cf-tree__item">
+      <div class="cf-tree__row" data-value="camera"><span class="cf-tree__label">Camera</span></div>
+    </li>
+    <li class="cf-tree__item">
+      <div class="cf-tree__row" data-value="lamp"><span class="cf-tree__label">Lamp</span></div>
+      <ul class="cf-tree__group">
+        <li class="cf-tree__item">
+          <div class="cf-tree__row" data-value="bulb"><span class="cf-tree__label">Bulb</span></div>
+        </li>
+      </ul>
+    </li>
+  </ul>
+  <p class="cf-text"><output id="scene-event">No event</output></p>
+</div>
+<script type="module">
+  import { createTreeController } from "@cofob/design-system-css";
+
+  const output = document.querySelector("#scene-event");
+  createTreeController(document.querySelector("#scene"), {
+    typeahead: false,
+    onOpen(id) {
+      output.textContent = `Open ${id}`;
+    },
+    onItemContextMenu(id, event) {
+      event.preventDefault();
+      output.textContent = `Menu of ${id}`;
+    },
+  });
+</script>

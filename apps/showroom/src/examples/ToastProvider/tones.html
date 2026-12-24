@@ -1,0 +1,21 @@
+<div class="cf-inline" id="backup" data-gap="sm">
+  <button class="cf-button" type="button" data-variant="secondary" value="success">Success</button>
+  <button class="cf-button" type="button" data-variant="secondary" value="warning">Warning</button>
+  <button class="cf-button" type="button" data-variant="secondary" value="danger">Danger</button>
+</div>
+<div class="cf-toast-viewport" id="backup-messages"></div>
+
+<script type="module">
+  import { createToastController } from "@cofob/design-system-css";
+
+  const { toast } = createToastController(document.querySelector("#backup-messages"));
+  const titles = {
+    success: "Backup finished",
+    warning: "Storage is almost full",
+    danger: "Backup failed",
+  };
+
+  for (const button of document.querySelectorAll("#backup button")) {
+    button.addEventListener("click", () => toast({ title: titles[button.value], tone: button.value }));
+  }
+</script>

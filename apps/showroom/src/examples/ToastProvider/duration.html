@@ -1,0 +1,19 @@
+<div class="cf-inline" data-gap="sm">
+  <button class="cf-button" id="copy-link" type="button">Copy link</button>
+  <button class="cf-button" id="go-offline" type="button" data-variant="secondary">Go offline</button>
+</div>
+<div class="cf-toast-viewport" id="copy-messages"></div>
+
+<script type="module">
+  import { createToastController } from "@cofob/design-system-css";
+
+  const { toast } = createToastController(document.querySelector("#copy-messages"));
+
+  document.querySelector("#copy-link").addEventListener("click", () => {
+    toast({ title: "Link copied", duration: 2000 });
+  });
+  // A duration of 0 keeps the toast until the user closes it.
+  document.querySelector("#go-offline").addEventListener("click", () => {
+    toast({ title: "Offline", duration: 0 });
+  });
+</script>

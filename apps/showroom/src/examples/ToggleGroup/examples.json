@@ -1,0 +1,8 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "toolbar", "title": "Icon toolbar" },
+  { "id": "tooltip", "title": "Tooltips and shortcuts" },
+  { "id": "filter", "title": "Filter" },
+  { "id": "sizes", "title": "Sizes" },
+  { "id": "disabled", "title": "Disabled" }
+]

@@ -1,0 +1,56 @@
+<div class="cf-stack" data-gap="sm">
+  <p class="cf-text" id="row-status">Nothing selected</p>
+  <div
+    class="cf-table-container"
+    role="group"
+    aria-label="Files"
+    tabindex="0"
+    data-cf-context-menu-trigger="row-actions"
+  >
+    <table class="cf-table" aria-label="Files">
+      <tbody>
+        <tr data-file="report.pdf">
+          <td><a class="cf-link" href="#report.pdf">report.pdf</a></td>
+          <td></td>
+        </tr>
+        <tr data-file="budget.csv" data-locked>
+          <td><a class="cf-link" href="#budget.csv">budget.csv</a></td>
+          <td>Locked</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div
+  class="cf-menu"
+  id="row-actions"
+  role="menu"
+  aria-label="Actions for report.pdf"
+  popover="manual"
+  data-cf-context-menu
+>
+  <button class="cf-menu__item" type="button" role="menuitem" value="download">Download report.pdf</button>
+  <button class="cf-menu__item" type="button" role="menuitem" value="delete" data-tone="danger">
+    Delete
+  </button>
+</div>
+
+<script type="module">
+  const menu = document.querySelector("#row-actions");
+  const [download, remove] = menu.querySelectorAll("button");
+  let file = "report.pdf";
+
+  for (const row of document.querySelectorAll("tr[data-file]")) {
+    row.addEventListener("contextmenu", () => {
+      file = row.dataset.file;
+      menu.setAttribute("aria-label", `Actions for ${file}`);
+      download.textContent = `Download ${file}`;
+      remove.disabled = "locked" in row.dataset;
+      remove.setAttribute("aria-disabled", String(remove.disabled));
+    });
+  }
+  menu.addEventListener("click", (event) => {
+    const item = event.target.closest("button");
+    if (item) document.querySelector("#row-status").textContent = `${item.value}: ${file}`;
+  });
+</script>

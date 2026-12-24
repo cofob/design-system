@@ -1,0 +1,25 @@
+<div class="cf-stack">
+  <div class="cf-tabs" id="visits">
+    <div class="cf-tabs__list" role="tablist" aria-label="Visits">
+      <button class="cf-tabs__tab" type="button" role="tab" aria-selected="true" aria-controls="day">
+        Day
+      </button>
+      <button class="cf-tabs__tab" type="button" role="tab" aria-selected="false" aria-controls="week">
+        Week
+      </button>
+    </div>
+    <div class="cf-tabs__panel" id="day" role="tabpanel" tabindex="0">120 visits.</div>
+    <div class="cf-tabs__panel" id="week" role="tabpanel" tabindex="0" hidden>940 visits.</div>
+  </div>
+  <p class="cf-text" id="visits-status">Selected: day</p>
+</div>
+
+<script type="module">
+  import { createTabsController } from "@cofob/design-system-css";
+
+  createTabsController(document.querySelector("#visits"), {
+    onValueChange(value) {
+      document.querySelector("#visits-status").textContent = `Selected: ${value}`;
+    },
+  });
+</script>

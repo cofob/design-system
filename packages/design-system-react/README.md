@@ -10,13 +10,27 @@ import { Button, ThemeProvider, ThemeScript, ThemeToggle } from "@cofob/design-s
 
 Render `<ThemeScript />` in the document `<head>` before visible content and wrap
 the application in `<ThemeProvider>`. Theme preference is stored under
-`cf-theme`, while `system` follows `prefers-color-scheme` changes.
+`cf-theme`, while `system` follows `prefers-color-scheme` changes. If you set
+`defaultPreference`, give both components the same value.
+
+## Initial dialog focus
+
+`Dialog` and `Drawer` focus their close button when they open. To start in a field instead, add
+`data-cf-autofocus` to it. React does not render `autoFocus` as an attribute in the browser, so the platform
+cannot find it. HTML and Svelte use the native `autofocus` attribute.
+
+```tsx
+<Dialog trigger="Rename" title="Rename file">
+  <TextField label="Name" data-cf-autofocus />
+</Dialog>
+```
 
 ## Entry points
 
 - `@cofob/design-system-react` exports the complete API.
 - `@cofob/design-system-react/static` contains SSR/RSC-friendly presentational
-  components and `ThemeScript`.
+  components and `ThemeScript`. Its fields do not show the errors of a `Form`. Import
+  the fields of a `Form` from the main entry.
 - `@cofob/design-system-react/client` contains components that own browser state
   and is marked with `"use client"`.
 - `@cofob/design-system-react/types` contains shared contracts.
@@ -78,6 +92,10 @@ by default; set `headerTone="muted"` for a quieter surface.
   </tbody>
 </Table>
 ```
+
+Use `TableSortHeader` for a sortable column, `TableSelection` with `TableCheckbox` for selected rows, and
+`TableSkeleton` or `TableEmpty` in place of `tbody`. The application sorts the rows. `maxHeight` adds a sticky
+header, and `data-numeric` aligns cells with numbers.
 
 ## Captcha presentation
 

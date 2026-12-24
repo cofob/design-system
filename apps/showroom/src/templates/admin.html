@@ -1,0 +1,252 @@
+<!-- The header, the sidebar, and the content are one centered block on a wide screen. -->
+<div class="cf-app-shell" style="inline-size: 100%; max-inline-size: 98rem; margin-inline: auto">
+  <a class="cf-skip-link" href="#main-content">Skip to content</a>
+  <header>
+    <nav class="cf-navbar" data-collapse-at="never" aria-label="Main navigation">
+      <a class="cf-navbar__brand" href="/" aria-label="Relay home">Relay</a>
+      <div class="cf-navbar__navigation">
+        <div class="cf-navbar__actions">
+          <button class="cf-theme-toggle" type="button" data-cf-theme-toggle>
+            <span class="cf-theme-toggle__icon" aria-hidden="true" data-cf-theme-icon></span>
+            <span
+              class="cf-theme-toggle__label"
+              aria-hidden="true"
+              data-cf-theme-label
+              data-label-system="System theme"
+              data-label-light="Light theme"
+              data-label-dark="Dark theme"
+            ></span>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <div class="cf-sidebar" data-cf-sidebar>
+    <nav class="cf-sidebar__nav" aria-label="Admin">
+      <div class="cf-sidebar__group">
+        <ul class="cf-sidebar__list">
+          <li>
+            <a class="cf-sidebar__link" href="/admin/" aria-current="page"
+              ><span class="cf-sidebar__label">Overview</span></a
+            >
+          </li>
+          <li>
+            <a class="cf-sidebar__link" href="/admin/services/"
+              ><span class="cf-sidebar__label">Services</span></a
+            >
+          </li>
+          <li>
+            <a class="cf-sidebar__link" href="/admin/deployments/"
+              ><span class="cf-sidebar__label">Deployments</span></a
+            >
+          </li>
+        </ul>
+      </div>
+      <div class="cf-sidebar__group">
+        <p class="cf-sidebar__group-label" id="account">Account</p>
+        <ul class="cf-sidebar__list" aria-labelledby="account">
+          <li>
+            <a class="cf-sidebar__link" href="/admin/members/"
+              ><span class="cf-sidebar__label">Members</span></a
+            >
+          </li>
+          <li>
+            <a class="cf-sidebar__link" href="/admin/settings/"
+              ><span class="cf-sidebar__label">Settings</span></a
+            >
+          </li>
+        </ul>
+      </div>
+    </nav>
+    <button
+      class="cf-button cf-sidebar__toggle"
+      type="button"
+      data-variant="secondary"
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls="menu"
+    >
+      Menu
+    </button>
+    <dialog class="cf-drawer" id="menu" data-side="left" aria-labelledby="menu-title">
+      <div class="cf-drawer__surface">
+        <header class="cf-drawer__header">
+          <h2 class="cf-drawer__title" id="menu-title">Admin</h2>
+          <button class="cf-drawer__close" type="button" aria-label="Close menu" data-cf-dialog-close>
+            <span aria-hidden="true">×</span>
+          </button>
+        </header>
+        <!-- The navigation moves here while the drawer is open. -->
+        <div class="cf-drawer__body"></div>
+      </div>
+    </dialog>
+  </div>
+  <main id="main-content" tabindex="-1">
+    <div class="cf-container" data-size="wide">
+      <section class="cf-section">
+        <div class="cf-stack" data-gap="lg">
+          <h1 class="cf-heading" data-level="1" data-size="2xl">Overview</h1>
+          <div class="cf-grid" data-columns="3" style="--cf-grid-min-column: 14rem">
+            <div class="cf-card">
+              <div class="cf-stack" data-gap="md">
+                <div class="cf-stat">
+                  <div class="cf-stat__label">Requests today</div>
+                  <div class="cf-stat__value">48,210</div>
+                </div>
+                <!-- getSparkline() calculates the path from the values. -->
+                <svg
+                  class="cf-sparkline"
+                  data-tone="accent"
+                  viewBox="0 0 100 32"
+                  preserveAspectRatio="none"
+                  role="img"
+                  aria-label="Last 7 days: from 31 to 48 thousand"
+                >
+                  <path
+                    class="cf-sparkline__line"
+                    d="M0 25.8L16.67 30L33.33 20.2L50 23L66.67 11.8L83.33 14.6L100 2"
+                  />
+                </svg>
+              </div>
+            </div>
+            <div class="cf-card">
+              <div class="cf-stack" data-gap="md">
+                <div class="cf-stat">
+                  <div class="cf-stat__label">Response time</div>
+                  <div class="cf-stat__value">124 ms</div>
+                </div>
+                <svg
+                  class="cf-sparkline"
+                  data-tone="accent"
+                  viewBox="0 0 100 32"
+                  preserveAspectRatio="none"
+                  role="img"
+                  aria-label="Last 7 days: from 180 to 124 ms"
+                >
+                  <path
+                    class="cf-sparkline__line"
+                    d="M0 2L16.67 6L33.33 4L50 17L66.67 21.5L83.33 27L100 30"
+                  />
+                </svg>
+              </div>
+            </div>
+            <div class="cf-card">
+              <div class="cf-stack" data-gap="md">
+                <div class="cf-stat">
+                  <div class="cf-stat__label">Services</div>
+                  <div class="cf-stat__value">8</div>
+                </div>
+                <div class="cf-meter">
+                  <div class="cf-meter__header">
+                    <label class="cf-meter__label" for="storage">Storage</label>
+                    <span class="cf-meter__value">31 of 50 GB</span>
+                  </div>
+                  <div class="cf-meter__track">
+                    <meter
+                      class="cf-meter__control"
+                      id="storage"
+                      max="50"
+                      value="31"
+                      aria-valuetext="31 of 50 GB"
+                    >
+                      62%
+                    </meter>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cf-grid" data-columns="2" style="--cf-grid-min-column: 24rem">
+            <div class="cf-stack" data-gap="md">
+              <h2 class="cf-heading" data-level="2" data-size="lg">Deployments</h2>
+              <div
+                class="cf-table-container"
+                role="group"
+                aria-label="Deployments"
+                tabindex="0"
+                style="--cf-table-min-width: 0"
+              >
+                <table class="cf-table" aria-label="Deployments" data-striped="true">
+                  <thead>
+                    <tr>
+                      <th scope="col">Service</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Started</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">website</th>
+                      <td><span class="cf-status-indicator" data-tone="accent">Running</span></td>
+                      <td>
+                        <time class="cf-relative-time" datetime="2026-07-19T09:41:00Z" data-cf-relative-time
+                          >Jul 19, 2026, 9:41 AM UTC</time
+                        >
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">api</th>
+                      <td><span class="cf-status-indicator" data-tone="success">Finished</span></td>
+                      <td>
+                        <time class="cf-relative-time" datetime="2026-07-19T08:15:00Z" data-cf-relative-time
+                          >Jul 19, 2026, 8:15 AM UTC</time
+                        >
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">mail</th>
+                      <td><span class="cf-status-indicator" data-tone="danger">Failed</span></td>
+                      <td>
+                        <time class="cf-relative-time" datetime="2026-07-18T17:02:00Z" data-cf-relative-time
+                          >Jul 18, 2026, 5:02 PM UTC</time
+                        >
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="cf-stack" data-gap="md">
+              <h2 class="cf-heading" data-level="2" data-size="lg">Slow requests</h2>
+              <div
+                class="cf-table-container"
+                role="group"
+                aria-label="Slow requests"
+                tabindex="0"
+                style="--cf-table-min-width: 0"
+              >
+                <table class="cf-table" aria-label="Slow requests" data-striped="true">
+                  <thead>
+                    <tr>
+                      <th scope="col">Path</th>
+                      <th scope="col" data-numeric>Time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">/api/reports</th>
+                      <td data-numeric>840 ms</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">/api/search</th>
+                      <td data-numeric>410 ms</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">/api/files</th>
+                      <td data-numeric>265 ms</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script type="module">
+  import { initDesignSystem } from "@cofob/design-system-css";
+
+  initDesignSystem();
+</script>

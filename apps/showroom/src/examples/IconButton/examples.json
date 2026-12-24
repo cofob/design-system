@@ -1,0 +1,12 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "variants", "title": "Variants" },
+  { "id": "tones", "title": "Tones" },
+  { "id": "sizes", "title": "Sizes" },
+  { "id": "tooltip", "title": "Tooltip and shortcut" },
+  { "id": "text", "title": "Text content" },
+  { "id": "link", "title": "Link" },
+  { "id": "loading", "title": "Loading" },
+  { "id": "toggle", "title": "Toggle" },
+  { "id": "badge", "title": "Count and dot" }
+]

@@ -1,0 +1,21 @@
+<div class="cf-stack" data-gap="sm">
+  <ul class="cf-listbox" role="listbox" id="reports" aria-label="Reports">
+    <li class="cf-listbox__option" role="option" data-value="january" aria-selected="false">
+      <span class="cf-listbox__content"><span class="cf-listbox__label">January</span></span>
+    </li>
+    <li class="cf-listbox__option" role="option" data-value="february" aria-selected="false">
+      <span class="cf-listbox__content"><span class="cf-listbox__label">February</span></span>
+    </li>
+  </ul>
+  <p class="cf-text">Opened: <output id="reports-opened">none</output></p>
+</div>
+<script type="module">
+  import { createListboxController } from "@cofob/design-system-css";
+
+  createListboxController(document.querySelector("#reports"), {
+    typeahead: false,
+    onOpen(id) {
+      document.querySelector("#reports-opened").textContent = id;
+    },
+  });
+</script>

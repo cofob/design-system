@@ -1,0 +1,37 @@
+<div class="cf-inline" data-gap="sm">
+  <button class="cf-button" id="publish-site" type="button">Publish site</button>
+  <button class="cf-button" id="import-notes" type="button" data-variant="secondary">Import notes</button>
+</div>
+<div class="cf-toast-viewport" id="task-messages"></div>
+
+<script type="module">
+  import { createToastController } from "@cofob/design-system-css";
+
+  const { toast } = createToastController(document.querySelector("#task-messages"));
+  const wait = (time) => new Promise((resolve) => setTimeout(resolve, time));
+
+  async function publish() {
+    await wait(1500);
+    return { pages: 12 };
+  }
+
+  async function importNotes() {
+    await wait(1500);
+    throw new Error("The file is empty.");
+  }
+
+  document.querySelector("#publish-site").addEventListener("click", () => {
+    toast.promise(publish(), {
+      pending: "Publishing the site",
+      success: ({ pages }) => `${pages} pages published`,
+      error: "The site was not published",
+    });
+  });
+  document.querySelector("#import-notes").addEventListener("click", () => {
+    toast.promise(importNotes(), {
+      pending: "Importing notes",
+      success: "Notes imported",
+      error: (error) => ({ title: "Import failed", description: error.message }),
+    });
+  });
+</script>

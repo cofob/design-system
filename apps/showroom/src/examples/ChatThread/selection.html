@@ -1,0 +1,40 @@
+<div class="cf-stack" data-gap="sm" data-align="stretch">
+  <ol id="house-thread" class="cf-chat-thread" aria-label="House">
+    <li class="cf-chat__row" data-message-id="1" data-group-start="true" data-group-end="true">
+      <label class="cf-chat__select"
+        ><input type="checkbox" class="cf-checkbox" aria-label="Select message: Ada" checked /></label
+      ><span class="cf-chat__avatar" aria-hidden="true">A</span>
+      <div class="cf-chat__message">
+        <div class="cf-chat__bubble">
+          <p class="cf-chat__author"><strong>Ada</strong></p>
+          <span class="cf-chat__text">The door code is 4711.</span>
+        </div>
+      </div>
+    </li>
+    <li
+      class="cf-chat__row"
+      data-message-id="2"
+      data-own="true"
+      data-group-start="true"
+      data-group-end="true"
+    >
+      <label class="cf-chat__select"
+        ><input type="checkbox" class="cf-checkbox" aria-label="Select message: Jonas" /></label
+      ><span class="cf-chat__avatar" aria-hidden="true">J</span>
+      <div class="cf-chat__message">
+        <div class="cf-chat__bubble">
+          <p class="cf-chat__author"><strong>Jonas</strong></p>
+          <span class="cf-chat__text">Thank you.</span>
+        </div>
+      </div>
+    </li>
+  </ol>
+  <p class="cf-text" data-size="md" id="house-selected" role="status">1 selected</p>
+</div>
+<script type="module">
+  const thread = document.querySelector("#house-thread");
+  thread.addEventListener("change", () => {
+    const { length } = thread.querySelectorAll(".cf-chat__select input:checked");
+    document.querySelector("#house-selected").textContent = `${length} selected`;
+  });
+</script>

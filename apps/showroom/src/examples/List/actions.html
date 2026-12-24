@@ -1,0 +1,44 @@
+<ul class="cf-list" role="list" data-variant="divided" id="team" aria-label="Members">
+  <li class="cf-list__item">
+    <span class="cf-list__leading"><span class="cf-avatar" aria-hidden="true">AL</span></span>
+    <div class="cf-list__content">
+      <div class="cf-list__title"><a class="cf-list__link" href="/members/ada/">Ada Lovelace</a></div>
+      <div class="cf-list__description">Owner</div>
+    </div>
+    <div class="cf-list__trailing">
+      <button
+        class="cf-button"
+        type="button"
+        data-variant="secondary"
+        data-size="sm"
+        aria-label="Remove Ada Lovelace"
+      >
+        Remove
+      </button>
+    </div>
+  </li>
+  <li class="cf-list__item">
+    <span class="cf-list__leading"><span class="cf-avatar" aria-hidden="true">AT</span></span>
+    <div class="cf-list__content">
+      <div class="cf-list__title"><a class="cf-list__link" href="/members/alan/">Alan Turing</a></div>
+      <div class="cf-list__description">Editor</div>
+    </div>
+    <div class="cf-list__trailing">
+      <button
+        class="cf-button"
+        type="button"
+        data-variant="secondary"
+        data-size="sm"
+        aria-label="Remove Alan Turing"
+      >
+        Remove
+      </button>
+    </div>
+  </li>
+</ul>
+
+<script type="module">
+  document.querySelector("#team").addEventListener("click", (event) => {
+    event.target.closest("button")?.closest("li").remove();
+  });
+</script>

@@ -1,0 +1,13 @@
+{
+  "name": "@cofob/example-static-status",
+  "version": "0.0.7",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "node serve.mjs"
+  },
+  "dependencies": {
+    "@cofob/design-system-css": "0.6.0"
+  }
+}

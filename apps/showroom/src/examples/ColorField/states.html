@@ -1,0 +1,76 @@
+<div class="cf-stack">
+  <div class="cf-field cf-color-field" data-cf-color-field>
+    <label class="cf-field__label" id="border-color-label" for="border-color">Border</label>
+    <span class="cf-input cf-color-field__control"
+      ><span class="cf-input__leading"
+        ><input
+          class="cf-color-field__picker"
+          id="border-color-picker"
+          type="color"
+          aria-label="Color picker"
+          aria-labelledby="border-color-label border-color-picker"
+          data-empty
+      /></span>
+      <input
+        class="cf-color-field__input"
+        id="border-color"
+        name="border"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        aria-describedby="border-color-hint"
+    /></span>
+    <div class="cf-field__hint" id="border-color-hint">Leave it empty for no border.</div>
+  </div>
+  <div class="cf-field cf-color-field" data-invalid="true" data-cf-color-field>
+    <label class="cf-field__label" id="text-color-label" for="text-color">Text</label>
+    <span class="cf-input cf-color-field__control"
+      ><span class="cf-input__leading"
+        ><input
+          class="cf-color-field__picker"
+          id="text-color-picker"
+          type="color"
+          aria-label="Color picker"
+          aria-labelledby="text-color-label text-color-picker"
+          value="#d4d4d8"
+      /></span>
+      <input
+        class="cf-color-field__input"
+        id="text-color"
+        name="text"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        value="#d4d4d8"
+        aria-invalid="true"
+        aria-describedby="text-color-error"
+    /></span>
+    <div class="cf-field__error" id="text-color-error" role="alert">
+      The contrast with the background is too low.
+    </div>
+  </div>
+  <div class="cf-field cf-color-field" data-cf-color-field>
+    <label class="cf-field__label" id="background-color-label" for="background-color">Background</label>
+    <span class="cf-input cf-color-field__control"
+      ><span class="cf-input__leading"
+        ><input
+          class="cf-color-field__picker"
+          id="background-color-picker"
+          type="color"
+          aria-label="Color picker"
+          aria-labelledby="background-color-label background-color-picker"
+          value="#fafafa"
+          disabled
+      /></span>
+      <input
+        class="cf-color-field__input"
+        id="background-color"
+        name="background"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        value="#fafafa"
+        disabled
+    /></span>
+  </div>
+</div>

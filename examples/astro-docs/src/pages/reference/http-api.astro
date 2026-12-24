@@ -1,0 +1,44 @@
+---
+import { Alert } from "@cofob/design-system-react/static";
+import Endpoint from "../../components/Endpoint.astro";
+import Properties from "../../components/Properties.astro";
+import { operations, schemas, server } from "../../data/schema";
+import Docs from "../../layouts/Docs.astro";
+
+const headings = [
+  ...operations.map(({ id, summary }) => ({ depth: 2, slug: id, text: summary })),
+  { depth: 2, slug: "objects", text: "Objects" },
+  ...Object.keys(schemas).map((name) => ({ depth: 3, slug: name.toLowerCase(), text: name })),
+];
+---
+
+<!-- This page is made from src/data/openapi.json. -->
+<Docs headings={headings} file="reference/http-api.astro">
+  <p>
+    The API listens on <code>{server}</code>. Change the port with <code>api.port</code>. Requests and
+    responses are JSON.
+  </p>
+  <Alert tone="danger" title="The API has no password">
+    Use it only on the same computer. Do not open its port in the firewall or in a reverse proxy.
+  </Alert>
+
+  {operations.map((operation) => <Endpoint operation={operation} />)}
+
+  <h2 id="objects">Objects</h2>
+  {
+    Object.entries(schemas).map(([name, { properties = {}, required = [] }]) => (
+      <Fragment>
+        <h3 id={name.toLowerCase()}>{name}</h3>
+        <Properties
+          label={name}
+          properties={Object.entries(properties).map(([property, schema]) => ({
+            name: property,
+            schema,
+            description: schema.description,
+            required: required.includes(property),
+          }))}
+        />
+      </Fragment>
+    ))
+  }
+</Docs>

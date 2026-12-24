@@ -1,0 +1,80 @@
+<button
+  class="cf-button"
+  type="button"
+  data-variant="secondary"
+  data-cf-command-palette-trigger="note-commands"
+>
+  Open commands
+</button>
+<dialog class="cf-command-palette" id="note-commands" aria-label="Command palette" data-cf-command-palette>
+  <div class="cf-command-palette__surface">
+    <div class="cf-command-palette__search">
+      <input
+        class="cf-command-palette__input"
+        type="text"
+        role="combobox"
+        aria-label="Search commands"
+        aria-controls="note-commands-list"
+        aria-expanded="false"
+        placeholder="Search commands"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        data-cf-command-palette-input
+      />
+      <button
+        class="cf-command-palette__close"
+        type="button"
+        aria-label="Close command palette"
+        data-cf-command-palette-close
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+    <div
+      class="cf-command-palette__list"
+      id="note-commands-list"
+      role="listbox"
+      aria-label="Command palette"
+      data-cf-command-palette-list
+    >
+      <div class="cf-command-palette__group" role="group" aria-labelledby="note-commands-navigation">
+        <div class="cf-command-palette__group-label" id="note-commands-navigation">Navigation</div>
+        <a
+          class="cf-command-palette__item"
+          href="/foundations/"
+          role="option"
+          tabindex="-1"
+          data-keywords="color theme"
+        >
+          <span class="cf-command-palette__item-content">
+            <span class="cf-command-palette__item-label">Foundations</span>
+          </span>
+        </a>
+      </div>
+      <div class="cf-command-palette__group" role="group" aria-labelledby="note-commands-note">
+        <div class="cf-command-palette__group-label" id="note-commands-note">Note</div>
+        <button class="cf-command-palette__item" type="button" role="option" tabindex="-1">
+          <span class="cf-command-palette__item-content">
+            <span class="cf-command-palette__item-label">New note</span>
+            <span class="cf-command-palette__item-description">Start an empty note</span>
+          </span>
+          <kbd class="cf-command-palette__shortcut">N</kbd>
+        </button>
+        <button
+          class="cf-command-palette__item"
+          type="button"
+          role="option"
+          tabindex="-1"
+          aria-disabled="true"
+        >
+          <span class="cf-command-palette__item-content">
+            <span class="cf-command-palette__item-label">Archive</span>
+            <span class="cf-command-palette__item-description">Select a note first</span>
+          </span>
+        </button>
+      </div>
+    </div>
+    <div class="cf-command-palette__status" role="status" data-cf-command-palette-status></div>
+  </div>
+</dialog>

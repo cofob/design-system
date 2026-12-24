@@ -1,0 +1,30 @@
+<div
+  role="region"
+  aria-label="Backups"
+  tabindex="0"
+  style="inline-size: 100%; block-size: 16rem; overflow-y: auto"
+>
+  <div class="cf-split" data-sticky="true" style="--cf-split-side-width: 10rem">
+    <div class="cf-split__side">
+      <nav class="cf-table-of-contents" aria-labelledby="backup-contents" data-cf-table-of-contents>
+        <p class="cf-table-of-contents__title" id="backup-contents">On this page</p>
+        <ol class="cf-table-of-contents__list">
+          <li><a class="cf-table-of-contents__link" href="#backup-schedule">Schedule</a></li>
+          <li><a class="cf-table-of-contents__link" href="#backup-storage">Storage</a></li>
+          <li><a class="cf-table-of-contents__link" href="#backup-restore">Restore</a></li>
+        </ol>
+      </nav>
+    </div>
+    <div class="cf-split__content cf-prose">
+      <h2 id="backup-schedule">Schedule</h2>
+      <p>The first backup runs at night. It copies all files, so it takes about an hour.</p>
+      <p>Later backups copy only the changed files. They take a few minutes.</p>
+      <h2 id="backup-storage">Storage</h2>
+      <p>Each backup goes to a second disk and to a server in another city.</p>
+      <p>The server keeps the backups of the last 90 days.</p>
+      <h2 id="backup-restore">Restore</h2>
+      <p>Select a day and a folder. The files go to a new folder next to the original.</p>
+      <p>Test this once a month.</p>
+    </div>
+  </div>
+</div>

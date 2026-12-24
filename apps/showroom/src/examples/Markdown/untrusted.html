@@ -1,0 +1,17 @@
+<div id="markdown-untrusted"></div>
+
+<script type="module">
+  import { createMarkdownController } from "@cofob/design-system-markdown";
+
+  const features = { images: false };
+
+  createMarkdownController(document.querySelector("#markdown-untrusted"), {
+    source: `<img src=x onerror=alert(1)> **Hello!**
+
+[This](javascript:alert(1)) is not a link, but [this](https://example.com) is.`,
+    html: "omit",
+    linkProtocols: ["https"],
+    linkRel: "nofollow ugc",
+    features,
+  });
+</script>

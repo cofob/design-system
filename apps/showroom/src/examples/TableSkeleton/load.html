@@ -1,0 +1,54 @@
+<div class="cf-stack" data-gap="sm" data-align="start">
+  <div
+    class="cf-table-container"
+    role="group"
+    aria-label="Invoices"
+    tabindex="0"
+    style="--cf-table-min-width: 20rem"
+  >
+    <table class="cf-table" aria-label="Invoices" id="invoices" data-striped="true">
+      <thead>
+        <tr>
+          <th scope="col">Invoice</th>
+          <th scope="col" data-numeric>Total</th>
+        </tr>
+      </thead>
+      <tbody class="cf-table-skeleton" aria-busy="true">
+        <tr>
+          <td>
+            <span class="cf-visually-hidden">Loading invoices</span
+            ><span class="cf-skeleton" data-variant="text" aria-hidden="true"></span>
+          </td>
+          <td><span class="cf-skeleton" data-variant="text" aria-hidden="true"></span></td>
+        </tr>
+        <tr aria-hidden="true">
+          <td><span class="cf-skeleton" data-variant="text" aria-hidden="true"></span></td>
+          <td><span class="cf-skeleton" data-variant="text" aria-hidden="true"></span></td>
+        </tr>
+      </tbody>
+      <tbody hidden>
+        <tr>
+          <th scope="row">June</th>
+          <td data-numeric>€16</td>
+        </tr>
+        <tr>
+          <th scope="row">July</th>
+          <td data-numeric>€18</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <button class="cf-button" id="invoices-toggle" type="button" data-variant="secondary" data-size="sm">
+    Show data
+  </button>
+</div>
+
+<script type="module">
+  const [skeleton, data] = document.querySelector("#invoices").tBodies;
+
+  document.querySelector("#invoices-toggle").addEventListener("click", (event) => {
+    skeleton.hidden = !skeleton.hidden;
+    data.hidden = !data.hidden;
+    event.currentTarget.textContent = data.hidden ? "Show data" : "Show loading";
+  });
+</script>

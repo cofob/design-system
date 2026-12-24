@@ -1,0 +1,20 @@
+<div class="cf-inline" id="topics" data-gap="sm">
+  <span class="cf-tag">
+    layout
+    <button class="cf-tag__remove" type="button" aria-label="Remove layout">×</button>
+  </span>
+  <span class="cf-tag">
+    color
+    <button class="cf-tag__remove" type="button" aria-label="Remove color">×</button>
+  </span>
+  <span class="cf-tag">
+    motion
+    <button class="cf-tag__remove" type="button" aria-label="Remove motion">×</button>
+  </span>
+</div>
+
+<script type="module">
+  document.querySelector("#topics").addEventListener("click", (event) => {
+    event.target.closest(".cf-tag__remove")?.closest(".cf-tag").remove();
+  });
+</script>

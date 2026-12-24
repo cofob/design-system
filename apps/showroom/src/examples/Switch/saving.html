@@ -1,0 +1,17 @@
+<label class="cf-switch">
+  <input class="cf-switch__control" type="checkbox" role="switch" id="published" name="published" />
+  <span class="cf-switch__track" aria-hidden="true"><span class="cf-switch__thumb"></span></span>
+  <span class="cf-switch__content"><span>Published</span></span>
+</label>
+
+<script type="module">
+  const control = document.querySelector("#published");
+  const label = control.closest("label").querySelector(".cf-switch__content > span");
+  control.addEventListener("change", async () => {
+    control.disabled = true;
+    label.textContent = "Saving";
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    control.disabled = false;
+    label.textContent = "Published";
+  });
+</script>

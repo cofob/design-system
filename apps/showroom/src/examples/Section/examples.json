@@ -1,0 +1,7 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "header", "title": "Header" },
+  { "id": "side-by-side", "title": "Title next to the content" },
+  { "id": "surfaces", "title": "Surfaces" },
+  { "id": "spacing", "title": "Spacing" }
+]

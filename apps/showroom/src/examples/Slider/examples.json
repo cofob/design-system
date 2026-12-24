@@ -1,0 +1,9 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "range", "title": "Range and format" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "hidden-value", "title": "Without the value" },
+  { "id": "inline", "title": "In one line" },
+  { "id": "disabled", "title": "Disabled" },
+  { "id": "commit", "title": "End of a change" }
+]

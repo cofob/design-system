@@ -1,39 +1,42 @@
 # Design language
 
-## Character
+The system is minimal. Add an element only if the page does not work without it.
 
-cofob interfaces are quiet, direct, and content first. Large Manrope headings establish identity. Zinc neutrals create structure without heavy chrome. Sky blue marks navigation, selection, focus, and the hand-drawn `BlueLine` signature.
+## Rules
 
-Four principles guide decisions:
-
-1. **Content first.** Typography, order, and whitespace establish hierarchy before decoration.
-2. **Calm confidence.** Surfaces are soft and restrained; emphasis is deliberate.
-3. **Platform aligned.** Semantic HTML and browser primitives are preferred to recreated behavior.
-4. **Accessible by default.** Keyboard, contrast, motion preferences, and assistive technology are part of the component contract.
+- Titles are literal: "Installation", "Sizes", "Delete project". No slogans.
+- No small label above a heading.
+- No decorative icons, badges, gradients, or shadows.
+- One primary button for each view.
+- The blue marker (`BlueLine`) marks one title on a page.
+- Prefer native HTML elements to custom behavior.
 
 ## Tokens
 
-Public custom properties use `--cf-*`. Application code should consume semantic tokens such as `--cf-color-surface`, `--cf-color-text-muted`, and `--cf-color-accent` rather than zinc/sky palette steps. Components may use internal palette values only to define those semantics.
+Public custom properties use `--cf-*`. Use semantic tokens such as `--cf-color-surface`, `--cf-color-text-muted`, and `--cf-color-accent`, not the zinc and sky palette steps.
 
-Token groups cover color, font families and type scale, spacing, radius, shadow, motion, control sizing, layout widths, and z-index. The light and dark themes replace semantic values without changing component selectors.
+Tokens exist for color, fonts, type sizes, spacing, radii, shadows, motion, control sizes, layout widths, and z-index. The themes change the values, not the selectors.
 
 ## Typography
 
-Manrope is the primary family. Headings use tight leading and slightly negative tracking at large sizes; body copy keeps a relaxed line height. Muted text is supporting metadata, not a substitute for hierarchy. Long-form content uses `Prose` so headings, lists, quotes, tables, code, and media keep a consistent reading rhythm.
+The font is Manrope. Use muted text only for secondary data, such as dates. Use `Prose` for articles and rendered Markdown.
 
 ## Color and theme
 
-Light mode follows the original white/zinc/sky cofob.dev palette. Dark mode uses deep zinc canvases, raised surfaces, lighter sky accents, and separately tuned feedback colors. Do not invert images or palette values. Meet WCAG 2.2 AA in both themes and never communicate state by color alone.
+The colors are zinc and sky blue. Blue marks links, the selected item, and focus. Both themes meet WCAG 2.2 AA. Do not show a state with color alone, and do not invert images.
 
-The theme preference is `light`, `dark`, or `system`, stored under `cf-theme`. `ThemeScript` resolves it before paint; `ThemeProvider` keeps it reactive; CSS falls back to `prefers-color-scheme` without JavaScript.
+The theme preference is `light`, `dark`, or `system`, stored under `cf-theme`. `ThemeScript` applies it before paint, `ThemeProvider` keeps it current, and CSS uses `prefers-color-scheme` without JavaScript.
 
 ## Shape, spacing, and motion
 
-- Controls use medium radii; content surfaces use large radii; full pills are reserved for tags, badges, avatars, and compact selection.
-- Prefer `Stack`, `Inline`, `Container`, and `Section` to arbitrary margins.
-- Motion explains a state change and usually lasts 150–240ms. Under reduced motion, preserve the state change and remove spatial movement.
-- Focus uses a high-contrast sky outline with enough offset to remain visible against borders and dark surfaces.
+- Controls have medium radii and surfaces have large radii. Tags, badges, and avatars are round.
+- Use `Stack`, `Inline`, `Grid`, `Container`, and `Section`, not margins.
+- Motion explains a state change and takes 150 to 240 ms. With reduced motion, the state changes without movement.
+- Keep the focus outline visible on all surfaces.
 
-## Content voice
+## Text
 
-Labels are short and literal. Links explain their destination. Alerts state what happened and what the reader can do. Empty states avoid blame and offer the next useful action. Alternative text describes the image in context; decorative duplication uses empty alt text.
+- Labels are short and literal. A link names its destination.
+- An alert says what happened and what to do.
+- An empty state says what is missing and gives the next action.
+- Alternative text describes the image in context. Decorative images have empty alternative text.

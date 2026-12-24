@@ -1,0 +1,39 @@
+<div class="cf-stack">
+  <div class="cf-field cf-rich-text-editor" data-cf-rich-text-editor>
+    <label class="cf-field__label" for="plan">Plan</label>
+    <div class="cf-rich-text-editor__control">
+      <textarea class="cf-rich-text-editor__source" id="plan" name="plan" data-cf-rich-text-editor-source>
+## Release plan
+
+- [x] Write the **notes**
+- [ ] Publish the package
+
+See the [guide](https://example.com/guide).</textarea>
+    </div>
+  </div>
+  <div class="cf-code-block" data-language="markdown">
+    <div class="cf-code-block__toolbar"><span class="cf-code-block__language">markdown</span></div>
+    <pre
+      class="cf-code-block__pre"
+      role="group"
+      aria-label="markdown code"
+      tabindex="0"
+    ><code data-plan-markdown></code></pre>
+  </div>
+</div>
+
+<script type="module">
+  import { createRichTextEditorController } from "@cofob/design-system-editor";
+
+  const output = document.querySelector("[data-plan-markdown]");
+
+  const editor = createRichTextEditorController(
+    document.querySelector("#plan").closest("[data-cf-rich-text-editor]"),
+    {
+      onValueChange: (value) => {
+        output.textContent = value;
+      },
+    },
+  );
+  output.textContent = editor.getValue();
+</script>

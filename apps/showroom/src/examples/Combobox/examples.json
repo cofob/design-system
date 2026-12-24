@@ -1,0 +1,16 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "multiple", "title": "Several values" },
+  { "id": "groups", "title": "Groups" },
+  { "id": "search", "title": "Server search" },
+  { "id": "search-error", "title": "Failed search" },
+  { "id": "form", "title": "In a form" },
+  { "id": "descriptions", "title": "Descriptions" },
+  { "id": "clearable", "title": "Clear button" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "multiple-controlled", "title": "Several values, controlled" },
+  { "id": "text", "title": "Controlled text" },
+  { "id": "input", "title": "Input attributes" },
+  { "id": "labels", "title": "Translated" },
+  { "id": "disabled", "title": "Disabled" }
+]

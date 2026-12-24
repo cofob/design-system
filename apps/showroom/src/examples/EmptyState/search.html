@@ -1,0 +1,34 @@
+<div class="cf-stack" id="note-search" data-gap="md">
+  <div class="cf-field">
+    <label class="cf-field__label" for="note-query">Search notes</label>
+    <input class="cf-input" id="note-query" value="Invoice" />
+  </div>
+  <p class="cf-text" hidden>Reading list</p>
+  <p class="cf-text" hidden>Release plan</p>
+  <p class="cf-text" hidden>Travel</p>
+  <div class="cf-empty-state">
+    <h2 class="cf-empty-state__title">No results</h2>
+    <p class="cf-empty-state__description">No note contains “Invoice”.</p>
+    <button class="cf-button" type="button" data-variant="secondary" data-size="sm">Clear search</button>
+  </div>
+</div>
+
+<script type="module">
+  const root = document.querySelector("#note-search");
+  const input = root.querySelector("input");
+  const notes = [...root.querySelectorAll(".cf-text")];
+  const empty = root.querySelector(".cf-empty-state");
+
+  function filter() {
+    const query = input.value.toLowerCase();
+    for (const note of notes) note.hidden = !note.textContent.toLowerCase().includes(query);
+    empty.hidden = notes.some((note) => !note.hidden);
+    empty.querySelector(".cf-empty-state__description").textContent = `No note contains “${input.value}”.`;
+  }
+
+  input.addEventListener("input", filter);
+  empty.querySelector("button").addEventListener("click", () => {
+    input.value = "";
+    filter();
+  });
+</script>

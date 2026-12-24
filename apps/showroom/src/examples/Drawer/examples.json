@@ -1,0 +1,8 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "footer", "title": "With a footer" },
+  { "id": "sides", "title": "Sides" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "labels", "title": "Button labels" },
+  { "id": "default-open", "title": "Open on load", "live": false }
+]

@@ -1,0 +1,29 @@
+<button
+  class="cf-button"
+  type="button"
+  data-variant="secondary"
+  aria-haspopup="dialog"
+  aria-label="Clear 3 alerts"
+  data-cf-dialog-trigger="clear-alerts"
+>
+  3
+</button>
+<dialog
+  class="cf-dialog cf-confirm-dialog"
+  id="clear-alerts"
+  role="alertdialog"
+  aria-labelledby="clear-alerts-title"
+  data-cf-confirm-dialog
+>
+  <div class="cf-dialog__surface">
+    <header class="cf-dialog__header">
+      <div>
+        <h2 class="cf-dialog__title" id="clear-alerts-title">Clear 3 alerts?</h2>
+      </div>
+    </header>
+    <footer class="cf-dialog__footer">
+      <button class="cf-button" type="button" data-variant="secondary" data-cf-dialog-close>Cancel</button>
+      <button class="cf-button" type="button" autofocus data-cf-confirm-dialog-accept>Clear</button>
+    </footer>
+  </div>
+</dialog>

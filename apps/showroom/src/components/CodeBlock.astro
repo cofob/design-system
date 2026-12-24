@@ -3,27 +3,50 @@ import { Code } from "astro:components";
 
 interface Props {
   code: string;
-  lang?: "bash" | "css" | "html" | "ini" | "svelte" | "tsx" | "typescript";
+  lang?: "bash" | "css" | "html" | "ini" | "javascript" | "markdown" | "svelte" | "tsx" | "typescript";
   label?: string;
   showLanguage?: boolean;
   copyable?: boolean;
+  /** Used by LiveExample.astro: the framework of code that the visitor can edit. */
+  live?: "native" | "react" | "svelte";
+  liveScript?: string | undefined;
 }
 
-const { code, lang = "typescript", label, showLanguage = true, copyable = true } = Astro.props;
+const {
+  code,
+  lang = "typescript",
+  label,
+  showLanguage = true,
+  copyable = true,
+  live,
+  liveScript,
+} = Astro.props;
+const Area = live ? "div" : Fragment;
 ---
 
 <div
   class="cf-code-block astro-code-block"
-  role={label ? "region" : undefined}
-  aria-label={label}
   data-language={lang}
   data-copyable={copyable || undefined}
   data-cf-copy-scope
+  data-live-code={live}
+  data-live-script={liveScript}
 >
   {
     (showLanguage || copyable) && (
       <div class="cf-code-block__toolbar">
         {showLanguage ? <span class="cf-code-block__language">{lang}</span> : <span />}
+        {live && (
+          <button
+            class="astro-live-reset"
+            type="button"
+            data-live-reset
+            aria-label={`Reset ${lang} code`}
+            hidden
+          >
+            Reset
+          </button>
+        )}
         {copyable && (
           <button
             class="cf-code-copy"
@@ -42,16 +65,19 @@ const { code, lang = "typescript", label, showLanguage = true, copyable = true }
       </div>
     )
   }
-  <Code
-    {code}
-    {lang}
-    class="cf-code-block__pre astro-code"
-    role="region"
-    aria-label={`${lang} code`}
-    tabindex="0"
-    data-cf-copy-source
-    themes={{ light: "github-light-default", dark: "github-dark-default" }}
-    defaultColor={false}
-  />
+  <Area {...live && { class: "astro-live-area", "data-live-area": true }}>
+    <Code
+      {code}
+      {lang}
+      class="cf-code-block__pre astro-code"
+      role={label ? "region" : "group"}
+      aria-label={label ?? `${lang} code`}
+      tabindex="0"
+      data-cf-copy-source
+      themes={{ light: "github-light-default", dark: "github-dark-default" }}
+      defaultColor={false}
+    />
+  </Area>
+  {live && <p class="astro-live-error" role="status" data-live-error />}
   <span class="cf-visually-hidden" aria-live="polite" data-cf-copy-status></span>
 </div>

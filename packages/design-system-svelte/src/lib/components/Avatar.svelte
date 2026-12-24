@@ -1,15 +1,19 @@
 <script lang="ts">
+  import { getBadgeName, getBadgeText } from "@cofob/design-system-css";
   import type { HTMLAttributes, HTMLImgAttributes } from "svelte/elements";
-  import { cx } from "../internal.js";
-  import type { ImageSource, Size } from "../types.js";
+  import { avatarInitials, cx } from "../internal.js";
+  import type { DensityProps, ImageSource, Size } from "../types.js";
 
-  interface Props extends HTMLAttributes<HTMLSpanElement> {
+  interface Props extends HTMLAttributes<HTMLSpanElement>, DensityProps {
     image?: ImageSource;
     name: string;
     alt?: string;
     size?: Size;
     loading?: "eager" | "lazy";
     referrerpolicy?: HTMLImgAttributes["referrerpolicy"];
+    /** Count, or true for a dot. Zero shows nothing. */
+    badge?: number | boolean;
+    badgeLabel?: string;
   }
 
   let {
@@ -19,32 +23,31 @@
     size = "md",
     loading = "lazy",
     referrerpolicy = "no-referrer",
+    badge,
+    badgeLabel,
+    density,
     class: className,
     ...rest
   }: Props = $props();
 
-  const initials = $derived(
-    name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part.slice(0, 1).toLocaleUpperCase())
-      .join("") || "?",
-  );
+  const initials = $derived(avatarInitials(name));
+  const text = $derived(getBadgeName(alt, badge, badgeLabel));
 </script>
 
 <span
   class={cx("cf-avatar", className)}
+  data-density={density}
   data-size={size}
-  role={!image && alt ? "img" : undefined}
-  aria-label={!image && alt ? alt : undefined}
-  aria-hidden={!alt ? "true" : undefined}
+  data-badge={getBadgeText(badge) ?? undefined}
+  role={!image && text ? "img" : undefined}
+  aria-label={!image && text ? text : undefined}
+  aria-hidden={!text ? "true" : undefined}
   {...rest}
 >
   {#if image}
     <img
       src={image.src}
-      {alt}
+      alt={text}
       width={image.width}
       height={image.height}
       srcset={image.srcSet ?? image.srcset}

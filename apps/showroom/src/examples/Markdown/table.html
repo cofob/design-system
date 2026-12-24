@@ -1,0 +1,12 @@
+<div id="markdown-table"></div>
+
+<script type="module">
+  import { createMarkdownController } from "@cofob/design-system-markdown";
+
+  createMarkdownController(document.querySelector("#markdown-table"), {
+    source: `| Service | Status     | Latency |
+| :------ | :--------- | ------: |
+| API     | Healthy    |   42 ms |
+| Search  | \`degraded\` |  310 ms |`,
+  });
+</script>

@@ -1,0 +1,79 @@
+<div class="cf-stack" data-gap="md" id="variables">
+  <fieldset
+    class="cf-fieldset cf-field-list"
+    data-cf-field-list
+    aria-label="Variables"
+    data-item-label="Variable {position}"
+    style="--cf-field-list-columns: 2fr 3fr auto"
+  >
+    <div class="cf-field-list__rows">
+      <div class="cf-field-list__row">
+        <div class="cf-field-list__fields">
+          <div class="cf-field">
+            <label class="cf-field__label" for="variable-key-0">Name</label>
+            <input class="cf-input" id="variable-key-0" value="PORT" />
+          </div>
+          <div class="cf-field">
+            <label class="cf-field__label" for="variable-value-0">Value</label>
+            <input class="cf-input" id="variable-value-0" value="8080" />
+          </div>
+          <label class="cf-checkbox"
+            ><input type="checkbox" /><span class="cf-checkbox__control" aria-hidden="true"></span
+            ><span class="cf-checkbox__content"><span>Secret</span></span></label
+          >
+        </div>
+        <button class="cf-field-list__remove" type="button"></button>
+      </div>
+      <div class="cf-field-list__row">
+        <div class="cf-field-list__fields">
+          <div class="cf-field">
+            <label class="cf-field__label" for="variable-key-1">Name</label>
+            <input class="cf-input" id="variable-key-1" value="API_TOKEN" />
+          </div>
+          <div class="cf-field">
+            <label class="cf-field__label" for="variable-value-1">Value</label>
+            <input class="cf-input" id="variable-value-1" value="example" />
+          </div>
+          <label class="cf-checkbox"
+            ><input type="checkbox" checked /><span class="cf-checkbox__control" aria-hidden="true"></span
+            ><span class="cf-checkbox__content"><span>Secret</span></span></label
+          >
+        </div>
+        <button class="cf-field-list__remove" type="button"></button>
+      </div>
+    </div>
+    <template
+      ><div class="cf-field-list__row">
+        <div class="cf-field-list__fields">
+          <div class="cf-field">
+            <label class="cf-field__label" for="variable-key-{index}">Name</label>
+            <input class="cf-input" id="variable-key-{index}" />
+          </div>
+          <div class="cf-field">
+            <label class="cf-field__label" for="variable-value-{index}">Value</label>
+            <input class="cf-input" id="variable-value-{index}" />
+          </div>
+          <label class="cf-checkbox"
+            ><input type="checkbox" /><span class="cf-checkbox__control" aria-hidden="true"></span
+            ><span class="cf-checkbox__content"><span>Secret</span></span></label
+          >
+        </div>
+        <button class="cf-field-list__remove" type="button"></button></div
+    ></template>
+    <button class="cf-button cf-field-list__add" type="button" data-variant="secondary" data-size="sm">
+      Add variable
+    </button>
+  </fieldset>
+  <p class="cf-text">Names: <span id="variable-names">PORT, API_TOKEN</span></p>
+</div>
+
+<script type="module">
+  const variables = document.querySelector("#variables");
+
+  // The list adds and removes its rows before the click arrives here.
+  for (const type of ["input", "click"])
+    variables.addEventListener(type, () => {
+      const names = [...variables.querySelectorAll("[id^='variable-key-']")].map(({ value }) => value);
+      document.querySelector("#variable-names").textContent = names.join(", ");
+    });
+</script>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { HTMLAttributes } from "svelte/elements";
+  import type { DensityProps } from "@cofob/design-system-css";
 
   import {
     createAsciinemaPlayerController,
@@ -11,7 +12,7 @@
   } from "../index.js";
   import { cx } from "../internal.js";
 
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, "children"> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, "children">, DensityProps {
     source: Source;
     options?: Options;
     label?: string;
@@ -31,6 +32,7 @@
     player = $bindable(),
     onPlayerReady,
     onPlayerLoadError,
+    density,
     class: className,
     ...rest
   }: Props = $props();
@@ -69,6 +71,7 @@
   {...rest}
   bind:this={root}
   class={cx("cf-asciinema-player", className)}
+  data-density={density}
   aria-label={label}
   aria-busy="true"
   data-cf-asciinema-player

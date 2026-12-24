@@ -1,0 +1,8 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "placement", "title": "Placement" },
+  { "id": "trigger", "title": "Custom trigger" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "label", "title": "Trigger label" },
+  { "id": "default-open", "title": "Open on load" }
+]

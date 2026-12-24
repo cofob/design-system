@@ -1,0 +1,6 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "heading", "title": "Heading" },
+  { "id": "table", "title": "In a table header" },
+  { "id": "focusable", "title": "Visible on focus" }
+]

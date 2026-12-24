@@ -1,0 +1,32 @@
+<div class="cf-container" data-size="sm">
+  <div class="cf-stack">
+    <label class="cf-field">
+      <span class="cf-field__label">Search</span>
+      <input class="cf-input" id="post-search" type="search" value="font" />
+    </label>
+    <div class="cf-stack" id="post-results">
+      <a class="cf-search-result-card" href="/blog/backups/" aria-label="How I test backups" hidden>
+        <h2 class="cf-search-result-card__title">How I test backups</h2>
+      </a>
+      <a class="cf-search-result-card" href="/blog/fonts/" aria-label="How to subset a font">
+        <h2 class="cf-search-result-card__title">How to subset a <mark>font</mark></h2>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  document.querySelector("#post-search").addEventListener("input", (event) => {
+    const query = event.target.value.trim();
+    for (const card of document.querySelectorAll("#post-results > a")) {
+      const title = card.firstElementChild;
+      const text = title.textContent;
+      const start = text.toLowerCase().indexOf(query.toLowerCase());
+      card.hidden = start < 0;
+      if (card.hidden) continue;
+      const mark = document.createElement("mark");
+      mark.textContent = text.slice(start, start + query.length);
+      title.replaceChildren(text.slice(0, start), mark, text.slice(start + query.length));
+    }
+  });
+</script>

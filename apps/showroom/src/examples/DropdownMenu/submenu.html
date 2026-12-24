@@ -1,0 +1,20 @@
+<button
+  class="cf-button"
+  type="button"
+  data-variant="secondary"
+  aria-haspopup="menu"
+  data-cf-menu-trigger="share-menu"
+>
+  Share
+</button>
+<div class="cf-menu" id="share-menu" role="menu" aria-label="Share" popover="auto" data-cf-menu>
+  <button class="cf-menu__item" type="button" role="menuitem">Copy link</button>
+  <button class="cf-menu__item" type="button" role="menuitem" aria-haspopup="menu" aria-expanded="false">
+    <span class="cf-menu__label">Export</span>
+  </button>
+  <div class="cf-menu" role="menu" aria-label="Export" popover="manual">
+    <button class="cf-menu__item" type="button" role="menuitem">PDF</button>
+    <button class="cf-menu__item" type="button" role="menuitem">CSV</button>
+  </div>
+  <button class="cf-menu__item" type="button" role="menuitem">Print</button>
+</div>

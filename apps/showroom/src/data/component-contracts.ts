@@ -1,51 +1,68 @@
-export interface ComponentContract {
-  selector: string;
-  props: readonly string[];
-  parameters: readonly ParameterDoc[];
-  states: readonly string[];
-  react: string;
-  svelte: string;
-  native: string;
+import componentApi from "./component-api.json" with { type: "json" };
+
+export type Adapter = "React" | "Svelte";
+
+export interface AdapterProp {
+  name: string;
+  type: string;
+  defaultValue?: string;
+  required: boolean;
+  native?: boolean;
 }
 
-export type Adapter = "React" | "Svelte" | "HTML";
+export interface HtmlElementContract {
+  className: string;
+  attributes: readonly { name: string; values: readonly string[] }[];
+}
 
 export interface ParameterDoc {
   name: string;
-  type: string;
-  defaultValue: string;
-  required: boolean;
-  adapters: readonly Adapter[];
   description: string;
-  example: string;
+  /** The real props behind this row. An adapter without a matching prop is absent. */
+  adapters: Partial<Record<Adapter, readonly AdapterProp[]>>;
 }
 
-const kebab = (name: string) => name.replaceAll(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+export interface ComponentContract {
+  parameters: readonly ParameterDoc[];
+  html: { elements: readonly HtmlElementContract[]; hooks: readonly string[] };
+}
 
-const selectorOverrides: Record<string, string> = {
-  ThemeProvider: "html[data-theme]",
-  ThemeScript: "html[data-theme]",
-  TextField: ".cf-input",
-  DropdownMenu: ".cf-menu",
-  ToastProvider: ".cf-toast-viewport",
-};
+interface ComponentApi {
+  react: readonly AdapterProp[];
+  svelte: readonly AdapterProp[];
+  html: ComponentContract["html"];
+}
 
-const props: Record<string, readonly string[]> = {
+const api = componentApi as Record<string, ComponentApi>;
+
+/** Parameter names in documentation order. A slash separates alternative or adapter-specific names. */
+export const documentedProps: Record<string, readonly string[]> = {
   ThemeProvider: ["preference", "defaultPreference", "onPreferenceChange", "storageKey", "children"],
-  ThemeScript: ["storageKey", "nonce"],
+  ThemeScript: ["storageKey", "defaultPreference", "nonce"],
   ThemeToggle: ["preference", "cycle", "labels", "showLabel", "onPreferenceChange", "button attributes"],
   SkipLink: ["targetId/href", "children", "anchor attributes"],
-  AppShell: ["children", "div attributes"],
-  Heading: ["level/as", "size", "children"],
-  Text: ["as", "size", "tone", "children"],
+  AppShell: ["width", "fullHeight", "children", "div attributes"],
+  Heading: ["level/as", "size", "lines", "children"],
+  Text: ["as", "size", "tone", "lines", "children"],
   Link: ["href", "external", "quiet/underline", "children", "anchor attributes"],
-  Prose: ["size", "children", "article attributes"],
+  Prose: ["size", "readableText", "children", "article attributes"],
   Breadcrumbs: ["items", "label", "nav attributes"],
   Container: ["size", "children"],
-  Section: ["spacing/surface", "eyebrow/title/description", "children", "section attributes"],
-  Stack: ["gap", "align", "children"],
-  Inline: ["gap", "align", "justify", "wrap", "children"],
+  Section: [
+    "eyebrow",
+    "title",
+    "titleSize",
+    "description",
+    "layout",
+    "spacing",
+    "surface",
+    "children",
+    "section attributes",
+  ],
+  Stack: ["as", "gap", "align", "children"],
+  Inline: ["as", "gap", "align", "justify", "wrap", "children"],
   Button: [
+    "href",
     "variant",
     "size",
     "tone",
@@ -53,17 +70,33 @@ const props: Record<string, readonly string[]> = {
     "fullWidth",
     "leading/startIcon",
     "trailing/endIcon",
+    "startIconNode",
+    "endIconNode",
     "button attributes",
     "children",
   ],
-  IconButton: ["label", "icon/children", "size", "variant", "tone", "loading", "button attributes"],
+  IconButton: [
+    "href",
+    "label",
+    "icon/children",
+    "size",
+    "variant",
+    "tone",
+    "loading",
+    "badge",
+    "badgeLabel",
+    "tooltip",
+    "shortcut",
+    "button attributes",
+  ],
   Field: [
     "label",
     "htmlFor/forId",
     "hint/description",
     "error",
     "required",
-    "hintId/errorId",
+    "hintId",
+    "errorId",
     "children",
     "div attributes",
   ],
@@ -73,10 +106,51 @@ const props: Record<string, readonly string[]> = {
     "hint/description",
     "error",
     "size",
-    "leading/trailing",
+    "leading",
+    "trailing",
+    "showCount",
+    "countLabel",
     "input attributes",
   ],
-  Textarea: ["value/defaultValue", "label", "hint/description", "error", "size", "textarea attributes"],
+  Textarea: [
+    "value/defaultValue",
+    "label",
+    "hint/description",
+    "error",
+    "size",
+    "autosize",
+    "maxRows",
+    "showCount",
+    "countLabel",
+    "textarea attributes",
+  ],
+  RichTextEditor: [
+    "value/defaultValue",
+    "onValueChange",
+    "label",
+    "hint/description",
+    "error",
+    "size",
+    "id",
+    "name",
+    "required",
+    "disabled",
+    "readOnly/readonly",
+    "placeholder",
+    "maxLength/maxlength",
+    "minHeight",
+    "maxHeight",
+    "formats",
+    "headingLevels",
+    "linkProtocols",
+    "toolbar",
+    "labels",
+    "pasteMarkdown",
+    "onImageUpload",
+    "onReady",
+    "editor",
+    "div attributes",
+  ],
   Select: [
     "value/defaultValue",
     "label",
@@ -92,6 +166,7 @@ const props: Record<string, readonly string[]> = {
     "indeterminate",
     "label",
     "description",
+    "error",
     "size",
     "children",
     "input attributes",
@@ -100,12 +175,23 @@ const props: Record<string, readonly string[]> = {
     "checked/defaultChecked",
     "label",
     "description",
+    "error",
     "size",
     "children",
     "onCheckedChange",
     "input attributes",
   ],
-  Radio: ["checked/defaultChecked", "name", "value", "label", "description", "size", "input attributes"],
+  Radio: [
+    "checked/defaultChecked",
+    "name",
+    "value",
+    "label",
+    "description",
+    "size",
+    "onCheckedChange",
+    "children",
+    "input attributes",
+  ],
   RadioGroup: [
     "value/defaultValue",
     "name",
@@ -124,15 +210,20 @@ const props: Record<string, readonly string[]> = {
     "inputValue/defaultInputValue",
     "label",
     "options",
+    "loadOptions",
+    "multiple",
+    "clearable",
     "name",
     "placeholder",
     "hint",
     "disabled",
     "required",
     "noResultsLabel",
+    "labels",
     "onValueChange",
     "onInputValueChange",
-    "root/input attributes",
+    "inputProps",
+    "div attributes",
   ],
   FileUpload: [
     "files/defaultFiles",
@@ -146,9 +237,15 @@ const props: Record<string, readonly string[]> = {
     "maxSize",
     "prompt",
     "hint",
+    "error",
+    "thumbnails",
+    "getFileState",
+    "onRetry",
     "removeLabel",
+    "labels",
     "onFilesChange",
-    "root/input attributes",
+    "inputProps",
+    "div attributes",
   ],
   Slider: [
     "value/defaultValue",
@@ -157,21 +254,38 @@ const props: Record<string, readonly string[]> = {
     "max",
     "step",
     "showValue",
+    "layout",
     "hint",
     "formatValue",
     "onValueChange",
+    "onValueCommit",
+    "containerClassName/containerClass",
     "input attributes",
   ],
   Captcha: ["state", "labels", "button attributes"],
   Badge: ["tone", "size", "variant", "children"],
   Tag: ["tone", "size", "removable", "removeLabel", "onRemove", "children", "span attributes"],
-  Alert: ["tone", "title", "icon", "dismissible", "dismissLabel", "onDismiss", "children", "div attributes"],
+  Alert: [
+    "tone",
+    "variant",
+    "title",
+    "icon",
+    "dismissible",
+    "dismissLabel",
+    "onDismiss",
+    "children",
+    "div attributes",
+  ],
   Card: ["variant", "padding", "href", "as", "children", "surface attributes"],
   EmptyState: ["title", "description", "icon", "action", "children", "div attributes"],
   CodeBlock: [
     "code",
+    "files",
     "language",
     "showLanguage",
+    "title",
+    "lineNumbers",
+    "highlightLines",
     "copyable",
     "copyLabel",
     "copiedLabel",
@@ -194,10 +308,13 @@ const props: Record<string, readonly string[]> = {
   Table: [
     "label",
     "caption",
-    "density",
     "headerTone",
     "striped",
     "minWidth",
+    "maxHeight",
+    "verticalAlign",
+    "sort/defaultSort",
+    "onSortChange",
     "containerClassName/containerClass",
     "children",
     "table attributes",
@@ -215,7 +332,7 @@ const props: Record<string, readonly string[]> = {
     "span attributes",
   ],
   Skeleton: ["variant", "width", "height", "span attributes"],
-  AudioPlayer: ["src", "durationHint", "disabled", "labels", "audioProps", "div attributes"],
+  AudioPlayer: ["src", "durationHint", "waveform", "disabled", "labels", "audioProps", "div attributes"],
   VideoPlayer: [
     "src",
     "label",
@@ -231,15 +348,29 @@ const props: Record<string, readonly string[]> = {
   Separator: ["orientation", "decorative", "separator attributes"],
   Pagination: [
     "page/currentPage",
-    "totalPages/items",
-    "previousHref/nextHref",
+    "totalPages",
     "getHref",
     "siblingCount",
+    "items",
     "onPageChange",
     "label",
+    "previousLabel",
+    "nextLabel",
+    "pageLabel",
+    "previousHref",
+    "nextHref",
     "nav attributes",
   ],
-  Stepper: ["items", "currentStep", "label", "orientation", "onStepChange", "nav attributes"],
+  Stepper: [
+    "items",
+    "currentStep",
+    "label",
+    "orientation",
+    "completeLabel",
+    "errorLabel",
+    "onStepChange",
+    "nav attributes",
+  ],
   Dialog: [
     "open/defaultOpen",
     "onOpenChange",
@@ -249,6 +380,8 @@ const props: Record<string, readonly string[]> = {
     "description",
     "footer",
     "closeLabel",
+    "size",
+    "fullScreenOnMobile",
     "dialog attributes",
     "children",
   ],
@@ -291,13 +424,16 @@ const props: Record<string, readonly string[]> = {
     "onValueChange",
     "orientation",
     "activation/activationMode",
+    "scrollable",
+    "fullHeight",
+    "syncKey",
     "label",
     "children",
     "div attributes",
   ],
   Accordion: ["items", "value/defaultValue", "onValueChange", "multiple", "children", "div attributes"],
   Tooltip: ["content", "trigger/children", "delay", "placement", "span attributes"],
-  ToastProvider: ["limit/defaultDuration", "viewport/position", "children"],
+  ToastProvider: ["limit", "defaultDuration", "viewport", "position", "children"],
   ToastViewport: ["label", "position", "closeLabel"],
   BlueLine: ["animate", "rainbow", "children"],
   Navbar: [
@@ -312,6 +448,7 @@ const props: Record<string, readonly string[]> = {
     "collapseAt",
     "menuVariant",
     "surface",
+    "sticky",
     "open/defaultOpen",
     "onOpenChange",
     "nav attributes",
@@ -321,12 +458,44 @@ const props: Record<string, readonly string[]> = {
   LatestPostCard: ["post", "headingLevel", "eyebrow", "anchor attributes"],
   SearchResultCard: ["result", "query", "headingLevel", "anchor attributes"],
   ResponsiveImage: ["image", "darkImage", "caption", "aspectRatio", "fit", "priority", "image attributes"],
-  Avatar: ["image", "name", "alt", "size", "loading", "referrerPolicy/referrerpolicy", "span attributes"],
-  InlineEmoji: ["image", "alt", "referrerPolicy/referrerpolicy", "image attributes"],
-  MediaGrid: ["as", "children", "container attributes"],
-  ChatThread: ["messages", "label", "list attributes"],
+  Avatar: [
+    "image",
+    "name",
+    "alt",
+    "size",
+    "loading",
+    "referrerPolicy/referrerpolicy",
+    "badge",
+    "badgeLabel",
+    "span attributes",
+  ],
+  InlineEmoji: ["image", "alt", "repaint", "referrerPolicy/referrerpolicy", "image attributes"],
+  MediaGrid: ["as", "variant", "children", "container attributes"],
+  ChatThread: [
+    "messages",
+    "authors",
+    "unreadFrom",
+    "selected",
+    "onSelectedChange",
+    "focusableMessages",
+    "onLoadOlder",
+    "onLoadNewer",
+    "onJumpToEnd",
+    "label",
+    "locale",
+    "timeZone",
+    "dateLabels",
+    "typing",
+    "onRetry",
+    "scrollable",
+    "fullHeight",
+    "actions",
+    "labels",
+    "list attributes",
+  ],
   Sticker: ["tone", "rotation", "children", "data-image", "span attributes"],
   AnimatedSticker: ["sticker", "alt", "playback", "preload", "span attributes"],
+  AnimatedEmoji: ["emoji", "alt", "repaint", "playback", "preload", "span attributes"],
   AnimatedStickerToggle: [
     "enabled/defaultEnabled",
     "label",
@@ -334,6 +503,31 @@ const props: Record<string, readonly string[]> = {
     "size",
     "onEnabledChange",
     "input attributes",
+  ],
+  Markdown: [
+    "source",
+    "size",
+    "inline",
+    "breaks",
+    "features",
+    "html",
+    "components",
+    "headingOffset",
+    "headingIds",
+    "headingLinks",
+    "idPrefix",
+    "linkProtocols",
+    "transformLinkUrl",
+    "externalLinks",
+    "linkRel",
+    "imageProtocols",
+    "transformImageUrl",
+    "imageLoading",
+    "copyable",
+    "showLanguage",
+    "highlight",
+    "labels",
+    "root attributes",
   ],
   AsciinemaPlayer: [
     "source",
@@ -346,1201 +540,1662 @@ const props: Record<string, readonly string[]> = {
     "onPlayerLoadError",
     "figure attributes",
   ],
-};
-
-const allAdapters = ["React", "Svelte", "HTML"] as const;
-
-const parameterTypes: Record<string, string> = {
-  preference: '"light" | "dark" | "system"',
-  defaultPreference: '"light" | "dark" | "system"',
-  onPreferenceChange: "(preference: ThemePreference) => void",
-  storageKey: "string",
-  nonce: "string",
-  cycle: "readonly ThemePreference[]",
-  labels: "Partial<Record<string, string>>",
-  showLabel: "boolean",
-  "targetId/href": "string",
-  "level/as": '1–6 | "h1"–"h6" (Svelte/HTML)',
-  as: "element name (adapter-specific union)",
-  size: '"sm" | "md" | "lg" (plus heading sizes)',
-  tone: '"neutral" | "accent" | "info" | "success" | "warning" | "danger"',
-  href: "string",
-  external: "boolean",
-  "quiet/underline": 'boolean (React) | "always" | "hover" | "none" (Svelte)',
-  "spacing/surface": 'Size and "canvas" | "subtle" | "accent" (React)',
-  "eyebrow/title/description": "string (Svelte section header)",
-  gap: '"none" | "xs" | "sm" | "md" | "lg" | "xl"',
-  align: '"start" | "center" | "end" | "stretch" | "baseline"',
-  justify: '"start" | "center" | "end" | "between"',
-  wrap: "boolean",
-  variant: "component-specific string union",
-  loading: "boolean",
-  fullWidth: "boolean",
-  "leading/startIcon": "Snippet (Svelte) | LucideIcon or ReactNode (React)",
-  "trailing/endIcon": "Snippet (Svelte) | LucideIcon or ReactNode (React)",
-  "icon/children": "LucideIcon (React) | icon snippet (Svelte)",
-  label: "string | renderable content",
-  "htmlFor/forId": "string",
-  "hint/description": "string | renderable content",
-  error: "string | renderable content",
-  required: "boolean",
-  "hintId/errorId": "string (React)",
-  "leading/trailing": "Snippet (Svelte)",
-  "options/children": "SelectOption[] (Svelte) | option children",
-  placeholder: "string",
-  "checked/defaultChecked": "boolean; controlled or initial state",
-  value: "string | number",
-  options: "readonly component-specific option records[] | component-specific options object",
-  "inputValue/defaultInputValue": "string; controlled or initial visible query",
-  "files/defaultFiles": "readonly File[]; controlled or initial selection",
-  accept: "native file accept string",
-  disabled: "boolean",
-  maxFiles: "number",
-  maxSize: "number (bytes)",
-  onFilesChange: "(files: readonly File[]) => void",
-  min: "number",
-  max: "number",
-  step: "number",
-  showValue: "boolean",
-  formatValue: "(value: number) => renderable content",
-  "root/input attributes": "root attributes plus an inputProps object",
-  "progress attributes": "native progress attributes",
-  "span attributes": "native span attributes",
-  "separator attributes": "native hr/span attributes",
-  decorative: "boolean",
-  width: "CSS length",
-  height: "CSS length",
-  currentStep: "string step ID",
-  onStepChange: "(id: string) => void",
-  side: '"left" | "right" | "top" | "bottom"',
-  src: "string URL",
-  durationHint: "number (seconds)",
-  audioProps: "native audio element attributes",
-  videoProps: "native video element attributes",
-  indeterminate: "boolean",
-  onCheckedChange: "(checked: boolean) => void (Svelte)",
-  onInputValueChange: "(query: string) => void",
-  noResultsLabel: "string",
-  state: '"idle" | "verifying" | "success" | "error"',
-  removable: "boolean",
-  removeLabel: "string",
-  onRemove: "() => void",
-  icon: "LucideIcon (React) | Snippet (Svelte)",
-  dismissible: "boolean (Svelte)",
-  dismissLabel: "string",
-  onDismiss: "() => void",
-  padding: '"none" | "sm" | "md" | "lg"',
-  title: "string | renderable content",
-  description: "string | renderable content",
-  action: "renderable content",
-  code: "string",
-  language: "string",
-  showLanguage: "boolean",
-  copyable: "boolean",
-  copyLabel: "string",
-  copiedLabel: "string",
-  copyErrorLabel: "string",
-  copyResetAfter: "number (milliseconds)",
-  entries: "readonly { command: string; output?: string }[]",
-  prompt: "string",
-  outputLabel: "string",
-  density: '"comfortable" | "compact"',
-  headerTone: '"strong" | "muted"',
-  striped: "boolean",
-  minWidth: "CSS length",
-  "containerClassName/containerClass": "string",
-  "page/currentPage": "number",
-  "totalPages/items": "number (Svelte) | PaginationItem[] (React)",
-  "previousHref/nextHref": "string (React)",
-  getHref: "(page: number) => string (Svelte)",
-  siblingCount: "number (Svelte)",
-  onPageChange: "(page: number) => void",
-  "open/defaultOpen": "boolean; controlled or initial state",
-  open: "boolean",
-  onOpenChange: "(open: boolean) => void",
-  trigger: "ReactNode | Svelte snippet with trigger controls",
-  "triggerLabel/label": "string",
-  triggerLabel: "string",
-  footer: "ReactNode | Svelte snippet",
-  closeLabel: "string",
-  placement: '"top" | "right" | "bottom" | "left"',
-  items: "readonly adapter-specific item[]",
-  onSelect: "(item: MenuItem) => void",
-  onValueChange: "(value: string | readonly string[]) => void",
-  "items/tabs": "ReactTabItem[] (React) | TabItem[] (Svelte)",
-  "activation/activationMode": '"automatic" | "manual"',
-  "value/defaultValue": "string or string[]; controlled or initial value",
-  orientation: '"horizontal" | "vertical"',
-  multiple: "boolean",
-  "trigger/children": "ReactElement | Svelte snippet | native trigger element",
-  content: "renderable content",
-  delay: "number (milliseconds)",
-  "limit/defaultDuration": "number (React)",
-  "viewport/position": "boolean and viewport corner (Svelte)",
-  position: '"top-left" | "top-right" | "bottom-left" | "bottom-right"',
-  animate: "boolean",
-  animated: "boolean",
-  rainbow: "boolean",
-  brand: "string | renderable content",
-  brandLabel: "string",
-  "homeHref/brandHref": "string",
-  links: "readonly LinkItem[]",
-  actions: "ReactNode | Svelte snippet",
-  brandContent: "Svelte snippet",
-  menuLabel: "string",
-  menuToggleLabel: "string",
-  collapseAt: '"mobile" | "tablet" | "never"',
-  menuVariant: '"floating" | "inline"',
-  surface: '"solid" | "translucent"',
-  groups: "readonly FooterGroup[]",
-  "legal/copyright": "renderable content (React) | string (Svelte)",
-  post: "PostModel",
-  headingLevel: "2 | 3 | 4",
-  eyebrow: "string | ReactNode",
-  result: "PostModel",
-  query: "string",
-  image: "ResponsiveImageModel",
-  name: "string",
-  alt: "string",
-  "referrerPolicy/referrerpolicy": "HTML referrer policy",
-  darkImage: "ResponsiveImageModel",
-  caption: "string | renderable content",
-  aspectRatio: "CSS aspect-ratio string",
-  fit: '"cover" | "contain" | "fill" (Svelte)',
-  priority: "boolean (Svelte)",
-  messages: "readonly ChatMessage[]",
-  rotation: "-6 | -3 | 0 | 3 | 6",
-  "data-image": '"true" when the sticker contains an image',
-  children: "ReactNode | Svelte Snippet | child HTML",
-  sticker: "AnimatedStickerModel",
-  preload: '"none" | "metadata" | "auto" | ""',
-  playback: '"auto" | "static"',
-  "enabled/defaultEnabled": "boolean; controlled or initial global state",
-  onEnabledChange: "(enabled: boolean) => void",
-  source: "Source",
-  fallbackHref: "string",
-  player: "Player (bindable in Svelte)",
-  onPlayerReady: "(player: Player) => void",
-  onPlayerLoadError: "(error: unknown) => void",
-};
-
-const parameterDefaults: Record<string, string> = {
-  preference: "context / bindable",
-  defaultPreference: '"system"',
-  storageKey: '"cf-theme"',
-  cycle: '["system", "light", "dark"]',
-  showLabel: "true",
-  "targetId/href": '"main-content" / "#main-content"',
-  "level/as": '2 / "h2"',
-  as: "component default",
-  size: '"md"',
-  tone: '"neutral"',
-  external: "false",
-  "quiet/underline": 'false / "always"',
-  gap: '"md"',
-  align: '"stretch"',
-  justify: '"start"',
-  wrap: "true",
-  variant: '"primary" or component default',
-  loading: "false",
-  fullWidth: "false",
-  required: "false",
-  indeterminate: "false",
-  disabled: "false",
-  max: "100",
-  min: "0",
-  step: "1",
-  showValue: "true",
-  decorative: "false",
-  state: '"idle"',
-  removable: "false",
-  dismissible: "false",
-  padding: '"md"',
-  showLanguage: "true when language is set",
-  copyable: "true",
-  copyLabel: '"Copy"',
-  copiedLabel: '"Copied"',
-  copyErrorLabel: '"Try again"',
-  copyResetAfter: "1800",
-  prompt: '"$"',
-  outputLabel: '"Command output"',
-  density: '"comfortable"',
-  headerTone: '"strong"',
-  striped: "true",
-  minWidth: '"36rem"',
-  "page/currentPage": "1",
-  siblingCount: "1",
-  "open/defaultOpen": "false",
-  open: "false",
-  placement: '"bottom"',
-  orientation: '"horizontal"',
-  side: '"right"',
-  "activation/activationMode": '"automatic"',
-  multiple: "false",
-  delay: "1000",
-  "limit/defaultDuration": "3 / 5000",
-  "viewport/position": 'true / "bottom-right"',
-  position: '"bottom-right"',
-  animate: "false",
-  animated: "false",
-  rainbow: "false",
-  brand: '"cofob"',
-  "homeHref/brandHref": '"/"',
-  menuLabel: '"Toggle navigation"',
-  menuToggleLabel: '"Menu"',
-  collapseAt: '"mobile"',
-  menuVariant: '"floating"',
-  surface: '"solid"',
-  headingLevel: "3",
-  aspectRatio: "intrinsic image ratio",
-  fit: '"cover"',
-  priority: "false",
-  rotation: "-3",
-  "enabled/defaultEnabled": "true",
-  fallbackHref: "—",
-  player: "undefined",
-  durationHint: "0",
+  Grid: ["as", "columns", "minColumnWidth", "gap", "align", "children", "container attributes"],
+  ButtonGroup: ["label", "orientation", "attached", "children", "div attributes"],
+  Kbd: ["keys", "shortcut", "separator", "label", "children", "kbd attributes"],
+  DescriptionList: [
+    "items",
+    "layout",
+    "divided",
+    "align",
+    "termWidth",
+    "minColumnWidth",
+    "children",
+    "dl attributes",
+  ],
+  Stat: ["label", "value", "unit", "description", "trend", "size", "div attributes"],
+  Timeline: ["items", "children", "ol attributes"],
+  VisuallyHidden: ["as", "focusable", "children", "element attributes"],
+  Figure: ["caption", "number", "label", "credit", "captionPosition", "children", "figure attributes"],
+  SegmentedControl: [
+    "value/defaultValue",
+    "label",
+    "options",
+    "name",
+    "size",
+    "fullWidth",
+    "labelHidden",
+    "disabled",
+    "onValueChange",
+    "fieldset attributes",
+  ],
+  CheckboxGroup: [
+    "value/defaultValue",
+    "name",
+    "label",
+    "options",
+    "description",
+    "error",
+    "orientation",
+    "minColumnWidth",
+    "disabled",
+    "onValueChange",
+    "children",
+    "fieldset attributes",
+  ],
+  NumberField: [
+    "value/defaultValue",
+    "label",
+    "hint/description",
+    "error",
+    "size",
+    "min",
+    "max",
+    "step",
+    "required",
+    "disabled",
+    "leading",
+    "unit",
+    "showStepButtons",
+    "scrub",
+    "calculate",
+    "maximumFractionDigits",
+    "mixed",
+    "mixedLabel",
+    "decrementLabel",
+    "incrementLabel",
+    "onValueChange",
+    "onValueCommit",
+    "containerClassName/containerClass",
+    "input attributes",
+  ],
+  CopyButton: [
+    "value",
+    "copyLabel",
+    "copiedLabel",
+    "copyErrorLabel",
+    "copiedMessage",
+    "copyErrorMessage",
+    "copyResetAfter",
+    "iconOnly",
+    "variant",
+    "size",
+    "onCopyStateChange",
+    "containerClassName/containerClass",
+    "button attributes",
+  ],
+  TableOfContents: ["items", "label", "activeId/defaultActiveId", "onActiveChange", "nav attributes"],
+  CommandPalette: [
+    "groups",
+    "search",
+    "open/defaultOpen",
+    "onOpenChange",
+    "onSelect",
+    "trigger",
+    "shortcut",
+    "label",
+    "placeholder",
+    "emptyLabel",
+    "loadingLabel",
+    "errorLabel",
+    "backLabel",
+    "closeLabel",
+    "dialog attributes",
+  ],
+  Split: ["side", "sidePosition", "narrowSide", "sideWidth", "gap", "sticky", "children", "div attributes"],
+  Code: [
+    "children",
+    "copyable",
+    "copyValue",
+    "copyLabel",
+    "copiedLabel",
+    "copyErrorLabel",
+    "copyResetAfter",
+    "onCopyStateChange",
+    "code attributes",
+  ],
+  Highlight: ["text", "query", "caseSensitive", "span attributes"],
+  DateField: [
+    "value/defaultValue",
+    "label",
+    "hint/description",
+    "error",
+    "size",
+    "min",
+    "max",
+    "onValueChange",
+    "input attributes",
+  ],
+  TimeField: [
+    "value/defaultValue",
+    "label",
+    "hint/description",
+    "error",
+    "size",
+    "min",
+    "max",
+    "step",
+    "onValueChange",
+    "input attributes",
+  ],
+  PasswordInput: [
+    "value/defaultValue",
+    "label",
+    "hint/description",
+    "error",
+    "size",
+    "autoComplete/autocomplete",
+    "toggleLabel",
+    "onValueChange",
+    "input attributes",
+  ],
+  SearchField: [
+    "value/defaultValue",
+    "label",
+    "hint/description",
+    "error",
+    "size",
+    "placeholder",
+    "clearLabel",
+    "onValueChange",
+    "onSearch",
+    "input attributes",
+  ],
+  TagsInput: [
+    "value/defaultValue",
+    "label",
+    "name",
+    "max",
+    "validate",
+    "placeholder",
+    "hint",
+    "error",
+    "disabled",
+    "required",
+    "labels",
+    "onValueChange",
+    "containerClassName/containerClass",
+    "input attributes",
+  ],
+  Form: ["errors", "summary", "pending", "children", "form attributes"],
+  Fieldset: ["label", "description", "error", "name", "disabled", "children", "fieldset attributes"],
+  ToggleGroup: [
+    "value/defaultValue",
+    "label",
+    "items",
+    "multiple",
+    "iconOnly",
+    "tooltip",
+    "size",
+    "disabled",
+    "onValueChange",
+    "div attributes",
+  ],
+  TableSortHeader: ["column", "children", "th attributes"],
+  TableSelection: [
+    "rows",
+    "value/defaultValue",
+    "onValueChange",
+    "selectedLabel",
+    "children",
+    "div attributes",
+  ],
+  TableCheckbox: ["label", "value", "name", "disabled", "input attributes"],
+  TableSkeleton: ["columns", "rows", "label", "tbody attributes"],
+  TableEmpty: ["columns", "children", "tbody attributes"],
+  StatusIndicator: ["tone", "animated", "children", "span attributes"],
+  UptimeBar: ["label", "periods", "valueLabel", "summary", "div attributes"],
+  Meter: [
+    "value",
+    "min",
+    "max",
+    "low",
+    "high",
+    "optimum",
+    "label",
+    "valueLabel",
+    "showValue",
+    "showThresholds",
+    "meter attributes",
+  ],
+  Sparkline: ["values", "label", "tone", "area", "min", "max", "svg attributes"],
+  FormatNumber: ["value", "format", "locale", "data attributes"],
+  FormatBytes: ["value", "units", "locale", "data attributes"],
+  RelativeTime: ["value", "now", "locale", "timeZone", "time attributes"],
+  List: ["items", "variant", "ul attributes"],
+  Disclosure: ["heading", "open/defaultOpen", "onOpenChange", "animate", "children", "details attributes"],
+  Lightbox: [
+    "children",
+    "index",
+    "onIndexChange",
+    "label",
+    "closeLabel",
+    "previousLabel",
+    "nextLabel",
+    "div attributes",
+  ],
+  Sidebar: ["groups", "label", "header", "footer", "triggerLabel", "closeLabel", "div attributes"],
+  TabNav: ["links", "label", "nav attributes"],
+  ConfirmDialog: [
+    "title",
+    "description",
+    "children",
+    "confirmLabel",
+    "cancelLabel",
+    "tone",
+    "onConfirm",
+    "formatError",
+    "trigger",
+    "triggerLabel",
+    "open/defaultOpen",
+    "onOpenChange",
+    "dialog attributes",
+  ],
+  MessageComposer: [
+    "value/defaultValue",
+    "onValueChange",
+    "onSend",
+    "allowEmpty",
+    "pending",
+    "disabled",
+    "error",
+    "label",
+    "sendLabel",
+    "placeholder",
+    "name",
+    "actions",
+    "header",
+    "onFiles",
+    "formatting",
+    "inputRef/input",
+    "inputProps",
+    "suggestions",
+    "resultsLabel",
+    "form attributes",
+  ],
+  MessageQuote: [
+    "author",
+    "children",
+    "leading",
+    "href",
+    "onSelect",
+    "onRemove",
+    "removeLabel",
+    "div attributes",
+  ],
+  Reactions: ["items", "onToggle", "label", "children", "ul attributes"],
+  Poll: [
+    "question",
+    "options",
+    "value/defaultValue",
+    "onValueChange",
+    "multiple",
+    "closed",
+    "labels",
+    "form attributes",
+  ],
+  LinkPreview: ["href", "title", "description", "site", "image", "external", "anchor attributes"],
+  AttachmentList: ["items", "label", "onRemove", "onRetry", "labels", "ul attributes"],
+  EmojiPicker: ["groups", "onSelect", "size", "searchLabel", "emptyLabel", "div attributes"],
+  VoiceRecorder: ["onSend", "onCancel", "labels", "div attributes"],
+  LineChart: [
+    "series",
+    "label",
+    "labelHidden",
+    "xType",
+    "formatX",
+    "formatY",
+    "xLabel",
+    "yLabel",
+    "minY",
+    "maxY",
+    "references",
+    "step",
+    "showLineLabels",
+    "cursor",
+    "cursorMode",
+    "onCursorChange",
+    "emptyLabel",
+    "locale",
+    "timeZone",
+    "root attributes",
+  ],
+  Swatch: ["colors", "children", "span attributes"],
+  FieldList: [
+    "children",
+    "value/defaultValue",
+    "onValueChange",
+    "createItem",
+    "label",
+    "description",
+    "error",
+    "max",
+    "columns",
+    "itemLabel",
+    "addLabel",
+    "labels",
+    "spareRow",
+    "fieldset attributes",
+  ],
+  Board: ["columns", "children", "onMove", "empty", "headingLevel", "labels", "div attributes"],
+  ActionBar: ["children", "actions", "div attributes"],
+  PageLinks: ["previous", "next", "label", "nav attributes"],
+  Log: ["lines", "label", "query", "announce", "locale", "timeZone", "div attributes"],
+  Calendar: [
+    "value/defaultValue",
+    "onValueChange",
+    "month/defaultMonth",
+    "onMonthChange",
+    "min",
+    "max",
+    "isDateDisabled",
+    "today",
+    "renderDay",
+    "locale",
+    "firstDayOfWeek",
+    "labels",
+    "div attributes",
+  ],
+  ColorField: [
+    "value/defaultValue",
+    "label",
+    "hint/description",
+    "error",
+    "size",
+    "required",
+    "disabled",
+    "name",
+    "pickerLabel",
+    "onValueChange",
+    "onValueCommit",
+    "containerClassName/containerClass",
+    "input attributes",
+  ],
+  Tree: [
+    "items",
+    "label",
+    "value/defaultValue",
+    "onValueChange",
+    "multiple",
+    "expanded/defaultExpanded",
+    "onExpandedChange",
+    "onOpen",
+    "onRename",
+    "renaming",
+    "onRenamingChange",
+    "renameLabel",
+    "onMove",
+    "canMove",
+    "onItemContextMenu",
+    "typeahead",
+    "ul attributes",
+  ],
+  Listbox: [
+    "items",
+    "label",
+    "value/defaultValue",
+    "onValueChange",
+    "multiple",
+    "onOpen",
+    "typeahead",
+    "ul attributes",
+  ],
+  Splitter: [
+    "panes",
+    "orientation",
+    "value/defaultValue",
+    "onValueChange",
+    "onValueCommit",
+    "div attributes",
+  ],
+  Panel: [
+    "title",
+    "headingLevel",
+    "description",
+    "leading",
+    "toolbar",
+    "actions",
+    "footer",
+    "padding",
+    "scrollable",
+    "children",
+    "section attributes",
+  ],
+  StatusBar: ["children", "end", "label", "div attributes"],
+  FieldLayout: ["labelWidth", "children", "div attributes"],
+  FieldRow: ["label", "hint", "error", "action", "children", "div attributes"],
+  ContextMenu: [
+    "items",
+    "label",
+    "children",
+    "position",
+    "onPositionChange",
+    "onSelect",
+    "size",
+    "div attributes",
+  ],
+  MenuBar: ["items", "label", "onSelect", "size", "div attributes"],
 };
 
 const parameterDescriptions: Record<string, string> = {
-  preference: "Controlled theme preference.",
-  defaultPreference: "Initial preference for uncontrolled usage.",
-  onPreferenceChange: "Runs after the user selects a new theme preference.",
-  storageKey: "Browser storage key shared by ThemeScript and ThemeProvider.",
-  nonce: "CSP nonce forwarded to the inline before-paint script.",
-  cycle: "Order used when the toggle advances through theme preferences.",
-  labels: "Localized visible and accessible labels.",
-  showLabel: "Shows the current preference text beside the icon.",
-  "targetId/href": "Main content destination; React accepts an ID, while Svelte and HTML accept an href.",
-  "level/as": "Chooses the semantic heading element independently from its visual size.",
-  as: "Chooses the rendered semantic element.",
-  size: "Applies a design-system size token.",
-  tone: "Applies semantic color intent without hard-coded colors.",
-  href: "Navigation destination; makes Card interactive when provided.",
-  external: "Adds safe new-tab behavior and an external-link affordance.",
-  "quiet/underline": "Controls link emphasis and underline behavior for each adapter.",
-  "spacing/surface": "React section spacing and semantic surface treatment.",
-  "eyebrow/title/description": "Svelte convenience content for the section heading block.",
-  gap: "Sets token-based space between child elements.",
-  align: "Controls cross-axis alignment.",
-  justify: "Controls main-axis distribution.",
-  wrap: "Allows inline children to wrap on narrow viewports.",
-  variant: "Selects the component's visual treatment.",
-  loading: "Shows progress, preserves width, and disables repeated activation.",
-  fullWidth: "Expands the Svelte button to its container width.",
-  "leading/startIcon": "Supplies leading icon content using the adapter's composition API.",
-  "trailing/endIcon": "Supplies trailing icon content using the adapter's composition API.",
-  "icon/children": "Supplies the only visible icon while label remains accessible.",
-  label: "Visible or accessible name, depending on the component.",
-  "htmlFor/forId": "Associates the field label with its form control.",
-  "hint/description": "Supporting text announced with the control.",
-  error: "Validation message and invalid visual/ARIA state.",
-  required: "Marks the label and control as required.",
-  "hintId/errorId": "Overrides generated descriptive IDs in React.",
-  "value/defaultValue": "Use the first form for controlled state and the second for initial state.",
-  "leading/trailing": "Decorative or interactive Svelte snippets inside the input shell.",
-  "options/children": "Provides native option elements or structured Svelte option data.",
-  placeholder: "Svelte placeholder option shown before a selection.",
-  "checked/defaultChecked":
-    "Use checked/bind:checked for controlled state or defaultChecked for initial state.",
-  value: "Selected or reported native value.",
-  options: "Component-specific choices or configuration options.",
-  "inputValue/defaultInputValue":
-    "Controls or initializes the visible autocomplete query independently of its value.",
-  "files/defaultFiles": "Controls or initializes the selected File records.",
-  accept: "Filters selectable files using native MIME types or file extensions.",
-  disabled: "Prevents user interaction while preserving visible context.",
-  maxFiles: "Maximum number of files retained in the selection.",
-  maxSize: "Rejects individual files larger than this byte count.",
-  onFilesChange: "Reports the complete accepted file selection after add or remove.",
-  min: "Lowest allowed range value.",
-  max: "Highest allowed range or progress value.",
-  step: "Increment used by the native range input.",
-  showValue: "Shows formatted output beside the slider label.",
-  formatValue: "Formats visible numeric output without changing the underlying value.",
-  "root/input attributes": "Forwards root attributes and accepts native input attributes through inputProps.",
-  "progress attributes": "Forwards native attributes to the progress element.",
-  "span attributes": "Forwards native attributes to the status or placeholder span.",
-  "separator attributes": "Forwards native attributes to the horizontal rule or vertical separator.",
-  decorative: "Removes separator semantics when the line is purely visual.",
-  width: "Sets an explicit placeholder width.",
-  height: "Sets an explicit placeholder height.",
-  currentStep: "Identifies the current step and derives complete/upcoming states.",
-  onStepChange: "Turns enabled steps into buttons and reports activation.",
-  side: "Edge from which the drawer enters.",
-  src: "Media URL loaded by the native audio or video element.",
-  durationHint: "Known duration used before metadata loads or when duration metadata is unavailable.",
-  audioProps: "Forwards preload, cross-origin, event, and other native attributes to the audio element.",
-  videoProps: "Forwards muted, poster, preload, cross-origin, event, and other native video attributes.",
-  animated: "Enables optional progress motion while preserving reduced-motion behavior.",
-  onInputValueChange: "Reports edits to the visible autocomplete query.",
-  noResultsLabel: "Message shown when filtering produces no options.",
-  indeterminate: "Displays a mixed checkbox state without changing its submitted value.",
-  onCheckedChange: "Svelte callback fired after switch state changes.",
-  state: "Controlled visual state; the Captcha intentionally contains no verification logic.",
-  removable: "Shows a remove action on a tag.",
-  removeLabel: "Accessible name for a remove action; FileUpload can derive it from each file.",
-  onRemove: "Runs when the tag remove action is activated.",
-  icon: "Overrides the default semantic icon.",
-  dismissible: "Shows the Svelte alert dismiss action.",
-  dismissLabel: "Accessible name for a dismiss or close action.",
-  onDismiss: "Runs after a dismiss action is activated.",
-  padding: "Controls internal card spacing.",
-  title: "Primary heading or accessible title.",
-  description: "Supporting explanatory content.",
-  action: "Optional next action rendered in the empty state.",
-  code: "Exact source text to render and copy.",
-  language: "Syntax language identifier and optional visible label.",
-  showLanguage: "Controls whether the language label is visible.",
-  copyable: "Enables the clipboard action.",
-  copyLabel: "Initial accessible copy button text.",
-  copiedLabel: "Temporary success label after copying.",
-  copyErrorLabel: "Error label when clipboard access fails.",
-  copyResetAfter: "Delay before the copy action returns to its initial label.",
-  entries:
-    "Ordered terminal commands with optional automatically parsed ANSI output kept separate from copyable commands.",
-  prompt: "Primary instruction content; terminal prompts are visual and excluded from copied command text.",
-  outputLabel: "Accessible name for command output regions.",
-  density: "Controls table cell and caption padding.",
-  headerTone: "Chooses a high-contrast dark or quiet muted column-header surface.",
-  striped: "Adds a subtle semantic surface to alternating body rows.",
-  minWidth: "Sets the table width before the labelled container begins horizontal scrolling.",
-  "containerClassName/containerClass": "Adds a class to the labelled scroll container.",
-  "page/currentPage": "Current page; bindable in Svelte and controlled in React.",
-  "totalPages/items": "Defines the page range in Svelte or explicit navigation items in React.",
-  "previousHref/nextHref": "Explicit React destinations for adjacent pages.",
-  getHref: "Builds Svelte page links without coupling to a router.",
-  siblingCount: "Number of page links around the active Svelte page.",
-  onPageChange: "Runs before client-side page navigation.",
-  "open/defaultOpen": "Use open/bind:open for controlled state or defaultOpen for initial state.",
-  open: "Bindable Svelte navigation-menu state.",
-  onOpenChange: "Reports every user-driven open state transition.",
-  trigger: "Trigger content; Svelte snippets receive accessible trigger controls.",
-  triggerLabel: "Fallback accessible name when trigger content has no text.",
-  "triggerLabel/label": "Accessible trigger name; adapter name differs.",
-  footer: "Optional dialog action area.",
-  closeLabel: "Accessible name for the dialog or toast close button.",
-  placement: "Preferred side; collision handling may choose a safer position.",
-  items: "Structured items including IDs, labels, disabled state, and optional destinations.",
-  onSelect: "Runs when an enabled menu item is selected.",
-  onValueChange: "Reports a user-driven tab or accordion value change.",
-  "items/tabs": "Ordered tab records; content is ReactNode or a Svelte string/snippet.",
-  "activation/activationMode": "Chooses arrow-key activation or manual Enter/Space activation.",
-  orientation: "Sets layout and the matching keyboard navigation axis or ARIA orientation.",
-  multiple: "Allows more than one accordion item to stay open.",
-  "trigger/children": "The focusable element described by the tooltip.",
-  content: "Tooltip text or tab/disclosure content.",
-  delay: "Hover delay; keyboard focus remains immediate.",
-  "limit/defaultDuration": "React queue capacity and default auto-dismiss duration.",
-  "viewport/position": "Svelte provider-owned viewport visibility and placement.",
-  position: "Viewport corner for transient notifications.",
-  animate: "Enables the marker drawing motion unless reduced motion is requested.",
-  rainbow: "Uses the multicolor brand marker instead of sky blue.",
-  brand: "Brand text or custom brand content.",
-  brandLabel: "Accessible label for a non-text brand.",
-  "homeHref/brandHref": "Router-independent home destination.",
-  links: "Portable link records with href, label, external, and current fields.",
-  actions: "Optional actions at the end of the navigation bar.",
-  brandContent: "Svelte snippet replacing plain brand text.",
-  menuLabel: "Accessible name for the mobile navigation toggle.",
-  menuToggleLabel: "Accessible name announced by the disclosure control.",
-  collapseAt: "Breakpoint where navigation moves into its disclosure menu.",
-  menuVariant: "Chooses floating or in-flow disclosure-menu geometry.",
-  surface: "Chooses solid or translucent navbar surface tokens.",
-  groups: "Footer link columns.",
-  "legal/copyright": "Legal/copyright content; adapter naming differs.",
-  post: "Portable post metadata including URL, title, dates, tags, and cover image.",
-  headingLevel: "Semantic heading level inside a post card.",
-  eyebrow: "Short label above the latest-post title.",
-  result: "Portable post record rendered as a search result.",
-  query: "Search phrase used to emphasize matching title text.",
-  image: "Light-theme responsive source, alternative text, dimensions, and srcset data.",
-  name: "Identifies a native form field or named entity, depending on the component.",
-  alt: "Alternative text; use an empty string when the image is decorative.",
-  "referrerPolicy/referrerpolicy": "Controls referrer data sent while loading a remote avatar.",
-  darkImage: "Optional dark-theme source with its own intrinsic metadata.",
-  caption: "Visible caption for a figure or table.",
-  aspectRatio: "Reserves layout space before the image loads.",
-  fit: "Svelte object-fit behavior.",
-  priority: "Svelte eager-loading and high-priority hint.",
-  messages: "Ordered accessible chat messages with author, body, time, ownership, and avatar.",
-  rotation: "Small tokenized decorative rotation.",
-  "data-image": "Removes label-like padding when Sticker wraps an attributed image.",
-  children: "Idiomatic adapter composition content.",
+  endIconNode: "Content after the label, for icons that are not Lucide components.",
+  startIconNode: "Content before the label, for icons that are not Lucide components.",
+  inputProps: "Attributes and event handlers for the input element.",
+  viewport: "Set to false to place a ToastViewport yourself.",
+  defaultDuration: "Time before a toast closes, in milliseconds. A toast can set its own duration.",
+  limit: "Maximum number of toasts on the screen.",
+  nextHref: "Deprecated. Use getHref, or href in items.",
+  previousHref: "Deprecated. Use getHref, or href in items.",
+  trailing: "Content at the end.",
+  leading: "Content at the start.",
+  errorId: "ID of the error text.",
+  hintId: "ID of the help text.",
+  spacing: "Space above and below.",
+  valueLabel: "Text that replaces the percentage.",
+  hint: "Help text below the control.",
+  preference: "Current preference: light, dark, or system.",
+  defaultPreference: "Preference before the user selects one.",
+  onPreferenceChange:
+    "Called when the preference changes. The stored preference at the start is not a change.",
+  storageKey: "localStorage key of the preference. ThemeScript and ThemeProvider must use the same key.",
+  nonce: "CSP nonce of the inline script.",
+  cycle: "Order of the preferences when the user presses the button.",
+  labels: "Texts for each state, for translation.",
+  showLabel: "Shows the preference as text next to the icon.",
+  "targetId/href": "Main content element: an ID in React, a URL such as #content in Svelte.",
+  "level/as": "Heading element. Without size, it also sets the text size.",
+  as: "Rendered element.",
+  size: "Size.",
+  tone: "Color by meaning.",
+  href: "URL. It makes the component a link.",
+  external: "Opens the link in a new tab and tells the user.",
+  "quiet/underline": "Underline and emphasis of the link.",
+  gap: "Space between the children.",
+  align: "Alignment across the layout direction.",
+  justify: "Alignment along the layout direction.",
+  wrap: "Lets the children wrap to a new line.",
+  variant: "Visual style.",
+  loading:
+    "Shows a spinner and blocks activation. The width and the focus do not change. In HTML, set data-loading and aria-disabled.",
+  fullWidth: "Fills the width of the container.",
+  "leading/startIcon": "Icon before the label.",
+  "trailing/endIcon": "Icon after the label.",
+  "icon/children": "The icon.",
+  label: "Name of the control.",
+  "htmlFor/forId": "ID of the form control.",
+  "hint/description": "Help text below the control.",
+  error: "Error text. It also marks the control as invalid.",
+  required: "Marks the control as required.",
+  "value/defaultValue": "Current value, or the initial value if the component keeps its own state.",
+  "options/children": "The options.",
+  placeholder: "Text before the user selects or types a value.",
+  "checked/defaultChecked": "Current state, or the initial state if the component keeps its own state.",
+  value: "Current value.",
+  options: "The options.",
+  "inputValue/defaultInputValue": "Text in the input. It is separate from the selected value.",
+  "files/defaultFiles": "Selected files.",
+  accept: "Allowed MIME types or file extensions, as in the native attribute.",
+  disabled: "Disables the control.",
+  maxFiles: "Maximum number of files.",
+  maxSize: "Maximum size of one file, in bytes.",
+  onFilesChange: "Called with all selected files after the user adds or removes one.",
+  min: "Minimum value.",
+  max: "Maximum value.",
+  step: "Size of one step.",
+  showValue: "Shows the value next to the label.",
+  formatValue: "Formats the visible value.",
+  "progress attributes": "Attributes of the native progress element.",
+  "span attributes": "Attributes of the span element.",
+  "separator attributes": "Attributes of the separator element.",
+  decorative: "Hides the line from assistive technology.",
+  width: "Width.",
+  height: "Height.",
+  currentStep: "ID of the current step. The steps before it are complete.",
+  completeLabel: "Hidden text that announces a complete step. Use an empty string to omit it.",
+  errorLabel: "Hidden text that announces a failed step. Use an empty string to omit it.",
+  onStepChange: "Called when the user selects a step. It makes the enabled steps buttons.",
+  side: "Edge that the drawer opens from.",
+  src: "URL of the file.",
+  durationHint: "Duration in seconds to show before the metadata loads.",
+  audioProps: "Attributes of the audio element.",
+  videoProps: "Attributes of the video element.",
+  animated: "Animates the bar. Reduced motion turns it off.",
+  onInputValueChange: "Called when the text in the input changes.",
+  noResultsLabel: "Text when no option matches.",
+  indeterminate: "Shows the mixed state. It does not change the submitted value.",
+  onCheckedChange: "Called with the new state.",
+  state: "Visual state. The component does no verification.",
+  removable: "Shows a remove button.",
+  removeLabel: "Accessible name of the remove button.",
+  onRemove: "Called when the user presses the remove button.",
+  icon: "Icon that replaces the default one.",
+  dismissible: "Shows a close button.",
+  dismissLabel: "Accessible name of the close button.",
+  onDismiss: "Called when the user closes it.",
+  padding: "Space inside the card.",
+  title: "Title.",
+  description: "Text below the title.",
+  action: "Button or link below the text.",
+  code: "Source text.",
+  language: "Name of the language.",
+  showLanguage: "Shows the name of the language.",
+  copyable: "Shows a copy button.",
+  copyLabel: "Label of the copy button.",
+  copiedLabel: "Label after a successful copy.",
+  copyErrorLabel: "Label after a failed copy.",
+  copyResetAfter: "Time before the first label returns, in milliseconds.",
+  entries: "Commands and their output. The output can contain ANSI colors. Only commands are copied.",
+  prompt: "Text of the prompt.",
+  outputLabel: "Accessible name of the output.",
+  headerTone: "Background of the header row.",
+  striped: "Gives every second row a background.",
+  minWidth: "Minimum width of the table. A narrower container scrolls.",
+  "containerClassName/containerClass": "Class of the scroll container.",
+  "page/currentPage": "Current page. currentPage is deprecated.",
+  getHref: "Returns the URL of a page.",
+  siblingCount: "Number of links on each side of the current page.",
+  onPageChange: "Called with the page number when the user selects a page.",
+  "open/defaultOpen": "Current state, or the initial state if the component keeps its own state.",
+  open: "Whether it is open.",
+  onOpenChange: "Called when it opens or closes.",
+  trigger: "React: text or a button that opens it. Svelte: a snippet with the whole button.",
+  triggerLabel: "Accessible name of the button, if its content has no text.",
+  "triggerLabel/label": "Accessible name of the button.",
+  footer: "Content of the footer, usually buttons.",
+  closeLabel: "Accessible name of the close button.",
+  placement: "Preferred side. It moves to another side if there is no space.",
+  items: "The items.",
+  onSelect: "Called when the user selects an item.",
+  onValueChange: "Called with the new value.",
+  "items/tabs": "The tabs and their content.",
+  "activation/activationMode": "Selects a tab on arrow keys, or only on Enter and Space.",
+  orientation: "Direction of the layout and of the arrow keys.",
+  multiple: "Lets more than one item stay open.",
+  "trigger/children": "Focusable element that the tooltip describes.",
+  content: "Text of the tooltip.",
+  delay: "Delay on hover, in milliseconds. Keyboard focus shows it at once.",
+  position: "Corner of the screen.",
+  animate: "Draws the line with motion. Reduced motion turns it off.",
+  rainbow: "Uses several colors.",
+  brand: "Site name or logo.",
+  brandLabel: "Accessible name of a brand without text.",
+  "homeHref/brandHref": "URL of the brand link.",
+  links: "The links.",
+  actions: "Content at the end of the bar.",
+  brandContent: "Content that replaces the brand text.",
+  menuLabel: "Accessible name of the menu button.",
+  menuToggleLabel: "Accessible name of the menu button.",
+  collapseAt: "Screen width below which the links move into a menu.",
+  menuVariant: "Shows the menu above the page or inside the bar.",
+  surface: "Background.",
+  groups: "Columns of links.",
+  "legal/copyright": "Text in the last line.",
+  post: "The post: URL, title, dates, tags, and cover image.",
+  headingLevel: "Level of the title heading.",
+  eyebrow: "Text above the title.",
+  result: "The post to show as a result.",
+  query: "Search text to highlight.",
+  image: "Image source, alternative text, size, and srcset.",
+  name: "Name of the form field.",
+  alt: "Alternative text. Use an empty string for a decorative image.",
+  "referrerPolicy/referrerpolicy": "Referrer policy of the image request.",
+  darkImage: "Image for the dark theme.",
+  caption: "Visible caption.",
+  aspectRatio: "Reserves the space before the image loads.",
+  fit: "How the image fills its box.",
+  priority: "Loads the image at once, with high priority.",
+  messages: "The messages: author, text, time, avatar, and whether they are your own.",
+  rotation: "Small rotation.",
+  "data-image": "Removes the padding around an image.",
+  children: "Content.",
   sticker:
-    "Converted WebM URL, dimensions, and either a trusted sanitized skeletonSvg for vector animation or firstFrameSrc for a video-based WebP first frame. Never pass unchecked user SVG.",
+    "Video URL, size, and first frame: skeletonSvg for vector stickers or firstFrameSrc for video stickers. Never pass an SVG from a user.",
   preload:
-    "Native video preload hint; the SVG/WebP first frame is present in SSR HTML and is removed from the DOM after playback starts. Auto playback pauses outside the viewport and resumes when visible again.",
-  playback:
-    'Use "static" to render only the SVG/WebP first frame and omit video entirely, guaranteeing no WebM request.',
-  "enabled/defaultEnabled":
-    "Controls the persisted document-wide data-cf-animated-stickers flag. Disabled mode unloads WebM and restores each SVG/WebP first frame; ordinary static stickers are unchanged.",
-  onEnabledChange: "Runs after the global animated sticker preference changes through this control.",
-  source: "Recording URL, URL configuration, or in-memory recording data passed to asciinema-player.",
-  fallbackHref:
-    "Optional validated application route or direct recording link shown before mounting and on load failure.",
-  player:
-    "Exposes the current upstream imperative handle to Svelte and clears it during remount or disposal.",
-  onPlayerReady: "Runs when the upstream UI is mounted; recording data may still be loading.",
-  onPlayerLoadError: "Runs when the player module cannot be imported or its UI cannot be created.",
+    "Preload hint of the video. The first frame shows until the video plays, and the video pauses outside the viewport.",
+  emoji: "Video URL, first frame, and size.",
+  repaint:
+    "Replaces the color of a single-color emoji with the text color. The Telegram packs mark such emoji, and the generated components set this value.",
+  playback: "Use static to show only the first frame. The video is then not loaded.",
+  "enabled/defaultEnabled": "Whether animated stickers and emoji play on the page. The choice is saved.",
+  onEnabledChange: "Called when the user changes the setting.",
+  source: "Recording: a URL, a source configuration, or the data.",
+  fallbackHref: "Link to the recording, shown before the player loads and if it fails.",
+  player: "The asciinema-player instance.",
+  onPlayerReady: "Called when the player is on the page. The recording can still be loading.",
+  onPlayerLoadError: "Called when the player cannot load.",
+  labelHidden: "Hides the label. Screen readers still read it.",
+  decrementLabel: "Name of the minus button. The field label follows it.",
+  incrementLabel: "Name of the plus button. The field label follows it.",
+  copiedMessage: "Text for screen readers after a successful copy.",
+  copyErrorMessage: "Text for screen readers after a failed copy.",
+  iconOnly: "Shows only the icon. The label stays as the accessible name.",
+  onCopyStateChange: "Called when the state changes between idle, copied, and error.",
+  "activeId/defaultActiveId": "ID of the marked section, or the initial one. Null marks none.",
+  onActiveChange: "Called with the ID of the section on the screen, or null above the first section.",
+  shortcut: "Global shortcut, such as mod+k. mod is Command on Apple devices and Control on others.",
+  emptyLabel: "Text when no command matches.",
+  lines: "Cuts the text after 1, 2, or 3 lines. Screen readers read all of it.",
+  "code attributes": "Native attributes for the code element.",
+  lineNumbers: "Shows line numbers. They are not copied.",
+  highlightLines: "Numbers of the marked lines, from 1.",
+  files: "Files to show in tabs, in place of code. Each has a name, its code, and optional highlightLines.",
+  caseSensitive: "Marks only matches with the same letter case.",
+  toggleLabel: "Accessible name of the button that shows the text.",
+  clearLabel: "Accessible name of the clear button.",
+  onSearch: "Called with the text when the user presses Enter. A form around the field is still submitted.",
+  "autoComplete/autocomplete": "Type of the value for the browser and for password managers.",
+  loadOptions:
+    "Loads the options 250 ms after the last key. It receives the text and a signal that aborts an older request. Empty text shows options.",
+  clearable: "Shows a button that removes the value and the text.",
+  validate: "Returns an error text for a value that is not valid. The text then stays in the input.",
+  errors:
+    "Messages by field name. A message disappears when the user changes its field, so pass a new object for each failed submit. In HTML, set data-cf-errors to a JSON object.",
+  summary:
+    "Title of a list of all errors above the fields. Each error is a link to its field. Without it, there is no list.",
+  pending: "Blocks another submit. In HTML, set data-pending.",
+  "form attributes": "Native attributes for the form element, such as action and onSubmit.",
+  maxHeight: "Maximum height of the container. The rows scroll below the header.",
+  "sort/defaultSort":
+    "Sorted column and direction, or the initial ones if the component keeps its own state. Null marks no column. Sort the rows yourself.",
+  onSortChange: "Called with the column and the direction when the user presses a TableSortHeader.",
+  column: "ID of the column in the sort value of the table.",
+  rows: "IDs of the rows that the header checkbox selects.",
+  selectedLabel: "Text before the number that screen readers hear after a change.",
+  columns: "Number of columns in the table.",
+  totalPages: "Number of pages.",
+  previousLabel: "Text of the link to the previous page.",
+  nextLabel: "Text of the link to the next page.",
+  pageLabel: "Word before the number in the accessible name of a page link.",
+  periods:
+    "Periods from the oldest to the newest. Each has a label, a status as text, and optional tone and description.",
+  low: "Upper limit of the low part. A line marks it.",
+  high: "Lower limit of the high part. A line marks it.",
+  optimum: "The best value. Its part is green, the next part is yellow, and the last part is red.",
+  "meter attributes": "Native attributes for the meter element.",
+  values: "Values from the oldest to the newest. Null makes a gap.",
+  area: "Fills the space below the line.",
+  "svg attributes": "Native attributes for the svg element.",
+  format: "Options of Intl.NumberFormat, such as style, currency, and notation.",
+  units: "decimal counts by 1000 (kB, MB). binary counts by 1024 (KiB, MiB).",
+  now: "Current time for the first render, on the server and in the browser. Without it, the first render shows the exact date.",
+  locale: "Language of the text, such as en or de.",
+  timeZone: "Time zone of the exact date in the title.",
+  "data attributes": "Native attributes for the data element.",
+  "time attributes": "Native attributes for the time element.",
+  index: "Position of the open image, from 0. Null means closed.",
+  onIndexChange: "Called with the new position when the user opens, changes, or closes the image.",
+  confirmLabel: "Text of the confirm button.",
+  cancelLabel: "Text of the cancel button.",
+  onConfirm:
+    "Called when the user confirms. If it returns a promise, the dialog shows a pending state and stays open until the promise resolves.",
+  formatError: "Returns the text to show when onConfirm throws or its promise is rejected.",
+  fullScreenOnMobile: "Fills the screen when it is narrower than 40rem.",
+  announce: "Lets screen readers read new lines.",
+  "month/defaultMonth": "Month that is shown.",
+  onMonthChange: "Called with the new month.",
+  isDateDisabled: "Returns true for a day that cannot be selected.",
+  today: "Day to mark as today.",
+  renderDay: "Content of a day.",
+  firstDayOfWeek: "First day of the week.",
+  syncKey:
+    "Tabs with the same key have the same selection, also on the next page. The browser stores it, so use the same tab IDs. A selection that does not exist in some tabs does not change them. In HTML, data-sync-key.",
+  typeahead:
+    "Typed letters go to the item that starts with them. Set it to false if single letters are shortcuts of the page. In HTML, this is an option of the controller.",
+  "section attributes": "Native attributes for the section element.",
 };
 
-const requiredParameters: Record<string, readonly string[]> = {
-  IconButton: ["label", "icon/children"],
-  Field: ["label"],
-  CodeBlock: ["code"],
-  TerminalCodeBlock: ["entries"],
-  Table: ["label"],
-  Breadcrumbs: ["items"],
-  Radio: ["label"],
-  RadioGroup: ["name", "label"],
-  Combobox: ["label", "options"],
-  FileUpload: ["label"],
-  Slider: ["label"],
-  Stepper: ["items", "currentStep"],
-  AudioPlayer: ["src"],
-  CircularProgress: ["value", "label"],
-  VideoPlayer: ["label"],
-  Pagination: ["page/currentPage", "totalPages/items"],
-  Dialog: ["title"],
-  Drawer: ["title"],
-  DropdownMenu: ["items"],
-  Tabs: ["items/tabs"],
-  Accordion: ["items"],
-  Tooltip: ["content", "trigger/children"],
-  Navbar: ["links"],
-  PostCard: ["post"],
-  LatestPostCard: ["post"],
-  SearchResultCard: ["result"],
-  ResponsiveImage: ["image"],
-  Avatar: ["name"],
-  InlineEmoji: ["image"],
-  ChatThread: ["messages"],
-  AnimatedSticker: ["sticker", "alt"],
-  AsciinemaPlayer: ["source"],
-};
-
-const adapterOverrides: Record<string, readonly Adapter[]> = {
-  showLabel: ["Svelte", "HTML"],
-  fullWidth: ["Svelte", "HTML"],
-  "hintId/errorId": ["React"],
-  "leading/trailing": ["Svelte"],
-  placeholder: ["Svelte", "HTML"],
-  onCheckedChange: ["Svelte"],
-  dismissible: ["Svelte", "HTML"],
-  "previousHref/nextHref": ["React", "HTML"],
-  getHref: ["Svelte", "HTML"],
-  siblingCount: ["Svelte", "HTML"],
-  closeLabel: ["React", "Svelte", "HTML"],
-  "limit/defaultDuration": ["React", "HTML"],
-  "viewport/position": ["Svelte", "HTML"],
-  brandContent: ["Svelte"],
-  fit: ["Svelte", "HTML"],
-  priority: ["Svelte", "HTML"],
-};
-
-const componentAdapterOverrides: Record<string, Record<string, readonly Adapter[]>> = {
+const componentParameterDescriptions: Record<string, Record<string, string>> = {
+  Markdown: {
+    source:
+      'Markdown text, or a tree from parseMarkdown(). It supports CommonMark and the GitHub extensions. The first line of a code block can have a title and marked lines: ```ts title="theme.ts" {1,4-6}.',
+    size: "Largest width of the text, as in Prose.",
+    inline: "Reads only inline syntax and renders a span. Use it for titles and labels.",
+    breaks: "Shows single line breaks of the source.",
+    features:
+      "Syntax to turn off: tables, taskLists, strikethrough, autolinks, footnotes, or images. Text replaces an image.",
+    html: "HTML in the source: escape shows it as text, and omit removes tags, and HTML blocks with their text. It never becomes markup.",
+    components:
+      "Components (React), snippets (Svelte), or functions that return HTML, by node name: text, paragraph, heading, emphasis, strong, delete, link, image, inlineCode, code, blockquote, list, listItem, table, tableRow, tableCell, thematicBreak. In React, define them outside of the render function.",
+    headingOffset: "Number to add to each heading level. Level 6 is the limit.",
+    headingIds: "Gives each heading an ID from its text. getMarkdownHeadings() returns the same IDs.",
+    headingLinks: "Shows a link next to each heading. It also sets the IDs.",
+    idPrefix: "Start of the heading and footnote IDs. Set it if the page has other headings with IDs.",
+    linkProtocols:
+      "Allowed protocols of links: http, https, mailto, and tel by default. Relative URLs are always allowed. Text replaces other links.",
+    transformLinkUrl:
+      "Changes the URL of a link before the protocol check. Return null to remove the link and keep its text.",
+    externalLinks: "Where links to other sites open.",
+    linkRel: "rel attribute of links to other sites.",
+    imageProtocols:
+      "Allowed protocols of images: http and https by default. Relative URLs are always allowed.",
+    transformImageUrl:
+      "Changes the URL of an image before the protocol check. Return null to show the alternative text.",
+    imageLoading: "Native loading attribute of the images.",
+    copyable: "Shows a copy button on code blocks.",
+    showLanguage: "Shows the language of code blocks.",
+    highlight:
+      "Splits code into tokens with value, kind, className, and style. It gets the code, the language, and the rest of the first line.",
+    labels: "Texts of buttons, task states, footnotes, and other hidden names, for translation.",
+  },
   AsciinemaPlayer: {
-    player: ["Svelte"],
-  },
-  ThemeToggle: {
-    preference: ["Svelte", "HTML"],
-    showLabel: ["Svelte", "HTML"],
-    onPreferenceChange: ["Svelte"],
-  },
-  Button: {
-    tone: ["Svelte", "HTML"],
-    fullWidth: ["Svelte", "HTML"],
-  },
-  IconButton: {
-    tone: ["Svelte", "HTML"],
-  },
-  Badge: {
-    variant: ["Svelte", "HTML"],
-  },
-  Tag: {
-    size: ["Svelte", "HTML"],
-  },
-  Alert: {
-    dismissible: ["Svelte", "HTML"],
-  },
-  Card: {
-    as: ["React", "HTML"],
-  },
-  Navbar: {
-    brandContent: ["Svelte"],
-  },
-  ResponsiveImage: {
-    fit: ["Svelte", "HTML"],
-    priority: ["Svelte", "HTML"],
-  },
-};
-
-const componentParameterTypes: Record<string, Record<string, string>> = {
-  AsciinemaPlayer: {
-    options: "Options",
-    labels: "Partial<AsciinemaPlayerLabels>",
-    label: "string",
-  },
-  Container: {
-    size: '"sm" | "md" | "lg" | "full" (React) · "narrow" | "default" | "wide" | "full" (Svelte)',
-  },
-  Heading: {
-    size: '"sm" | "md" | "lg" | "xl" | "2xl"',
+    options: "Options of asciinema-player.",
+    label: "Accessible name of the player.",
   },
   Avatar: {
-    loading: '"eager" | "lazy"',
-  },
-  Badge: {
-    variant: '"soft" | "solid" | "outline" (Svelte)',
-  },
-  Card: {
-    variant: '"default" | "elevated" | "outlined" | "interactive"',
+    name: "Name of the person. It gives the initials and the alternative text.",
+    loading: "Native loading attribute of the image.",
+    image: "Image source, or null to show the initials.",
+    badge: "Count at the corner, or true for a dot. Zero shows nothing, and a number above 99 shows 99+.",
+    badgeLabel: "Text for screen readers after the name. The default is the count, or new for a dot.",
   },
   Button: {
-    variant: '"primary" | "secondary" | "ghost" | "danger"',
+    href: "Makes the button a link. A disabled or loading link has no href, so nobody can follow it. target, rel, and download work too. In HTML, use an a element with cf-button.",
   },
   IconButton: {
-    variant: '"primary" | "secondary" | "ghost" | "danger"',
+    href: "Makes the button a link, as in Button.",
+    badge: "Count at the corner, or true for a dot. Zero shows nothing, and a number above 99 shows 99+.",
+    badgeLabel: "Text for screen readers after the label. The default is the count, or new for a dot.",
+    tone: "Color of the icon in secondary and ghost buttons. A primary button supports only danger.",
+    size: "Size of the control. IconButton and ToggleGroup also have xs, for the actions in a row.",
+    tooltip:
+      "Shows the label and the shortcut as a tooltip, on this side of the button. True is top. It replaces the title attribute. In HTML, set data-cf-button-tooltip to the side.",
+    shortcut:
+      "Shortcut in the form mod+d, for screen readers and the tooltip. mod is Command on Apple platforms and Control elsewhere. The button does not listen for it. In HTML, set data-shortcut and aria-keyshortcuts.",
   },
-  RadioGroup: {
-    options: "readonly { value; label; description?; disabled? }[]",
-    onValueChange: "(value: string) => void",
+  Table: {
+    label:
+      'Accessible name of the table and of its scroll container. In HTML, set it on both, and role="group" on the container.',
+    verticalAlign:
+      "Position of the content in each cell. Use middle for rows with buttons or fields. In HTML, set data-vertical-align on the table.",
+    children:
+      "The thead and tbody. Add data-numeric to each th and td with numbers to align them to the end. Add data-controls to cells with small buttons, so that the row keeps its height. A muted Text is a second line. Set aria-current on the tr whose details are open.",
   },
-  Combobox: {
-    options: "readonly ComboboxOption[]",
-    onValueChange: "(value: string, option: ComboboxOption) => void",
+  Breadcrumbs: {
+    label: "Accessible name of the navigation.",
+    items: "The links, from the first level to the current page.",
   },
-  FileUpload: {
-    removeLabel: "(file: File) => string",
+  Pagination: {
+    label: "Accessible name of the navigation.",
+    items: "Page links that replace the calculated ones: page, label, and href.",
   },
-  Slider: {
-    "value/defaultValue": "number; controlled or initial value",
-    onValueChange: "(value: number) => void",
+  Tabs: {
+    label: "Accessible name of the tab list.",
+    onValueChange: "Called with the ID of the new tab.",
+    scrollable: "Scrolls the content when the parent has a fixed height. The tabs stay visible.",
+    fullHeight: "Fills the height of the parent. The content scrolls, or a Panel fills it.",
+  },
+  Accordion: {
+    onValueChange: "Called with the IDs of the open items.",
+  },
+  ToastViewport: {
+    label: "Accessible name of the region.",
+  },
+  ChatThread: {
+    label: "Accessible name of the thread.",
+    "list attributes":
+      "Native attributes for the ol element. --cf-chat-max-width sets the largest width, and --cf-chat-max-height the largest height of a scrollable thread. A value of none removes the limit.",
+    messages:
+      "The messages. The id is also in data-message-id on the li element, for a jump to a message. In Svelte, a body snippet gets the message. Parts of a body, such as MessageQuote, LinkPreview, Poll, or Reactions, have a space between them: put the text between them in a paragraph. dateTime is an ISO time with an offset: it adds the date separators and the visible time, which timestamp replaces. status is sending, sent, read, or failed. edited adds a note to the time. variant is bubble, plain for a sticker or a photo without a bubble, or event for a centered text such as Ada joined.",
+    locale: "Locale of the dates and times.",
+    timeZone: "IANA time zone of the dates and times.",
+    dateLabels:
+      "Texts of the date separators, such as Today. The keys are days in the time zone: 2026-07-19.",
+    typing:
+      "Names of the people who type now. Screen readers announce each change, so pass an empty list when nobody types.",
+    onRetry: "Called with a failed message. It adds the retry button.",
+    scrollable:
+      "Limits the height and keeps the view at the end. If the reader is not at the end, a button counts the new messages and jumps to the first one. Older messages do not move the view. In HTML, also set data-cf-chat-thread and tabindex.",
+    fullHeight:
+      "Fills a container with a height, such as a Panel with scrollable set to false, and scrolls as with scrollable. Set --cf-chat-content-width on the Panel to keep the messages and the composer in one column on a wide screen. In HTML, set data-full-height and data-scrollable to true.",
+    actions:
+      "Content next to each message, such as a small IconButton that opens a menu. Receives the message.",
+    labels:
+      "Texts for translation: sending, sent, read, failed, retry, edited, select, newMessages, latest, and typing, a function of the names.",
+    authors:
+      "Messages that show the name and the avatar: all, others, or none, for a talk between two people. Screen readers always get the name.",
+    unreadFrom:
+      "ID of the first new message. A line is above it, and a thread that scrolls opens there. In HTML, add an li element with the class cf-chat__unread.",
+    selected:
+      "IDs of the selected messages. While it is set, each message has a checkbox and its content cannot be pressed.",
+    onSelectedChange: "Called with the IDs of all selected messages.",
+    focusableMessages:
+      "The up and down arrow keys move the focus from message to message. On a device with a mouse, actions are visible only for the message with the pointer or the focus, so that Tab does not stop at each message.",
+    onLoadOlder:
+      "For a long conversation: called when the reader comes near the first message. Set it only while there are older messages. Add them at the start, and you can remove messages at the end: the view does not move. In HTML, this is an option of createChatThreadController, and data-has-older says that there are more.",
+    onLoadNewer:
+      "The same for later messages at the end, after a jump into the past. The thread does not count them as new. In HTML, data-has-newer.",
+    onJumpToEnd:
+      "Shows a button that goes to the end while the end is not in view. Called before that: show the last messages if they are not in the list. showChatMessage(thread, id) goes to another message.",
+  },
+  Spinner: {
+    label: "Text for assistive technology.",
+  },
+  TerminalCodeBlock: {
+    label: "Visible title. It also makes the block a landmark, so it must be unique on the page.",
+    prompt: "Text before each command.",
+  },
+  VideoPlayer: {
+    label: "Accessible name of the player.",
+    children: "Captions and other track elements.",
+    aspectRatio: "Reserves the space before the video loads.",
+    caption: "Visible caption.",
   },
   Stepper: {
-    items: "readonly StepperItem[]",
+    label: "Accessible name of the steps.",
+    items:
+      "The steps. Without a state, it comes from the current step. Set state to error for a failed step.",
+    orientation: "Shows the steps in a row or in a column.",
+  },
+  FileUpload: {
+    name: "Name of the form field. The form submits the files in the list.",
+    multiple: "Accepts more than one file.",
+    prompt: "Text in the drop area.",
+    error: "Error of the field, for example from a server. A Form sets it by the field name.",
+    thumbnails: "Shows a small preview of each image. In HTML, set data-thumbnails.",
+    getFileState:
+      "Returns the state of a file: progress from 0 to 100, or an error. Your own code does the upload. In HTML, call setFileState of the controller.",
+    onRetry: "Called when the user presses Retry. Without it, a file with an error has no such button.",
+    removeLabel: "Returns the accessible name of the remove button of a file.",
+    labels: "Text of the buttons, the finished state, the file list, and the messages about refused files.",
+    maxFiles: "Maximum number of files. In HTML, set data-max-files.",
+    maxSize: "Maximum size of one file, in bytes. In HTML, set data-max-size.",
+  },
+  Radio: {
+    value: "Submitted value.",
+    "input attributes": "Native attributes for the input element.",
+    description: "Text below the label.",
+  },
+  Progress: {
+    value: "Current value. Leave it out when the progress is unknown.",
   },
   CircularProgress: {
-    value: "number",
-    formatValue: "(percentage: number, value: number, max: number) => renderable content",
+    value: "Current value.",
   },
-};
-
-const componentParameterDefaults: Record<string, Record<string, string>> = {
-  TerminalCodeBlock: { copyLabel: '"Copy command"' },
-  SkipLink: {
-    "targetId/href": '"main-content" / "#main-content"',
+  DropdownMenu: {
+    items:
+      'The menu items and groups of items. An item has an ID, a label, and optionally: href, icon, shortcut, disabled, destructive, type (checkbox or radio), checked, keepOpen, and submenu (its own items). A shortcut in the form mod+d shows the keys of the platform. The menu does not listen for it. In HTML, write a submenu as a menu after its item, and give the item aria-haspopup="menu". A group has an ID, items, and an optional label.',
+    onSelect: "Called when the user selects an item. Change checked here for checkbox and radio items.",
   },
-  Heading: { size: "semantic default for level" },
-  Container: { size: '"lg" (React) / "default" (Svelte)' },
-  Section: { "spacing/surface": '"lg" / "canvas" (React)' },
-  Inline: { align: '"center"' },
-  IconButton: { variant: '"secondary"' },
-  Badge: { variant: '"soft" (Svelte)' },
-  Tag: { removeLabel: '"Remove" (React) / "Remove tag" (Svelte)' },
-  Alert: { tone: '"info"', dismissLabel: '"Dismiss"' },
-  Card: { as: '"div"', variant: '"default"' },
-  Pagination: { label: '"Pagination"', "totalPages/items": "1 (Svelte) / required (React)" },
-  Dialog: { triggerLabel: '"Open dialog"', closeLabel: '"Close dialog"' },
-  Popover: { "triggerLabel/label": '"Toggle popover" / "Open popover"' },
-  DropdownMenu: { "triggerLabel/label": '"Open menu"', size: '"md"' },
-  Tabs: { label: '"Tabs"' },
-  Tooltip: { placement: '"top"' },
-  ToastProvider: {
-    "limit/defaultDuration": "5 / 5000 (React)",
-    "viewport/position": 'true / "bottom-right" (Svelte)',
+  Sticker: {
+    children: "Image or emoji.",
   },
-  ToastViewport: { label: '"Notifications"', closeLabel: '"Dismiss notification" (React)' },
-  Navbar: { menuLabel: '"Navigation" / "Main navigation"' },
-  LatestPostCard: { eyebrow: '"Latest post"', headingLevel: "2" },
-  PostCard: { headingLevel: "2" },
-  SearchResultCard: { headingLevel: "2" },
-  Avatar: { size: '"md"', loading: '"lazy"', "referrerPolicy/referrerpolicy": '"no-referrer"' },
-  InlineEmoji: { "referrerPolicy/referrerpolicy": '"no-referrer"' },
-  MediaGrid: { as: '"ul"' },
-  ChatThread: { label: '"Conversation"' },
-  AnimatedSticker: { playback: '"auto"', preload: '"metadata"' },
-  AnimatedStickerToggle: { label: '"Animated stickers"', size: '"md"' },
-  AsciinemaPlayer: {
-    label: '"Terminal recording"',
-    options: '{ theme: "cofob" } plus upstream defaults',
-    labels: "English loading, error, and link defaults",
+  Footer: {
+    brand: "Site name. Null shows no brand. In HTML, leave out the element.",
   },
-  RadioGroup: { orientation: '"vertical"' },
-  Combobox: { noResultsLabel: '"No results found"' },
-  FileUpload: {
-    "files/defaultFiles": "[]",
-    multiple: "false",
-    prompt: '"Choose files or drag them here"',
+  Navbar: {
+    menuLabel: "Accessible name of the navigation.",
+    open: "Whether the menu is open.",
+    sticky:
+      "Keeps the bar at the top while its parent scrolls. Put it in AppShell or body, not in a header element. Anchors stop below it. In a window lower than 24rem, such as a phone on its side, the bar scrolls with the page. For a taller bar, set --cf-scroll-offset on the root element.",
+    "nav attributes":
+      "Native attributes for the nav element. --cf-navbar-content-width sets the width of the content. The default is the width of Container.",
   },
-  Slider: { "value/defaultValue": "0", showValue: "true" },
-  Progress: { max: "100", animated: "false", showValue: "true" },
-  Spinner: { label: '"Loading"', size: '"md"' },
-  CircularProgress: { max: "100", size: '"md"', animated: "false", showValue: "true" },
-  Skeleton: { variant: '"rectangle"' },
-  VideoPlayer: { aspectRatio: '"16 / 9"' },
-  Separator: { orientation: '"horizontal"', decorative: "false" },
-  Breadcrumbs: { label: '"Breadcrumb"' },
-  Stepper: { label: '"Progress"', orientation: '"horizontal"' },
-  Drawer: { triggerLabel: '"Open drawer"', closeLabel: '"Close drawer"', side: '"right"' },
+  Combobox: {
+    "value/defaultValue":
+      "Selected value, or the initial value if the component keeps its own state. An array with multiple.",
+    options:
+      "The options: value, label, and optional description, disabled, and group. Options with the same group stand under a heading.",
+    multiple: "Selects several values. They are chips in the field, and Backspace removes the last one.",
+    onValueChange:
+      "Called with the new value and its option. The value is an empty string when the user clears the text. With multiple, called with both as arrays.",
+    name: "Name of the form field. The form submits the value, not the visible text. With multiple, it submits the name once for each value. The field needs JavaScript: on a page that must work without it, render a Select until the page has started.",
+    labels:
+      "Texts for translation: clear, loading, loadError, results, remove, added, removed. In HTML: data-clear-label, data-results-label, data-no-results-label, and so on, with {label} or {count}.",
+  },
+  Code: {
+    copyable:
+      "Copies with a click on the code (click), with a button after it (button or true), or with a button that shows on hover and focus (hover). On touch screens, hover shows the button all the time.",
+    copyValue: "Text to copy. Without it, the text of the code. In HTML, data-copy-value.",
+    copyLabel: "Name of the copy action for screen readers. The code follows it.",
+    copiedLabel: "Name after a successful copy. Screen readers announce it.",
+    copyErrorLabel: "Name after a failed copy. Screen readers announce it.",
+  },
+  CodeBlock: {
+    title:
+      "Text in the place of the language, such as a file name. It is also the accessible name of the code.",
+    "div attributes":
+      "Native attributes for the root element. aria-label and aria-labelledby name the code and make it a landmark. With files, they name the tab list.",
+  },
+  SegmentedControl: {
+    name: "Name of the form field. It is generated if you do not set it.",
+  },
+  CheckboxGroup: {
+    "value/defaultValue":
+      "Values of the selected options, or the initial values if the component keeps its own state.",
+    description: "Help text below the label.",
+    orientation: "Shows the options in a column or in a row.",
+    minColumnWidth:
+      "Smallest width of a column. Vertical options then fill as many columns as there is space for. In HTML, set --cf-checkbox-group-min-column.",
+  },
+  NumberField: {
+    "value/defaultValue":
+      "Current number, or the initial number if the component keeps its own state. Null is an empty field.",
+    min: "Smallest number.",
+    max: "Largest number.",
+    step: "Change for each step. Use any to accept all decimals.",
+    "containerClassName/containerClass": "Class of the root element.",
+    "input attributes": "Native attributes for the input element.",
+    leading:
+      "Short decoration before the number, such as X or an icon. Screen readers skip it, so the label must say the same.",
+    unit: "Unit after the number, such as ° or mm. Screen readers read it with the number.",
+    showStepButtons:
+      "Shows the buttons for one step. The arrow keys work without them. In HTML, leave the buttons out.",
+    scrub:
+      "Changes the number when the user drags the label or the leading content along the line, one step for 4 pixels. Shift makes the step ten times larger, for the arrow keys too. Alt makes it ten times smaller, if the field accepts decimals between two steps: with calculate or step any. Escape returns to the number before the drag. In HTML, set data-scrub.",
+    calculate:
+      "Accepts calculations with + - * / and parentheses, such as 1.5/2. A comma is a decimal point. Enter or leaving the field shows and reports the result, and wrong text returns to the last number. The input is then a text input with the role spinbutton, and step is only the size of a step. In HTML, write such an input with aria-valuemin, aria-valuemax, and data-step.",
+    maximumFractionDigits:
+      "Largest number of decimals that the field shows and reports. In HTML, set data-maximum-fraction-digits on the root element.",
+    mixed:
+      "Shows that the field stands for several objects with different values. The field is empty, and steps and drags start from value. A new number is for all objects, so set mixed to false after it. Escape cannot bring back different values: it ends the drag and keeps the number. In HTML, set data-mixed to the start number.",
+    mixedLabel: "Text that screen readers read for different values. In HTML, write it in aria-valuetext.",
+    onValueChange:
+      "Called for each step of a drag, each step, and each valid number while the user types. With calculate, typed text is reported when it is finished.",
+    onValueCommit:
+      "Called once with the number at the end of a change: a drag, a key press, a click on a step button, or typing followed by Enter or leaving the field. It comes after the last onValueChange. It is not called if the number is the same as before the change, for example after Escape. Use it to save, or for one step in an undo history. In HTML, use the change event or the option of createNumberFieldController.",
+  },
+  CopyButton: {
+    value: "Text to copy.",
+    variant: "Visual style, as in Button.",
+    "containerClassName/containerClass": "Class of the root element.",
+    "button attributes": "Native attributes for the button element.",
+  },
+  TableOfContents: {
+    items:
+      "Links to the headings. An item can have children. The headings can come later or change: the links with the same IDs follow them.",
+    label: "Title above the links.",
+  },
+  CommandPalette: {
+    groups: "Groups of commands. A command with groups of its own opens them as a nested page.",
+    search:
+      "Function that loads more groups while the user types on the first page. It gets the query and an AbortSignal for fetch. Older answers are dropped, and the results are not filtered again. In HTML, it is an option of createCommandPaletteController.",
+    loadingLabel: "Text while the results load.",
+    errorLabel: "Text when the results cannot load.",
+    backLabel: "Accessible name of the button that leaves a nested page.",
+    onSelect: "Called with the selected command.",
+    shortcut:
+      "Global shortcut that opens the palette, such as mod+k. mod is Command on Apple devices and Control on others.",
+    label: "Accessible name of the palette.",
+    placeholder: "Text in the empty search field.",
+    closeLabel: "Accessible name of the close button.",
+  },
+  Grid: {
+    as: "Rendered element. Use a list element when the children are li elements.",
+    columns: "Largest number of columns. A narrow container has fewer. In HTML, set data-columns.",
+    minColumnWidth: "Smallest width of a column. In HTML, set --cf-grid-min-column.",
+    gap: "Space between rows and columns.",
+    align: "Vertical alignment of the items in a row.",
+  },
+  ButtonGroup: {
+    label: "Accessible name of the group.",
+    orientation: "Shows the buttons in a row or in a column.",
+    attached: "Joins the borders of the buttons. An attached group does not wrap.",
+  },
+  Kbd: {
+    keys: "Keys in the order to press them. In HTML, write one .cf-kbd__key for each key. For one key, use children.",
+    shortcut:
+      "Keys in the form mod+d. mod is Command on Apple platforms and Control elsewhere. For keys one after the other, write g o. In HTML, write the keys of other platforms and set data-cf-shortcut.",
+    separator: 'Text between the keys. Screen readers read it only if it has letters, such as "then".',
+    label: "Text for screen readers. By default, symbols become words: ⌘ K is read as Command K.",
+  },
+  DescriptionList: {
+    items:
+      "Terms and their descriptions. detail is quiet text after the term, and total marks a sum. In HTML and in children, put each dt and its dd elements in a div.",
+    layout: "Shows each description below its term, or next to it if there is space.",
+    divided: "Draws a line between the groups.",
+    align:
+      "With the side-by-side layout, end puts the descriptions at the end of the line, with digits of the same width. Use it for short values.",
+    termWidth:
+      "Width of the terms in the side-by-side layout. The default follows the density. A smaller width keeps the descriptions next to the terms in a narrower list. In HTML, set --cf-description-list-term-width.",
+    minColumnWidth:
+      "Smallest width of a column. The items then fill as many columns as there is space for. A divided list stays in one column. In HTML, set --cf-description-list-min-column.",
+  },
+  Stat: {
+    label: "Name of the number.",
+    value: "The number as text. The component does not format it.",
+    unit: "Smaller text after the value.",
+    description: "Text next to the trend, such as the period.",
+    trend:
+      "Change of the number. direction sets the arrow, and tone says if the change is good or bad. label replaces the hidden text.",
+    size: "Size of the value.",
+  },
+  Timeline: {
+    items:
+      "The events. dateTime is the machine-readable time, and time is the visible text. Status tones add a symbol and hidden text, which marker and toneLabel replace.",
+  },
+  VisuallyHidden: {
+    as: "Rendered element. Use a heading to name a section without a visible title.",
+    focusable: "Shows the content while an element in it has focus, as in a skip link.",
+  },
+  Figure: {
+    caption: "Visible caption.",
+    number: "Number after the label. It is not generated.",
+    label: "Word before the number, such as Figure or Table. It needs a number.",
+    credit: "Source or author, on its own line.",
+    captionPosition: "Shows the caption above or below the content.",
+  },
+  TextField: {
+    showCount: "Shows the number of characters. It needs a label and maxLength.",
+    countLabel:
+      "Text that screen readers read before the number of characters that are left, when 10% or less is left. In HTML, write it in data-label.",
+    "input attributes": "Native attributes for the input element.",
+  },
+  Checkbox: {
+    "input attributes": "Native attributes for the input element.",
+    error: "Error text below the checkbox.",
+    description: "Text below the label.",
+  },
+  Switch: {
+    "input attributes": "Native attributes for the input element.",
+    error: "Error text below the switch.",
+    description: "Text below the label.",
+  },
+  Slider: {
+    "input attributes": "Native attributes for the input element.",
+    "containerClassName/containerClass": "Class of the root element.",
+    layout:
+      "Shows the label and the value above the track, or all in one line. For equal tracks below each other, set --cf-slider-label-width.",
+    onValueCommit:
+      "Called once with the number at the end of a change: a drag, a click on the track, or a key press. It comes after the last onValueChange, and only if the number is different from the one before the change. In HTML, use the change event of the input.",
+  },
+  Textarea: {
+    autosize:
+      "Grows with the text. rows is then the smallest height. In HTML, set data-autosize and --cf-textarea-rows. Browsers without field-sizing show a normal textarea.",
+    maxRows:
+      "Largest height with autosize, in rows. The text scrolls after it. In HTML, set --cf-textarea-max-rows.",
+    showCount: "Shows the number of characters. It needs a label and maxLength.",
+    countLabel:
+      "Text that screen readers read before the number of characters that are left, when 10% or less is left. In HTML, write it in data-label.",
+    "textarea attributes": "Native attributes for the textarea element.",
+  },
+  RichTextEditor: {
+    error:
+      "Error text. A Form shows its error for this field only in the summary, so give the text here too.",
+    "value/defaultValue": "Markdown. A form reset returns to the first value.",
+    onValueChange: "Called with the Markdown after each change by the user or by a command.",
+    id: "ID of the text field.",
+    name: "Name of the form field. The form submits the Markdown.",
+    required: "The form does not submit an empty field.",
+    disabled: "Turns the field off. The form does not submit it.",
+    "readOnly/readonly": "Shows the text without the toolbar. The user can select and copy it.",
+    placeholder: "Text of an empty field.",
+    "maxLength/maxlength":
+      "Largest length of the Markdown. It shows a counter, and the form does not submit a longer text.",
+    minHeight: "Smallest height of the text area, as a CSS length.",
+    maxHeight: "Largest height of the text area, as a CSS length. A longer text scrolls.",
+    formats:
+      "Allowed formats: heading, bold, italic, strikethrough, code, link, bullet-list, ordered-list, task-list, quote, code-block, table, image, separator. The toolbar, shortcuts, values, and pasted content have only these.",
+    linkProtocols: "Allowed protocols of links: http, https, mailto, and tel by default.",
+    headingLevels: "Allowed heading levels: 1, 2, and 3 by default. Other levels change to the nearest one.",
+    toolbar:
+      "Items in order: names of formats, undo, redo, or custom buttons. A nested array is a group. Use false for no toolbar.",
+    labels: "Texts for translation.",
+    pasteMarkdown: "Converts pasted plain text from Markdown.",
+    onImageUpload:
+      "Uploads a pasted, dropped, or selected image file and returns its URL. Without it, images need a URL.",
+    onReady: "Called with the controller when the editor is on the page.",
+    editor: "The controller, for a binding. It runs commands and gives access to the ProseMirror view.",
+  },
+  Select: {
+    "select attributes":
+      "Native attributes for the select element. className and class go to the control around it, as in TextField.",
+  },
+  AppShell: {
+    width:
+      "Width of Container, Navbar, and Footer. Wide grows with the window from 64rem to 120rem. Full uses the complete window.",
+    fullHeight:
+      "For an app that fills the window. The page does not scroll. The main element scrolls, or a Splitter or a Panel in it fills the space.",
+  },
+  RadioGroup: {
+    description: "Text below the label.",
+    orientation: "Shows the options in a column or in a row.",
+  },
+  Separator: {
+    orientation: "Direction of the line.",
+  },
+  AudioPlayer: {
+    waveform:
+      "Levels of the sound from 0 to 1, for a voice message. They replace the line, and the volume is not shown. In HTML, write them in data-waveform with spaces between them, and leave out the parts of the volume.",
+  },
+  MediaGrid: {
+    variant:
+      "fit shows complete pictures in one or two columns. tiles shows equal squares and cuts the edges. --cf-media-grid-tile sets the smallest size of a square.",
+  },
+  EmptyState: {
+    icon: "Icon above the title.",
+  },
+  Split: {
+    side: "Content of the side column.",
+    sidePosition:
+      "Side of the content. On a narrow container, start is above the content and end is below. In HTML, use the element order.",
+    sideWidth: "Width of the side column. In HTML, set --cf-split-side-width.",
+    gap: "Space between the columns.",
+    narrowSide:
+      "In a container that is narrower than 44rem, stacked puts the side column above or below the content, and hidden removes it. Use hidden for a table of contents.",
+    sticky:
+      "Keeps the side column on the screen while the content scrolls. A side column that is too long scrolls by itself.",
+  },
+  Prose: {
+    readableText:
+      "Limits the lines of text to about 75 characters. Code, tables, and figures keep the complete width. Use it with the size default or full.",
+    children:
+      "Plain HTML elements, such as the output of a Markdown renderer. Alerts, tabs, timelines, figures, and players have the space of code blocks. An element with data-not-prose and its content keep their own styles.",
+  },
+  Highlight: {
+    text: "Full text.",
+    query: "Text to mark. Spaces at both ends are ignored.",
+  },
+  DateField: {
+    "value/defaultValue":
+      "Current date, or the initial date if the component keeps its own state. An ISO string such as 2026-08-01. An empty string is an empty field.",
+    min: "First date, as an ISO string.",
+    max: "Last date, as an ISO string.",
+    "input attributes": "Native attributes for the input element.",
+  },
+  TimeField: {
+    "value/defaultValue":
+      "Current time, or the initial time if the component keeps its own state. A 24-hour string such as 09:30. An empty string is an empty field.",
+    min: "First time, such as 08:00.",
+    max: "Last time, such as 18:00.",
+    step: "Seconds between two valid times. Below 60, the field also shows seconds.",
+    "input attributes": "Native attributes for the input element.",
+  },
+  PasswordInput: {
+    "autoComplete/autocomplete": "Use new-password where the user sets a password.",
+    "input attributes": "Native attributes for the input element.",
+  },
+  SearchField: {
+    placeholder: "Text of the empty field.",
+    "input attributes": "Native attributes for the input element.",
+  },
+  TagsInput: {
+    "value/defaultValue": "Current values, or the initial values if the component keeps its own state.",
+    name: "Name of the form field. The form submits it once for each value. The field needs JavaScript: on a page that must work without it, render a TextField until the page has started, and split the text on the server.",
+    max: "Maximum number of values.",
+    labels:
+      "Texts for translation: remove, added, removed, duplicate, max. In HTML: data-remove-label, data-added-label, and so on, with {label} or {max}.",
+    "containerClassName/containerClass": "Class of the root element.",
+    "input attributes": "Native attributes for the input element.",
+  },
+  Fieldset: {
+    label: "Text of the legend.",
+    name: "Name for errors of a Form about the whole group. It is not submitted.",
+    disabled: "Disables all fields in the group.",
+    children: "The fields.",
+  },
+  ToggleGroup: {
+    "value/defaultValue": "Values of the pressed buttons.",
+    label: "Accessible name of the group.",
+    items: "The buttons. Each one has a value, a label, and an optional icon, shortcut, and disabled.",
+    tooltip:
+      "Shows the labels of icons and the shortcuts as tooltips, on this side of the buttons. True is top. A shortcut has the form mod+d. In HTML, set data-cf-button-tooltip and data-shortcut on each button.",
+    size: "Size of the buttons. xs is for the actions in a row.",
+    multiple: "Lets more than one button stay pressed. In HTML, set data-multiple.",
+    iconOnly: "Shows only the icons. The labels stay as accessible names and tooltips.",
+    disabled: "Disables all buttons.",
+    onValueChange: "Called with the values of all pressed buttons.",
+  },
+  TableSortHeader: {
+    children: "Text of the header.",
+    "th attributes": "Native attributes for the th element.",
+  },
+  TableSelection: {
+    "value/defaultValue":
+      "IDs of the selected rows, or the initial ones if the component keeps its own state. It can contain rows that are not on the page.",
+    onValueChange: "Called with the IDs of the selected rows.",
+    children: "The table, and actions for the selected rows.",
+  },
+  TableCheckbox: {
+    label: "Accessible name, such as Select notes.md.",
+    value: "ID of the row, also the submitted value. Without it, the checkbox selects all rows.",
+    name: "Name of the form field. Use it for the row checkboxes.",
+    disabled: "Disables the checkbox. Do not put the ID of a disabled row in rows of TableSelection.",
+    "input attributes": "Native attributes for the input element.",
+  },
+  TableSkeleton: {
+    rows: "Number of placeholder rows.",
+    label: "Text for screen readers.",
+    "tbody attributes": "Native attributes for the tbody element.",
+  },
+  TableEmpty: {
+    children: "Text or an EmptyState.",
+    "tbody attributes": "Native attributes for the tbody element.",
+  },
+  StatusIndicator: {
+    animated: "Shows a slow pulse around the dot, for a live state. Off with reduced motion.",
+    children: "The status as text.",
+  },
+  UptimeBar: {
+    summary: "Text below the bar, also for screen readers. Without it, the count of each status.",
+    label: "Name of the service.",
+    valueLabel: "Text at the end of the header, such as the uptime.",
+  },
+  Meter: {
+    value: "Current value, between min and max.",
+    label: "Name of the measurement.",
+    showThresholds: "Shows marks at low and high. In HTML, leave out the marks.",
+  },
+  Sparkline: {
+    label: "Text alternative. Give the trend and the important values.",
+    min: "Value at the bottom edge. Without it, the smallest value.",
+    max: "Value at the top edge. Without it, the largest value.",
+  },
+  FormatNumber: {
+    value: "The number.",
+  },
+  FormatBytes: {
+    value: "Size in bytes.",
+  },
+  RelativeTime: {
+    value:
+      "A Date, a timestamp in milliseconds, or an ISO string. A string with a time also needs its time zone.",
+  },
+  List: {
+    items:
+      "The rows: title, description, leading for an icon or avatar, and trailing for a value, badge, or buttons. href makes the title a link that covers the row.",
+    variant: "Lines between the rows, a border around them, or neither.",
+  },
+  Disclosure: {
+    heading: "Text of the button that opens the content.",
+    children: "The content. The search of the browser finds it and opens it.",
+    animate:
+      "Animates the height when the content opens and closes. Default: true. There is no animation if the visitor prefers reduced motion. Safari animates only the opening. In HTML, set data-animate to false.",
+  },
+  Lightbox: {
+    previousLabel: "Accessible name of the previous button.",
+    nextLabel: "Accessible name of the next button.",
+    children:
+      "Links around images. Each link points to the full image. The alternative text and the figure caption are also in the large view.",
+    label: "Accessible name of the large view.",
+  },
+  Sidebar: {
+    groups:
+      "Groups of links. A link can have an icon, a badge, and current. A group with a label can be collapsible. defaultOpen: false closes it at the start, except when it has the current page.",
+    label: "Accessible name of the navigation and title of the drawer.",
+    header: "Content above the links, such as the name of the app.",
+    footer: "Content below the links, such as the account.",
+    triggerLabel: "Text of the button that opens the drawer on a screen narrower than 48rem.",
+    closeLabel: "Accessible name of the button that closes the drawer.",
+  },
+  TabNav: {
+    links: "The links. Set current on the link of the open page.",
+    label: "Accessible name of the navigation.",
+  },
+  Dialog: {
+    size: "Maximum width: 26rem, 36rem, or 56rem.",
+  },
+  ConfirmDialog: {
+    children: "Content between the description and the buttons.",
+    tone: "The danger tone gives a red confirm button and puts the first focus on the cancel button.",
+  },
+  MessageComposer: {
+    onSend:
+      "Called with the message. Then the field is cleared. Return a promise to show the pending state. The text stays if the result is false or the promise rejects. Without it, the form submits natively.",
+    allowEmpty:
+      "Also sends a message without text, for example one that has only attachments. In HTML, remove required from the textarea.",
+    "inputRef/input": "The textarea: a ref in React, a binding in Svelte.",
+    pending:
+      "Blocks the form while the message is sent and keeps its text. In HTML, set aria-busy on the form.",
+    label: "Accessible name of the field.",
+    sendLabel: "Accessible name of the send button.",
+    placeholder: "Text in the empty field. The default is the label.",
+    name: "Name of the form field.",
+    error: "Error text below the field.",
+    actions: "Buttons before the send button.",
+    header: "Content above the text, such as a MessageQuote or an AttachmentList.",
+    onFiles:
+      "Called with files that the person pastes, or drops on the composer or on the Panel around it. Pasted text stays text. In HTML, this is an option of the controller.",
+    formatting:
+      "Mod+B, Mod+I, Mod+Shift+X, and Mod+Shift+M put Markdown marks around the selected text or remove them: bold, italic, strikethrough, and code. toggleTextMark does the same for a button. In HTML, data-formatting.",
+    inputProps: "Attributes and event handlers for the textarea element.",
+    suggestions:
+      "Lists that open while the person types a word that starts with a sign, such as @. Each one has a sign, a label, and search(query, signal), which returns the items or a promise. An item has an id, a label, and optionally description, leading, trailing, and text: what the message gets in place of the sign and the label. In HTML, this is an option of createMessageComposerController, without leading and trailing. insertText writes at the cursor, for example the sign.",
+    resultsLabel: "Announces the number of suggestions. In HTML, data-results-label with {count}.",
+    "form attributes":
+      "Native attributes for the form element. --cf-chat-max-width sets the largest width, also of ChatThread. A value of none removes the limit.",
+  },
+  Alert: {
+    variant: "The banner is for the top of a page: full width, with the content aligned to Container.",
+  },
+  MessageQuote: {
+    author: 'Person who wrote the message, or a title such as "Pinned message".',
+    children: "Start of the message. It stays in one line.",
+    leading: "Small picture or icon before the text.",
+    href: "URL of the message. It makes the quote a link.",
+    onSelect: "Makes the quote a button and is called on a press.",
+    onRemove: "Adds a remove button and is called on a press.",
+    removeLabel: "Accessible name of the remove button.",
+  },
+  Reactions: {
+    items:
+      "The reactions. Each one has an id, a label for screen readers, an icon (emoji or picture), a count, and optionally selected, if the person chose it, and title, such as the names of the people.",
+    onToggle:
+      "Called with the ID when the person adds or removes a reaction. Change the items yourself. Without it, the reactions are text. In HTML, data-cf-reactions changes the numbers.",
+    label: "Accessible name of the list.",
+    children: "Content after the reactions, such as a button that opens an EmojiPicker.",
+  },
+  Poll: {
+    question: "The question.",
+    options:
+      "The answers. Each one has an id, a label, and votes: the number of other people. The poll adds the vote of the person. In HTML, data-votes on the option.",
+    "value/defaultValue":
+      "IDs of the answers that the person voted for. While the list is empty, the person can vote. After that, the poll shows the results.",
+    onValueChange:
+      "Called with the IDs after a vote, and with an empty list when the person changes it. In HTML, listen to submit and read the form.",
+    multiple: "Lets the person vote for several answers.",
+    closed: "Shows the results and takes no votes. In HTML, data-closed.",
+    labels:
+      "Texts for translation: vote, change, closed, and votes, a function of the number. In HTML, data-vote-label and so on, with {count} in data-votes-label.",
+    "form attributes": "Native attributes for the form element.",
+  },
+  LinkPreview: {
+    href: "URL of the page.",
+    title: "Title of the page.",
+    description: "Text below the title. It has two lines at most.",
+    site: "Name of the site.",
+    image: "Picture above the text, with its size. It is decorative.",
+    external: "Opens the page in a new tab.",
+  },
+  AttachmentList: {
+    items:
+      "The files. Each one has an id, a name, and optionally size in bytes, thumbnail (URL of a small picture), href for the download, progress in percent, and error.",
+    label: "Accessible name of the list.",
+    onRemove: "Adds a remove button to each file and is called with its ID.",
+    onRetry: "Adds a retry button to each file with an error and is called with its ID.",
+    labels: "Accessible names of the buttons, for translation: remove and retry, functions of the file name.",
+  },
+  EmojiPicker: {
+    groups:
+      "Groups with an id, a label, and items. detail is content next to the label, such as a link to the source. An item has an id, a label, an icon (emoji or picture), and optionally keywords: more words for the search.",
+    onSelect: "Called with the item. In HTML, listen to click.",
+    size: "lg is for stickers.",
+    searchLabel: "Name of the search field and its placeholder.",
+    emptyLabel: "Text for a search without a result.",
+    "div attributes":
+      "Native attributes for the div element. --cf-emoji-picker-max-height sets the height of the part that scrolls.",
+  },
+  VoiceRecorder: {
+    onSend:
+      "Called with the recording: blob, duration in seconds, and waveform for an AudioPlayer. In HTML, this is an option of createVoiceRecorderController. Its start() asks for the microphone. React and Svelte do this when the component appears.",
+    onCancel: "Called after Escape or a press on the cancel button. Remove the recorder here.",
+    labels:
+      "Texts for translation: recorder, waiting, cancel, send, and unavailable, the text without a microphone or the permission.",
+  },
+  LineChart: {
+    series:
+      "The lines. points go from the smallest x to the largest, and a y of null makes a gap. The order sets the color and the dash of up to eight series, and tone replaces the color. area fills the space between the line and zero. muted draws a thin gray line without a value at the cursor. In HTML, write the parameters as JSON in data-cf-line-chart, or call createLineChartController. Then the chart replaces the content of the element, such as a table with the same data.",
+    label: "Name of the chart.",
+    labelHidden:
+      "Hides the name. Assistive technology still reads it. The position at the cursor is then in the line of the legend.",
+    xType: "Set time for dates. Then x is a timestamp, a Date, or an ISO string with its time zone.",
+    formatX:
+      "Text of the position at the cursor: options for Intl.NumberFormat or Intl.DateTimeFormat, or a function. A numeric axis also uses it. A time axis sets its texts itself.",
+    formatY: "Text of the values and of the vertical axis: options for Intl.NumberFormat, or a function.",
+    xLabel: "Name of the horizontal axis. It is also before the position at the cursor.",
+    yLabel: "Name of the vertical axis.",
+    minY: "Value at the bottom. The default is zero, or a round number below the smallest value if it is negative.",
+    maxY: "Value at the top. The default is a round number above the largest value. The chart cuts lines outside of the limits.",
+    references:
+      "Lines and bands with a label behind the series. With to, a reference is a band. axis is x or y. Put the number in the label, because the cursor does not read it.",
+    step: "Distance between two positions of the cursor. The chart calculates the values between the points. By default, the cursor goes from point to point.",
+    showLineLabels: "Writes the name of each series at its highest point. A name without space is left out.",
+    cursor:
+      "Position of the cursor, or null. On a time axis, a timestamp. Without a cursor, the chart shows the last values. Give two charts the same cursor to read them together.",
+    cursorMode:
+      "With hover, the cursor follows the pointer and goes away with it. With press, only a press, a drag, or a key moves it, and it stays.",
+    onCursorChange:
+      "Called with the new position. In hover mode also with null, when the pointer and the focus leave.",
+    emptyLabel: "Text for a missing value and for a chart without points.",
+    locale: "Locale of the numbers and dates.",
+    timeZone:
+      "Time zone of the time axis. The default is UTC, so that the server and the browser show the same text.",
+    "root attributes":
+      "Native attributes for the root element. --cf-line-chart-height sets the height of the plot. --cf-line-chart-axis-width sets the smallest width of the vertical axis, so that the plots of two charts align.",
+  },
+  Swatch: {
+    colors: "CSS colors. Several colors are next to each other in one sample.",
+    children: "Name of the color.",
+  },
+  FieldList: {
+    children:
+      "The fields of one row. Receives the item, and an object with index and update(changes). Use index for the names of a native form, or the ID of the item to keep the error of a Form at its row. Give each field a visible label: a wide list shows the labels of the first row as headings of the columns.",
+    "value/defaultValue":
+      "The rows. Each one needs an id that stays the same. In HTML, write .cf-field-list__row elements, and one in a template for new rows. In the template, {index} in a name is the position of the row. In an id, it is a number that no other row has.",
+    onValueChange:
+      "Called with all rows after a change with update, a new row, a removed row, or a form reset.",
+    createItem: "Returns the item for a new row, with a new id.",
+    label: "Visible label of the list. Without it, set aria-label.",
+    description: "Text below the label, such as the largest number of rows.",
+    error: "Error of the complete list. In a Form, the error for the name of the fieldset.",
+    max: "Largest number of rows. The add button is then disabled. In HTML, data-max.",
+    columns:
+      "Widths of the fields in a wide list, as grid-template-columns. Without it, all are equal. In HTML, set --cf-field-list-columns.",
+    itemLabel:
+      "Name of a row for screen readers and its remove button, such as the text of its first field. The default is the position. In HTML, data-item-label with {position}.",
+    addLabel: "Text of the add button.",
+    labels:
+      "Other texts: item, remove, and removed, which is announced. In HTML, data-remove-label and data-removed-label with {label}.",
+    spareRow:
+      "Shows an empty row to people without JavaScript, because they cannot use the add button. The server must ignore empty rows. In HTML, put the row in a noscript element.",
+    "fieldset attributes":
+      "Native attributes for the fieldset element. disabled turns off all fields and buttons.",
+  },
+  Board: {
+    columns:
+      "The columns with their cards. A column has an id, a label, and items. A card has an id and a label, which names it for screen readers, and all that its content needs. href makes the card a link with the label as its first line. In HTML, the label of a card is data-label, its first link, or its text.",
+    children: "The content of one card, below its link if it has one. Receives the item.",
+    onMove:
+      "Turns on moving. Called with id, column, and before: the ID of the next card, or null for the end. In React and Svelte, change columns, for example with moveBoardItems. A person drags a card, presses Alt and an arrow key in it, or uses the menu of its button. In HTML, this is an option of the controller.",
+    empty: "Text of a column without cards.",
+    headingLevel: "Heading level of the column titles.",
+    labels:
+      "Texts for moving: move, up, down, to, and moved, which is announced. In HTML, data attributes such as data-up-label. data-moved-label can use {label}, {column}, {position}, and {count}.",
+    "div attributes": "Native attributes for the root element.",
+  },
+  Section: {
+    eyebrow: "Short text above the title.",
+    title:
+      "Heading of level 2. It also names the section for screen readers, unless aria-label or aria-labelledby is set. In HTML, set aria-labelledby on the section to the ID of the heading.",
+    titleSize: "Size of the title.",
+    description: "Text below the title. Its lines have about 75 characters.",
+    layout: "Side by side puts the title next to the content if the section has at least 44rem.",
+    spacing:
+      "Space above and below. Without it, a section has the medium space, but none in a Stack or Grid, because the gap makes the space.",
+  },
+  ActionBar: {
+    children:
+      "Text at the start, such as the number of changes. Use a Text with the role status if it changes.",
+    actions: "Buttons at the end.",
+    "div attributes":
+      "Native attributes for the root element. To hide the bar, use hidden, not a class: then the controls also keep no space for it.",
+  },
+  PageLinks: {
+    previous: "Link to the page before: href, title, and label. The default label is Previous.",
+    next: "Link to the page after: href, title, and label. The default label is Next.",
+    label: "Accessible name of the navigation.",
+  },
+  Log: {
+    lines:
+      "The lines, from the oldest to the newest. Each one has an id, a text, and optionally time, level, and tone (muted, warning, or danger). The names trace, debug, warn, error, and similar ones set the tone. For a long log, keep only the last few thousand lines. In HTML, add li elements: the controller only follows the end.",
+    label: "Accessible name of the log. In HTML, aria-label.",
+    query: "Text to mark in the lines. In HTML, write mark elements.",
+    announce:
+      "Lets screen readers read new lines. Use it if only a few lines arrive, such as the output of a command. In HTML, set aria-live to polite.",
+    locale: "Locale of the times, such as en or de.",
+    timeZone: "IANA time zone of the times.",
+    "div attributes": "Native attributes for the root element.",
+  },
+  Calendar: {
+    "value/defaultValue": "Selected day in the form 2026-07-14, or null. In HTML, data-value.",
+    onValueChange: "Called with the day that the user selects.",
+    "month/defaultMonth":
+      "Month in the form 2026-07. The default is the month of the value, of today, or the current one. Set it, value, or today if a server renders the page. In HTML, data-month.",
+    onMonthChange: "Called with the new month, for example to load its data.",
+    min: "First day that can be selected. In HTML, data-min.",
+    max: "Last day that can be selected. In HTML, data-max.",
+    isDateDisabled: "Returns true for a day that cannot be selected. The keyboard still reaches it.",
+    today:
+      "Day to mark as today. There is no default, because it depends on the time zone. In HTML, data-today.",
+    renderDay:
+      "Text or elements below the number of a day. In Svelte, a snippet. It is a part of the name of the button, so it cannot have controls. In HTML, an option of the controller, which also has update() for new data.",
+    locale: "Locale of the names of the months and days, such as en or de. In HTML, data-locale.",
+    firstDayOfWeek:
+      "First day of the week, from 1 for Monday to 7 for Sunday. In HTML, data-first-day-of-week.",
+    labels: "Names of the buttons: previousMonth and nextMonth. In HTML, an option of the controller.",
+    "div attributes": "Native attributes for the root element.",
+  },
+  ColorField: {
+    "value/defaultValue":
+      "Current color as #rrggbb, or the initial color if the component keeps its own state. An empty string is an empty field.",
+    error: "Error text. It also marks the control as invalid.",
+    name: "Name of the form field. The form submits #rrggbb, or an empty string.",
+    pickerLabel: "Name of the button that opens the color picker. The field label comes before it.",
+    onValueChange:
+      "Called for each change in the color picker, and with a typed color after Enter or leaving the field. #rgb becomes #rrggbb. Text that is not a color returns to the last color.",
+    onValueCommit:
+      "Called once with the color at the end of a change: when the color picker closes, or with a typed color. It comes after the last onValueChange, and only if the color is different from the one before the change. In HTML, use the change event or the option of createColorFieldController.",
+    "containerClassName/containerClass": "Class of the root element.",
+    "input attributes": "Native attributes for the text input.",
+  },
+  Tree: {
+    items:
+      "The items. Each one has an id, a label, and optionally children, icon, disabled, muted (quieter text, only a look), href, and actions. In a tree with links, value is the current page, the arrow keys move only the focus, and an item without href only opens and closes. actions are small buttons that show on hover and focus, or always with active; Tab goes to them from the row. In HTML, write nested lists: without JavaScript, the page shows all items.",
+    label: "Accessible name of the tree. In HTML, aria-label.",
+    "value/defaultValue":
+      "IDs of the selected items. A change from outside opens the parents of the last one and scrolls to it, but does not move the focus. In HTML, data-selected or aria-current on a link.",
+    onValueChange: "Called with the IDs of all selected items. The last one is the item that was added.",
+    multiple:
+      "Lets the user select several items with Control or Command, Shift, Space, and Control+A. A touch adds or removes an item. In HTML, set data-multiple.",
+    "expanded/defaultExpanded":
+      "IDs of the open items. Closed children are not in the page. defaultExpanded also opens the parents of the selected items. In HTML, data-expanded, and closed children are hidden.",
+    onExpandedChange: "Called with the IDs of all open items.",
+    onOpen:
+      "Called after Enter or a double click. Without it, both open and close the item. With onRename, a double click changes the name.",
+    onRename:
+      "Turns on new names with F2 or a double click. Called after Enter or when the input loses the focus, but not for an empty or equal name. Escape cancels. In React and Svelte, change the label in items.",
+    renaming:
+      "ID of the item with the input for a new name, or null. Use it for a Rename button or a menu. In HTML, call rename() of the controller.",
+    onRenamingChange: "Called when the input for a new name opens or closes.",
+    renameLabel: "Accessible name of the input for a new name. In HTML, data-rename-label.",
+    onMove:
+      "Turns on moving. Called with ids, target, and place (before, inside, or after). On the keyboard, Alt and an arrow key move the items up, down, into the item before them, or out of their parent. In React and Svelte, change items, for example with moveTreeItems. Not everyone can drag or use a keyboard, so add a menu or buttons, as in the example Moving with a menu: findTreeMove returns the move of the selected items up, down, in, or out. In HTML, call move() of the controller.",
+    canMove:
+      "Returns false for a place that is not allowed. An item never moves into itself or its children.",
+    onItemContextMenu:
+      "Called with the ID and the event after a right click or the menu key. The item is selected already. Prevent the event to hide the menu of the browser.",
+    "ul attributes":
+      "Native attributes for the ul element. An event that you prevent does not change the tree.",
+  },
+  Listbox: {
+    items:
+      "The options. Each one has an id, a label, and optionally description, leading, trailing, disabled, and muted (quieter text, only a look). meta is a short text at the end of the first line, such as a time. With it, the label and the description stay in one line each, and trailing is below it: rows for chats or mail. An option cannot contain buttons or links.",
+    label: "Accessible name of the listbox. In HTML, aria-label.",
+    "value/defaultValue":
+      "IDs of the selected options. A change from outside scrolls to the last one, but does not move the focus.",
+    onValueChange:
+      "Called with the IDs of all selected options. The arrow keys change the selection, except with Control or Command.",
+    multiple:
+      "Lets the user select several options with Control or Command, Shift, Space, and Control+A. A touch adds or removes an option. In HTML, set aria-multiselectable.",
+    onOpen: "Called after Enter or a double click.",
+    "ul attributes": "Native attributes for the ul element. Set a height, and the list scrolls.",
+  },
+  Splitter: {
+    panes:
+      "The areas in their order. size, min, and max are pixels, or a share such as 40%. One pane without a size takes the space that remains. label names the line that changes the pane. In HTML, set --cf-splitter-size, --cf-splitter-min, and --cf-splitter-max on the pane, and aria-label on the line.",
+    orientation: "Horizontal panes are next to each other. Vertical panes are below each other.",
+    "value/defaultValue":
+      "Sizes that a person changed, by the ID of the pane. The other panes keep the size from panes. A double click on a line, or Enter, removes its pane from the value.",
+    onValueChange: "Called for each step of a change.",
+    onValueCommit: "Called at the end of a drag and after a key press. Save the value here.",
+  },
+  Panel: {
+    title: "Heading in the bar. It also names the panel. Without it, set aria-label.",
+    description: "Second line below the title, such as the state of a person.",
+    leading: "Content before the title, such as an avatar or a button that goes back.",
+    toolbar: "Controls in the bar after the title, such as a SearchField.",
+    actions: "Buttons at the end of the bar.",
+    footer: "Content below the part that scrolls, such as a StatusBar or a text field.",
+    padding: "Use none for rows that reach the edge.",
+    scrollable: "Set to false if the content scrolls itself. One child then fills the panel.",
+  },
+  StatusBar: {
+    children: "The items. If there is no space, the last ones disappear first.",
+    end: "Items at the end of the line. They stay when the others have no space.",
+    label: "Accessible name of the group.",
+  },
+  FieldLayout: {
+    labelWidth: "Width of all labels, such as 8em. The default is 30% of the line, from 6em to 12em.",
+    children: "The fields. In less than 18em of space, the labels move above the controls.",
+  },
+  FieldRow: {
+    label: "Name of the group. Give each control its own name too.",
+    action: "Button after the controls.",
+    children: "The controls. Fields share the line equally.",
+  },
+  ContextMenu: {
+    items:
+      "The menu items and groups, as in DropdownMenu. To change them for the thing that was clicked, use its own contextmenu event. It runs before the menu opens.",
+    label: "Accessible name of the menu.",
+    children:
+      "Area that opens the menu after a right click, a long press, the menu key, or Shift+F10. An element in it must take the focus for the keyboard. Text fields keep the menu of the browser. In HTML, set data-cf-context-menu-trigger to the ID of the menu.",
+    position:
+      "Point in the window (x and y) that opens the menu from code, or null to close it. Leave it out if the area does this. getContextMenuPosition(event) returns the point for a contextmenu event.",
+    onPositionChange:
+      "Called with the point when the area opens the menu, and with null when the menu closes.",
+    onSelect: "Called when the user selects an item. The menu is closed, and the focus is back.",
+    "div attributes": "Native attributes for the menu element.",
+  },
+  MenuBar: {
+    items:
+      "The items of the bar, in the form of DropdownMenu items. An item with submenu opens a menu. An item without it is an action or a link.",
+    label: "Accessible name of the bar.",
+    onSelect: "Called when the user selects an item. The menu is closed, and the focus is in the bar.",
+  },
 };
 
 const attributeParameter = (name: string) => name.endsWith(" attributes");
 
-const parameterExamples: Record<string, string> = {
-  preference: '"dark"',
-  defaultPreference: '"system"',
-  storageKey: '"cf-theme"',
-  nonce: "nonce",
-  cycle: '["system", "light", "dark"]',
-  labels: '{{ system: "System theme", light: "Light theme", dark: "Dark theme" }}',
-  "targetId/href": '"main-content" / "#main-content"',
-  "level/as": '2 / "h2"',
-  as: '"article"',
-  external: "true",
-  "quiet/underline": 'true / "hover"',
-  "spacing/surface": 'spacing="lg" surface="subtle"',
-  "eyebrow/title/description": 'eyebrow="Guide" title="Install" description="Start here"',
-  "leading/startIcon": "leading snippet / startIcon={Save}",
-  "trailing/endIcon": "trailing snippet / endIcon={ArrowRight}",
-  "icon/children": "{Plus} / icon snippet",
-  "htmlFor/forId": '"email"',
-  "hint/description": '"We will only use this for updates."',
-  error: '"Enter a valid value."',
-  "hintId/errorId": 'hintId="email-hint" errorId="email-error"',
-  "leading/trailing": "leading search snippet / trailing clear snippet",
-  placeholder: '"Choose an option"',
-  description: '"Supporting context for this control."',
-  title: '"No posts yet"',
-  icon: "Inbox / icon snippet",
-  action: "<Button>Create a post</Button>",
-  caption: '"Build results by package"',
-  "containerClassName/containerClass": '"docs-table-shell"',
-  "page/currentPage": "3",
-  "totalPages/items": "12 / {items}",
-  siblingCount: "2",
-  trigger: "<Button>Open</Button> / trigger snippet",
-  footer: "<Button>Confirm</Button> / footer snippet",
-  "activation/activationMode": '"manual"',
-  content: '"Keyboard shortcuts"',
-  "trigger/children": '<IconButton label="Help" /> / trigger snippet',
-  "limit/defaultDuration": "5 / 5000",
-  "viewport/position": 'true / "bottom-right"',
-  brand: '"cofob"',
-  actions: "<ThemeToggle /> / actions snippet",
-  brandContent: "brandContent snippet",
-  collapseAt: '"tablet"',
-  menuVariant: '"floating"',
-  surface: '"translucent"',
-  "legal/copyright": '"© 2026 cofob"',
-  headingLevel: "2",
-  eyebrow: '"Latest post"',
-  query: '"design system"',
-  name: '"Ada Lovelace"',
-  alt: '"Ada Lovelace"',
-  "referrerPolicy/referrerpolicy": '"no-referrer"',
-  "data-image": 'data-image="true"',
-  playback: '"static"',
-  source: '"/recordings/demo.cast"',
-  options: '{{ cols: 100, fit: "width" }}',
-  fallbackHref: '"/recordings/demo"',
-  player: "bind:player",
+/** Every component with a size has `density`, so one description serves all of them. It needs no example. */
+const sharedParameterDescriptions: Record<string, string> = {
+  density: "Space that the component and its content take. The default is the density around the component.",
 };
 
-const componentParameterExamples: Record<string, Record<string, string>> = {
-  CircularProgress: {
-    value: "64",
-  },
-  VideoPlayer: {
-    src: '"/video/demo.webm"',
-    label: '"Product demo"',
-    caption: '"A short product walkthrough."',
-  },
-  Captcha: {
-    labels: '{{ idle: "Verify", verifying: "Checking…", success: "Done", error: "Try again" }}',
-  },
-  EmptyState: {
-    description: '"Publish your first note to get started."',
-  },
-  Dialog: {
-    title: '"Delete draft?"',
-    description: '"This action cannot be undone."',
-  },
-  Footer: {
-    description: '"Independent software and notes."',
-  },
-  ResponsiveImage: {
-    caption: '"The dashboard in light and dark themes."',
-  },
-  Avatar: {
-    image: "{avatar}",
-  },
-  InlineEmoji: {
-    image: "{emoji}",
-  },
-  AsciinemaPlayer: {
-    labels:
-      '{{ loadingTitle: "Terminal demo", errorTitle: "Player unavailable", fallbackLink: "Open recording" }}',
-  },
-};
-
-function parameterExample(component: string, name: string): string {
-  if (attributeParameter(name)) return "class / style / aria-* / data-*";
-  if (name === "children") return "children / snippet / child HTML";
-  const documented = componentParameterExamples[component]?.[name] ?? parameterExamples[name];
-  if (documented) return documented;
-  if (name.startsWith("on")) return `{handle${name.slice(2)}}`;
-  if (name.includes("value")) return component === "Accordion" ? '["overview"]' : '"overview"';
-  if (name.includes("checked")) return "true";
-  if (name.includes("open")) return "true";
-  if (name.includes("Href") || name === "href") return '"/guide"';
-  if (name === "size") return '"md"';
-  if (name === "tone") return '"success"';
-  if (
-    [
-      "loading",
-      "fullWidth",
-      "required",
-      "indeterminate",
-      "removable",
-      "dismissible",
-      "animate",
-      "rainbow",
-      "multiple",
-      "priority",
-      "wrap",
-      "showLabel",
-      "showLanguage",
-      "copyable",
-      "striped",
-    ].includes(name)
-  )
-    return "true";
-  if (name === "density") return '"compact"';
-  if (name === "headerTone") return '"muted"';
-  if (name === "minWidth") return '"48rem"';
-  if (name === "placement") return '"bottom"';
-  if (name === "position") return '"bottom-right"';
-  if (name === "rotation") return "-3";
-  if (name === "delay") return "1000";
-  if (name === "copyResetAfter") return "1800";
-  if (name === "state") return '"verifying"';
-  if (name === "language") return '"typescript"';
-  if (name === "code") return '"const ready = true;"';
-  if (name === "prompt") return '"$"';
-  if (name === "aspectRatio") return '"16 / 9"';
-  if (name === "orientation") return '"horizontal"';
-  if (name === "variant") return '"secondary"';
-  if (name === "padding") return '"lg"';
-  if (name === "gap") return '"lg"';
-  if (name === "align") return '"center"';
-  if (name === "justify") return '"between"';
-  if (name === "fit") return '"cover"';
-  if (name === "alt") return '"Accessible description"';
-  if (name.includes("Label") || name === "label") return '"Accessible label"';
-  if (["items", "items/tabs", "options/children", "entries", "links", "groups", "messages"].includes(name))
-    return `{${name.split("/")[0]}}`;
-  if (["post", "result", "image", "darkImage", "sticker"].includes(name)) return `{${name}}`;
-  return `{${name.replaceAll("/", "Or")}}`;
+export function getParameterDocs(component: string): ParameterDoc[] {
+  const { react = [], svelte = [] } = api[component] ?? {};
+  const shared = Object.entries(sharedParameterDescriptions).flatMap(([name, description]) => {
+    const reactProps = react.filter((prop) => prop.name === name);
+    const svelteProps = svelte.filter((prop) => prop.name === name);
+    if (reactProps.length + svelteProps.length === 0) return [];
+    return [{ name, description, adapters: { React: reactProps, Svelte: svelteProps } }];
+  });
+  const own = (documentedProps[component] ?? []).map((name): ParameterDoc => {
+    if (attributeParameter(name)) {
+      return {
+        name,
+        description: parameterDescriptions[name] ?? "Native attributes for the root element.",
+        adapters: {},
+      };
+    }
+    const names = name.split("/");
+    const select = (props: readonly AdapterProp[]) =>
+      names.flatMap((candidate) => props.find((prop) => prop.name === candidate) ?? []);
+    const reactProps = select(react);
+    const svelteProps = select(svelte);
+    return {
+      name,
+      description: componentParameterDescriptions[component]?.[name] ?? parameterDescriptions[name] ?? "",
+      adapters: {
+        ...(reactProps.length > 0 ? { React: reactProps } : {}),
+        ...(svelteProps.length > 0 ? { Svelte: svelteProps } : {}),
+      },
+    };
+  });
+  return [...own, ...shared];
 }
-
-function getParameterDocs(component: string): ParameterDoc[] {
-  const required = new Set(requiredParameters[component] ?? []);
-  return (props[component] ?? ["children", "native attributes"]).map((name) => ({
-    name,
-    type: attributeParameter(name)
-      ? "native element attributes"
-      : (componentParameterTypes[component]?.[name] ?? parameterTypes[name] ?? "adapter-specific"),
-    defaultValue: required.has(name)
-      ? "required"
-      : (componentParameterDefaults[component]?.[name] ?? parameterDefaults[name] ?? "—"),
-    required: required.has(name),
-    adapters: componentAdapterOverrides[component]?.[name] ?? adapterOverrides[name] ?? allAdapters,
-    description: attributeParameter(name)
-      ? "Forwards native class/style, accessibility, event, and data attributes to the root element."
-      : (parameterDescriptions[name] ?? `Configures ${name.replaceAll("/", " or ")}.`),
-    example: parameterExample(component, name),
-  }));
-}
-
-const stateOverrides: Record<string, readonly string[]> = {
-  ThemeProvider: ["light", "dark", "system"],
-  ThemeScript: ["before paint", "storage unavailable"],
-  ThemeToggle: ["light", "dark", "system", "focus-visible"],
-  AppShell: ["short content", "sticky footer", "overflowing content"],
-  Button: ["primary", "secondary", "ghost", "danger", "loading", "disabled"],
-  TextField: ["default", "focus", "disabled", "error"],
-  Textarea: ["default", "focus", "disabled", "error"],
-  Select: ["default", "focus", "disabled", "error"],
-  Checkbox: ["unchecked", "checked", "indeterminate", "disabled"],
-  Switch: ["unchecked", "checked", "disabled"],
-  Captcha: ["idle", "verifying", "success", "error", "disabled"],
-  Badge: ["neutral", "accent", "info", "success", "warning", "danger"],
-  Alert: ["info", "success", "warning", "danger", "dismissible"],
-  Card: ["default", "outlined", "elevated", "interactive"],
-  CodeBlock: ["without toolbar", "language", "copyable", "copied", "copy error"],
-  TerminalCodeBlock: [
-    "command",
-    "plain output",
-    "ANSI color/style output",
-    "OSC 8 hyperlink",
-    "copied command",
-    "copy error",
-  ],
-  Table: ["comfortable", "compact", "strong/muted header", "striped", "horizontal overflow", "focus-visible"],
-  Radio: ["unchecked", "checked", "focus-visible", "disabled"],
-  RadioGroup: ["vertical", "horizontal", "selected", "error", "disabled"],
-  Combobox: ["closed", "open", "filtered", "selected", "empty", "disabled"],
-  FileUpload: ["empty", "dragging", "selected files", "rejected", "disabled"],
-  Slider: ["minimum", "value", "maximum", "focus-visible", "disabled"],
-  Progress: ["determinate", "indeterminate", "animated", "value shown", "value hidden"],
-  Spinner: ["sm", "md", "lg", "reduced motion"],
-  CircularProgress: ["sm", "md", "lg", "animated", "0–100%", "custom maximum", "hidden value"],
-  Skeleton: ["text", "rectangle", "circle", "reduced motion"],
-  AudioPlayer: ["paused", "playing", "seeking", "muted", "volume", "disabled", "play failure"],
-  VideoPlayer: [
-    "not started",
-    "paused",
-    "playing",
-    "fullscreen",
-    "keyboard shortcuts",
-    "captions",
-    "custom aspect ratio",
-  ],
-  Separator: ["horizontal", "vertical", "decorative"],
-  Breadcrumbs: ["ancestors", "current page", "wrapped"],
-  Stepper: ["complete", "current", "upcoming", "horizontal", "vertical"],
-  Dialog: ["closed", "open", "cancelled"],
-  Drawer: ["closed", "left", "right", "top", "bottom", "cancelled"],
-  Popover: ["closed", "open", "light-dismiss"],
-  DropdownMenu: ["closed", "open", "disabled", "destructive"],
-  Tabs: ["active", "inactive", "disabled", "automatic/manual"],
-  Accordion: ["closed", "open", "disabled", "single/multiple"],
-  Tooltip: ["closed", "hover", "focus", "Escape"],
-  ToastProvider: ["empty", "queued", "dismissed"],
-  ToastViewport: ["polite", "danger alert", "dismissed"],
-  Avatar: ["responsive image", "initials fallback", "sm", "md", "lg", "decorative"],
-  InlineEmoji: ["named", "decorative", "inline alignment"],
-  MediaGrid: ["one item", "two columns", "image/video/audio"],
-  Sticker: ["label", "image", "attributed image"],
-  AnimatedSticker: [
-    "loading",
-    "playing",
-    "offscreen paused",
-    "static SVG only",
-    "globally disabled",
-    "reduced motion",
-    "load/play fallback",
-  ],
-  AnimatedStickerToggle: ["enabled", "disabled", "focus-visible", "form disabled"],
-  AsciinemaPlayer: ["SSR fallback", "loading", "ready", "error", "light", "dark", "reduced motion"],
-};
-
-const reactUsage: Record<string, string> = {
-  ThemeProvider: "<ThemeProvider><App /></ThemeProvider>",
-  ThemeScript: "<ThemeScript nonce={nonce} />",
-  ThemeToggle: "<ThemeToggle />",
-  SkipLink: '<SkipLink targetId="content" />',
-  AppShell: "<AppShell><Header /><main>Content</main><Footer /></AppShell>",
-  Link: '<Link href="/guide">Guide</Link>',
-  Prose: '<Prose size="default">…</Prose>',
-  IconButton: '<IconButton label="Add" icon={Plus} />',
-  Field: '<Field label="Email"><input /></Field>',
-  TextField: '<TextField label="Email" />',
-  Textarea: '<Textarea label="Notes" />',
-  Select: '<Select label="Theme"><option>System</option></Select>',
-  Checkbox: '<Checkbox label="Include drafts" />',
-  Switch: '<Switch label="Dark mode" />',
-  Radio: '<Radio name="plan" value="pro" label="Pro" />',
-  RadioGroup: '<RadioGroup name="plan" label="Plan" options={plans} defaultValue="pro" />',
-  Combobox: '<Combobox label="Framework" options={frameworks} />',
-  FileUpload: '<FileUpload label="Attachments" multiple />',
-  Slider: '<Slider label="Volume" defaultValue={60} />',
-  Captcha: '<Captcha state="idle" onClick={startVerification} />',
-  EmptyState: '<EmptyState title="No posts" />',
-  CodeBlock: '<CodeBlock code={source} language="typescript" />',
-  TerminalCodeBlock:
-    '<TerminalCodeBlock entries={[{ command: "npm run build", output: "\\u001b[1;32mBuild complete\\u001b[0m" }]} />',
-  Table: '<Table label="Package comparison"><thead>…</thead><tbody>…</tbody></Table>',
-  Progress: '<Progress label="Uploading" value={64} animated showValue />',
-  Spinner: '<Spinner label="Loading results" />',
-  CircularProgress: '<CircularProgress label="Uploading assets" value={64} animated showValue />',
-  Skeleton: '<Skeleton width="100%" height="4rem" />',
-  AudioPlayer: '<AudioPlayer src="/audio/note.ogg" durationHint={83} />',
-  VideoPlayer: '<VideoPlayer src="/video/demo.webm" label="Product demo" />',
-  Separator: "<Separator decorative />",
-  Pagination: "<Pagination currentPage={1} items={items} />",
-  Breadcrumbs: "<Breadcrumbs items={breadcrumbs} />",
-  Stepper: '<Stepper items={steps} currentStep="details" />',
-  Dialog: '<Dialog trigger="Open" title="Confirm">Content</Dialog>',
-  Drawer: '<Drawer trigger="Open filters" title="Filters">Content</Drawer>',
-  Popover: '<Popover trigger="Open">Content</Popover>',
-  DropdownMenu: '<DropdownMenu trigger="Actions" items={items} />',
-  Tabs: "<Tabs items={items} />",
-  Accordion: "<Accordion items={items} />",
-  Tooltip: '<Tooltip content="Help"><button>?</button></Tooltip>',
-  ToastProvider: "<ToastProvider><App /></ToastProvider>",
-  ToastViewport: "<ToastViewport />",
-  Navbar: "<Navbar links={links} />",
-  Footer: "<Footer groups={groups} />",
-  PostCard: "<PostCard post={post} />",
-  LatestPostCard: "<LatestPostCard post={post} />",
-  SearchResultCard: "<SearchResultCard result={post} />",
-  ResponsiveImage: "<ResponsiveImage image={image} />",
-  Avatar: '<Avatar image={avatar} name="Ada Lovelace" />',
-  InlineEmoji: '<InlineEmoji image={emoji} alt="Sparkles" />',
-  MediaGrid: "<MediaGrid>{mediaItems}</MediaGrid>",
-  ChatThread: "<ChatThread messages={messages} />",
-  Sticker:
-    '<figure><Sticker data-image="true"><img src="/sticker.webp" alt="A delighted fox" /></Sticker><figcaption>Source: …</figcaption></figure>',
-  AnimatedSticker:
-    '<><AnimatedSticker sticker={manifest.sticker} alt="Animated cartoon rat Chris" /><AnimatedSticker sticker={manifest.sticker} alt="Static first frame" playback="static" /></>',
-  AnimatedStickerToggle:
-    '<AnimatedStickerToggle defaultEnabled label="Animated stickers" onEnabledChange={setEnabled} />',
-  AsciinemaPlayer:
-    '<AsciinemaPlayer source="/recordings/demo.cast" options={{ cols: 100, fit: "width" }} label="Deployment walkthrough" fallbackHref="/recordings/demo" labels={{ loadingTitle: "Terminal demo", errorTitle: "Player unavailable", fallbackLink: "Open recording" }} onPlayerReady={setPlayer} onPlayerLoadError={reportError} />',
-};
-
-const svelteUsage: Record<string, string> = {
-  ...reactUsage,
-  ThemeProvider: "<ThemeProvider>{@render children()}</ThemeProvider>",
-  Heading: '<Heading as="h2">Title</Heading>',
-  Field: '<Field label="Email" forId="email"><input id="email" /></Field>',
-  TextField: '<TextField label="Email" bind:value />',
-  Textarea: '<Textarea label="Notes" bind:value />',
-  Select: '<Select label="Theme" options={options} bind:value />',
-  Checkbox: '<Checkbox label="Include drafts" bind:checked />',
-  Switch: '<Switch label="Dark mode" bind:checked />',
-  Radio: '<Radio name="plan" value="pro" label="Pro" bind:checked />',
-  RadioGroup: '<RadioGroup name="plan" label="Plan" options={plans} bind:value />',
-  Combobox: '<Combobox label="Framework" options={frameworks} bind:value />',
-  FileUpload: '<FileUpload label="Attachments" multiple bind:files />',
-  Slider: '<Slider label="Volume" bind:value />',
-  Captcha: "<Captcha state={captchaState} onclick={startVerification} />",
-  CodeBlock: '<CodeBlock code={source} language="typescript" />',
-  TerminalCodeBlock:
-    '<TerminalCodeBlock entries={[{ command: "npm run build", output: "\\u001b[1;32mBuild complete\\u001b[0m" }]} />',
-  Table: '<Table label="Package comparison"><thead>…</thead><tbody>…</tbody></Table>',
-  Sticker:
-    '<figure><Sticker data-image="true"><img src="/sticker.webp" alt="A delighted fox" /></Sticker><figcaption>Source: …</figcaption></figure>',
-  AnimatedSticker:
-    '<AnimatedSticker sticker={manifest.sticker} alt="Animated cartoon rat Chris" />\n<AnimatedSticker sticker={manifest.sticker} alt="Static first frame" playback="static" />',
-  AnimatedStickerToggle:
-    '<AnimatedStickerToggle bind:enabled label="Animated stickers" onEnabledChange={setEnabled} />',
-  AsciinemaPlayer:
-    '<AsciinemaPlayer source="/recordings/demo.cast" options={{ cols: 100, fit: "width" }} label="Deployment walkthrough" fallbackHref="/recordings/demo" labels={{ loadingTitle: "Terminal demo", errorTitle: "Player unavailable", fallbackLink: "Open recording" }} bind:player onPlayerReady={setPlayer} onPlayerLoadError={reportError} />',
-  AudioPlayer: '<AudioPlayer src="/audio/note.ogg" durationHint={83} />',
-  CircularProgress: '<CircularProgress label="Uploading assets" value={64} />',
-  VideoPlayer: '<VideoPlayer src="/video/demo.webm" label="Product demo" />',
-  Pagination: "<Pagination bind:page totalPages={12} />",
-  Dialog:
-    '<Dialog title="Confirm">{#snippet trigger({ open })}<Button onclick={open}>Open</Button>{/snippet}Content</Dialog>',
-  Drawer:
-    '<Drawer title="Filters">{#snippet trigger({ open })}<Button onclick={open}>Open filters</Button>{/snippet}Content</Drawer>',
-  Popover: '<Popover label="Open">Content</Popover>',
-  DropdownMenu: '<DropdownMenu label="Actions" items={items} />',
-};
-
-const nativeUsage: Record<string, string> = {
-  ThemeProvider: '<html data-theme="dark" data-theme-preference="dark">…</html>',
-  ThemeScript: "<script>/* getThemeScript() */</script>",
-  ThemeToggle: '<button class="cf-theme-toggle" data-cf-theme-toggle>Theme</button>',
-  SkipLink: '<a class="cf-skip-link" href="#content">Skip to content</a>',
-  AppShell: '<div class="cf-app-shell"><header>…</header><main>…</main><footer>…</footer></div>',
-  Heading: '<h2 class="cf-heading" data-level="2">Title</h2>',
-  Text: '<p class="cf-text" data-tone="muted">Metadata</p>',
-  Link: '<a class="cf-link" href="/guide">Guide</a>',
-  Prose: '<article class="cf-prose" data-size="default">…</article>',
-  Container: '<div class="cf-container">…</div>',
-  Section: '<section class="cf-section">…</section>',
-  Button: '<button class="cf-button" data-variant="primary">Save</button>',
-  IconButton: '<button class="cf-icon-button" aria-label="Add">+</button>',
-  Field: '<label class="cf-field">Email <input class="cf-input" /></label>',
-  TextField: '<input class="cf-input" type="email" />',
-  Textarea: '<textarea class="cf-textarea"></textarea>',
-  Select: '<select class="cf-select"><option>System</option></select>',
-  Checkbox: '<label class="cf-checkbox"><input type="checkbox" /> Include drafts</label>',
-  Switch: '<button class="cf-switch" role="switch" aria-checked="false">Dark mode</button>',
-  Radio: '<label class="cf-radio"><input type="radio" name="plan" value="pro" /> Pro</label>',
-  RadioGroup: '<fieldset class="cf-radio-group"><legend>Plan</legend>…</fieldset>',
-  Combobox:
-    '<div class="cf-combobox" data-cf-combobox><input role="combobox" data-cf-combobox-input><div role="listbox" data-cf-combobox-listbox>…</div></div>',
-  FileUpload: '<label class="cf-file-upload__dropzone"><input type="file" multiple />Choose files</label>',
-  Slider: '<label class="cf-slider">Volume <input class="cf-slider__control" type="range" /></label>',
-  Captcha: '<button class="cf-captcha" data-state="idle">…</button>',
-  Badge: '<span class="cf-badge" data-tone="success">Ready</span>',
-  Tag: '<span class="cf-tag">design</span>',
-  Alert: '<aside class="cf-alert" data-tone="info">Message</aside>',
-  Card: '<article class="cf-card" data-padding="md">Content</article>',
-  EmptyState: '<div class="cf-empty-state">No posts yet</div>',
-  CodeBlock:
-    '<div class="cf-code-block" data-cf-copy-scope><button data-cf-copy-button>Copy</button><pre><code data-cf-copy-source>const value = 1;</code></pre></div>',
-  TerminalCodeBlock:
-    '<div class="cf-terminal-code-block"><div data-cf-copy-scope><code data-cf-copy-source>npm run build</code><button data-cf-copy-button>Copy command</button><pre><code><span class="cf-terminal-output__token" data-bold="true" style="--cf-terminal-token-foreground:var(--cf-terminal-foreground-2)">Build complete</span></code></pre></div></div>',
-  Table:
-    '<div class="cf-table-container" role="region" aria-label="Package comparison" tabindex="0"><table class="cf-table" data-header-tone="strong" data-striped="true"><thead>…</thead><tbody>…</tbody></table></div>',
-  Progress:
-    '<div class="cf-progress" data-animated="true"><progress class="cf-progress__track" value="64" max="100">64%</progress></div>',
-  Spinner: '<span class="cf-spinner" role="status"><span class="cf-visually-hidden">Loading</span></span>',
-  CircularProgress:
-    '<span class="cf-circular-progress" data-animated="true" role="progressbar" aria-label="Uploading assets" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100">…</span>',
-  Skeleton: '<span class="cf-skeleton" aria-hidden="true"></span>',
-  AudioPlayer:
-    '<div class="cf-audio-player" data-cf-audio-player data-duration-hint="83"><audio src="/audio/note.ogg"></audio><button data-cf-audio-play>Play</button><input type="range" data-cf-audio-timeline><span data-cf-audio-time></span><button data-cf-audio-mute>Mute</button><input type="range" data-cf-audio-volume></div>',
-  VideoPlayer:
-    '<figure class="cf-video-player" data-cf-video-player data-started="false"><div class="cf-video-player__frame"><video class="cf-video-player__media" src="/video/demo.webm" aria-label="Product demo" controls data-cf-video-media></video><button class="cf-video-player__start" type="button" aria-label="Play video" data-cf-video-start>…</button><div class="cf-video-player__controls">…</div></div></figure>',
-  Separator: '<hr class="cf-separator" />',
-  Pagination: '<nav class="cf-pagination" aria-label="Pagination">…</nav>',
-  Breadcrumbs: '<nav class="cf-breadcrumbs" aria-label="Breadcrumb"><ol>…</ol></nav>',
-  Stepper: '<nav class="cf-stepper" aria-label="Progress"><ol>…</ol></nav>',
-  Dialog: '<dialog class="cf-dialog" data-cf-dialog>Content</dialog>',
-  Drawer: '<dialog class="cf-drawer" data-cf-drawer data-side="right">Content</dialog>',
-  Popover: '<div class="cf-popover" popover data-cf-popover>Content</div>',
-  DropdownMenu: '<div class="cf-menu" role="menu" data-cf-menu>…</div>',
-  Tabs: '<div class="cf-tabs" data-cf-tabs>…</div>',
-  Accordion: '<div class="cf-accordion" data-cf-accordion><details>…</details></div>',
-  Tooltip: '<span class="cf-tooltip" role="tooltip" data-cf-tooltip>Help</span>',
-  ToastProvider: '<div class="cf-toast-viewport" data-cf-toast-viewport></div>',
-  ToastViewport: '<div class="cf-toast-viewport" data-cf-toast-viewport></div>',
-  BlueLine:
-    '<span class="cf-blue-line" data-animate="true"><span class="cf-blue-line__content">cofob</span></span>',
-  Navbar: '<nav class="cf-navbar">…</nav>',
-  Footer: '<footer class="cf-footer">…</footer>',
-  PostCard: '<a class="cf-post-card" href="/post">…</a>',
-  LatestPostCard: '<a class="cf-latest-post-card" href="/post">…</a>',
-  SearchResultCard: '<a class="cf-search-result-card" href="/post">…</a>',
-  ResponsiveImage: '<img class="cf-responsive-image" src="image.jpg" alt="Description" />',
-  Avatar: '<span class="cf-avatar" data-size="md"><img src="avatar.jpg" alt="Ada Lovelace" /></span>',
-  InlineEmoji: '<img class="cf-inline-emoji" src="sparkles.webp" alt="Sparkles" width="24" height="24" />',
-  MediaGrid: '<ul class="cf-media-grid"><li><img src="image.jpg" alt="Description" /></li></ul>',
-  ChatThread: '<ol class="cf-chat-thread">…</ol>',
-  Sticker:
-    '<figure><span class="cf-sticker" data-image="true"><img src="/sticker.webp" alt="A delighted fox" /></span><figcaption>Source: …</figcaption></figure>',
-  AnimatedSticker:
-    '<span class="cf-animated-sticker" data-cf-animated-sticker data-playback="auto" role="img" aria-label="Animated cartoon rat Chris"><span class="cf-animated-sticker__skeleton" aria-hidden="true"><svg viewBox="0 0 512 512">…</svg></span><video data-cf-animated-sticker-video data-cf-animated-sticker-src="/sticker.hash.webm" muted loop playsinline preload="metadata" aria-hidden="true"></video></span>\n<span class="cf-animated-sticker" data-playback="static" role="img" aria-label="Static first frame"><span class="cf-animated-sticker__skeleton" aria-hidden="true"><svg viewBox="0 0 512 512">…</svg></span></span>',
-  AnimatedStickerToggle:
-    '<label class="cf-switch cf-animated-sticker-toggle" data-cf-animated-sticker-toggle-root><input class="cf-switch__control" type="checkbox" role="switch" data-cf-animated-sticker-toggle checked><span class="cf-switch__track" aria-hidden="true"><span class="cf-switch__thumb"></span></span><span class="cf-switch__content"><span class="cf-switch__label">Animated stickers</span></span></label>',
-  AsciinemaPlayer:
-    '<figure class="cf-asciinema-player" data-cf-asciinema-player data-state="loading" aria-label="Deployment walkthrough" aria-busy="true"><div class="cf-stack" data-gap="sm" data-align="stretch"><div class="cf-card cf-asciinema-player__stage" data-padding="none" data-variant="default" data-cf-asciinema-player-stage hidden><div data-cf-asciinema-player-mount></div></div><div class="cf-alert cf-asciinema-player__fallback" data-tone="info" role="status" data-cf-asciinema-player-fallback><div class="cf-alert__content"><div class="cf-alert__title" data-cf-asciinema-player-fallback-title>Terminal demo</div><div class="cf-alert__description"><a class="cf-link" href="/recordings/demo" data-cf-asciinema-player-fallback-link>Open recording</a></div></div></div></div></figure>',
-};
 
 export function getComponentContract(name: string): ComponentContract {
-  const selector = selectorOverrides[name] ?? `.cf-${kebab(name)}`;
-  const defaultUsage = `<${name}>Content</${name}>`;
   return {
-    selector,
-    props: props[name] ?? ["native attributes", "class/style", "children"],
     parameters: getParameterDocs(name),
-    states: stateOverrides[name] ?? ["default", "hover/focus where interactive", "disabled where applicable"],
-    react: reactUsage[name] ?? defaultUsage,
-    svelte: svelteUsage[name] ?? defaultUsage,
-    native: nativeUsage[name] ?? `<div class="${selector.replace(/^\./, "")}">Content</div>`,
+    html: api[name]?.html ?? { elements: [], hooks: [] },
   };
-}
-
-const adapterLabels: Record<Lowercase<Adapter>, Adapter> = {
-  react: "React",
-  svelte: "Svelte",
-  html: "HTML",
-};
-
-function parameterReference(contract: ComponentContract, adapter: Adapter, prefix: string): string {
-  const parameters = contract.parameters.filter(({ adapters }) => adapters.includes(adapter));
-  const detailPrefix = prefix.includes("@param") ? " * " : prefix;
-  return parameters
-    .map(({ name, type, defaultValue, required, example }) => {
-      const presence = required ? "required" : `default: ${defaultValue}`;
-      return [
-        `${prefix}${name}`,
-        `${detailPrefix}  type: ${type}`,
-        `${detailPrefix}  ${presence}`,
-        `${detailPrefix}  example: ${example}`,
-      ].join("\n");
-    })
-    .join("\n");
-}
-
-function indent(source: string, spaces: number): string {
-  const padding = " ".repeat(spaces);
-  return source
-    .split("\n")
-    .map((line) => `${padding}${line}`)
-    .join("\n");
-}
-
-/** Builds the complete copyable example shown by the component documentation page. */
-export function getComponentExample(name: string, adapter: Lowercase<Adapter>, interactive = false): string {
-  const contract = getComponentContract(name);
-  const adapterLabel = adapterLabels[adapter];
-
-  if (adapter === "react") {
-    const reference = parameterReference(contract, adapterLabel, " * @param ");
-    const packageName =
-      name === "AsciinemaPlayer"
-        ? "@cofob/design-system-asciinema-player/react"
-        : "@cofob/design-system-react";
-    return `import { ${name} } from "${packageName}";
-
-/**
- * Complete ${name} parameter reference.
-${reference}
- */
-export function ${name}Example() {
-  return (
-${indent(contract.react, 4)}
-  );
-}`;
-  }
-
-  if (adapter === "svelte") {
-    const reference = parameterReference(contract, adapterLabel, "  // ");
-    const packageName =
-      name === "AsciinemaPlayer"
-        ? "@cofob/design-system-asciinema-player/svelte"
-        : "@cofob/design-system-svelte";
-    return `<script lang="ts">
-  import { ${name} } from "${packageName}";
-
-  // Complete ${name} parameter reference.
-${reference}
-</script>
-
-${contract.svelte}`;
-  }
-
-  const reference = parameterReference(contract, adapterLabel, "  ");
-  const controller =
-    name === "AsciinemaPlayer"
-      ? `
-
-<script type="module">
-  import { createAsciinemaPlayerController } from "@cofob/design-system-asciinema-player";
-
-  const root = document.querySelector("[data-cf-asciinema-player]");
-  const player = createAsciinemaPlayerController(root, {
-    source: "/recordings/demo.cast",
-    options: { cols: 100, fit: "width" },
-    fallbackHref: "/recordings/demo",
-    labels: { loadingTitle: "Terminal demo", errorTitle: "Player unavailable", fallbackLink: "Open recording" },
-    onPlayerReady: setPlayer,
-    onPlayerLoadError: reportError,
-  });
-  window.addEventListener("pagehide", () => player.destroy(), { once: true });
-</script>`
-      : interactive
-        ? `
-
-<script type="module">
-  import { initDesignSystem } from "@cofob/design-system-css";
-
-  const designSystem = initDesignSystem(document);
-  window.addEventListener("pagehide", () => designSystem.destroy(), { once: true });
-</script>`
-        : "";
-  return `<!--
-  Complete ${name} parameter reference.
-${reference}
--->
-${contract.native}${controller}`;
 }

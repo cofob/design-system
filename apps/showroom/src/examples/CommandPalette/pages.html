@@ -1,0 +1,118 @@
+<div class="cf-stack" data-gap="sm">
+  <button
+    class="cf-button"
+    type="button"
+    data-variant="secondary"
+    data-cf-command-palette-trigger="preferences"
+  >
+    Preferences
+  </button>
+  <output id="preference">None</output>
+</div>
+<dialog
+  class="cf-command-palette"
+  id="preferences"
+  aria-label="Command palette"
+  data-cf-command-palette
+  data-cf-command-palette-managed="true"
+>
+  <div class="cf-command-palette__surface">
+    <div class="cf-command-palette__search">
+      <button
+        class="cf-command-palette__back"
+        type="button"
+        aria-label="All commands"
+        hidden
+        data-cf-command-palette-back
+      >
+        <span aria-hidden="true">←</span>
+      </button>
+      <input
+        class="cf-command-palette__input"
+        type="text"
+        role="combobox"
+        aria-label="Search commands"
+        aria-controls="preferences-list"
+        aria-expanded="false"
+        placeholder="Search commands"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        data-cf-command-palette-input
+      />
+      <button
+        class="cf-command-palette__close"
+        type="button"
+        aria-label="Close command palette"
+        data-cf-command-palette-close
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+    <div class="cf-command-palette__title" aria-live="polite" data-cf-command-palette-title></div>
+    <div
+      class="cf-command-palette__list"
+      id="preferences-list"
+      role="listbox"
+      aria-label="Command palette"
+      data-cf-command-palette-list
+    >
+      <div class="cf-command-palette__group" role="group" aria-labelledby="preferences-display">
+        <div class="cf-command-palette__group-label" id="preferences-display">Display</div>
+        <button
+          class="cf-command-palette__item"
+          type="button"
+          role="option"
+          tabindex="-1"
+          data-value="theme"
+          data-cf-command-palette-open="theme"
+        >
+          <span class="cf-command-palette__item-content">
+            <span class="cf-command-palette__item-label">Theme</span>
+          </span>
+          <span class="cf-command-palette__item-arrow" aria-hidden="true"></span>
+        </button>
+        <button
+          class="cf-command-palette__item"
+          type="button"
+          role="option"
+          tabindex="-1"
+          data-value="compact"
+        >
+          <span class="cf-command-palette__item-content">
+            <span class="cf-command-palette__item-label">Compact view</span>
+          </span>
+        </button>
+      </div>
+      <div
+        class="cf-command-palette__group"
+        role="group"
+        aria-labelledby="preferences-theme"
+        data-cf-command-palette-page="theme"
+      >
+        <div class="cf-command-palette__group-label" id="preferences-theme">Themes</div>
+        <button class="cf-command-palette__item" type="button" role="option" tabindex="-1" data-value="light">
+          <span class="cf-command-palette__item-content">
+            <span class="cf-command-palette__item-label">Light</span>
+          </span>
+        </button>
+        <button class="cf-command-palette__item" type="button" role="option" tabindex="-1" data-value="dark">
+          <span class="cf-command-palette__item-content">
+            <span class="cf-command-palette__item-label">Dark</span>
+          </span>
+        </button>
+      </div>
+    </div>
+    <div class="cf-command-palette__status" role="status" data-cf-command-palette-status></div>
+  </div>
+</dialog>
+
+<script type="module">
+  import { createCommandPaletteController } from "@cofob/design-system-css";
+
+  createCommandPaletteController(document.querySelector("#preferences"), {
+    onSelect(value) {
+      document.querySelector("#preference").textContent = value;
+    },
+  });
+</script>

@@ -9,7 +9,7 @@ import postcssConfig from "../postcss.config.mjs";
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sourceRoot = path.join(packageRoot, "src", "styles");
 const outputRoot = path.join(packageRoot, "dist");
-const entries = ["tokens.css", "fonts.css", "base.css", "components.css", "index.css"];
+const entries = ["tokens.css", "fonts.css", "base.css", "components.css", "index.css", "shiki.css"];
 const config = postcssConfig({ env: "production" });
 
 await mkdir(outputRoot, { recursive: true });

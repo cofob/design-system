@@ -1,0 +1,37 @@
+---
+/**
+ * Put this in the <body> of a page that LiveExample.astro shows in an <iframe>. The body is the preview. For
+ * HTML, `script` is the key in `virtual:html-example-scripts`; the component runs that script.
+ */
+import type { LiveFramework } from "../live/types";
+
+interface Props {
+  framework: LiveFramework;
+  script?: string;
+}
+
+const { framework, script } = Astro.props;
+---
+
+<span hidden data-live-frame={framework} data-live-script={script}></span>
+
+<script>
+  import { createLiveHost } from "../live/host";
+  import type { LiveFramework } from "../live/types";
+
+  const { liveFrame, liveScript } = document.querySelector<HTMLElement>("[data-live-frame]")!.dataset;
+  const framework = liveFrame as LiveFramework;
+  const wrappers = {
+    native: undefined,
+    react: () => import("../live/ReactProviders").then((module) => module.default),
+    svelte: () => import("../live/SvelteProviders.svelte").then((module) => module.default),
+  };
+  // The scripts of complete pages call initDesignSystem().
+  window.cfLiveHost = createLiveHost({
+    framework,
+    init: false,
+    loadWrapper: wrappers[framework],
+    root: document.body,
+    script: liveScript,
+  });
+</script>

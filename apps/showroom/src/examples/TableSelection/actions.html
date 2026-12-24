@@ -1,0 +1,89 @@
+<div class="cf-table-selection" id="branches" data-cf-table-selection>
+  <div class="cf-inline" data-gap="sm">
+    <button class="cf-button" type="button" data-variant="danger" data-size="sm" disabled>Delete</button>
+    <p class="cf-text">0 selected</p>
+  </div>
+  <div
+    class="cf-table-container"
+    role="group"
+    aria-label="Branches"
+    tabindex="0"
+    style="--cf-table-min-width: 20rem"
+  >
+    <table class="cf-table" aria-label="Branches" data-striped="true">
+      <thead>
+        <tr>
+          <th scope="col">
+            <label class="cf-checkbox cf-table-checkbox"
+              ><input type="checkbox" aria-label="Select all branches" data-cf-table-select-all /><span
+                class="cf-checkbox__control"
+                aria-hidden="true"
+              ></span
+            ></label>
+          </th>
+          <th scope="col">Name</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <label class="cf-checkbox cf-table-checkbox"
+              ><input
+                type="checkbox"
+                aria-label="Select search"
+                value="search"
+                data-cf-table-select-row /><span class="cf-checkbox__control" aria-hidden="true"></span
+            ></label>
+          </td>
+          <th scope="row">search</th>
+        </tr>
+        <tr>
+          <td>
+            <label class="cf-checkbox cf-table-checkbox"
+              ><input type="checkbox" aria-label="Select table" value="table" data-cf-table-select-row /><span
+                class="cf-checkbox__control"
+                aria-hidden="true"
+              ></span
+            ></label>
+          </td>
+          <th scope="row">table</th>
+        </tr>
+        <tr>
+          <td>
+            <label class="cf-checkbox cf-table-checkbox"
+              ><input
+                type="checkbox"
+                aria-label="Select upload"
+                value="upload"
+                data-cf-table-select-row /><span class="cf-checkbox__control" aria-hidden="true"></span
+            ></label>
+          </td>
+          <th scope="row">upload</th>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <span
+    class="cf-visually-hidden"
+    role="status"
+    data-cf-table-selection-status
+    data-label="Branches selected"
+  ></span>
+</div>
+
+<script type="module">
+  const root = document.querySelector("#branches");
+  const button = root.querySelector("button");
+  const selected = () => [...root.querySelectorAll("tbody input:checked")];
+
+  function show() {
+    button.disabled = selected().length === 0;
+    root.querySelector("p").textContent = `${selected().length} selected`;
+  }
+
+  root.addEventListener("change", show);
+  button.addEventListener("click", () => {
+    for (const input of selected()) input.closest("tr").remove();
+    show();
+  });
+</script>

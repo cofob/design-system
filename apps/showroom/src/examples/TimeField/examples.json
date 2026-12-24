@@ -1,0 +1,7 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "range", "title": "Range and step" },
+  { "id": "error", "title": "With an error" },
+  { "id": "sizes", "title": "Sizes" },
+  { "id": "controlled", "title": "Controlled" }
+]

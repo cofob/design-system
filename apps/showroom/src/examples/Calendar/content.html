@@ -1,0 +1,16 @@
+<div class="cf-calendar" id="working-times" data-month="2026-07" data-today="2026-07-15"></div>
+
+<script type="module">
+  import { createCalendarController } from "@cofob/design-system-css";
+
+  const times = {
+    "2026-07-02": "3 h 20 min",
+    "2026-07-09": "5 h 05 min",
+    "2026-07-14": "1 h 45 min",
+    "2026-07-21": "4 h 10 min",
+  };
+
+  createCalendarController(document.querySelector("#working-times"), {
+    renderDay: (date) => times[date],
+  });
+</script>

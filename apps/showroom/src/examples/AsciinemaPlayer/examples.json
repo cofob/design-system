@@ -1,0 +1,7 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "options", "title": "Playback options" },
+  { "id": "data", "title": "Inline recording" },
+  { "id": "control", "title": "Control from code" },
+  { "id": "loading", "title": "Loading and errors" }
+]

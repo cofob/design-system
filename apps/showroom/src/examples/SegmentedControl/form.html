@@ -1,0 +1,20 @@
+<form class="cf-stack">
+  <div class="cf-field">
+    <label class="cf-field__label" for="team-name">Team name</label>
+    <input class="cf-input" id="team-name" name="team" />
+  </div>
+  <fieldset class="cf-segmented-control" data-full-width="true">
+    <legend class="cf-segmented-control__legend">Billing</legend>
+    <div class="cf-segmented-control__options">
+      <label class="cf-segmented-control__option">
+        <input type="radio" name="billing" value="month" />
+        <span>Monthly</span>
+      </label>
+      <label class="cf-segmented-control__option">
+        <input type="radio" name="billing" value="year" checked />
+        <span>Yearly</span>
+      </label>
+    </div>
+  </fieldset>
+  <button class="cf-button" type="submit">Continue</button>
+</form>

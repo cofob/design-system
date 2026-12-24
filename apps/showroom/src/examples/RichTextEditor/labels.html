@@ -1,0 +1,32 @@
+<div class="cf-field cf-rich-text-editor" lang="de" data-cf-rich-text-editor>
+  <label class="cf-field__label" for="nachricht">Nachricht</label>
+  <div class="cf-rich-text-editor__control">
+    <textarea
+      class="cf-rich-text-editor__source"
+      id="nachricht"
+      name="nachricht"
+      data-cf-rich-text-editor-source
+    ></textarea>
+  </div>
+</div>
+
+<script type="module">
+  import { createRichTextEditorController } from "@cofob/design-system-editor";
+
+  const labels = {
+    toolbar: "Formatierung",
+    bold: "Fett",
+    italic: "Kursiv",
+    link: "Link",
+    apply: "Anwenden",
+    remove: "Entfernen",
+    open: "Öffnen",
+    invalidUrl: "Gib eine gültige URL ein.",
+    help: "Drücke Escape und dann Tab, um den Editor zu verlassen.",
+  };
+
+  createRichTextEditorController(document.querySelector("#nachricht").closest("[data-cf-rich-text-editor]"), {
+    formats: ["bold", "italic", "link"],
+    labels,
+  });
+</script>

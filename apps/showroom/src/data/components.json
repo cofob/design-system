@@ -5,64 +5,117 @@
     "components": [
       {
         "name": "ThemeProvider",
-        "description": "Supplies reactive light, dark, and system theme state.",
+        "description": "Holds the theme preference: light, dark, or system.",
         "interactive": true
       },
       {
         "name": "ThemeScript",
-        "description": "Applies the saved theme before first paint.",
+        "description": "Applies the saved theme before the first paint.",
         "interactive": false
       },
       {
         "name": "ThemeToggle",
-        "description": "Accessible three-way theme preference control.",
+        "description": "Button that changes the theme.",
         "interactive": true
       },
       {
         "name": "SkipLink",
-        "description": "Keyboard shortcut to the primary page content.",
+        "description": "Link to the main content for keyboard users.",
         "interactive": true
       },
       {
         "name": "AppShell",
-        "description": "Full-height application shell with a sticky-footer main region.",
+        "description": "Page layout that keeps the footer at the bottom.",
         "interactive": false
       },
       {
         "name": "Heading",
-        "description": "Responsive heading hierarchy from h1 through h6.",
+        "description": "Heading, levels 1 to 6.",
         "interactive": false
       },
       {
         "name": "Text",
-        "description": "Body, muted, lead, small, and caption text styles.",
+        "description": "Paragraph or inline text.",
         "interactive": false
       },
       {
         "name": "Link",
-        "description": "Accessible inline and standalone navigation links.",
+        "description": "Text link.",
         "interactive": true
       },
       {
         "name": "Prose",
-        "description": "Long-form article typography and media rhythm.",
+        "description": "Typography for articles and rendered Markdown.",
         "interactive": false
       },
-      { "name": "Container", "description": "Centered responsive content width.", "interactive": false },
+      {
+        "name": "Code",
+        "description": "Code inside a sentence.",
+        "interactive": false
+      },
+      {
+        "name": "Highlight",
+        "description": "Text with marked search matches.",
+        "interactive": false
+      },
+      {
+        "name": "Container",
+        "description": "Centers content and limits its width.",
+        "interactive": false
+      },
       {
         "name": "Section",
-        "description": "Vertical page section with consistent spacing.",
+        "description": "Part of a page with a title and spacing.",
         "interactive": false
       },
-      { "name": "Stack", "description": "Vertical flow layout with token-based gaps.", "interactive": false },
+      {
+        "name": "Stack",
+        "description": "Vertical layout with a gap.",
+        "interactive": false
+      },
       {
         "name": "Inline",
-        "description": "Wrapping horizontal layout with alignment controls.",
+        "description": "Horizontal layout with a gap that wraps.",
+        "interactive": false
+      },
+      {
+        "name": "Grid",
+        "description": "Columns that follow the available width.",
+        "interactive": false
+      },
+      {
+        "name": "Split",
+        "description": "Side column next to the content.",
+        "interactive": false
+      },
+      {
+        "name": "Splitter",
+        "description": "Areas with lines between them that change their sizes.",
+        "interactive": true
+      },
+      {
+        "name": "Panel",
+        "description": "Fills an area. The bar stays visible while the content scrolls.",
+        "interactive": true
+      },
+      {
+        "name": "StatusBar",
+        "description": "Short facts in one line at the bottom of an app.",
+        "interactive": false
+      },
+      {
+        "name": "ActionBar",
+        "description": "Buttons that stay at the bottom of the window while the page scrolls.",
         "interactive": false
       },
       {
         "name": "Separator",
-        "description": "Horizontal or vertical divider for grouping related content.",
+        "description": "Horizontal or vertical line.",
+        "interactive": false
+      },
+      {
+        "name": "VisuallyHidden",
+        "description": "Text for screen readers only.",
         "interactive": false
       }
     ]
@@ -73,68 +126,167 @@
     "components": [
       {
         "name": "Button",
-        "description": "Primary, secondary, ghost, and danger actions.",
+        "description": "Button for an action.",
         "interactive": true
       },
       {
         "name": "IconButton",
-        "description": "Compact labelled action for a single Lucide icon.",
+        "description": "Button with an icon and a hidden label.",
+        "interactive": true
+      },
+      {
+        "name": "ButtonGroup",
+        "description": "Group of related buttons.",
+        "interactive": false
+      },
+      {
+        "name": "Form",
+        "description": "Native form that shows errors at its fields.",
         "interactive": true
       },
       {
         "name": "Field",
-        "description": "Label, hint, required, and error message composition.",
+        "description": "Label, hint, and error message for a form control.",
         "interactive": false
       },
-      { "name": "TextField", "description": "Single-line text and search input.", "interactive": true },
+      {
+        "name": "Fieldset",
+        "description": "Group of fields with one label.",
+        "interactive": false
+      },
+      {
+        "name": "FieldLayout",
+        "description": "Fields with the labels next to the controls.",
+        "interactive": false
+      },
+      {
+        "name": "FieldRow",
+        "description": "Several controls in one line with one label.",
+        "interactive": false
+      },
+      {
+        "name": "FieldList",
+        "description": "Rows of fields that a person adds and removes.",
+        "interactive": true
+      },
+      {
+        "name": "TextField",
+        "description": "Single-line text input.",
+        "interactive": true
+      },
       {
         "name": "Textarea",
-        "description": "Multi-line text entry with validation styling.",
+        "description": "Multi-line text input.",
+        "interactive": true
+      },
+      {
+        "name": "RichTextEditor",
+        "description": "Text editor with a toolbar that reads and writes Markdown.",
+        "interactive": true
+      },
+      {
+        "name": "PasswordInput",
+        "description": "Password input with a button that shows the text.",
+        "interactive": true
+      },
+      {
+        "name": "SearchField",
+        "description": "Search input with a clear button.",
+        "interactive": true
+      },
+      {
+        "name": "DateField",
+        "description": "Native date input.",
+        "interactive": true
+      },
+      {
+        "name": "TimeField",
+        "description": "Native time input.",
         "interactive": true
       },
       {
         "name": "Select",
-        "description": "Native selection control styled by the system.",
+        "description": "Native select.",
         "interactive": true
       },
       {
         "name": "Checkbox",
-        "description": "Boolean selection with a visible native control.",
+        "description": "Checkbox with a label.",
         "interactive": true
       },
       {
         "name": "Switch",
-        "description": "Immediate boolean setting with switch semantics.",
+        "description": "Turns a setting on or off.",
         "interactive": true
       },
       {
         "name": "Radio",
-        "description": "Single native radio choice with supporting description.",
+        "description": "One radio option.",
         "interactive": true
       },
       {
         "name": "RadioGroup",
-        "description": "Labelled single-selection group with validation and orientation.",
+        "description": "Selects one option from a list.",
         "interactive": true
       },
       {
         "name": "Combobox",
-        "description": "Filterable autocomplete with listbox keyboard navigation.",
+        "description": "Text input that filters a list of options. Selects one or several.",
+        "interactive": true
+      },
+      {
+        "name": "Listbox",
+        "description": "A visible list that selects one or several options.",
+        "interactive": true
+      },
+      {
+        "name": "TagsInput",
+        "description": "Text input for several free text values.",
         "interactive": true
       },
       {
         "name": "FileUpload",
-        "description": "Native file picker with drag-and-drop selection and limits.",
+        "description": "Selects files with a button or drag and drop.",
         "interactive": true
       },
       {
         "name": "Slider",
-        "description": "Native range input with bindable value and formatted output.",
+        "description": "Selects a number from a range.",
+        "interactive": true
+      },
+      {
+        "name": "SegmentedControl",
+        "description": "Selects one of a few short options.",
+        "interactive": true
+      },
+      {
+        "name": "ToggleGroup",
+        "description": "Buttons that turn options on and off.",
+        "interactive": true
+      },
+      {
+        "name": "CheckboxGroup",
+        "description": "Selects several options from a list.",
+        "interactive": true
+      },
+      {
+        "name": "NumberField",
+        "description": "Number input with step buttons.",
+        "interactive": true
+      },
+      {
+        "name": "ColorField",
+        "description": "Color picker of the browser with the hexadecimal value.",
+        "interactive": true
+      },
+      {
+        "name": "CopyButton",
+        "description": "Copies text to the clipboard.",
         "interactive": true
       },
       {
         "name": "Captcha",
-        "description": "Controlled, presentation-only human-verification surface inspired by Cap.",
+        "description": "Look of a human check. It does no verification.",
         "interactive": true
       }
     ]
@@ -143,67 +295,199 @@
     "category": "Display and feedback",
     "description": "Surfaces, labels, status messaging, and empty states.",
     "components": [
-      { "name": "Badge", "description": "Compact semantic status label.", "interactive": false },
-      { "name": "Tag", "description": "Static or interactive content taxonomy label.", "interactive": true },
-      { "name": "Alert", "description": "Info, success, warning, and danger callout.", "interactive": false },
+      {
+        "name": "Badge",
+        "description": "Short status label.",
+        "interactive": false
+      },
+      {
+        "name": "StatusIndicator",
+        "description": "Dot with a status text.",
+        "interactive": false
+      },
+      {
+        "name": "Tag",
+        "description": "Topic label, as text, a link, or removable.",
+        "interactive": true
+      },
+      {
+        "name": "Alert",
+        "description": "Message about a result or a problem.",
+        "interactive": false
+      },
       {
         "name": "Card",
-        "description": "Neutral, accent, and interactive content surface.",
+        "description": "Box for related content.",
         "interactive": true
       },
       {
         "name": "EmptyState",
-        "description": "Concise no-data explanation and next action.",
+        "description": "Message for a list without items.",
         "interactive": false
       },
       {
         "name": "CodeBlock",
-        "description": "Readable source code with an optional language label and copy action.",
+        "description": "Source code with a copy button, line numbers, and file tabs.",
+        "interactive": true
+      },
+      {
+        "name": "Markdown",
+        "description": "Renders Markdown text with the components of the design system.",
         "interactive": true
       },
       {
         "name": "TerminalCodeBlock",
-        "description": "Terminal transcript with copyable commands and ANSI-styled output.",
+        "description": "Terminal commands and their output.",
+        "interactive": true
+      },
+      {
+        "name": "Log",
+        "description": "Lines of text that follow the end.",
         "interactive": true
       },
       {
         "name": "AsciinemaPlayer",
-        "description": "SSR-safe terminal recording player with token-driven theme and fallback states.",
+        "description": "Plays asciinema terminal recordings.",
         "interactive": true
       },
       {
         "name": "Table",
-        "description": "Accessible responsive data table with explicit surfaces, density, and striped rows.",
+        "description": "Data table that scrolls on small screens.",
+        "interactive": true
+      },
+      {
+        "name": "TableSortHeader",
+        "description": "Header cell that sorts its column.",
+        "interactive": true
+      },
+      {
+        "name": "TableSelection",
+        "description": "Selects table rows and counts them.",
+        "interactive": true
+      },
+      {
+        "name": "TableCheckbox",
+        "description": "Checkbox of one table row or of all rows.",
+        "interactive": true
+      },
+      {
+        "name": "TableSkeleton",
+        "description": "Table body while the data loads.",
+        "interactive": false
+      },
+      {
+        "name": "TableEmpty",
+        "description": "Table body without rows.",
+        "interactive": false
+      },
+      {
+        "name": "DescriptionList",
+        "description": "Pairs of terms and values.",
+        "interactive": false
+      },
+      {
+        "name": "List",
+        "description": "Rows with a title, details, and actions.",
+        "interactive": false
+      },
+      {
+        "name": "Tree",
+        "description": "Nested items that open and close.",
+        "interactive": true
+      },
+      {
+        "name": "Board",
+        "description": "Columns with cards that a person moves.",
+        "interactive": true
+      },
+      {
+        "name": "Calendar",
+        "description": "One month with content for each day.",
+        "interactive": true
+      },
+      {
+        "name": "Stat",
+        "description": "One number with a label and a trend.",
+        "interactive": false
+      },
+      {
+        "name": "Sparkline",
+        "description": "Small line chart.",
+        "interactive": false
+      },
+      {
+        "name": "LineChart",
+        "description": "Lines over a numeric or a time axis.",
+        "interactive": true
+      },
+      {
+        "name": "Swatch",
+        "description": "Sample of one or more colors.",
+        "interactive": false
+      },
+      {
+        "name": "FormatNumber",
+        "description": "Number for a locale.",
+        "interactive": false
+      },
+      {
+        "name": "FormatBytes",
+        "description": "Size in bytes.",
+        "interactive": false
+      },
+      {
+        "name": "RelativeTime",
+        "description": "Time since a date.",
+        "interactive": true
+      },
+      {
+        "name": "Timeline",
+        "description": "Events in order of time.",
+        "interactive": false
+      },
+      {
+        "name": "Kbd",
+        "description": "Keyboard key or shortcut.",
         "interactive": false
       },
       {
         "name": "Progress",
-        "description": "Determinate or indeterminate task progress with native semantics.",
+        "description": "Progress bar.",
         "interactive": false
       },
       {
+        "name": "Meter",
+        "description": "Value in a known range.",
+        "interactive": false
+      },
+      {
+        "name": "UptimeBar",
+        "description": "Status of each day or hour.",
+        "interactive": true
+      },
+      {
         "name": "Spinner",
-        "description": "Compact live loading indicator with an accessible label.",
+        "description": "Loading indicator.",
         "interactive": false
       },
       {
         "name": "CircularProgress",
-        "description": "Determinate circular loader with an accessible percentage value.",
+        "description": "Progress as a circle.",
         "interactive": false
       },
       {
         "name": "Skeleton",
-        "description": "Slowly pulsing placeholder for text, media, and circular content.",
+        "description": "Placeholder while content loads.",
         "interactive": false
       },
       {
         "name": "AudioPlayer",
-        "description": "Compact accessible playback, seek, time, mute, and volume controls.",
+        "description": "Audio player.",
         "interactive": true
       },
       {
         "name": "VideoPlayer",
-        "description": "Responsive native video playback with caption and aspect-ratio support.",
+        "description": "Video player with captions.",
         "interactive": true
       }
     ]
@@ -214,46 +498,107 @@
     "components": [
       {
         "name": "Pagination",
-        "description": "Previous, numbered, and next page navigation.",
+        "description": "Links to the pages of a list.",
         "interactive": true
       },
       {
+        "name": "PageLinks",
+        "description": "Links to the previous and the next page of a series.",
+        "interactive": false
+      },
+      {
         "name": "Breadcrumbs",
-        "description": "Hierarchical page trail with a current-page endpoint.",
+        "description": "Path to the current page.",
         "interactive": true
       },
       {
         "name": "Stepper",
-        "description": "Ordered multi-step progress and optional step navigation.",
+        "description": "Steps of a process.",
+        "interactive": true
+      },
+      {
+        "name": "TableOfContents",
+        "description": "Links to the headings of a page.",
+        "interactive": true
+      },
+      {
+        "name": "Sidebar",
+        "description": "Navigation at the side of the page. Narrow screens show it in a drawer.",
+        "interactive": true
+      },
+      {
+        "name": "CommandPalette",
+        "description": "Searches pages and actions from the keyboard.",
         "interactive": true
       },
       {
         "name": "Dialog",
-        "description": "Modal dialog using the native dialog element.",
+        "description": "Modal window.",
+        "interactive": true
+      },
+      {
+        "name": "ConfirmDialog",
+        "description": "Modal question with a confirm and a cancel button.",
         "interactive": true
       },
       {
         "name": "Drawer",
-        "description": "Edge-aligned modal sheet using the native dialog element.",
+        "description": "Modal panel at the edge of the screen.",
         "interactive": true
       },
-      { "name": "Popover", "description": "Light-dismiss non-modal floating content.", "interactive": true },
+      {
+        "name": "Popover",
+        "description": "Small panel next to its button.",
+        "interactive": true
+      },
       {
         "name": "DropdownMenu",
-        "description": "Roving-focus action menu with typeahead.",
+        "description": "Menu of actions.",
         "interactive": true
       },
-      { "name": "Tabs", "description": "Automatic or manual tab activation.", "interactive": true },
-      { "name": "Accordion", "description": "Single or multiple disclosure sections.", "interactive": true },
-      { "name": "Tooltip", "description": "Supplementary hover and focus description.", "interactive": true },
+      {
+        "name": "ContextMenu",
+        "description": "Menu at the pointer after a right click.",
+        "interactive": true
+      },
+      {
+        "name": "MenuBar",
+        "description": "Menus next to each other, as in a desktop application.",
+        "interactive": true
+      },
+      {
+        "name": "Tabs",
+        "description": "Shows one panel at a time.",
+        "interactive": true
+      },
+      {
+        "name": "TabNav",
+        "description": "Links between pages that look like tabs.",
+        "interactive": true
+      },
+      {
+        "name": "Accordion",
+        "description": "Sections that open and close.",
+        "interactive": true
+      },
+      {
+        "name": "Disclosure",
+        "description": "One part that opens and closes.",
+        "interactive": true
+      },
+      {
+        "name": "Tooltip",
+        "description": "Short description on hover and focus.",
+        "interactive": true
+      },
       {
         "name": "ToastProvider",
-        "description": "Owns queued transient notification state.",
+        "description": "Holds the queue of toasts.",
         "interactive": true
       },
       {
         "name": "ToastViewport",
-        "description": "Polite and assertive toast live region.",
+        "description": "Place on the screen where toasts appear.",
         "interactive": true
       }
     ]
@@ -264,72 +609,127 @@
     "components": [
       {
         "name": "BlueLine",
-        "description": "Sky or rainbow marker stroke behind inline content.",
+        "description": "Marker stroke behind text.",
         "interactive": false
       },
       {
         "name": "Navbar",
-        "description": "Router-independent brand and navigation shell.",
+        "description": "Site header with a brand and links.",
         "interactive": true
       },
       {
         "name": "Footer",
-        "description": "Copyright, feed, license, and secondary link footer.",
+        "description": "Site footer.",
         "interactive": true
       },
       {
         "name": "PostCard",
-        "description": "Article preview with cover, dates, tags, and action.",
+        "description": "Article preview in a list.",
         "interactive": true
       },
       {
         "name": "LatestPostCard",
-        "description": "Compact highlighted latest-publication link.",
+        "description": "Link to the newest article.",
         "interactive": true
       },
       {
         "name": "SearchResultCard",
-        "description": "Search result summary with metadata.",
+        "description": "One search result.",
         "interactive": true
       },
       {
         "name": "ResponsiveImage",
-        "description": "Intrinsic image with srcset and loading controls.",
+        "description": "Image with sizes for different screens.",
         "interactive": false
       },
       {
         "name": "Avatar",
-        "description": "Responsive avatar image with accessible initials fallback.",
+        "description": "User image or initials.",
         "interactive": false
       },
       {
         "name": "InlineEmoji",
-        "description": "Semantically labelled inline emoji image aligned with text.",
+        "description": "Custom emoji inside text.",
         "interactive": false
       },
       {
         "name": "MediaGrid",
-        "description": "Responsive one- or two-column list for image, video, and audio media.",
+        "description": "Images, video, and audio in one or two columns.",
+        "interactive": false
+      },
+      {
+        "name": "Lightbox",
+        "description": "Large view of the images on a page.",
+        "interactive": true
+      },
+      {
+        "name": "Figure",
+        "description": "Image, table, or code with a caption.",
         "interactive": false
       },
       {
         "name": "ChatThread",
-        "description": "Accessible message transcript with decorative avatars.",
+        "description": "List of chat messages.",
+        "interactive": true
+      },
+      {
+        "name": "MessageComposer",
+        "description": "Field and button to send a message.",
+        "interactive": true
+      },
+      {
+        "name": "MessageQuote",
+        "description": "Short view of another message.",
+        "interactive": true
+      },
+      {
+        "name": "Reactions",
+        "description": "Emoji with the number of people who chose them.",
+        "interactive": true
+      },
+      {
+        "name": "Poll",
+        "description": "A question with answers and votes.",
+        "interactive": true
+      },
+      {
+        "name": "LinkPreview",
+        "description": "Title, text, and picture of a linked page.",
         "interactive": false
       },
       {
+        "name": "AttachmentList",
+        "description": "Files of a message.",
+        "interactive": true
+      },
+      {
+        "name": "EmojiPicker",
+        "description": "Emoji or stickers in groups with a search.",
+        "interactive": true
+      },
+      {
+        "name": "VoiceRecorder",
+        "description": "Records a voice message.",
+        "interactive": true
+      },
+      {
         "name": "Sticker",
-        "description": "Attributed sticker figure with required alternative text.",
+        "description": "Static sticker with an optional credit.",
         "interactive": true
       },
       {
         "name": "AnimatedSticker",
-        "description": "Converted Telegram animation with an inline SVG or optimized WebP first frame.",
+        "description": "Animated Telegram sticker.",
+        "interactive": true
+      },
+      {
+        "name": "AnimatedEmoji",
+        "description": "Animated Telegram emoji inside text.",
         "interactive": true
       },
       {
         "name": "AnimatedStickerToggle",
-        "description": "Persisted global switch between animated WebM stickers and static SVG/WebP first frames.",
+        "description": "Turns sticker and emoji animation on or off for the site.",
         "interactive": true
       }
     ]

@@ -1,15 +1,15 @@
 ---
 import { tokenizeBashCommand, type AnimatedStickerModel } from "@cofob/design-system-css";
+import { renderMarkdown } from "@cofob/design-system-markdown";
 import NativeCaptcha from "./NativeCaptcha.astro";
 import { renderTerminalOutput } from "./terminal-output";
 
 interface Props {
   name: string;
-  compact?: boolean;
   animatedSticker?: AnimatedStickerModel;
 }
 
-const { name, compact = false, animatedSticker } = Astro.props;
+const { name, animatedSticker } = Astro.props;
 const id = `demo-${name.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}`;
 const lightImage =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='%230ea5e9'/%3E%3Ccircle cx='490' cy='90' r='150' fill='%237dd3fc'/%3E%3Cpath d='M0 300 220 110l170 150 90-85 160 145v40H0z' fill='%23e0f2fe'/%3E%3C/svg%3E";
@@ -17,6 +17,41 @@ const darkImage =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 360'%3E%3Crect width='640' height='360' fill='%23090f1e'/%3E%3Ccircle cx='490' cy='90' r='150' fill='%230c4a6e'/%3E%3Cpath d='M0 300 220 110l170 150 90-85 160 145v40H0z' fill='%231e3a5f'/%3E%3Cpath d='M0 330 180 205l120 88 90-64 160 111v20H0z' fill='%230ea5e9' opacity='.55'/%3E%3C/svg%3E";
 const codeBlockExample = `const preference = "system";
 applyTheme(preference);`;
+const markdownExample = `## Setup
+
+Read the **guide** or the [API](#api), and run \`npm install\`.[^node]
+
+- [x] Install
+- [ ] Configure
+  1. Theme
+  2. Fonts
+
+> Use Node.js 24 or later.
+
+| Package | Size  |
+| :------ | ----: |
+| CSS     | 80 kB |
+| React   | 40 kB |
+
+~~~js
+applyTheme("system");
+~~~
+
+---
+
+[^node]: Older versions are not tested.`;
+const editorExample = `## Release
+
+Read the **guide** or the [API](https://example.com), and run \`npm test\`.
+
+- [x] Install
+- [ ] Configure
+
+> Use Node.js 24 or later.
+
+| Package | Size |
+| --- | --- |
+| CSS | 80 kB |`;
 const terminalEntries = [
   {
     command: "npm install @cofob/design-system-css",
@@ -42,15 +77,15 @@ const renderBashCode = (command: string) =>
   `<code data-cf-copy-source data-language="bash">${renderBashCommand(command)}</code>`;
 ---
 
-<div class:list={["astro-demo", compact && "astro-demo-compact"]} data-component-preview={name}>
+<div class="astro-demo" data-component-preview={name}>
   {
     name === "ThemeProvider" && (
       <div class="astro-theme-context">
         <div class="astro-theme-context__heading">
           <span class="astro-theme-context__mark" aria-hidden="true" />
           <div>
-            <span class="astro-theme-context__eyebrow">Theme context</span>
-            <strong>One preference, resolved before paint.</strong>
+            <span class="astro-theme-context__eyebrow">Theme</span>
+            <strong>Saved in this browser</strong>
           </div>
         </div>
         <div class="astro-theme-context__footer">
@@ -144,7 +179,7 @@ const renderBashCode = (command: string) =>
   {
     name === "Heading" && (
       <h3 class="cf-heading" data-size="2xl">
-        Content comes first.
+        Release notes
       </h3>
     )
   }
@@ -155,7 +190,7 @@ const renderBashCode = (command: string) =>
           Readable body text for long-form content.
         </p>
         <p class="cf-text" data-size="sm" data-tone="muted">
-          Supporting metadata stays quiet.
+          Updated on 14 July
         </p>
       </div>
     )
@@ -170,7 +205,7 @@ const renderBashCode = (command: string) =>
   {
     name === "Prose" && (
       <div class="cf-prose" data-size="default">
-        <h3>Long-form rhythm</h3>
+        <h3>How to install</h3>
         <p>
           Headings, paragraphs, links, and inline <code>code</code> share a comfortable reading measure.
         </p>
@@ -218,7 +253,7 @@ const renderBashCode = (command: string) =>
             <span data-cf-copy-label>Copy</span>
           </button>
         </div>
-        <pre class="cf-code-block__pre" role="region" aria-label="typescript code" tabindex="0">
+        <pre class="cf-code-block__pre" role="group" aria-label="typescript code" tabindex="0">
           <code data-cf-copy-source set:text={codeBlockExample} />
         </pre>
         <span class="cf-visually-hidden" aria-live="polite" data-cf-copy-status />
@@ -226,8 +261,19 @@ const renderBashCode = (command: string) =>
     )
   }
   {
+    name === "Markdown" && (
+      <Fragment
+        set:html={renderMarkdown(markdownExample, {
+          headingLinks: true,
+          idPrefix: "native-",
+          size: "default",
+        })}
+      />
+    )
+  }
+  {
     name === "TerminalCodeBlock" && (
-      <div class="cf-terminal-code-block" role="region" aria-label="Terminal">
+      <div class="cf-terminal-code-block" role="group" aria-label="Terminal">
         <div class="cf-terminal-code-block__toolbar">
           <span class="cf-terminal-code-block__label">Terminal</span>
         </div>
@@ -257,7 +303,7 @@ const renderBashCode = (command: string) =>
             </div>
             <pre
               class="cf-terminal-code-block__output"
-              role="region"
+              role="group"
               tabindex="0"
               aria-label="Command output 1"
               set:html={renderTerminalOutput(terminalEntries[0].output)}
@@ -289,7 +335,7 @@ const renderBashCode = (command: string) =>
             </div>
             <pre
               class="cf-terminal-code-block__output"
-              role="region"
+              role="group"
               tabindex="0"
               aria-label="Command output 2"
               set:html={renderTerminalOutput(terminalEntries[1].output)}
@@ -350,12 +396,18 @@ const renderBashCode = (command: string) =>
     name === "Table" && (
       <div
         class="cf-table-container"
-        role="region"
+        role="group"
         aria-label="Package comparison"
         tabindex="0"
         style="--cf-table-min-width:28rem"
       >
-        <table class="cf-table" data-density="compact" data-header-tone="strong" data-striped="true">
+        <table
+          class="cf-table"
+          aria-label="Package comparison"
+          data-density="compact"
+          data-header-tone="strong"
+          data-striped="true"
+        >
           <thead>
             <tr>
               <>
@@ -408,10 +460,10 @@ const renderBashCode = (command: string) =>
         <header class="cf-section__header">
           <p class="cf-section__eyebrow">Foundation</p>
           <h3 class="cf-heading" data-size="xl">
-            A clear section
+            Projects
           </h3>
           <p class="cf-text" data-tone="muted">
-            Semantic page rhythm.
+            Text of the section.
           </p>
         </header>
         <p class="cf-text">Section content follows its optional header.</p>
@@ -467,7 +519,7 @@ const renderBashCode = (command: string) =>
           <button class="cf-button" type="button" data-size="lg">
             Large
           </button>
-          <button class="cf-button" type="button" data-loading="true" aria-busy="true" disabled>
+          <button class="cf-button" type="button" data-loading="true" aria-busy="true" aria-disabled="true">
             <span class="cf-button__spinner" aria-hidden="true" />
             <span class="cf-button__label">Loading</span>
           </button>
@@ -500,7 +552,7 @@ const renderBashCode = (command: string) =>
           data-loading="true"
           aria-label="Loading item"
           aria-busy="true"
-          disabled
+          aria-disabled="true"
         >
           <span class="cf-button__spinner" aria-hidden="true" />
         </button>
@@ -541,18 +593,37 @@ const renderBashCode = (command: string) =>
   {
     name === "TextField" && (
       <div class="cf-stack" data-gap="sm">
-        <label class="cf-field">
-          <span class="cf-field__label">Email</span>
-          <input class="cf-input" type="email" value="hello@cofob.dev" />
-          <span class="cf-field__hint">We only use this for replies.</span>
-        </label>
-        <label class="cf-field" data-invalid="true">
-          <span class="cf-field__label">Email with error</span>
-          <input class="cf-input" type="email" value="not-an-email" aria-invalid="true" />
-          <span class="cf-field__error" role="alert">
+        <div class="cf-field">
+          <label class="cf-field__label" for={`${id}-email`}>
+            Email
+          </label>
+          <input
+            id={`${id}-email`}
+            aria-describedby={`${id}-email-hint`}
+            class="cf-input"
+            type="email"
+            value="hello@cofob.dev"
+          />
+          <span class="cf-field__hint" id={`${id}-email-hint`}>
+            We only use this for replies.
+          </span>
+        </div>
+        <div class="cf-field" data-invalid="true">
+          <label class="cf-field__label" for={`${id}-email-error`}>
+            Email with error
+          </label>
+          <input
+            id={`${id}-email-error`}
+            aria-describedby={`${id}-email-error-error`}
+            class="cf-input"
+            type="email"
+            value="not-an-email"
+            aria-invalid="true"
+          />
+          <span class="cf-field__error" id={`${id}-email-error-error`} role="alert">
             Enter a valid address.
           </span>
-        </label>
+        </div>
         <label class="cf-field">
           <span class="cf-field__label">Disabled</span>
           <input class="cf-input" type="email" value="locked@cofob.dev" disabled />
@@ -561,20 +632,105 @@ const renderBashCode = (command: string) =>
     )
   }
   {
+    name === "RichTextEditor" && (
+      <div class="cf-stack">
+        <div class="cf-field cf-rich-text-editor" data-cf-rich-text-editor data-native-rich-text-editor>
+          <label class="cf-field__label" for={`${id}-note`}>
+            Note
+          </label>
+          <div class="cf-rich-text-editor__control">
+            <textarea
+              class="cf-rich-text-editor__source"
+              id={`${id}-note`}
+              maxlength="500"
+              aria-describedby={`${id}-note-hint`}
+              data-cf-rich-text-editor-source
+              set:text={editorExample}
+            />
+          </div>
+          <p class="cf-field__hint" id={`${id}-note-hint`}>
+            Markdown is supported.
+          </p>
+        </div>
+        <div
+          class="cf-field cf-rich-text-editor"
+          data-cf-rich-text-editor
+          data-native-rich-text-editor="simple"
+          data-size="sm"
+          data-invalid="true"
+        >
+          <label class="cf-field__label" for={`${id}-comment`}>
+            Comment
+          </label>
+          <div class="cf-rich-text-editor__control">
+            <textarea
+              class="cf-rich-text-editor__source"
+              id={`${id}-comment`}
+              placeholder="Write a comment"
+              aria-invalid="true"
+              aria-describedby={`${id}-comment-error`}
+              data-cf-rich-text-editor-source
+            />
+          </div>
+          <p class="cf-field__error" id={`${id}-comment-error`} role="alert">
+            A comment is required.
+          </p>
+        </div>
+        <div
+          class="cf-field cf-rich-text-editor"
+          data-cf-rich-text-editor
+          data-native-rich-text-editor="simple"
+          data-size="sm"
+        >
+          <label class="cf-field__label" for={`${id}-disabled`}>
+            Disabled
+          </label>
+          <div class="cf-rich-text-editor__control">
+            <textarea
+              class="cf-rich-text-editor__source"
+              id={`${id}-disabled`}
+              disabled
+              data-cf-rich-text-editor-source
+              set:text="Unavailable"
+            />
+          </div>
+        </div>
+      </div>
+    )
+  }
+  {
     name === "Textarea" && (
       <div class="astro-preview-form-grid">
-        <label class="cf-field">
-          <span class="cf-field__label">Note</span>
-          <textarea class="cf-textarea" rows="3" set:text="Content comes first." />
-          <span class="cf-field__hint">20 characters</span>
-        </label>
-        <label class="cf-field" data-invalid="true">
-          <span class="cf-field__label">Required summary</span>
-          <textarea class="cf-textarea" rows="2" aria-invalid="true" />
-          <span class="cf-field__error" role="alert">
+        <div class="cf-field">
+          <label class="cf-field__label" for={`${id}-note`}>
+            Note
+          </label>
+          <textarea
+            id={`${id}-note`}
+            aria-describedby={`${id}-note-hint`}
+            class="cf-textarea"
+            rows="3"
+            set:text="Release notes"
+          />
+          <span class="cf-field__hint" id={`${id}-note-hint`}>
+            13 characters
+          </span>
+        </div>
+        <div class="cf-field" data-invalid="true">
+          <label class="cf-field__label" for={`${id}-summary`}>
+            Required summary
+          </label>
+          <textarea
+            id={`${id}-summary`}
+            aria-describedby={`${id}-summary-error`}
+            class="cf-textarea"
+            rows="2"
+            aria-invalid="true"
+          />
+          <span class="cf-field__error" id={`${id}-summary-error`} role="alert">
             A summary is required.
           </span>
-        </label>
+        </div>
         <label class="cf-field">
           <span class="cf-field__label">Disabled</span>
           <textarea class="cf-textarea" rows="2" disabled set:text="Unavailable" />
@@ -585,31 +741,42 @@ const renderBashCode = (command: string) =>
   {
     name === "Select" && (
       <div class="astro-preview-form-grid">
-        <label class="cf-field">
-          <span class="cf-field__label">Theme preference</span>
+        <div class="cf-field">
+          <label class="cf-field__label" for={`${id}-theme`}>
+            Theme preference
+          </label>
           <span class="cf-select" data-size="md">
-            <select value="system">
+            <select id={`${id}-theme`} aria-describedby={`${id}-theme-hint`} value="system">
               <option value="system">System</option>
               <option value="light">Light</option>
               <option value="dark">Dark</option>
             </select>
           </span>
-          <span class="cf-field__hint">Choose how the interface resolves color.</span>
-        </label>
-        <label class="cf-field" data-invalid="true">
-          <span class="cf-field__label">Invalid selection</span>
+          <span class="cf-field__hint" id={`${id}-theme-hint`}>
+            Choose how the interface resolves color.
+          </span>
+        </div>
+        <div class="cf-field" data-invalid="true">
+          <label class="cf-field__label" for={`${id}-invalid`}>
+            Invalid selection
+          </label>
           <span class="cf-select" data-size="md" data-invalid="true">
-            <select value="" aria-invalid="true">
+            <select
+              id={`${id}-invalid`}
+              aria-describedby={`${id}-invalid-error`}
+              value=""
+              aria-invalid="true"
+            >
               <option value="" disabled selected>
                 Choose one
               </option>
               <option value="ready">Ready</option>
             </select>
           </span>
-          <span class="cf-field__error" role="alert">
+          <span class="cf-field__error" id={`${id}-invalid-error`} role="alert">
             Choose an available option.
           </span>
-        </label>
+        </div>
         <label class="cf-field">
           <span class="cf-field__label">Disabled</span>
           <span class="cf-select" data-size="md" data-disabled="true">
@@ -811,6 +978,236 @@ const renderBashCode = (command: string) =>
     )
   }
   {
+    name === "SegmentedControl" && (
+      <div class="cf-stack astro-preview-fields" data-gap="md">
+        <fieldset class="cf-segmented-control" data-size="md">
+          <legend class="cf-segmented-control__legend">View</legend>
+          <div class="cf-segmented-control__options">
+            {["List", "Board", "Calendar"].map((label) => (
+              <label class="cf-segmented-control__option">
+                <input
+                  type="radio"
+                  name="native-view"
+                  value={label.toLowerCase()}
+                  checked={label === "Board"}
+                />
+                <span class="cf-segmented-control__label">{label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset class="cf-segmented-control" data-size="sm">
+          <legend class="cf-segmented-control__legend">Density</legend>
+          <div class="cf-segmented-control__options">
+            {["Compact", "Default", "Spacious"].map((label) => (
+              <label class="cf-segmented-control__option">
+                <input
+                  type="radio"
+                  name="native-density"
+                  value={label.toLowerCase()}
+                  checked={label === "Default"}
+                  disabled={label === "Spacious"}
+                />
+                <span class="cf-segmented-control__label">{label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset class="cf-segmented-control" data-size="lg" data-full-width="true">
+          <legend class="cf-segmented-control__legend">Billing period</legend>
+          <div class="cf-segmented-control__options">
+            {["Monthly", "Yearly"].map((label) => (
+              <label class="cf-segmented-control__option">
+                <input
+                  type="radio"
+                  name="native-billing"
+                  value={label.toLowerCase()}
+                  checked={label === "Yearly"}
+                />
+                <span class="cf-segmented-control__label">{label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+    )
+  }
+  {
+    name === "CheckboxGroup" && (
+      <div class="cf-stack astro-preview-fields" data-gap="lg">
+        <fieldset
+          class="cf-checkbox-group"
+          data-orientation="vertical"
+          aria-describedby={`${id}-topics-description`}
+        >
+          <legend class="cf-checkbox-group__legend">Notifications</legend>
+          <div class="cf-checkbox-group__description" id={`${id}-topics-description`}>
+            Choose any that apply.
+          </div>
+          <div class="cf-checkbox-group__options">
+            {[
+              { value: "email", label: "Email", description: "Receipts and product updates.", checked: true },
+              { value: "push", label: "Push" },
+              { value: "sms", label: "SMS", disabled: true },
+            ].map((option) => (
+              <label class="cf-checkbox" data-disabled={option.disabled}>
+                <input
+                  type="checkbox"
+                  name="native-topics"
+                  value={option.value}
+                  checked={option.checked}
+                  disabled={option.disabled}
+                />
+                <span class="cf-checkbox__control" aria-hidden="true" />
+                <span class="cf-checkbox__content">
+                  <span class="cf-checkbox__label">{option.label}</span>
+                  {option.description && <span class="cf-checkbox__description">{option.description}</span>}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset
+          class="cf-checkbox-group"
+          data-orientation="horizontal"
+          data-invalid="true"
+          aria-describedby={`${id}-regions-error`}
+        >
+          <legend class="cf-checkbox-group__legend">Regions</legend>
+          <div class="cf-checkbox-group__options">
+            {["Europe", "Asia"].map((label) => (
+              <label class="cf-checkbox">
+                <input type="checkbox" name="native-regions" value={label.toLowerCase()} />
+                <span class="cf-checkbox__control" aria-hidden="true" />
+                <span class="cf-checkbox__content">
+                  <span class="cf-checkbox__label">{label}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+          <div class="cf-checkbox-group__error" id={`${id}-regions-error`} role="alert">
+            Choose at least one region.
+          </div>
+        </fieldset>
+      </div>
+    )
+  }
+  {
+    name === "NumberField" && (
+      <div class="astro-preview-form-grid">
+        {[
+          { key: "quantity", label: "Quantity", value: 2, min: 1, max: 5, hint: "Between 1 and 5." },
+          {
+            key: "opacity",
+            label: "Opacity",
+            value: 0.2,
+            min: 0,
+            max: 1,
+            step: 0.1,
+            hint: "Exact 0.1 steps.",
+          },
+          { key: "retries", label: "Retries", min: 0, error: "Enter a number of retries." },
+          { key: "limit", label: "Managed limit", value: 10, disabled: true },
+        ].map((field) => (
+          <div
+            class="cf-field cf-number-field"
+            data-cf-number-field
+            data-size="md"
+            data-invalid={field.error ? "true" : undefined}
+          >
+            <label class="cf-field__label" id={`${id}-${field.key}-label`} for={`${id}-${field.key}`}>
+              {field.label}
+            </label>
+            <div class="cf-number-field__control">
+              <button
+                class="cf-number-field__step"
+                type="button"
+                tabindex="-1"
+                id={`${id}-${field.key}-decrement`}
+                aria-label="Decrease"
+                aria-labelledby={`${id}-${field.key}-decrement ${id}-${field.key}-label`}
+                aria-controls={`${id}-${field.key}`}
+                aria-disabled={field.disabled ? "true" : undefined}
+                data-cf-number-decrement
+              />
+              <input
+                class="cf-number-field__input"
+                id={`${id}-${field.key}`}
+                type="number"
+                inputmode="decimal"
+                min={field.min}
+                max={field.max}
+                step={field.step ?? 1}
+                value={field.value}
+                disabled={field.disabled}
+                aria-invalid={field.error ? "true" : undefined}
+                aria-describedby={field.hint || field.error ? `${id}-${field.key}-text` : undefined}
+              />
+              <button
+                class="cf-number-field__step"
+                type="button"
+                tabindex="-1"
+                id={`${id}-${field.key}-increment`}
+                aria-label="Increase"
+                aria-labelledby={`${id}-${field.key}-increment ${id}-${field.key}-label`}
+                aria-controls={`${id}-${field.key}`}
+                aria-disabled={field.disabled ? "true" : undefined}
+                data-cf-number-increment
+              />
+            </div>
+            {field.hint && (
+              <div class="cf-field__hint" id={`${id}-${field.key}-text`}>
+                {field.hint}
+              </div>
+            )}
+            {field.error && (
+              <div class="cf-field__error" id={`${id}-${field.key}-text`} role="alert">
+                {field.error}
+              </div>
+            )}
+            <span class="cf-visually-hidden" aria-live="polite" data-cf-number-status />
+          </div>
+        ))}
+      </div>
+    )
+  }
+  {
+    name === "CopyButton" && (
+      <div class="cf-inline" data-gap="md">
+        {[
+          { label: "Copy command", value: "npm install @cofob/design-system-css" },
+          { label: "Copy token", value: "--cf-color-accent", variant: "ghost", size: "sm" },
+          { label: "Copy link", value: "https://design.cofob.dev", iconOnly: true },
+        ].map((action) => (
+          <span class="cf-copy-button" data-cf-copy-scope>
+            <button
+              class="cf-button"
+              type="button"
+              data-variant={action.variant ?? "secondary"}
+              data-size={action.size ?? "md"}
+              data-icon-only={action.iconOnly ? "true" : undefined}
+              data-copy-state="idle"
+              data-cf-copy-button
+              data-copy-value={action.value}
+              data-copy-label={action.label}
+              data-copied-aria-label="Copied"
+              data-copy-error-aria-label="Try again"
+            >
+              <span class="cf-copy-button__icon" aria-hidden="true" />
+              <span
+                class:list={["cf-copy-button__label", action.iconOnly && "cf-visually-hidden"]}
+                data-cf-copy-label
+              >
+                {action.label}
+              </span>
+            </button>
+            <span class="cf-visually-hidden" aria-live="polite" data-cf-copy-status />
+          </span>
+        ))}
+      </div>
+    )
+  }
+  {
     name === "Captcha" && (
       <div class="astro-captcha-grid">
         <NativeCaptcha state="idle" />
@@ -901,7 +1298,7 @@ const renderBashCode = (command: string) =>
       <div class="astro-preview-card-grid">
         <article class="cf-card" data-padding="sm" data-variant="default">
           <strong>Default</strong>
-          <p>Quiet structure.</p>
+          <p>Text of the card.</p>
         </article>
         <article class="cf-card" data-padding="sm" data-variant="elevated">
           <strong>Elevated</strong>
@@ -1030,7 +1427,7 @@ const renderBashCode = (command: string) =>
   {
     name === "AudioPlayer" && (
       <div class="cf-audio-player" data-cf-audio-player data-duration-hint="2">
-        <audio src="/stickers/animated-chris/animated-chris.7e882faa1b4d.webm" preload="metadata" />
+        <audio src="/audio/buzzer.wav" preload="metadata" />
         <button
           class="cf-audio-player__button"
           type="button"
@@ -1086,7 +1483,7 @@ const renderBashCode = (command: string) =>
         <div class="cf-video-player__frame">
           <video
             class="cf-video-player__media"
-            src="/stickers/animated-chris/animated-chris.7e882faa1b4d.webm"
+            src="https://sticks.cfb.wtf/animated-chris/001.06140375ec88.webm"
             aria-label="Animated Chris preview"
             preload="metadata"
             data-cf-video-media
@@ -1211,6 +1608,7 @@ const renderBashCode = (command: string) =>
                 ✓
               </span>
               <span class="cf-stepper__label">Account</span>
+              <span class="cf-visually-hidden"> Completed</span>
               <span class="cf-stepper__description">Complete</span>
             </div>
           </li>
@@ -1234,6 +1632,185 @@ const renderBashCode = (command: string) =>
           </li>
         </ol>
       </nav>
+    )
+  }
+  {
+    name === "TableOfContents" && (
+      <div class="astro-toc-preview">
+        <nav class="cf-table-of-contents" aria-labelledby="native-toc-title" data-cf-table-of-contents>
+          <p class="cf-table-of-contents__title" id="native-toc-title">
+            On this page
+          </p>
+          <ol class="cf-table-of-contents__list">
+            <li class="cf-table-of-contents__item">
+              <a class="cf-table-of-contents__link" href="#native-toc-install">
+                Install
+              </a>
+              <ol class="cf-table-of-contents__list">
+                <li class="cf-table-of-contents__item">
+                  <a class="cf-table-of-contents__link" href="#native-toc-requirements">
+                    Requirements
+                  </a>
+                </li>
+              </ol>
+            </li>
+            <li class="cf-table-of-contents__item">
+              <a class="cf-table-of-contents__link" href="#native-toc-configure">
+                Configure
+              </a>
+            </li>
+            <li class="cf-table-of-contents__item">
+              <a class="cf-table-of-contents__link" href="#native-toc-release">
+                Release
+              </a>
+            </li>
+          </ol>
+        </nav>
+        <div class="astro-toc-preview__content" role="region" aria-label="Release guide" tabindex="0">
+          <h3 id="native-toc-install">Install</h3>
+          <p>Add the package and import the stylesheet once.</p>
+          <h4 id="native-toc-requirements">Requirements</h4>
+          <p>Use a current Node.js release and a browser with cascade layers.</p>
+          <h3 id="native-toc-configure">Configure</h3>
+          <p>Set the theme before the first paint, then add the components you need.</p>
+          <h3 id="native-toc-release">Release</h3>
+          <p>Build, check, and publish.</p>
+        </div>
+      </div>
+    )
+  }
+  {
+    name === "CommandPalette" && (
+      <div class="cf-stack" data-gap="sm" data-native-command-palette>
+        <button class="cf-button" type="button" data-variant="secondary" data-cf-command-palette-trigger={id}>
+          Open command palette
+        </button>
+        <p class="cf-text" data-size="sm" data-tone="muted">
+          Or press Ctrl K or ⌘ K. Last command: <span data-command-result>none</span>.
+        </p>
+        <dialog
+          class="cf-command-palette"
+          id={id}
+          aria-label="Command palette"
+          data-cf-command-palette
+          data-shortcut="mod+k"
+        >
+          <div class="cf-command-palette__surface">
+            <div class="cf-command-palette__search">
+              <input
+                class="cf-command-palette__input"
+                type="text"
+                role="combobox"
+                aria-label="Search commands"
+                aria-expanded="false"
+                aria-controls={`${id}-list`}
+                placeholder="Search commands"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                data-cf-command-palette-input
+              />
+              <button
+                class="cf-command-palette__close"
+                type="button"
+                aria-label="Close command palette"
+                data-cf-command-palette-close
+              >
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+            <div
+              class="cf-command-palette__list"
+              id={`${id}-list`}
+              role="listbox"
+              aria-label="Command palette"
+              data-cf-command-palette-list
+            >
+              <div class="cf-command-palette__group" role="group" aria-labelledby={`${id}-navigation`}>
+                <div class="cf-command-palette__group-label" id={`${id}-navigation`}>
+                  Navigation
+                </div>
+                <a
+                  class="cf-command-palette__item"
+                  role="option"
+                  tabindex="-1"
+                  href="/components/"
+                  data-value="components"
+                  data-keywords="docs guide"
+                >
+                  <span class="cf-command-palette__item-content">
+                    <span class="cf-command-palette__item-label">Browse components</span>
+                    <span class="cf-command-palette__item-description">Examples and parameters</span>
+                  </span>
+                  <kbd class="cf-command-palette__shortcut">G C</kbd>
+                </a>
+                <a
+                  class="cf-command-palette__item"
+                  role="option"
+                  tabindex="-1"
+                  href="/installation/"
+                  data-value="installation"
+                  data-keywords="setup npm"
+                >
+                  <span class="cf-command-palette__item-content">
+                    <span class="cf-command-palette__item-label">Installation guide</span>
+                  </span>
+                </a>
+              </div>
+              <div class="cf-command-palette__group" role="group" aria-labelledby={`${id}-actions`}>
+                <div class="cf-command-palette__group-label" id={`${id}-actions`}>
+                  Actions
+                </div>
+                <button
+                  class="cf-command-palette__item"
+                  type="button"
+                  role="option"
+                  tabindex="-1"
+                  data-value="new-draft"
+                  data-keywords="create post"
+                >
+                  <span class="cf-command-palette__item-content">
+                    <span class="cf-command-palette__item-label">New draft</span>
+                    <span class="cf-command-palette__item-description">Start an empty post</span>
+                  </span>
+                  <kbd class="cf-command-palette__shortcut">N</kbd>
+                </button>
+                <button
+                  class="cf-command-palette__item"
+                  type="button"
+                  role="option"
+                  tabindex="-1"
+                  aria-disabled="true"
+                  data-value="archive"
+                >
+                  <span class="cf-command-palette__item-content">
+                    <span class="cf-command-palette__item-label">Archive post</span>
+                    <span class="cf-command-palette__item-description">Select a post first</span>
+                  </span>
+                </button>
+                <button
+                  class="cf-command-palette__item"
+                  type="button"
+                  role="option"
+                  tabindex="-1"
+                  data-value="copy-link"
+                  data-keywords="share url"
+                >
+                  <span class="cf-command-palette__item-content">
+                    <span class="cf-command-palette__item-label">Copy link</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+            <div
+              class="cf-command-palette__status"
+              role="status"
+              data-cf-command-palette-status
+              data-empty-label="No commands found"
+            />
+          </div>
+        </dialog>
+      </div>
     )
   }
   {
@@ -1570,7 +2147,7 @@ const renderBashCode = (command: string) =>
   }
   {
     name === "PostCard" && (
-      <a class="cf-post-card" href="#post" aria-label="Building a calmer interface">
+      <a class="cf-post-card" href="#post" aria-label="How to set up WireGuard">
         <div class="cf-post-card__content">
           <>
             <p class="cf-post-card__meta">
@@ -1582,8 +2159,8 @@ const renderBashCode = (command: string) =>
               </span>
               <span>4 min read</span>
             </p>
-            <h2 class="cf-post-card__title">Building a calmer interface</h2>
-            <p class="cf-post-card__excerpt">A practical note about content-first design.</p>
+            <h2 class="cf-post-card__title">How to set up WireGuard</h2>
+            <p class="cf-post-card__excerpt">Install the server and add a client.</p>
             <div class="cf-post-card__tags">
               <>
                 <span class="cf-tag">design</span>
@@ -1597,11 +2174,11 @@ const renderBashCode = (command: string) =>
   }
   {
     name === "LatestPostCard" && (
-      <a class="cf-latest-post-card" href="#post" aria-label="Building a calmer interface">
+      <a class="cf-latest-post-card" href="#post" aria-label="How to set up WireGuard">
         <div class="cf-latest-post-card__content">
           <p class="cf-latest-post-card__eyebrow">Latest post</p>
-          <h2 class="cf-latest-post-card__title">Building a calmer interface</h2>
-          <p class="cf-latest-post-card__description">A practical note about content-first design.</p>
+          <h2 class="cf-latest-post-card__title">How to set up WireGuard</h2>
+          <p class="cf-latest-post-card__description">Install the server and add a client.</p>
           <p class="cf-latest-post-card__meta">
             Published <time datetime="2026-07-19">19 July 2026</time>
             <span class="cf-post-meta__separator" aria-hidden="true">
@@ -1622,12 +2199,7 @@ const renderBashCode = (command: string) =>
   }
   {
     name === "SearchResultCard" && (
-      <a
-        class="cf-search-result-card"
-        href="#post"
-        aria-label="Building a calmer interface"
-        data-query="design"
-      >
+      <a class="cf-search-result-card" href="#post" aria-label="How to set up WireGuard" data-query="design">
         <p class="cf-search-result-card__meta">
           Published <time datetime="2026-07-19">19 July 2026</time>
           <span class="cf-post-meta__separator" aria-hidden="true">
@@ -1639,9 +2211,9 @@ const renderBashCode = (command: string) =>
           </span>
           4 min read
         </p>
-        <h2 class="cf-search-result-card__title">Building a calmer interface</h2>
+        <h2 class="cf-search-result-card__title">How to set up WireGuard</h2>
         <p class="cf-search-result-card__description">
-          A practical note about content-first <mark>design</mark>.
+          Install the server and add a <mark>client</mark>.
         </p>
         <div class="cf-search-result-card__tags">
           <span class="cf-tag">
@@ -1802,7 +2374,7 @@ const renderBashCode = (command: string) =>
         <figure class="astro-sticker-figure">
           <span class="cf-sticker" data-tone="neutral" data-image="true" style="--cf-sticker-rotation:3deg">
             <img
-              src="/stickers/fox_pack/ya_ahuenen.webp"
+              src="https://sticks.cfb.wtf/ph-silver/084.647a049ccbc2.webp"
               alt="A fox looking pleased with itself beneath the Russian caption ‘Как же я хорош’"
               width="192"
               height="192"
@@ -1898,10 +2470,355 @@ const renderBashCode = (command: string) =>
       </label>
     )
   }
+  {
+    name === "Grid" && (
+      <div
+        class="cf-grid"
+        data-columns="3"
+        data-gap="sm"
+        data-align="stretch"
+        style="--cf-grid-min-column:9rem"
+      >
+        <div class="cf-card" data-variant="outlined" data-padding="sm">
+          Three columns when there is room.
+        </div>
+        <div class="cf-card" data-variant="outlined" data-padding="sm">
+          Fewer when a column would be narrower than 9rem.
+        </div>
+        <div class="cf-card" data-variant="outlined" data-padding="sm">
+          Always equal widths.
+        </div>
+      </div>
+    )
+  }
+  {
+    name === "ButtonGroup" && (
+      <div class="cf-inline" data-gap="lg" data-align="center" data-justify="center" data-wrap="true">
+        <div
+          class="cf-button-group"
+          role="group"
+          aria-label="Range"
+          data-orientation="horizontal"
+          data-attached="true"
+        >
+          <button class="cf-button" type="button" data-variant="secondary">
+            Day
+          </button>
+          <button class="cf-button" type="button" data-variant="secondary">
+            Week
+          </button>
+          <button class="cf-button" type="button" data-variant="secondary">
+            Month
+          </button>
+        </div>
+        <div
+          class="cf-button-group"
+          role="group"
+          aria-label="Deployment"
+          data-orientation="horizontal"
+          data-attached="true"
+        >
+          <button class="cf-button" type="button">
+            Deploy
+          </button>
+          <button class="cf-button" type="button">
+            Schedule
+          </button>
+        </div>
+        <div class="cf-button-group" role="group" aria-label="Draft" data-orientation="horizontal">
+          <button class="cf-button" type="button">
+            Save
+          </button>
+          <button class="cf-button" type="button" data-variant="ghost">
+            Cancel
+          </button>
+        </div>
+        <div
+          class="cf-button-group"
+          role="group"
+          aria-label="Order"
+          data-orientation="vertical"
+          data-attached="true"
+        >
+          <button class="cf-button" type="button" data-variant="secondary" data-size="sm">
+            Move up
+          </button>
+          <button class="cf-button" type="button" data-variant="secondary" data-size="sm">
+            Move down
+          </button>
+        </div>
+      </div>
+    )
+  }
+  {
+    name === "Kbd" && (
+      <div class="cf-stack astro-preview-flow" data-gap="sm">
+        <p class="cf-text">
+          Press{" "}
+          <kbd class="cf-kbd" data-combination="true">
+            <span class="cf-visually-hidden">Control K</span>
+            <span class="cf-kbd__keys" aria-hidden="true">
+              <kbd class="cf-kbd__key">Ctrl</kbd>
+              <span class="cf-kbd__separator">+</span>
+              <kbd class="cf-kbd__key">K</kbd>
+            </span>
+          </kbd>{" "}
+          to search and <kbd class="cf-kbd">Esc</kbd> to close.
+        </p>
+        <p class="cf-text">
+          On a Mac, press{" "}
+          <kbd class="cf-kbd" data-combination="true">
+            <span class="cf-visually-hidden">Command Shift P</span>
+            <span class="cf-kbd__keys" aria-hidden="true">
+              <kbd class="cf-kbd__key">⌘</kbd>
+              <span class="cf-kbd__separator">+</span>
+              <kbd class="cf-kbd__key">⇧</kbd>
+              <span class="cf-kbd__separator">+</span>
+              <kbd class="cf-kbd__key">P</kbd>
+            </span>
+          </kbd>
+          .
+        </p>
+        <p class="cf-text">
+          Open the inbox with{" "}
+          <kbd class="cf-kbd" data-combination="true">
+            <span class="cf-visually-hidden">G then I</span>
+            <span class="cf-kbd__keys" aria-hidden="true">
+              <kbd class="cf-kbd__key">G</kbd>
+              <span class="cf-kbd__separator">then</span>
+              <kbd class="cf-kbd__key">I</kbd>
+            </span>
+          </kbd>
+          .
+        </p>
+      </div>
+    )
+  }
+  {
+    name === "DescriptionList" && (
+      <div class="cf-stack astro-preview-copy" data-gap="lg" data-align="stretch">
+        <dl class="cf-description-list" data-layout="side-by-side" data-divided="true">
+          <div>
+            <dt>Status</dt>
+            <dd>Deployed</dd>
+          </div>
+          <div>
+            <dt>Commit</dt>
+            <dd>bf27993</dd>
+          </div>
+          <div>
+            <dt>Environment</dt>
+            <dd>Production, served from the edge network in eleven regions</dd>
+          </div>
+        </dl>
+        <dl class="cf-description-list" data-layout="stacked">
+          <div>
+            <dt>Author</dt>
+            <dd>Ada Lovelace</dd>
+          </div>
+          <div>
+            <dt>Reading time</dt>
+            <dd>4 minutes</dd>
+          </div>
+        </dl>
+      </div>
+    )
+  }
+  {
+    name === "Stat" && (
+      <div class="cf-grid" data-gap="md" data-align="stretch" style="--cf-grid-min-column:12rem">
+        <div class="cf-stat" data-size="md">
+          <div class="cf-stat__label">Visitors</div>
+          <div class="cf-stat__value">12,480</div>
+          <div class="cf-stat__meta">
+            <span class="cf-stat__trend" data-direction="up" data-tone="success">
+              <span class="cf-visually-hidden">Up, favorable: </span>
+              <span aria-hidden="true">↑</span>
+              <span>8.2%</span>
+              <span aria-hidden="true">✓</span>
+            </span>
+            <span class="cf-stat__description">vs last week</span>
+          </div>
+        </div>
+        <div class="cf-stat" data-size="md">
+          <div class="cf-stat__label">Error rate</div>
+          <div class="cf-stat__value">
+            0.42 <span class="cf-stat__unit">%</span>
+          </div>
+          <div class="cf-stat__meta">
+            <span class="cf-stat__trend" data-direction="down" data-tone="success">
+              <span class="cf-visually-hidden">Down, favorable: </span>
+              <span aria-hidden="true">↓</span>
+              <span>0.1 points</span>
+              <span aria-hidden="true">✓</span>
+            </span>
+            <span class="cf-stat__description">vs last week</span>
+          </div>
+        </div>
+        <div class="cf-stat" data-size="md">
+          <div class="cf-stat__label">Build time</div>
+          <div class="cf-stat__value">
+            94 <span class="cf-stat__unit">seconds</span>
+          </div>
+          <div class="cf-stat__meta">
+            <span class="cf-stat__trend" data-direction="up" data-tone="danger">
+              <span class="cf-visually-hidden">Up, unfavorable: </span>
+              <span aria-hidden="true">↑</span>
+              <span>12 seconds</span>
+              <span aria-hidden="true">!</span>
+            </span>
+            <span class="cf-stat__description">vs last week</span>
+          </div>
+        </div>
+        <div class="cf-stat" data-size="md">
+          <div class="cf-stat__label">Published posts</div>
+          <div class="cf-stat__value">37</div>
+          <div class="cf-stat__meta">
+            <span class="cf-stat__trend" data-direction="flat" data-tone="neutral">
+              <span class="cf-visually-hidden">No change: </span>
+              <span aria-hidden="true">→</span>
+              <span>0</span>
+            </span>
+            <span class="cf-stat__description">vs last week</span>
+          </div>
+        </div>
+      </div>
+    )
+  }
+  {
+    name === "Timeline" && (
+      <ol class="cf-timeline astro-preview-copy">
+        <li class="cf-timeline__item" data-tone="neutral">
+          <span class="cf-timeline__marker" aria-hidden="true" />
+          <div class="cf-timeline__content">
+            <time class="cf-timeline__time" datetime="2026-07-19T09:00Z">
+              19 July, 09:00
+            </time>
+            <div class="cf-timeline__title">Release started</div>
+          </div>
+        </li>
+        <li class="cf-timeline__item" data-tone="danger">
+          <span class="cf-timeline__marker" aria-hidden="true">
+            ×
+          </span>
+          <div class="cf-timeline__content">
+            <time class="cf-timeline__time" datetime="2026-07-19T09:12Z">
+              19 July, 09:12
+            </time>
+            <div class="cf-timeline__title">
+              <span class="cf-visually-hidden">Error: </span>Health check failed
+            </div>
+            <div class="cf-timeline__body">Traffic stayed on the previous version.</div>
+          </div>
+        </li>
+        <li class="cf-timeline__item" data-tone="accent">
+          <span class="cf-timeline__marker" aria-hidden="true" />
+          <div class="cf-timeline__content">
+            <time class="cf-timeline__time" datetime="2026-07-19T09:30Z">
+              19 July, 09:30
+            </time>
+            <div class="cf-timeline__title">Fix merged</div>
+          </div>
+        </li>
+        <li class="cf-timeline__item" data-tone="success">
+          <span class="cf-timeline__marker" aria-hidden="true">
+            ✓
+          </span>
+          <div class="cf-timeline__content">
+            <time class="cf-timeline__time" datetime="2026-07-19T09:45Z">
+              19 July, 09:45
+            </time>
+            <div class="cf-timeline__title">
+              <span class="cf-visually-hidden">Success: </span>Release complete
+            </div>
+            <div class="cf-timeline__body">All regions serve the new version.</div>
+          </div>
+        </li>
+      </ol>
+    )
+  }
+  {
+    name === "VisuallyHidden" && (
+      <div class="cf-stack astro-preview-flow" data-gap="sm" data-align="start">
+        <a class="cf-link" href="#release-notes">
+          Read more<span class="cf-visually-hidden"> about the July release</span>
+        </a>
+        <p class="cf-text" data-size="sm" data-tone="muted">
+          Press Tab after the link to show the focusable variant.
+        </p>
+        <span class="cf-visually-hidden" data-focusable="true">
+          <a class="cf-link" href="#archive">
+            Go to the release archive
+          </a>
+        </span>
+      </div>
+    )
+  }
+  {
+    name === "Figure" && (
+      <div class="cf-stack astro-preview-copy" data-gap="lg" data-align="stretch">
+        <figure class="cf-figure">
+          <figure class="cf-responsive-image" style="--cf-image-aspect:16 / 9">
+            <span class="cf-responsive-image__media">
+              <img
+                class="cf-responsive-image__light"
+                src={lightImage}
+                alt="Abstract blue geometric landscape"
+                width="640"
+                height="360"
+              />
+            </span>
+          </figure>
+          <figcaption class="cf-figure__caption">
+            <span class="cf-figure__label">Figure 1.</span> A layered landscape built from simple shapes.{" "}
+            <span class="cf-figure__credit">Illustration: cofob</span>
+          </figcaption>
+        </figure>
+        <figure class="cf-figure">
+          <figcaption class="cf-figure__caption">
+            <span class="cf-figure__label">Table 1.</span> Build time by package.
+          </figcaption>
+          <div
+            class="cf-table-container"
+            role="group"
+            aria-label="Build time by package"
+            tabindex="0"
+            style="--cf-table-min-width:12rem"
+          >
+            <table
+              class="cf-table"
+              aria-label="Build time by package"
+              data-density="compact"
+              data-header-tone="strong"
+              data-striped="true"
+            >
+              <thead>
+                <tr>
+                  <th scope="col">Package</th>
+                  <th scope="col">Seconds</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">CSS</th>
+                  <td>4</td>
+                </tr>
+                <tr>
+                  <th scope="row">React</th>
+                  <td>7</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </figure>
+      </div>
+    )
+  }
 </div>
 
 <script>
   import { createAsciinemaPlayerController } from "@cofob/design-system-asciinema-player";
+  import { createRichTextEditorController } from "@cofob/design-system-editor";
 
   const asciinemaControllers = Array.from(
     document.querySelectorAll<HTMLElement>("[data-native-asciinema-player]"),
@@ -1918,10 +2835,29 @@ const renderBashCode = (command: string) =>
       }),
   );
 
+  const editors = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-native-rich-text-editor]"),
+    (root) =>
+      createRichTextEditorController(
+        root,
+        root.dataset.nativeRichTextEditor === "simple" ? { formats: ["bold", "italic", "link"] } : {},
+      ),
+  );
+
+  for (const root of document.querySelectorAll("[data-native-command-palette]")) {
+    const result = root.querySelector("[data-command-result]");
+    for (const command of root.querySelectorAll("button[role='option']")) {
+      command.addEventListener("click", () => {
+        const label = command.querySelector(".cf-command-palette__item-label")?.textContent;
+        if (result && label) result.textContent = label;
+      });
+    }
+  }
+
   window.addEventListener(
     "pagehide",
     () => {
-      for (const controller of asciinemaControllers) controller.destroy();
+      for (const controller of [...asciinemaControllers, ...editors]) controller.destroy();
     },
     { once: true },
   );

@@ -1,0 +1,11 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "commands", "title": "Command details" },
+  { "id": "select", "title": "Run a command" },
+  { "id": "shortcut", "title": "Keyboard shortcut" },
+  { "id": "pages", "title": "Nested pages" },
+  { "id": "search", "title": "Results from a server" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "labels", "title": "Labels" },
+  { "id": "default-open", "title": "Open on load", "live": false }
+]

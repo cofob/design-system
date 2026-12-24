@@ -1,0 +1,47 @@
+<div class="cf-board" id="issues-board">
+  <div class="cf-board__columns">
+    <div class="cf-board__column" data-value="review">
+      <div class="cf-board__header">
+        <h3 class="cf-heading cf-board__title" id="issues-review" data-level="3" data-size="sm">Review</h3>
+        <span class="cf-board__count">2</span>
+      </div>
+      <ul class="cf-board__list" role="list" aria-labelledby="issues-review">
+        <li class="cf-board__card" data-value="42">
+          <div class="cf-board__content">
+            <a class="cf-board__link" draggable="false" href="#issue-42">Dark theme</a>
+            <p class="cf-text" data-size="sm" data-tone="muted">Mira, Due on Monday</p>
+          </div>
+        </li>
+        <li class="cf-board__card" data-value="57">
+          <div class="cf-board__content">
+            <a class="cf-board__link" draggable="false" href="#issue-57">Faster search</a>
+            <p class="cf-text" data-size="sm" data-tone="muted">Noor, Due on Friday</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="cf-board__column" data-value="released">
+      <div class="cf-board__header">
+        <h3 class="cf-heading cf-board__title" id="issues-released" data-level="3" data-size="sm">
+          Released
+        </h3>
+        <span class="cf-board__count">1</span>
+      </div>
+      <ul class="cf-board__list" role="list" aria-labelledby="issues-released">
+        <li class="cf-board__card" data-value="38">
+          <div class="cf-board__content">
+            <a class="cf-board__link" draggable="false" href="#issue-38">Offline mode</a>
+            <p class="cf-text" data-size="sm" data-tone="muted">Tariq, Since May</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+<script type="module">
+  import { createBoardController } from "@cofob/design-system-css";
+
+  createBoardController(document.querySelector("#issues-board"), {
+    onMove: (move) => console.log(move),
+  });
+</script>

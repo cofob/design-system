@@ -1,0 +1,6 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "features", "title": "Shortcuts, states, and submenus" },
+  { "id": "sizes", "title": "Sizes" },
+  { "id": "narrow", "title": "In a narrow container" }
+]

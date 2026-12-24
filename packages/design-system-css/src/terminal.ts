@@ -156,6 +156,8 @@ function parseUnderlineStyle(value: string | undefined): TerminalUnderlineStyle 
 }
 
 function applySgr(style: TerminalTextStyle, parameters: string): void {
+  // Private sequences such as xterm's `CSI > 4 ; 2 m` share the final byte but are not SGR.
+  if (!/^[\d:;]*$/.test(parameters)) return;
   const groups = parameters === "" ? ["0"] : parameters.split(";");
   for (let index = 0; index < groups.length; index += 1) {
     const group = groups[index] ?? "";
@@ -179,21 +181,16 @@ function applySgr(style: TerminalTextStyle, parameters: string): void {
     if (code === 38 || code === 48 || code === 58) {
       const mode = parseInteger(groups[index + 1]);
       if (mode === 5) {
-        const color = indexed(parseInteger(groups[index + 2]) ?? -1);
-        if (color) {
-          setColor(style, code, color);
-          index += 2;
-        }
+        setColor(style, code, indexed(parseInteger(groups[index + 2]) ?? -1));
+        index += 2;
       } else if (mode === 2) {
         const color = rgb(
           parseInteger(groups[index + 2]) ?? -1,
           parseInteger(groups[index + 3]) ?? -1,
           parseInteger(groups[index + 4]) ?? -1,
         );
-        if (color) {
-          setColor(style, code, color);
-          index += 4;
-        }
+        setColor(style, code, color);
+        index += 4;
       }
       continue;
     }
@@ -201,12 +198,17 @@ function applySgr(style: TerminalTextStyle, parameters: string): void {
   }
 }
 
-function findCsiEnd(source: string, start: number): number {
-  for (let index = start; index < source.length; index += 1) {
+/** Returns the index after an escape sequence body and whether its final byte was present. */
+function readSequence(source: string, start: number, finalByte: number): { end: number; complete: boolean } {
+  let index = start;
+  while (index < source.length) {
     const code = source.charCodeAt(index);
-    if (code >= 0x40 && code <= 0x7e) return index;
+    if (code >= finalByte && code <= 0x7e) return { end: index + 1, complete: true };
+    // Anything outside the parameter/intermediate range aborts a malformed sequence and stays in the text.
+    if (code < 0x20 || code > 0x3f) break;
+    index += 1;
   }
-  return -1;
+  return { end: index, complete: false };
 }
 
 interface StringEnd {
@@ -214,15 +216,30 @@ interface StringEnd {
   sequenceEnd: number;
 }
 
-function findStringEnd(source: string, start: number, allowsBell: boolean): StringEnd | undefined {
+/** Creates a terminator lookup that never rescans a range already known to be unterminated. */
+function createStringEndFinder(source: string) {
+  const unterminatedUntil = { bell: 0, terminator: 0 };
+  return (start: number, allowsBell: boolean): StringEnd | undefined => {
+    const kind = allowsBell ? "bell" : "terminator";
+    if (start < unterminatedUntil[kind]) return undefined;
+    const result = findStringEnd(source, start, allowsBell);
+    if (typeof result !== "number") return result;
+    unterminatedUntil[kind] = result;
+    return undefined;
+  };
+}
+
+/** Returns the terminator, or the index where the search was cancelled. */
+function findStringEnd(source: string, start: number, allowsBell: boolean): StringEnd | number {
   for (let index = start; index < source.length; index += 1) {
     if (allowsBell && source[index] === BELL) return { contentEnd: index, sequenceEnd: index + 1 };
     if (source[index] === STRING_TERMINATOR) return { contentEnd: index, sequenceEnd: index + 1 };
-    if (source[index] === ESCAPE && source[index + 1] === "\\") {
-      return { contentEnd: index, sequenceEnd: index + 2 };
+    if (source[index] === ESCAPE) {
+      // Any other escape cancels the string, so a missing terminator cannot swallow later output.
+      return source[index + 1] === "\\" ? { contentEnd: index, sequenceEnd: index + 2 } : index;
     }
   }
-  return undefined;
+  return source.length;
 }
 
 function safeHyperlink(value: string): string | undefined {
@@ -249,6 +266,7 @@ function nextControl(source: string, start: number): number {
 export function tokenizeTerminalOutput(source: string): TerminalOutputToken[] {
   const tokens: TerminalOutputToken[] = [];
   const style: TerminalTextStyle = {};
+  const findEnd = createStringEndFinder(source);
   let href: string | undefined;
   let index = 0;
 
@@ -261,19 +279,15 @@ export function tokenizeTerminalOutput(source: string): TerminalOutputToken[] {
     const next = source[control + 1];
     const csiStart = marker === CSI ? control + 1 : marker === ESCAPE && next === "[" ? control + 2 : -1;
     if (csiStart >= 0) {
-      const end = findCsiEnd(source, csiStart);
-      if (end === -1) {
-        index = csiStart;
-        continue;
-      }
-      if (source[end] === "m") applySgr(style, source.slice(csiStart, end));
-      index = end + 1;
+      const { end, complete } = readSequence(source, csiStart, 0x40);
+      if (complete && source[end - 1] === "m") applySgr(style, source.slice(csiStart, end - 1));
+      index = end;
       continue;
     }
 
     const oscStart = marker === OSC ? control + 1 : marker === ESCAPE && next === "]" ? control + 2 : -1;
     if (oscStart >= 0) {
-      const end = findStringEnd(source, oscStart, true);
+      const end = findEnd(oscStart, true);
       if (!end) {
         index = oscStart;
         continue;
@@ -291,18 +305,19 @@ export function tokenizeTerminalOutput(source: string): TerminalOutputToken[] {
     }
 
     if (STRING_CONTROLS.has(marker ?? "")) {
-      const end = findStringEnd(source, control + 1, false);
+      const end = findEnd(control + 1, false);
       index = end?.sequenceEnd ?? control + 1;
       continue;
     }
 
-    if (marker === ESCAPE && next && "]P^_X".includes(next)) {
-      const end = findStringEnd(source, control + 2, false);
+    if (marker === ESCAPE && next && "P^_X".includes(next)) {
+      const end = findEnd(control + 2, false);
       index = end?.sequenceEnd ?? control + 2;
       continue;
     }
 
-    index = marker === ESCAPE && next ? control + 2 : control + 1;
+    // Two-byte escapes may carry intermediates, such as the `ESC ( B` charset reset from `tput sgr0`.
+    index = marker === ESCAPE ? readSequence(source, control + 1, 0x30).end : control + 1;
   }
 
   return tokens;

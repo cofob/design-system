@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import type { HTMLInputAttributes } from "svelte/elements";
   import {
     ANIMATED_STICKERS_ATTRIBUTE,
@@ -8,9 +8,9 @@
     subscribeAnimatedStickersEnabled,
   } from "@cofob/design-system-css";
   import { cx } from "../internal.js";
-  import type { Size } from "../types.js";
+  import type { DensityProps, Size } from "../types.js";
 
-  interface Props extends Omit<HTMLInputAttributes, "checked" | "children" | "size" | "type"> {
+  interface Props extends Omit<HTMLInputAttributes, "checked" | "children" | "size" | "type">, DensityProps {
     enabled?: boolean;
     defaultEnabled?: boolean;
     label?: string;
@@ -26,6 +26,7 @@
     description,
     size = "md",
     onEnabledChange,
+    density,
     class: className,
     disabled = false,
     onchange,
@@ -33,6 +34,7 @@
   }: Props = $props();
   let internalEnabled = $state<boolean>();
   let mounted = $state(false);
+  const controlled = untrack(() => enabled !== undefined);
   const currentEnabled = $derived(enabled ?? internalEnabled ?? defaultEnabled);
 
   onMount(() => {
@@ -43,7 +45,9 @@
       setAnimatedStickersEnabled(currentEnabled, preferenceRoot);
     }
     const unsubscribe = subscribeAnimatedStickersEnabled((nextEnabled) => {
-      if (enabled === undefined) internalEnabled = nextEnabled;
+      if (controlled) return;
+      internalEnabled = nextEnabled;
+      if (enabled !== undefined) enabled = nextEnabled;
     }, preferenceRoot);
     return () => {
       mounted = false;
@@ -68,6 +72,7 @@
 
 <label
   class={cx("cf-switch", "cf-animated-sticker-toggle", className)}
+  data-density={density}
   data-cf-animated-sticker-toggle-root
   data-size={size}
   data-state={currentEnabled ? "checked" : "unchecked"}

@@ -1,0 +1,10 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "side-by-side", "title": "Side by side" },
+  { "id": "numbers", "title": "Numbers" },
+  { "id": "columns", "title": "Columns" },
+  { "id": "divided", "title": "Divided" },
+  { "id": "total", "title": "Details and total" },
+  { "id": "content", "title": "Custom content" },
+  { "id": "card", "title": "In a card" }
+]

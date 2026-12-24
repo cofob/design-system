@@ -1,0 +1,74 @@
+[
+  {
+    "id": "basic",
+    "title": "Basic"
+  },
+  {
+    "id": "avatars",
+    "title": "Avatars"
+  },
+  {
+    "id": "links",
+    "title": "Links"
+  },
+  {
+    "id": "content",
+    "title": "Rich content"
+  },
+  {
+    "id": "parts",
+    "title": "Quote, link, and reactions"
+  },
+  {
+    "id": "dates",
+    "title": "Dates"
+  },
+  {
+    "id": "typing",
+    "title": "Typing"
+  },
+  {
+    "id": "status",
+    "title": "Send status"
+  },
+  {
+    "id": "actions",
+    "title": "Message actions"
+  },
+  {
+    "id": "scrollable",
+    "title": "Scrollable"
+  },
+  {
+    "id": "composer",
+    "title": "With a composer"
+  },
+  {
+    "id": "panel",
+    "title": "In a panel"
+  },
+  {
+    "id": "labels",
+    "title": "Translated"
+  },
+  {
+    "id": "message-types",
+    "title": "Message types"
+  },
+  {
+    "id": "authors",
+    "title": "Without names"
+  },
+  {
+    "id": "unread",
+    "title": "New messages"
+  },
+  {
+    "id": "selection",
+    "title": "Selected messages"
+  },
+  {
+    "id": "long",
+    "title": "Long conversation"
+  }
+]

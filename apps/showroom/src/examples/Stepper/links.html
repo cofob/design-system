@@ -1,0 +1,23 @@
+<nav class="cf-stepper" aria-label="Order" data-orientation="horizontal">
+  <ol class="cf-stepper__list">
+    <li class="cf-stepper__item" data-state="complete">
+      <a class="cf-stepper__trigger" href="/order/plan/">
+        <span class="cf-stepper__indicator" aria-hidden="true">✓</span>
+        <span class="cf-stepper__label">Plan</span>
+        <span class="cf-visually-hidden">Completed</span>
+      </a>
+    </li>
+    <li class="cf-stepper__item" data-state="current">
+      <a class="cf-stepper__trigger" href="/order/details/" aria-current="step">
+        <span class="cf-stepper__indicator" aria-hidden="true">2</span>
+        <span class="cf-stepper__label">Details</span>
+      </a>
+    </li>
+    <li class="cf-stepper__item" data-state="upcoming">
+      <a class="cf-stepper__trigger" role="link" aria-disabled="true">
+        <span class="cf-stepper__indicator" aria-hidden="true">3</span>
+        <span class="cf-stepper__label">Summary</span>
+      </a>
+    </li>
+  </ol>
+</nav>

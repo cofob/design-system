@@ -1,0 +1,335 @@
+---
+import { VIEWPORT_QUERIES } from "@cofob/design-system-css";
+import CodeBlock from "../components/CodeBlock.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Table from "../components/Table.astro";
+import Layout from "../layouts/Layout.astro";
+
+const mediaQueryReact = `import { VIEWPORT_QUERIES } from "@cofob/design-system-css";
+import { useMediaQuery } from "@cofob/design-system-react";
+
+function Report() {
+  const wide = useMediaQuery(VIEWPORT_QUERIES.md);
+  return <p>{wide ? "Table" : "List"}</p>;
+}`;
+const mediaQuerySvelte = `<script lang="ts">
+  import { VIEWPORT_QUERIES } from "@cofob/design-system-css";
+  import { useMediaQuery } from "@cofob/design-system-svelte";
+
+  const wide = useMediaQuery(VIEWPORT_QUERIES.md);
+</script>
+
+<p>{wide.current ? "Table" : "List"}</p>`;
+const mediaQueryNative = `import {
+  matchesMediaQuery,
+  VIEWPORT_QUERIES,
+  watchMediaQuery,
+} from "@cofob/design-system-css";
+
+const show = (wide: boolean) => {
+  document.querySelector("p")!.textContent = wide ? "Table" : "List";
+};
+show(matchesMediaQuery(VIEWPORT_QUERIES.md));
+const stop = watchMediaQuery(VIEWPORT_QUERIES.md, show);`;
+const confirmReact = `import { Button, useConfirm } from "@cofob/design-system-react";
+
+export function DeleteButton({ onDelete }: { onDelete: () => void }) {
+  const confirm = useConfirm();
+
+  async function remove() {
+    const ok = await confirm({ title: "Delete this file?", tone: "danger", confirmLabel: "Delete" });
+    if (ok) onDelete();
+  }
+
+  return <Button onClick={remove}>Delete</Button>;
+}`;
+const confirmSvelte = `<script lang="ts">
+  import { Button, useConfirm } from "@cofob/design-system-svelte";
+
+  let { onDelete }: { onDelete: () => void } = $props();
+  const confirm = useConfirm();
+
+  async function remove() {
+    const ok = await confirm({ title: "Delete this file?", tone: "danger", confirmLabel: "Delete" });
+    if (ok) onDelete();
+  }
+</script>
+
+<Button onclick={remove}>Delete</Button>`;
+const confirmNative = `<button class="cf-button" type="button" id="delete-file">Delete</button>
+
+<script type="module">
+  import { createConfirm } from "@cofob/design-system-css";
+
+  const { confirm } = createConfirm();
+
+  document.querySelector("#delete-file").addEventListener("click", async () => {
+    const ok = await confirm({ title: "Delete this file?", tone: "danger", confirmLabel: "Delete" });
+    if (ok) console.log("Deleted");
+  });
+</script>`;
+const pollingReact = `import { usePolling } from "@cofob/design-system-react";
+
+export function BuildStatus() {
+  const { data, error, refresh } = usePolling(
+    async (signal) => {
+      const response = await fetch("/api/build", { signal });
+      if (!response.ok) throw new Error("The status is not available.");
+      return (await response.json()) as { status: string };
+    },
+    { interval: 5000 },
+  );
+
+  return (
+    <p>
+      {error ? "The status is not available." : (data?.status ?? "Loading")}
+      <button onClick={refresh}>Refresh</button>
+    </p>
+  );
+}`;
+const pollingSvelte = `<script lang="ts">
+  import { usePolling } from "@cofob/design-system-svelte";
+
+  const build = usePolling(
+    async (signal) => {
+      const response = await fetch("/api/build", { signal });
+      if (!response.ok) throw new Error("The status is not available.");
+      return (await response.json()) as { status: string };
+    },
+    { interval: 5000 },
+  );
+</script>
+
+<p>
+  {build.error ? "The status is not available." : (build.data?.status ?? "Loading")}
+  <button onclick={build.refresh}>Refresh</button>
+</p>`;
+const pollingNative = `<p><span id="build-status">Loading</span> <button id="refresh-build">Refresh</button></p>
+
+<script type="module">
+  import { createPolling } from "@cofob/design-system-css";
+
+  const status = document.querySelector("#build-status");
+  const polling = createPolling(
+    async (signal) => {
+      const response = await fetch("/api/build", { signal });
+      if (!response.ok) throw new Error("The status is not available.");
+      return response.json();
+    },
+    {
+      interval: 5000,
+      onData: (build) => (status.textContent = build.status),
+      onError: (error) => (status.textContent = error.message),
+    },
+  );
+
+  document.querySelector("#refresh-build").addEventListener("click", () => polling.refresh());
+</script>`;
+const shortcutsReact = `import { useShortcuts } from "@cofob/design-system-react";
+
+export function Editor({ save, remove, openHelp, showList }: Record<string, () => void>) {
+  useShortcuts({
+    "mod+s": save,
+    delete: remove,
+    backspace: remove,
+    "?": openHelp,
+    "g l": showList,
+  });
+
+  return <main>Editor</main>;
+}`;
+const shortcutsSvelte = `<script lang="ts">
+  import { useShortcuts } from "@cofob/design-system-svelte";
+
+  let { save, remove, openHelp, showList }: Record<string, () => void> = $props();
+
+  useShortcuts(() => ({
+    "mod+s": save,
+    delete: remove,
+    backspace: remove,
+    "?": openHelp,
+    "g l": showList,
+  }));
+</script>
+
+<main>Editor</main>`;
+const shortcutsNative = `import { createShortcuts } from "@cofob/design-system-css";
+
+const shortcuts = createShortcuts({
+  "mod+s": () => console.log("Save"),
+  "?": () => console.log("Help"),
+  "g l": () => console.log("List"),
+});
+
+shortcuts.destroy();`;
+const shortcutsRows = [
+  [
+    "mod+s",
+    "Control and S, or Command and S on Apple platforms. The other modifiers are ctrl, alt, shift, and meta.",
+  ],
+  ["?", "The sign, on every keyboard layout. Do not add shift."],
+  ["g l", "G, then L in the next 1.5 seconds."],
+  ["delete, space, arrowup, f2", "Names of other keys."],
+];
+const shikiAstro = `import { createShikiTransformer } from "@cofob/design-system-markdown";
+import { defineConfig } from "astro/config";
+
+export default defineConfig({
+  markdown: {
+    shikiConfig: { theme: "css-variables", transformers: [createShikiTransformer()] },
+  },
+});`;
+const shikiMarkdown = `~~~ts title="theme.ts" {1,4-6}
+export const theme = "dark";
+~~~`;
+const metaExample = `import { parseCodeMeta } from "@cofob/design-system-markdown";
+
+parseCodeMeta('title="theme.ts" {1,4-6}');
+// { title: "theme.ts", highlightLines: [1, 4, 5, 6] }`;
+const pollingRows = [
+  ["task", "Async function. Its AbortSignal aborts when polling stops."],
+  ["interval", "Milliseconds between the end of a call and the next call."],
+  ["enabled", "Set to false to stop. The last data stays. createPolling also has setEnabled()."],
+  ["data", "Last result. An error does not remove it."],
+  ["error", "Error of the last call."],
+  ["loading", "True during each call."],
+  ["refresh()", "Calls at once."],
+];
+---
+
+<Layout title="Helpers" description="Functions that are not components.">
+  <PageHeader title="Helpers" />
+
+  <div class="cf-prose astro-doc-content">
+    <h2 id="use-media-query">useMediaQuery</h2>
+    <p>
+      Tells if a media query matches. If CSS alone can do the change, use CSS. The server and the first client
+      render use the second argument, which is <code>false</code> by default.
+    </p>
+    <CodeBlock code={mediaQueryReact} lang="tsx" label="useMediaQuery in React" />
+    <CodeBlock code={mediaQuerySvelte} lang="svelte" label="useMediaQuery in Svelte" />
+    <CodeBlock code={mediaQueryNative} lang="typescript" label="Media query without a framework" />
+    <h3 id="viewport-queries">VIEWPORT_QUERIES</h3>
+    <Table label="Viewport queries" minWidth="20rem">
+      <thead><tr><th>Name</th><th>Query</th><th>In CSS</th></tr></thead>
+      <tbody>
+        {
+          Object.entries(VIEWPORT_QUERIES).map(([name, query]) => (
+            <tr>
+              <td>
+                <code>{name}</code>
+              </td>
+              <td>
+                <code>{query}</code>
+              </td>
+              <td>
+                <code>{`--cf-viewport-${name}`}</code>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </Table>
+
+    <h2 id="use-confirm">useConfirm</h2>
+    <p>
+      Asks for a confirmation from code. The promise resolves with <code>true</code> only if the user confirms.
+      The function adds its own dialog to the page, so there is nothing to render. It has the options of <a
+        href="/components/confirm-dialog/">ConfirmDialog</a
+      >, with strings as texts.
+    </p>
+    <CodeBlock code={confirmReact} lang="tsx" label="useConfirm in React" />
+    <CodeBlock code={confirmSvelte} lang="svelte" label="useConfirm in Svelte" />
+    <CodeBlock code={confirmNative} lang="html" label="Confirmation without a framework" />
+
+    <h2 id="use-polling">usePolling</h2>
+    <p>
+      Calls an async function at an interval. It waits for the end of a call, stops while the page is hidden,
+      and slows down after errors.
+    </p>
+    <CodeBlock code={pollingReact} lang="tsx" label="usePolling in React" />
+    <CodeBlock code={pollingSvelte} lang="svelte" label="usePolling in Svelte" />
+    <CodeBlock code={pollingNative} lang="html" label="Polling without a framework" />
+    <Table label="Options and results of usePolling" minWidth="20rem">
+      <thead><tr><th>Name</th><th>Description</th></tr></thead>
+      <tbody>
+        {
+          pollingRows.map(([name, description]) => (
+            <tr>
+              <>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td>{description}</td>
+              </>
+            </tr>
+          ))
+        }
+      </tbody>
+    </Table>
+    <p>In Svelte, do not destructure the result. If the options change, pass a function that returns them.</p>
+
+    <h2 id="use-shortcuts">useShortcuts</h2>
+    <p>
+      Runs actions for keys on the complete page. The keys have the same form as <code>shortcut</code> of <a
+        href="/components/kbd/">Kbd</a
+      > and of menu items.
+    </p>
+    <CodeBlock code={shortcutsReact} lang="tsx" label="useShortcuts in React" />
+    <CodeBlock code={shortcutsSvelte} lang="svelte" label="useShortcuts in Svelte" />
+    <CodeBlock code={shortcutsNative} lang="javascript" label="Shortcuts without a framework" />
+    <Table label="Keys of useShortcuts" minWidth="20rem">
+      <thead><tr><th>Key</th><th>Meaning</th></tr></thead>
+      <tbody>
+        {
+          shortcutsRows.map(([name, description]) => (
+            <tr>
+              <>
+                <td>
+                  <code>{name}</code>
+                </td>
+                <td>{description}</td>
+              </>
+            </tr>
+          ))
+        }
+      </tbody>
+    </Table>
+    <p>An action does not run in these cases:</p>
+    <ul>
+      <li>A modal dialog or a menu is open.</li>
+      <li>
+        The focus is in a text field. Shortcuts with Control or Command still run there, but not the ones that
+        edit text, such as <code>mod+z</code>.
+      </li>
+      <li>
+        The control with the focus uses the key, such as Space on a button. An element with the role <code
+          >application</code
+        > uses no keys.
+      </li>
+    </ul>
+    <p>
+      An action that returns <code>false</code> leaves the key to the browser. The second argument <code
+        >{"{ singleKeys: false }"}</code
+      > turns off keys without Control, Alt, or Command. Offer this as a setting: speech input can press such keys
+      by accident.
+    </p>
+
+    <h2 id="create-shiki-transformer">createShikiTransformer</h2>
+    <p>
+      Gives code from Shiki the look of <a href="/components/code-block/">CodeBlock</a>, for example in
+      Markdown pages of Astro. <code>initDesignSystem()</code> starts the copy buttons. The options are <code
+        >copyable</code
+      >, <code>showLanguage</code>, and <code>labels</code>.
+    </p>
+    <CodeBlock code={shikiAstro} lang="javascript" label="Astro configuration" />
+    <p>The first line of a code block can have a title and marked lines:</p>
+    <CodeBlock code={shikiMarkdown} lang="markdown" label="Code block with a title" />
+    <p>
+      <code>parseCodeMeta()</code> reads this text for other tools. <a href="/components/markdown/"
+        >Markdown</a
+      > reads it too.
+    </p>
+    <CodeBlock code={metaExample} lang="javascript" label="parseCodeMeta" />
+  </div>
+</Layout>

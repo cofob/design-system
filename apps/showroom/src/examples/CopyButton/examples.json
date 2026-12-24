@@ -1,0 +1,9 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "variants", "title": "Variants" },
+  { "id": "sizes", "title": "Sizes" },
+  { "id": "icon-only", "title": "Icon only" },
+  { "id": "labels", "title": "Labels and messages" },
+  { "id": "field", "title": "Next to a field" },
+  { "id": "state", "title": "State and reset time" }
+]

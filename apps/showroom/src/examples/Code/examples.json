@@ -1,0 +1,9 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "click", "title": "Copy with a click" },
+  { "id": "button", "title": "Copy button" },
+  { "id": "hover", "title": "Copy button on hover" },
+  { "id": "value", "title": "Other text to copy" },
+  { "id": "labels", "title": "Copy labels" },
+  { "id": "list", "title": "In a list" }
+]

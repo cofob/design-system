@@ -1,0 +1,11 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "danger", "title": "Danger" },
+  { "id": "pending", "title": "Pending action" },
+  { "id": "error", "title": "With an error" },
+  { "id": "details", "title": "With details" },
+  { "id": "from-code", "title": "From code" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "trigger-label", "title": "Trigger label" },
+  { "id": "default-open", "title": "Open on load", "live": false }
+]

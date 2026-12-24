@@ -1,0 +1,54 @@
+<div class="cf-stack" data-gap="md">
+  <div class="cf-tabs" data-cf-tabs data-sync-key="package-manager">
+    <div class="cf-tabs__list" role="tablist" aria-label="Install">
+      <button
+        class="cf-tabs__tab"
+        type="button"
+        role="tab"
+        data-value="npm"
+        aria-selected="true"
+        aria-controls="install-npm"
+      >
+        npm
+      </button>
+      <button
+        class="cf-tabs__tab"
+        type="button"
+        role="tab"
+        data-value="pnpm"
+        aria-selected="false"
+        aria-controls="install-pnpm"
+      >
+        pnpm
+      </button>
+    </div>
+    <div class="cf-tabs__panel" id="install-npm" role="tabpanel" tabindex="0">npm install sharp</div>
+    <div class="cf-tabs__panel" id="install-pnpm" role="tabpanel" tabindex="0" hidden>pnpm add sharp</div>
+  </div>
+  <div class="cf-tabs" data-cf-tabs data-sync-key="package-manager">
+    <div class="cf-tabs__list" role="tablist" aria-label="Build">
+      <button
+        class="cf-tabs__tab"
+        type="button"
+        role="tab"
+        data-value="npm"
+        aria-selected="true"
+        aria-controls="build-npm"
+      >
+        npm
+      </button>
+      <button
+        class="cf-tabs__tab"
+        type="button"
+        role="tab"
+        data-value="pnpm"
+        aria-selected="false"
+        aria-controls="build-pnpm"
+      >
+        pnpm
+      </button>
+    </div>
+    <div class="cf-tabs__panel" id="build-npm" role="tabpanel" tabindex="0">npm run build</div>
+    <div class="cf-tabs__panel" id="build-pnpm" role="tabpanel" tabindex="0" hidden>pnpm build</div>
+  </div>
+</div>

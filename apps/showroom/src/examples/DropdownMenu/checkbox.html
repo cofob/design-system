@@ -1,0 +1,44 @@
+<div class="cf-stack" data-gap="sm" data-align="center">
+  <p class="cf-text" id="visible-columns">Visible columns: size</p>
+  <button
+    class="cf-button"
+    type="button"
+    data-variant="secondary"
+    aria-haspopup="menu"
+    data-cf-menu-trigger="columns-menu"
+  >
+    Columns
+  </button>
+  <div class="cf-menu" id="columns-menu" role="menu" aria-label="Columns" popover="auto" data-cf-menu>
+    <button
+      class="cf-menu__item"
+      type="button"
+      role="menuitemcheckbox"
+      aria-checked="true"
+      value="size"
+      data-cf-menu-keep-open="true"
+    >
+      Size
+    </button>
+    <button
+      class="cf-menu__item"
+      type="button"
+      role="menuitemcheckbox"
+      aria-checked="false"
+      value="owner"
+      data-cf-menu-keep-open="true"
+    >
+      Owner
+    </button>
+  </div>
+</div>
+
+<script type="module">
+  const menu = document.querySelector("#columns-menu");
+
+  menu.addEventListener("change", () => {
+    const visible = [...menu.querySelectorAll("[aria-checked='true']")].map((item) => item.value);
+    document.querySelector("#visible-columns").textContent =
+      `Visible columns: ${visible.join(", ") || "none"}`;
+  });
+</script>

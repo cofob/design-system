@@ -1,0 +1,19 @@
+<div class="cf-tabs" id="reports">
+  <div class="cf-tabs__list" role="tablist" aria-label="Reports">
+    <button class="cf-tabs__tab" type="button" role="tab" aria-selected="true" aria-controls="traffic">
+      Traffic
+    </button>
+    <button class="cf-tabs__tab" type="button" role="tab" aria-selected="false" aria-controls="errors">
+      Errors
+    </button>
+  </div>
+  <div class="cf-tabs__panel" id="traffic" role="tabpanel" tabindex="0">8,400 requests.</div>
+  <div class="cf-tabs__panel" id="errors" role="tabpanel" tabindex="0" hidden>12 failed requests.</div>
+</div>
+
+<script type="module">
+  import { createTabsController } from "@cofob/design-system-css";
+
+  // Arrow keys move the focus. Enter or Space selects the tab.
+  createTabsController(document.querySelector("#reports"), { activation: "manual" });
+</script>

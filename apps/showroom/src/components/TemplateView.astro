@@ -1,0 +1,30 @@
+---
+import type { ExampleFramework } from "../data/component-examples";
+import { templateNotes, templatePagePath, type Template } from "../data/templates";
+import LiveExample from "./LiveExample.astro";
+
+interface Props {
+  template: Template;
+  framework: ExampleFramework;
+}
+
+const { template, framework } = Astro.props;
+const label = { native: "HTML", react: "React", svelte: "Svelte" }[framework];
+const path = templatePagePath(template.id, framework);
+// Every second part was in backticks.
+const note = templateNotes[framework].split("`");
+---
+
+<LiveExample
+  code={template.code[framework]}
+  {framework}
+  label={`${template.title} code`}
+  previewClass="astro-template-preview"
+>
+  <iframe class="astro-template-frame" src={path} title={`${template.title} in ${label}`}></iframe>
+</LiveExample>
+<p class="astro-template-text"><a class="cf-link" href={path}>Open the page</a></p>
+<p class="astro-template-text">
+  {note.map((part, index) => (index % 2 === 1 ? <code>{part}</code> : part))}
+  See <a class="cf-link" href="/installation/">Installation</a>.
+</p>

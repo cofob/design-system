@@ -1,0 +1,16 @@
+<div class="cf-stack" data-align="start">
+  <button class="cf-button" type="button" id="build-log-button" data-variant="secondary">Show log</button>
+  <details class="cf-disclosure" id="build-log">
+    <summary class="cf-disclosure__trigger">
+      Build log<span class="cf-disclosure__icon" aria-hidden="true"></span>
+    </summary>
+    <div class="cf-disclosure__content">Built 42 pages in 3 seconds.</div>
+  </details>
+</div>
+
+<script type="module">
+  const button = document.querySelector("#build-log-button");
+  const log = document.querySelector("#build-log");
+  button.addEventListener("click", () => (log.open = !log.open));
+  log.addEventListener("toggle", () => (button.textContent = log.open ? "Hide log" : "Show log"));
+</script>

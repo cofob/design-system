@@ -1,0 +1,12 @@
+<button class="cf-button" id="save" type="button">Save changes</button>
+<div class="cf-toast-viewport" id="save-messages"></div>
+
+<script type="module">
+  import { createToastController } from "@cofob/design-system-css";
+
+  const { toast } = createToastController(document.querySelector("#save-messages"));
+
+  document.querySelector("#save").addEventListener("click", () => {
+    toast({ title: "Changes saved", description: "The new version is live." });
+  });
+</script>

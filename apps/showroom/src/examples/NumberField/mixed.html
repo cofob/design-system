@@ -1,0 +1,45 @@
+<div class="cf-stack" data-gap="sm">
+  <div class="cf-field cf-number-field" data-mixed="12" data-cf-number-field>
+    <label class="cf-field__label" id="layer-size-label" for="layer-size">Font size of 3 layers</label>
+    <div class="cf-number-field__control">
+      <button
+        class="cf-number-field__step"
+        type="button"
+        id="layer-size-decrement"
+        tabindex="-1"
+        aria-label="Decrease"
+        aria-labelledby="layer-size-decrement layer-size-label"
+        aria-controls="layer-size"
+        data-cf-number-decrement
+      ></button>
+      <input
+        class="cf-number-field__input"
+        id="layer-size"
+        name="font-size"
+        type="number"
+        inputmode="decimal"
+        min="1"
+        placeholder="—"
+        aria-valuetext="Different sizes"
+      /><button
+        class="cf-number-field__step"
+        type="button"
+        id="layer-size-increment"
+        tabindex="-1"
+        aria-label="Increase"
+        aria-labelledby="layer-size-increment layer-size-label"
+        aria-controls="layer-size"
+        data-cf-number-increment
+      ></button>
+    </div>
+
+    <span class="cf-visually-hidden" aria-live="polite" data-cf-number-status></span>
+  </div>
+  <p class="cf-text">Layers: <output for="layer-size" id="layer-sizes">12, 16, 20</output></p>
+</div>
+
+<script type="module">
+  document.querySelector("#layer-size").addEventListener("input", ({ target }) => {
+    if (target.value) document.querySelector("#layer-sizes").value = Array(3).fill(target.value).join(", ");
+  });
+</script>

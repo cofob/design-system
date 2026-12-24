@@ -1,0 +1,23 @@
+<div class="cf-alert" id="saved-alert" data-tone="success" role="status">
+  <div class="cf-alert__content">
+    <p class="cf-alert__title">Changes saved</p>
+    <div class="cf-alert__description">The new version is live.</div>
+  </div>
+  <button class="cf-alert__dismiss" type="button" aria-label="Dismiss saved message">
+    <span aria-hidden="true">×</span>
+  </button>
+</div>
+<button class="cf-button" id="show-saved-alert" type="button" hidden>Show alert</button>
+
+<script type="module">
+  const alert = document.querySelector("#saved-alert");
+  const show = document.querySelector("#show-saved-alert");
+
+  function toggle(open) {
+    alert.hidden = !open;
+    show.hidden = open;
+  }
+
+  alert.querySelector(".cf-alert__dismiss").addEventListener("click", () => toggle(false));
+  show.addEventListener("click", () => toggle(true));
+</script>

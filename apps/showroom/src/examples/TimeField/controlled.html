@@ -1,0 +1,16 @@
+<div class="cf-stack" data-gap="sm">
+  <div class="cf-field">
+    <label class="cf-field__label" for="reminder">Reminder</label>
+    <input class="cf-input" id="reminder" name="reminder" type="time" value="18:00" />
+  </div>
+  <p class="cf-text">
+    <output for="reminder" id="reminder-text">Every day at 18:00</output>
+  </p>
+</div>
+
+<script type="module">
+  document.querySelector("#reminder").addEventListener("input", (event) => {
+    const time = event.target.value;
+    document.querySelector("#reminder-text").value = time ? `Every day at ${time}` : "No reminder";
+  });
+</script>

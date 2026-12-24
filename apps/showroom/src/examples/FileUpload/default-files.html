@@ -1,0 +1,15 @@
+<div class="cf-file-upload" id="contract-upload">
+  <label class="cf-file-upload__label" for="contract">Contract</label>
+  <label class="cf-file-upload__dropzone" for="contract">
+    <input class="cf-file-upload__input" id="contract" name="contract" type="file" />
+    <span class="cf-file-upload__prompt">Choose files or drag them here</span>
+  </label>
+</div>
+
+<script type="module">
+  import { createFileUploadController } from "@cofob/design-system-css";
+
+  createFileUploadController(document.querySelector("#contract-upload"), {
+    labels: { remove: "Delete" },
+  }).setFiles([new File(["Contract"], "contract.txt", { type: "text/plain" })]);
+</script>

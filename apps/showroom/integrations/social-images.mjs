@@ -4,7 +4,7 @@ import sharp from "sharp";
 
 const IMAGE_WIDTH = 1200;
 const IMAGE_HEIGHT = 630;
-const DEFAULT_DESCRIPTION = "A content-first design language and component system for cofob.dev sites.";
+const DEFAULT_DESCRIPTION = "HTML, React, and Svelte components with one stylesheet.";
 
 function escapeXml(value) {
   return value
@@ -27,8 +27,10 @@ function decodeHtml(value) {
 
 function readMeta(html, property) {
   const escapedProperty = property.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // A quoted value can contain ">".
+  const attributes = `(?:[^>"']|"[^"]*"|'[^']*')*`;
   const tag = html.match(
-    new RegExp(`<meta\\s+[^>]*(?:property|name)=["']${escapedProperty}["'][^>]*>`, "i"),
+    new RegExp(`<meta\\s+${attributes}(?:property|name)=["']${escapedProperty}["']${attributes}>`, "i"),
   )?.[0];
   const content = tag?.match(/content=(["'])(.*?)\1/i)?.[2];
   return content ? decodeHtml(content) : undefined;
@@ -148,6 +150,8 @@ async function renderBuildPage(page, dir) {
     if (error && typeof error === "object" && "code" in error && error.code === "ENOENT") return false;
     throw error;
   }
+  // Pages without a preview, such as the full-size templates, are only for frames and tests.
+  if (readMeta(html, "robots") === "noindex" && !readMeta(html, "og:image")) return false;
   const title = readMeta(html, "og:title");
   const description = readMeta(html, "og:description");
   const image = readMeta(html, "og:image");

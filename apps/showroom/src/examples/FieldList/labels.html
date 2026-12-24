@@ -1,0 +1,33 @@
+<fieldset
+  class="cf-fieldset cf-field-list"
+  data-cf-field-list
+  data-item-label="Nummer {position}"
+  data-remove-label="{label} entfernen"
+  data-removed-label="{label} entfernt"
+>
+  <legend class="cf-fieldset__legend">Telefonnummern</legend>
+  <div class="cf-field-list__rows">
+    <div class="cf-field-list__row">
+      <div class="cf-field-list__fields">
+        <div class="cf-field">
+          <label class="cf-field__label" for="phone-0">Telefon</label>
+          <input class="cf-input" id="phone-0" type="tel" value="+49 30 123456" />
+        </div>
+      </div>
+      <button class="cf-field-list__remove" type="button"></button>
+    </div>
+  </div>
+  <template
+    ><div class="cf-field-list__row">
+      <div class="cf-field-list__fields">
+        <div class="cf-field">
+          <label class="cf-field__label" for="phone-{index}">Telefon</label>
+          <input class="cf-input" id="phone-{index}" type="tel" />
+        </div>
+      </div>
+      <button class="cf-field-list__remove" type="button"></button></div
+  ></template>
+  <button class="cf-button cf-field-list__add" type="button" data-variant="secondary" data-size="sm">
+    Nummer hinzufügen
+  </button>
+</fieldset>

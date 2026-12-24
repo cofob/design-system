@@ -1,0 +1,6 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "decorative", "title": "Decorative" },
+  { "id": "repaint", "title": "Text color" },
+  { "id": "referrer", "title": "Referrer policy" }
+]

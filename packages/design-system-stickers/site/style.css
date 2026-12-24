@@ -1,0 +1,208 @@
+@import "@cofob/design-system-css/index.css";
+
+.catalog-header,
+.catalog-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--cf-space-4);
+}
+
+.catalog-filters {
+  justify-content: start;
+}
+
+.catalog-page {
+  display: grid;
+  gap: var(--cf-space-6);
+  padding-block: var(--cf-space-8);
+}
+
+.catalog-view {
+  display: grid;
+  gap: var(--cf-space-4);
+}
+
+.catalog-view[hidden] {
+  display: none;
+}
+
+.catalog-list {
+  display: grid;
+  gap: var(--cf-space-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(10rem, 45%), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* The browser skips the layout and the images of the items outside the viewport. */
+.catalog-list > li {
+  contain-intrinsic-size: auto 12rem;
+  content-visibility: auto;
+}
+
+.catalog-list > li[hidden] {
+  display: none;
+}
+
+.catalog-list[hidden],
+.catalog-grid[hidden] {
+  display: none;
+}
+
+/* The script sets the height of the list, and the size and place of each item. */
+.catalog-grid {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.catalog-grid > li {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
+.catalog-grid .catalog-item {
+  block-size: 100%;
+  align-content: center;
+}
+
+.catalog-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cf-space-2) var(--cf-space-6);
+}
+
+.catalog-description {
+  display: grid;
+  gap: var(--cf-space-2);
+  margin-block-end: var(--cf-space-3);
+}
+
+.catalog-description p {
+  margin: 0;
+}
+
+.catalog-picker {
+  inline-size: min(24rem, calc(100vw - 2 * var(--cf-space-4)));
+  box-sizing: border-box;
+  padding: var(--cf-space-4);
+}
+
+.catalog-emoji-list {
+  max-block-size: min(22rem, 45dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-block-start: var(--cf-space-3);
+}
+
+.catalog-emoji-list h2 {
+  font-size: var(--cf-font-size-sm);
+  margin-block: var(--cf-space-3) var(--cf-space-1);
+}
+
+.catalog-emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr));
+}
+
+.catalog-emoji {
+  block-size: 2.5rem;
+  border: 0;
+  border-radius: var(--cf-radius-md);
+  background: transparent;
+  color: var(--cf-color-text);
+  cursor: pointer;
+  font-size: 1.5rem;
+  line-height: 1;
+  padding: 0;
+}
+
+.catalog-emoji:hover {
+  background: var(--cf-color-surface-muted);
+}
+
+.catalog-emoji:focus-visible {
+  outline-offset: -2px;
+}
+
+.catalog-emoji[hidden] {
+  display: none;
+}
+
+.catalog-item {
+  display: grid;
+  box-sizing: border-box;
+  inline-size: 100%;
+  gap: var(--cf-space-2);
+  border: 1px solid var(--cf-color-border);
+  border-radius: var(--cf-radius-lg);
+  background: var(--cf-color-surface);
+  color: var(--cf-color-text);
+  cursor: pointer;
+  font: inherit;
+  padding: var(--cf-space-3);
+  text-align: start;
+  text-decoration: none;
+}
+
+.catalog-item:hover {
+  border-color: var(--cf-color-accent);
+}
+
+/* The outline is inside, because content-visibility clips the item. */
+.catalog-item:focus-visible {
+  outline-offset: -2px;
+}
+
+.catalog-item__title {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.catalog-media,
+.catalog-media.cf-animated-sticker {
+  display: grid;
+  inline-size: 100%;
+  aspect-ratio: 1;
+}
+
+.catalog-media img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+/* The repainted emoji of the design system need a fixed size. */
+.catalog-media[data-repaint="true"] {
+  --cf-emoji-size: 3.5rem;
+
+  inline-size: var(--cf-emoji-size);
+  margin-inline: auto;
+}
+
+.catalog-dialog-media {
+  inline-size: min(100%, 12rem);
+  margin-inline: auto;
+}
+
+.catalog-formats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cf-space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* The script moves the focus to the title of a new view. It is not a control. */
+.catalog-view h1:focus {
+  outline: none;
+}

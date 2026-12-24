@@ -1,0 +1,43 @@
+---
+/**
+ * A preview and its code, which the visitor can edit. The slot holds the server-rendered preview; HTML
+ * examples need none. For a preview in a frame, put an <iframe> in the slot and LiveFrame.astro in its page.
+ */
+import type { LiveFramework } from "../live/types";
+import CodeBlock from "./CodeBlock.astro";
+
+interface Props {
+  code: string;
+  framework: LiveFramework;
+  /** Accessible name of the code. */
+  label: string;
+  /** Class of the element around the preview. */
+  previewClass?: string;
+  /** Key of the example in `virtual:html-example-scripts`. HTML only. */
+  script?: string;
+}
+
+const { code, framework, label, previewClass = "astro-demo", script } = Astro.props;
+const languages = { native: "html", react: "tsx", svelte: "svelte" } as const;
+---
+
+<div class={previewClass} data-example-preview data-live-preview={framework}>
+  {
+    Astro.slots.has("default") ? (
+      <slot />
+    ) : (
+      <Fragment set:html={code.replaceAll(/<script[\s\S]*?<\/script>/g, "")} />
+    )
+  }
+</div>
+<CodeBlock {code} lang={languages[framework]} {label} live={framework} liveScript={script} />
+
+<script>
+  import { keepPage } from "../live/navigation";
+  import { startLiveExamples } from "../live/page";
+
+  keepPage();
+
+  // ComponentDocs.astro starts the examples of the framework that it shows.
+  if (!document.querySelector("[data-component-docs]")) startLiveExamples();
+</script>

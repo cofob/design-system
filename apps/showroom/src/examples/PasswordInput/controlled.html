@@ -1,0 +1,32 @@
+<div class="cf-stack" data-gap="sm">
+  <div class="cf-field">
+    <label class="cf-field__label" for="passphrase">Passphrase</label>
+    <span class="cf-input cf-password-input" data-cf-password-input>
+      <input
+        type="password"
+        autocapitalize="none"
+        spellcheck="false"
+        id="passphrase"
+        name="passphrase"
+        autocomplete="new-password"
+      />
+      <button
+        class="cf-input__action"
+        type="button"
+        aria-label="Show password"
+        aria-pressed="false"
+        data-cf-password-toggle
+      ></button>
+    </span>
+  </div>
+  <p class="cf-text">
+    <output for="passphrase" id="passphrase-length">Too short</output>
+  </p>
+</div>
+
+<script type="module">
+  document.querySelector("#passphrase").addEventListener("input", (event) => {
+    const short = event.target.value.length < 12;
+    document.querySelector("#passphrase-length").value = short ? "Too short" : "Long enough";
+  });
+</script>

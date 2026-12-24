@@ -1,0 +1,54 @@
+<div class="cf-stack" data-gap="sm" data-align="start">
+  <div
+    class="cf-table-container"
+    role="group"
+    aria-label="Queue"
+    tabindex="0"
+    style="--cf-table-min-width: 20rem"
+  >
+    <table class="cf-table" aria-label="Queue" id="queue" data-striped="true" data-cf-table-sort>
+      <thead>
+        <tr>
+          <th scope="col">Task</th>
+          <th class="cf-table-sort-header" scope="col" data-numeric>
+            <button
+              class="cf-table-sort-header__button"
+              type="button"
+              data-cf-table-sort-button
+              data-sort-type="number"
+            >
+              Minutes
+            </button>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Import</th>
+          <td data-numeric>4</td>
+        </tr>
+        <tr>
+          <th scope="row">Backup</th>
+          <td data-numeric>12</td>
+        </tr>
+        <tr>
+          <th scope="row">Report</th>
+          <td data-numeric>1</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <button class="cf-button" id="queue-order" type="button" data-variant="secondary" data-size="sm">
+    Queue order
+  </button>
+</div>
+
+<script type="module">
+  const table = document.querySelector("#queue");
+  const rows = [...table.tBodies[0].rows];
+
+  document.querySelector("#queue-order").addEventListener("click", () => {
+    table.querySelector("[aria-sort]")?.removeAttribute("aria-sort");
+    table.tBodies[0].append(...rows);
+  });
+</script>

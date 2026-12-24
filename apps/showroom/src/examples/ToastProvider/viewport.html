@@ -1,0 +1,10 @@
+<button class="cf-button" id="send" type="button">Send</button>
+<div class="cf-toast-viewport" id="send-messages" aria-label="Messages"></div>
+
+<script type="module">
+  import { createToastController } from "@cofob/design-system-css";
+
+  const { toast } = createToastController(document.querySelector("#send-messages"));
+
+  document.querySelector("#send").addEventListener("click", () => toast({ title: "Message sent" }));
+</script>

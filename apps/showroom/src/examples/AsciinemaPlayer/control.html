@@ -1,0 +1,49 @@
+<div class="cf-stack" data-gap="sm">
+  <figure
+    class="cf-asciinema-player"
+    id="controlled-recording"
+    aria-label="Controlled checks"
+    aria-busy="true"
+    data-cf-asciinema-player
+    data-state="loading"
+  >
+    <div class="cf-stack" data-gap="sm" data-cf-asciinema-player-shell>
+      <div
+        class="cf-card cf-asciinema-player__stage"
+        data-padding="none"
+        data-cf-asciinema-player-stage
+        hidden
+      >
+        <div data-cf-asciinema-player-mount></div>
+      </div>
+      <div class="cf-alert cf-asciinema-player__fallback" role="status" data-cf-asciinema-player-fallback>
+        <div class="cf-alert__content">
+          <p class="cf-alert__title" data-cf-asciinema-player-fallback-title>Terminal recording</p>
+        </div>
+      </div>
+    </div>
+  </figure>
+  <div class="cf-inline" data-gap="sm">
+    <button class="cf-button" id="recording-play" type="button" data-size="sm">Play</button>
+    <button class="cf-button" id="recording-pause" type="button" data-variant="secondary" data-size="sm">
+      Pause
+    </button>
+    <button class="cf-button" id="recording-end" type="button" data-variant="secondary" data-size="sm">
+      Skip to the end
+    </button>
+  </div>
+</div>
+
+<script type="module">
+  import { createAsciinemaPlayerController } from "@cofob/design-system-asciinema-player";
+
+  const controller = createAsciinemaPlayerController(document.querySelector("#controlled-recording"), {
+    source: "/asciinema/design-system-demo.cast",
+    options: { controls: false, poster: "npt:0.5" },
+  });
+  const onClick = (id, action) => document.querySelector(id).addEventListener("click", action);
+
+  onClick("#recording-play", () => controller.player?.play());
+  onClick("#recording-pause", () => controller.player?.pause());
+  onClick("#recording-end", () => controller.player?.seek("100%"));
+</script>

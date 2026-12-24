@@ -2,19 +2,20 @@ import { spawnSync } from "node:child_process";
 
 import sharp from "sharp";
 
-export const VIDEO_FIRST_FRAME_SIZE = 192;
-
-export async function renderVideoFirstFrameWebp(filename) {
+export async function renderVideoFirstFrameWebp(filename, size) {
   const result = spawnSync(
     "ffmpeg",
     [
       "-hide_banner",
       "-loglevel",
       "error",
+      // The native decoder ignores the alpha layer of VP9.
+      "-c:v",
+      "libvpx-vp9",
       "-i",
       filename,
       "-vf",
-      `scale=${VIDEO_FIRST_FRAME_SIZE}:${VIDEO_FIRST_FRAME_SIZE}:force_original_aspect_ratio=decrease,pad=${VIDEO_FIRST_FRAME_SIZE}:${VIDEO_FIRST_FRAME_SIZE}:(ow-iw)/2:(oh-ih)/2:color=0x00000000`,
+      `scale=${size}:${size}:force_original_aspect_ratio=decrease,pad=${size}:${size}:(ow-iw)/2:(oh-ih)/2:color=0x00000000`,
       "-frames:v",
       "1",
       "-f",
@@ -28,17 +29,11 @@ export async function renderVideoFirstFrameWebp(filename) {
   if (result.status !== 0) {
     throw new Error(`Could not decode the first video frame: ${result.stderr.toString()}`);
   }
-  const expected = VIDEO_FIRST_FRAME_SIZE * VIDEO_FIRST_FRAME_SIZE * 4;
+  const expected = size * size * 4;
   if (result.stdout.byteLength !== expected) {
     throw new Error(`Decoded video frame has ${result.stdout.byteLength} bytes; expected ${expected}.`);
   }
-  return sharp(result.stdout, {
-    raw: {
-      width: VIDEO_FIRST_FRAME_SIZE,
-      height: VIDEO_FIRST_FRAME_SIZE,
-      channels: 4,
-    },
-  })
+  return sharp(result.stdout, { raw: { width: size, height: size, channels: 4 } })
     .webp({ quality: 82, alphaQuality: 100, effort: 6, smartSubsample: true })
     .toBuffer();
 }

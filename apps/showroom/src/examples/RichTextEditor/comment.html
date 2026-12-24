@@ -1,0 +1,21 @@
+<div class="cf-field cf-rich-text-editor" data-cf-rich-text-editor data-size="sm">
+  <label class="cf-field__label" for="comment">Comment</label>
+  <div class="cf-rich-text-editor__control">
+    <textarea
+      class="cf-rich-text-editor__source"
+      id="comment"
+      name="comment"
+      maxlength="280"
+      data-cf-rich-text-editor-source
+    ></textarea>
+  </div>
+</div>
+
+<script type="module">
+  import { createRichTextEditorController } from "@cofob/design-system-editor";
+
+  createRichTextEditorController(document.querySelector("#comment").closest("[data-cf-rich-text-editor]"), {
+    formats: ["bold", "italic", "code", "link", "bullet-list", "quote"],
+    pasteMarkdown: false,
+  });
+</script>

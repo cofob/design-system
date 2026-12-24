@@ -1,0 +1,34 @@
+<p class="cf-text">
+  Use the image
+  <span class="cf-code-copyable" data-copyable="button" data-cf-copy-scope
+    ><code class="cf-code" id="image-tag" data-cf-copy-source>relay:2.4.0</code
+    ><button
+      type="button"
+      class="cf-code-copyable__button"
+      aria-labelledby="image-tag-label image-tag"
+      data-copy-state="idle"
+      data-cf-copy-button
+      data-copied-label="Image name copied"
+      data-copied-aria-label="Image name copied"
+      data-copied-message="Image name copied"
+      data-copy-error-label="Copy it by hand"
+      data-copy-error-aria-label="Copy it by hand"
+      data-copy-error-message="Copy it by hand"
+    >
+      <span class="cf-copy-button__icon" aria-hidden="true"></span
+      ><span class="cf-visually-hidden" id="image-tag-label" data-cf-copy-label
+        >Copy the image name</span
+      ></button
+    ><span class="cf-visually-hidden" aria-live="polite" data-cf-copy-status></span></span
+  >.
+</p>
+<p class="cf-text" data-tone="muted">Copied: <span id="image-tag-copied">0</span></p>
+
+<script type="module">
+  const button = document.querySelector("#image-tag + button");
+  const copied = document.querySelector("#image-tag-copied");
+
+  new MutationObserver(() => {
+    if (button.dataset.copyState === "copied") copied.textContent = Number(copied.textContent) + 1;
+  }).observe(button, { attributeFilter: ["data-copy-state"] });
+</script>

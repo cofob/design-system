@@ -1,0 +1,112 @@
+<ul class="cf-tree" id="layers" aria-label="Layers" data-cf-tree>
+  <li class="cf-tree__item">
+    <div class="cf-tree__row" data-value="car" data-expanded="true">
+      <span class="cf-tree__label">Car</span
+      ><span class="cf-tree__actions"
+        ><button class="cf-tree__action" type="button" aria-label="Hide Car" title="Hide Car">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"
+            />
+            <circle cx="12" cy="12" r="3" />
+          </svg></button
+      ></span>
+    </div>
+    <ul class="cf-tree__group">
+      <li class="cf-tree__item">
+        <div class="cf-tree__row" data-value="body">
+          <span class="cf-tree__label">Body</span
+          ><span class="cf-tree__actions"
+            ><button class="cf-tree__action" type="button" aria-label="Hide Body" title="Hide Body">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"
+                />
+                <circle cx="12" cy="12" r="3" />
+              </svg></button
+          ></span>
+        </div>
+      </li>
+      <li class="cf-tree__item">
+        <div class="cf-tree__row" data-value="wheels" data-muted="true">
+          <span class="cf-tree__label">Wheels</span
+          ><span class="cf-tree__actions"
+            ><button
+              class="cf-tree__action"
+              type="button"
+              aria-label="Show Wheels"
+              title="Show Wheels"
+              data-active="true"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M10.73 5.08a10.74 10.74 0 0 1 11.2 6.57 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-1.44 2.49M14.08 14.16a3 3 0 0 1-4.24-4.24M17.48 17.5a10.75 10.75 0 0 1-15.42-5.15 1 1 0 0 1 0-.7 10.75 10.75 0 0 1 4.45-5.14M2 2l20 20"
+                />
+              </svg></button
+          ></span>
+        </div>
+      </li>
+    </ul>
+  </li>
+</ul>
+<template id="layer-hide-icon"
+  ><svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" />
+    <circle cx="12" cy="12" r="3" /></svg
+></template>
+<template id="layer-show-icon"
+  ><svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <path
+      d="M10.73 5.08a10.74 10.74 0 0 1 11.2 6.57 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-1.44 2.49M14.08 14.16a3 3 0 0 1-4.24-4.24M17.48 17.5a10.75 10.75 0 0 1-15.42-5.15 1 1 0 0 1 0-.7 10.75 10.75 0 0 1 4.45-5.14M2 2l20 20"
+    /></svg
+></template>
+<script type="module">
+  for (const button of document.querySelectorAll("#layers .cf-tree__action")) {
+    button.addEventListener("click", () => {
+      const row = button.closest(".cf-tree__row");
+      const hidden = row.dataset.muted !== "true";
+      const label = `${hidden ? "Show" : "Hide"} ${row.querySelector(".cf-tree__label").textContent}`;
+      row.dataset.muted = String(hidden);
+      button.dataset.active = String(hidden);
+      button.setAttribute("aria-label", label);
+      button.title = label;
+      const icon = document.querySelector(hidden ? "#layer-show-icon" : "#layer-hide-icon");
+      button.replaceChildren(icon.content.cloneNode(true));
+    });
+  }
+</script>

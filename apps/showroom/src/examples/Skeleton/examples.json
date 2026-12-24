@@ -1,0 +1,6 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "variants", "title": "Variants" },
+  { "id": "card", "title": "In a card" },
+  { "id": "loading", "title": "Loading content" }
+]

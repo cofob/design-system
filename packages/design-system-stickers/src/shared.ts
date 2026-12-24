@@ -1,9 +1,10 @@
-import type { AnimatedStickerAsset, StickerAsset } from "./types.js";
+import type { AnimatedEmojiAsset, AnimatedStickerAsset, StaticEmojiAsset } from "./types.js";
 
-export const DEFAULT_STICKER_ASSET_BASE = "/stickers";
+/** Public host of the media files. */
+export const DEFAULT_STICKER_ASSET_BASE = "https://sticks.cfb.wtf";
 
 export function resolveStickerAsset(
-  sticker: Pick<StickerAsset, "assetPath">,
+  sticker: { assetPath: string },
   baseUrl = DEFAULT_STICKER_ASSET_BASE,
 ): string {
   const base = baseUrl.replace(/\/+$/u, "");
@@ -28,6 +29,30 @@ export function resolveAnimatedSticker(
       };
 }
 
+export function resolveAnimatedEmoji(
+  emoji: AnimatedEmojiAsset,
+  baseUrl = DEFAULT_STICKER_ASSET_BASE,
+): AnimatedEmojiModel {
+  return {
+    src: resolveStickerAsset(emoji, baseUrl),
+    firstFrameSrc: resolveStickerAsset({ assetPath: emoji.firstFrameAssetPath }, baseUrl),
+    width: emoji.width,
+    height: emoji.height,
+  };
+}
+
+export function resolveStaticEmoji(
+  emoji: StaticEmojiAsset,
+  baseUrl = DEFAULT_STICKER_ASSET_BASE,
+): StaticEmojiModel {
+  return {
+    src: resolveStickerAsset(emoji, baseUrl),
+    alt: emoji.emoji,
+    width: emoji.width,
+    height: emoji.height,
+  };
+}
+
 interface AnimatedStickerModelBase {
   src: string;
   width: number;
@@ -36,3 +61,9 @@ interface AnimatedStickerModelBase {
 
 export type AnimatedStickerModel = AnimatedStickerModelBase &
   ({ skeletonSvg: string; firstFrameSrc?: never } | { skeletonSvg?: never; firstFrameSrc: string });
+
+export type AnimatedEmojiModel = AnimatedStickerModelBase & { skeletonSvg?: never; firstFrameSrc: string };
+
+export interface StaticEmojiModel extends AnimatedStickerModelBase {
+  alt: string;
+}

@@ -1,0 +1,38 @@
+<div class="cf-field cf-number-field" data-cf-number-field>
+  <label class="cf-field__label" id="port-label" for="port">Port</label>
+  <div class="cf-number-field__control">
+    <button
+      class="cf-number-field__step"
+      type="button"
+      id="port-decrement"
+      tabindex="-1"
+      aria-label="Decrease"
+      aria-labelledby="port-decrement port-label"
+      aria-controls="port"
+      data-cf-number-decrement
+    ></button>
+    <input
+      class="cf-number-field__input"
+      id="port"
+      name="port"
+      type="number"
+      inputmode="decimal"
+      min="1024"
+      max="65535"
+      value="8080"
+      aria-describedby="port-hint"
+    />
+    <button
+      class="cf-number-field__step"
+      type="button"
+      id="port-increment"
+      tabindex="-1"
+      aria-label="Increase"
+      aria-labelledby="port-increment port-label"
+      aria-controls="port"
+      data-cf-number-increment
+    ></button>
+  </div>
+  <div class="cf-field__hint" id="port-hint">From 1024 to 65535.</div>
+  <span class="cf-visually-hidden" aria-live="polite" data-cf-number-status></span>
+</div>

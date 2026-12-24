@@ -1,0 +1,44 @@
+<div class="cf-stack" id="playback-events" data-gap="sm">
+  <div class="cf-audio-player" data-cf-audio-player>
+    <audio src="/audio/buzzer.wav" preload="metadata"></audio>
+    <button class="cf-audio-player__button" type="button" aria-label="Play audio" data-cf-audio-play>
+      <span class="cf-audio-player__icon cf-audio-player__play-icon" aria-hidden="true"></span>
+    </button>
+    <input
+      class="cf-audio-player__range cf-audio-player__timeline"
+      type="range"
+      min="0"
+      max="1"
+      step="0.01"
+      value="0"
+      aria-label="Playback position"
+      data-cf-audio-timeline
+    />
+    <span class="cf-audio-player__time" data-cf-audio-time>0:00 / 0:00</span>
+    <div class="cf-audio-player__volume">
+      <button class="cf-audio-player__button" type="button" aria-label="Mute audio" data-cf-audio-mute>
+        <span class="cf-audio-player__icon cf-audio-player__volume-icon" aria-hidden="true"></span>
+      </button>
+      <input
+        class="cf-audio-player__range"
+        type="range"
+        min="0"
+        max="1"
+        step="0.01"
+        value="1"
+        aria-label="Volume"
+        data-cf-audio-volume
+      />
+    </div>
+  </div>
+  <p class="cf-text">Not started</p>
+</div>
+
+<script type="module">
+  const root = document.querySelector("#playback-events");
+  const audio = root.querySelector("audio");
+  const status = root.querySelector(".cf-text");
+
+  audio.addEventListener("play", () => (status.textContent = "Playing"));
+  audio.addEventListener("ended", () => (status.textContent = "Finished"));
+</script>

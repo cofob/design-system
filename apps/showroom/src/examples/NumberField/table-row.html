@@ -1,0 +1,56 @@
+<div
+  class="cf-table-container"
+  role="group"
+  aria-label="Cart"
+  tabindex="0"
+  style="--cf-table-min-width: 20rem"
+>
+  <table class="cf-table" aria-label="Cart" data-striped="true">
+    <thead>
+      <tr>
+        <th scope="col">Product</th>
+        <th scope="col">Quantity</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Notebook</th>
+        <td>
+          <div class="cf-field cf-number-field cart-quantity" data-size="sm" data-cf-number-field>
+            <div class="cf-number-field__control">
+              <button
+                class="cf-number-field__step"
+                type="button"
+                id="notebook-quantity-decrement"
+                tabindex="-1"
+                aria-label="Remove one notebook"
+                aria-controls="notebook-quantity"
+                data-cf-number-decrement
+              ></button>
+              <input
+                class="cf-number-field__input"
+                id="notebook-quantity"
+                name="notebook-quantity"
+                type="number"
+                inputmode="decimal"
+                aria-label="Notebook quantity"
+                min="0"
+                value="1"
+              />
+              <button
+                class="cf-number-field__step"
+                type="button"
+                id="notebook-quantity-increment"
+                tabindex="-1"
+                aria-label="Add one notebook"
+                aria-controls="notebook-quantity"
+                data-cf-number-increment
+              ></button>
+            </div>
+            <span class="cf-visually-hidden" aria-live="polite" data-cf-number-status></span>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

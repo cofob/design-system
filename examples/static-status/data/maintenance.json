@@ -1,0 +1,18 @@
+[
+  {
+    "id": "database-update",
+    "title": "Database update",
+    "text": "The Tide API and the forecast API can return errors for up to one minute.",
+    "services": ["tide-api", "forecast-api"],
+    "startsAt": "2026-12-26T22:00:00Z",
+    "endsAt": "2026-12-26T23:30:00Z"
+  },
+  {
+    "id": "payment-provider",
+    "title": "Change of the payment provider",
+    "text": "You cannot pay or change your plan. All other functions work.",
+    "services": ["billing"],
+    "startsAt": "2027-01-07T05:00:00Z",
+    "endsAt": "2027-01-07T07:00:00Z"
+  }
+]

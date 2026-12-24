@@ -1,0 +1,19 @@
+<div class="cf-stack" data-gap="sm">
+  <div class="cf-field">
+    <label class="cf-field__label" for="order">Order</label>
+    <span class="cf-select">
+      <select id="order" name="order">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+      </select>
+    </span>
+  </div>
+  <p class="cf-text">Order: <output for="order" id="order-value">newest</output></p>
+</div>
+
+<script type="module">
+  const select = document.querySelector("#order");
+  select.addEventListener("change", () => {
+    document.querySelector("#order-value").value = select.value;
+  });
+</script>

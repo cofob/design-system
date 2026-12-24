@@ -1,0 +1,17 @@
+import "@cofob/design-system-css/index.css";
+import { ThemeProvider, ToastProvider, ToastViewport } from "@cofob/design-system-react";
+import "./styles.css";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { App } from "./App";
+
+createRoot(document.querySelector("#root")!).render(
+  <StrictMode>
+    <ThemeProvider>
+      <ToastProvider>
+        <App />
+        <ToastViewport />
+      </ToastProvider>
+    </ThemeProvider>
+  </StrictMode>,
+);

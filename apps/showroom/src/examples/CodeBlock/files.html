@@ -1,0 +1,49 @@
+<div class="cf-code-block" data-copyable="true" data-cf-tabs data-cf-copy-scope>
+  <div class="cf-code-block__toolbar">
+    <div class="cf-code-block__files" role="tablist" aria-label="Files">
+      <button
+        class="cf-code-block__file"
+        type="button"
+        role="tab"
+        id="relay-file-tab"
+        aria-selected="true"
+        aria-controls="relay-file"
+      >
+        relay.yaml
+      </button>
+      <button
+        class="cf-code-block__file"
+        type="button"
+        role="tab"
+        id="compose-file-tab"
+        aria-selected="false"
+        aria-controls="compose-file"
+        tabindex="-1"
+      >
+        compose.yaml
+      </button>
+    </div>
+    <button class="cf-code-copy" type="button" aria-label="Copy code" data-cf-copy-button>
+      <span data-cf-copy-label>Copy</span>
+    </button>
+  </div>
+  <pre
+    class="cf-code-block__pre"
+    id="relay-file"
+    role="tabpanel"
+    aria-labelledby="relay-file-tab"
+    tabindex="0"
+  ><code data-cf-copy-source><span class="cf-code-block__line">server:
+</span><span class="cf-code-block__line" data-highlighted="true">  port: 8080</span></code></pre>
+  <pre
+    class="cf-code-block__pre"
+    id="compose-file"
+    role="tabpanel"
+    aria-labelledby="compose-file-tab"
+    tabindex="0"
+    hidden
+  ><code data-cf-copy-source>services:
+  relay:
+    ports: ["8080:8080"]</code></pre>
+  <span class="cf-visually-hidden" aria-live="polite" data-cf-copy-status></span>
+</div>

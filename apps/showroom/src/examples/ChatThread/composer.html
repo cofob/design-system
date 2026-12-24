@@ -1,0 +1,90 @@
+<div class="cf-stack" data-gap="sm">
+  <ol
+    class="cf-chat-thread"
+    aria-label="Support"
+    id="support-thread"
+    data-scrollable="true"
+    data-cf-chat-thread
+    tabindex="0"
+  >
+    <li class="cf-chat__row" data-group-start="true" data-group-end="true">
+      <span class="cf-chat__avatar" aria-hidden="true">M</span>
+      <div class="cf-chat__message">
+        <div class="cf-chat__bubble">
+          <p class="cf-chat__author"><strong>Mira</strong></p>
+          <span class="cf-chat__text">Hello. What is the order number?</span>
+        </div>
+      </div>
+    </li>
+    <li class="cf-chat__typing" aria-live="polite" aria-atomic="true"></li>
+    <li class="cf-chat__new">
+      <span class="cf-visually-hidden" aria-live="polite" data-cf-chat-status></span>
+      <button class="cf-button" type="button" data-variant="secondary" data-size="sm" data-cf-chat-new hidden>
+        New messages <span class="cf-badge" data-tone="accent" data-cf-chat-new-count></span>
+      </button>
+    </li>
+  </ol>
+  <form class="cf-message-composer" id="support-form" data-cf-message-composer>
+    <div class="cf-message-composer__control">
+      <textarea
+        class="cf-message-composer__input"
+        name="message"
+        rows="1"
+        required
+        aria-label="Message to support"
+        placeholder="Message to support"
+      ></textarea>
+      <div class="cf-message-composer__actions">
+        <button
+          class="cf-icon-button"
+          type="submit"
+          data-variant="primary"
+          aria-label="Send"
+          title="Send"
+          data-cf-message-send
+        >
+          <span class="cf-message-composer__send-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+<template id="support-message"
+  ><li class="cf-chat__row" data-group-start="true" data-group-end="true">
+    <span class="cf-chat__avatar" aria-hidden="true">M</span>
+    <div class="cf-chat__message">
+      <div class="cf-chat__bubble">
+        <p class="cf-chat__author"><strong>Mira</strong></p>
+        <span class="cf-chat__text"></span>
+      </div>
+    </div></li
+></template>
+<template id="support-typing"
+  ><span class="cf-chat__typing-dots" aria-hidden="true"><span></span></span
+  ><span>Mira is typing</span></template
+>
+<script type="module">
+  const thread = document.querySelector("#support-thread");
+  const typing = thread.querySelector(".cf-chat__typing");
+
+  function add(author, text) {
+    const content = document.querySelector("#support-message").content.cloneNode(true);
+    if (author === "Jonas") content.querySelector("li").dataset.own = "true";
+    content.querySelector(".cf-chat__avatar").textContent = author[0];
+    content.querySelector("strong").textContent = author;
+    // textContent, not innerHTML: a message can contain markup.
+    content.querySelector(".cf-chat__text").textContent = text;
+    typing.before(content);
+  }
+
+  document.querySelector("#support-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    add("Jonas", new FormData(event.target).get("message").trim());
+    event.target.reset();
+    typing.replaceChildren(document.querySelector("#support-typing").content.cloneNode(true));
+    setTimeout(() => {
+      typing.replaceChildren();
+      add("Mira", "Thank you. I will check it.");
+    }, 1500);
+  });
+</script>

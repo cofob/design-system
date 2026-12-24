@@ -1,0 +1,221 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "relay", "version": "2.3.1" },
+  "servers": [{ "url": "http://localhost:8081" }],
+  "paths": {
+    "/webhooks": {
+      "get": {
+        "operationId": "listWebhooks",
+        "summary": "List webhooks",
+        "description": "Returns webhooks, the newest first.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Only webhooks with this status.",
+            "schema": { "type": "string", "enum": ["delivered", "waiting", "failed"] }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "Only webhooks with a smaller ID. Use the last ID to get the next page.",
+            "schema": { "type": "integer" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Number of webhooks, from 1 to 500.",
+            "schema": { "type": "integer", "default": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The webhooks.",
+            "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Webhook" } }
+          }
+        }
+      }
+    },
+    "/webhooks/{id}": {
+      "get": {
+        "operationId": "getWebhook",
+        "summary": "Get a webhook",
+        "description": "Returns one webhook with all its attempts.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the webhook.",
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "The webhook.", "schema": { "$ref": "#/components/schemas/Webhook" } },
+          "404": {
+            "description": "No webhook has this ID.",
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteWebhook",
+        "summary": "Delete a webhook",
+        "description": "Deletes the webhook and its attempts. A webhook that waits for a retry is not sent again.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the webhook.",
+            "schema": { "type": "integer" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "The webhook is deleted." },
+          "404": {
+            "description": "No webhook has this ID.",
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      }
+    },
+    "/webhooks/{id}/replay": {
+      "post": {
+        "operationId": "replayWebhook",
+        "summary": "Replay a webhook",
+        "description": "Sends the webhook again and waits for the response. The replay is a new webhook with its own ID.",
+        "x-since": "2.1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID of the webhook.",
+            "schema": { "type": "integer" }
+          }
+        ],
+        "requestBody": { "schema": { "$ref": "#/components/schemas/Replay" } },
+        "responses": {
+          "201": { "description": "The new webhook.", "schema": { "$ref": "#/components/schemas/Webhook" } },
+          "404": {
+            "description": "No webhook has this ID.",
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Check the relay",
+        "description": "Use it for a monitor or for a container.",
+        "x-since": "2.2",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The relay accepts webhooks.",
+            "schema": { "$ref": "#/components/schemas/Health" }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Webhook": {
+        "type": "object",
+        "required": ["id", "path", "status", "receivedAt", "attempts"],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Number that grows with each webhook.",
+            "examples": [42]
+          },
+          "path": { "type": "string", "description": "Path of the request.", "examples": ["/orders"] },
+          "status": {
+            "type": "string",
+            "enum": ["delivered", "waiting", "failed"],
+            "description": "State of the last attempt.",
+            "examples": ["delivered"]
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time of the request.",
+            "examples": ["2026-11-24T09:41:07Z"]
+          },
+          "replayOf": {
+            "type": "integer",
+            "description": "ID of the original webhook. Only in a replay.",
+            "examples": [40],
+            "x-since": "2.1"
+          },
+          "attempts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Attempt" },
+            "description": "All requests to the target."
+          }
+        }
+      },
+      "Attempt": {
+        "type": "object",
+        "required": ["at", "durationMs"],
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Start of the attempt.",
+            "examples": ["2026-11-24T09:41:07Z"]
+          },
+          "durationMs": {
+            "type": "integer",
+            "description": "Time until the response, in milliseconds.",
+            "examples": [38]
+          },
+          "status": {
+            "type": "integer",
+            "description": "HTTP status of the target. Missing if there was no response.",
+            "examples": [200]
+          },
+          "error": { "type": "string", "description": "Reason if there was no response." }
+        }
+      },
+      "Replay": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "format": "uri",
+            "description": "Sends the webhook to this address instead of the configured target.",
+            "examples": ["http://localhost:4000"]
+          }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "required": ["version", "uptime", "waiting"],
+        "properties": {
+          "version": { "type": "string", "description": "Version of the relay.", "examples": ["2.3.1"] },
+          "uptime": { "type": "integer", "description": "Seconds since the start.", "examples": [86400] },
+          "waiting": {
+            "type": "integer",
+            "description": "Number of webhooks that wait for a retry.",
+            "examples": [0]
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Text for a person.",
+            "examples": ["No webhook has the ID 42."]
+          }
+        }
+      }
+    }
+  }
+}

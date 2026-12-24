@@ -2,9 +2,9 @@
   import type { Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "../internal.js";
-  import type { AccordionItem } from "../types.js";
+  import type { AccordionItem, DensityProps } from "../types.js";
 
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children">, DensityProps {
     items: AccordionItem[];
     value?: string[];
     defaultValue?: string[];
@@ -22,6 +22,7 @@
     multiple = false,
     children,
     onValueChange,
+    density,
     class: className,
     id,
     ...rest
@@ -44,7 +45,7 @@
     if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
     const candidates = [
       ...root.querySelectorAll<HTMLElement>('.cf-accordion__trigger:not([aria-disabled="true"])'),
-    ];
+    ].filter((summary) => summary.closest(".cf-accordion") === root);
     if (!candidates.length) return;
     const currentSummary = (event.target as Element).closest<HTMLElement>(".cf-accordion__trigger");
     const current = currentSummary ? candidates.indexOf(currentSummary) : -1;
@@ -62,6 +63,7 @@
   bind:this={root}
   {id}
   class={cx("cf-accordion", className)}
+  data-density={density}
   data-multiple={multiple || undefined}
   {...rest}
 >

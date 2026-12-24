@@ -1,0 +1,61 @@
+<fieldset
+  class="cf-fieldset cf-field-list"
+  data-cf-field-list
+  data-invalid="true"
+  aria-describedby="redirects-error"
+>
+  <legend class="cf-fieldset__legend">Redirects</legend>
+  <div class="cf-fieldset__error" id="redirects-error" role="alert">Correct one redirect.</div>
+  <div class="cf-field-list__rows">
+    <div class="cf-field-list__row">
+      <div class="cf-field-list__fields">
+        <div class="cf-field">
+          <label class="cf-field__label" for="redirect-from-0">From</label>
+          <input class="cf-input" id="redirect-from-0" value="/old" />
+        </div>
+        <div class="cf-field">
+          <label class="cf-field__label" for="redirect-to-0">To</label>
+          <input class="cf-input" id="redirect-to-0" value="/new" />
+        </div>
+      </div>
+      <button class="cf-field-list__remove" type="button"></button>
+    </div>
+    <div class="cf-field-list__row">
+      <div class="cf-field-list__fields">
+        <div class="cf-field" data-invalid="true">
+          <label class="cf-field__label" for="redirect-from-1">From</label>
+          <input
+            class="cf-input"
+            id="redirect-from-1"
+            value="news"
+            aria-invalid="true"
+            aria-describedby="redirect-from-1-error"
+          />
+          <div class="cf-field__error" id="redirect-from-1-error">Start with a slash.</div>
+        </div>
+        <div class="cf-field">
+          <label class="cf-field__label" for="redirect-to-1">To</label>
+          <input class="cf-input" id="redirect-to-1" value="/blog" />
+        </div>
+      </div>
+      <button class="cf-field-list__remove" type="button"></button>
+    </div>
+  </div>
+  <template
+    ><div class="cf-field-list__row">
+      <div class="cf-field-list__fields">
+        <div class="cf-field">
+          <label class="cf-field__label" for="redirect-from-{index}">From</label>
+          <input class="cf-input" id="redirect-from-{index}" />
+        </div>
+        <div class="cf-field">
+          <label class="cf-field__label" for="redirect-to-{index}">To</label>
+          <input class="cf-input" id="redirect-to-{index}" />
+        </div>
+      </div>
+      <button class="cf-field-list__remove" type="button"></button></div
+  ></template>
+  <button class="cf-button cf-field-list__add" type="button" data-variant="secondary" data-size="sm">
+    Add
+  </button>
+</fieldset>

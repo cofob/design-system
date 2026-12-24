@@ -1,0 +1,30 @@
+<div
+  class="cf-board"
+  data-cf-board
+  data-move-label="{label} verschieben"
+  data-up-label="Nach oben"
+  data-down-label="Nach unten"
+  data-to-label="Nach {column}"
+  data-moved-label="{label}: {column}, {position} von {count}"
+>
+  <div class="cf-board__columns">
+    <div class="cf-board__column" data-value="offen">
+      <div class="cf-board__header">
+        <h2 class="cf-heading cf-board__title" id="aufgaben-offen" data-level="2" data-size="sm">Offen</h2>
+        <span class="cf-board__count">1</span>
+      </div>
+      <ul class="cf-board__list" role="list" aria-labelledby="aufgaben-offen">
+        <li class="cf-board__card" data-value="brot"><div class="cf-board__content">Brot kaufen</div></li>
+      </ul>
+      <p class="cf-board__empty">Keine Aufgaben</p>
+    </div>
+    <div class="cf-board__column" data-value="fertig">
+      <div class="cf-board__header">
+        <h2 class="cf-heading cf-board__title" id="aufgaben-fertig" data-level="2" data-size="sm">Fertig</h2>
+        <span class="cf-board__count">0</span>
+      </div>
+      <ul class="cf-board__list" role="list" aria-labelledby="aufgaben-fertig"></ul>
+      <p class="cf-board__empty">Keine Aufgaben</p>
+    </div>
+  </div>
+</div>

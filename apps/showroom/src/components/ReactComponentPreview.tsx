@@ -1,6 +1,9 @@
 import * as DS from "@cofob/design-system-react";
 import { AsciinemaPlayer } from "@cofob/design-system-asciinema-player/react";
+import { RichTextEditor } from "@cofob/design-system-editor/react";
+import { Markdown } from "@cofob/design-system-markdown/react";
 import { Plus } from "lucide-react";
+import { useState } from "react";
 
 interface Props {
   name: string;
@@ -9,8 +12,8 @@ interface Props {
 
 const post: DS.PostSummary = {
   href: "#post",
-  title: "Building a calmer interface",
-  excerpt: "A practical note about content-first design.",
+  title: "How to set up WireGuard",
+  excerpt: "Install the server and add a client.",
   published: "19 July 2026",
   publishedAt: "2026-07-19",
   updated: "20 July 2026",
@@ -21,6 +24,42 @@ const post: DS.PostSummary = {
 
 const codeBlockExample = `const preference = "system";
 applyTheme(preference);`;
+
+const editorExample = `## Release
+
+Read the **guide** or the [API](https://example.com), and run \`npm test\`.
+
+- [x] Install
+- [ ] Configure
+
+> Use Node.js 24 or later.
+
+| Package | Size |
+| --- | --- |
+| CSS | 80 kB |`;
+const markdownExample = `## Setup
+
+Read the **guide** or the [API](#api), and run \`npm install\`.[^node]
+
+- [x] Install
+- [ ] Configure
+  1. Theme
+  2. Fonts
+
+> Use Node.js 24 or later.
+
+| Package | Size  |
+| :------ | ----: |
+| CSS     | 80 kB |
+| React   | 40 kB |
+
+~~~js
+applyTheme("system");
+~~~
+
+---
+
+[^node]: Older versions are not tested.`;
 
 const terminalEntries: readonly DS.TerminalCodeEntry[] = [
   {
@@ -76,6 +115,73 @@ function ToastExample() {
   );
 }
 
+const commandGroups: readonly DS.CommandGroup[] = [
+  {
+    id: "navigation",
+    label: "Navigation",
+    commands: [
+      {
+        id: "components",
+        label: "Browse components",
+        description: "Examples and parameters",
+        keywords: ["docs", "guide"],
+        shortcut: "G C",
+        href: "/components/",
+      },
+      {
+        id: "installation",
+        label: "Installation guide",
+        keywords: ["setup", "npm"],
+        href: "/installation/",
+      },
+    ],
+  },
+  {
+    id: "actions",
+    label: "Actions",
+    commands: [
+      {
+        id: "new-draft",
+        label: "New draft",
+        description: "Start an empty post",
+        keywords: ["create", "post"],
+        shortcut: "N",
+      },
+      { id: "archive", label: "Archive post", description: "Select a post first", disabled: true },
+      { id: "copy-link", label: "Copy link", keywords: ["share", "url"] },
+    ],
+  },
+];
+
+const tableOfContents: readonly DS.TableOfContentsItem[] = [
+  {
+    id: "react-toc-install",
+    label: "Install",
+    children: [{ id: "react-toc-requirements", label: "Requirements" }],
+  },
+  { id: "react-toc-configure", label: "Configure" },
+  { id: "react-toc-release", label: "Release" },
+];
+
+function CommandPaletteExample() {
+  const [result, setResult] = useState("none");
+  return (
+    <DS.Stack gap="sm">
+      <DS.CommandPalette
+        trigger="Open command palette"
+        shortcut="mod+k"
+        groups={commandGroups}
+        onSelect={(command) => {
+          if (!command.href) setResult(command.label);
+        }}
+      />
+      <DS.Text size="sm" tone="muted">
+        Or press Ctrl K or ⌘ K. Last command: <span data-command-result>{result}</span>.
+      </DS.Text>
+    </DS.Stack>
+  );
+}
+
 function ThemeExample({ toggle = false }: { toggle?: boolean }) {
   return (
     <DS.ThemeProvider>
@@ -86,8 +192,8 @@ function ThemeExample({ toggle = false }: { toggle?: boolean }) {
           <div className="astro-theme-context__heading">
             <span className="astro-theme-context__mark" aria-hidden="true" />
             <div>
-              <span className="astro-theme-context__eyebrow">Theme context</span>
-              <strong>One preference, resolved before paint.</strong>
+              <span className="astro-theme-context__eyebrow">Theme</span>
+              <strong>Saved in this browser</strong>
             </div>
           </div>
           <div className="astro-theme-context__footer">
@@ -152,7 +258,7 @@ export function ReactComponentPreview({ name, animatedSticker }: Props) {
     case "Heading":
       return (
         <DS.Heading level={3} size="2xl">
-          Content comes first.
+          Release notes
         </DS.Heading>
       );
     case "Text":
@@ -160,7 +266,7 @@ export function ReactComponentPreview({ name, animatedSticker }: Props) {
         <DS.Stack className="astro-preview-copy" gap="sm">
           <DS.Text size="lg">Readable body text for long-form content.</DS.Text>
           <DS.Text tone="muted" size="sm">
-            Supporting metadata stays quiet.
+            Updated on 14 July
           </DS.Text>
         </DS.Stack>
       );
@@ -169,7 +275,7 @@ export function ReactComponentPreview({ name, animatedSticker }: Props) {
     case "Prose":
       return (
         <DS.Prose size="default">
-          <h3>Long-form rhythm</h3>
+          <h3>How to install</h3>
           <p>
             Headings, paragraphs, links, and inline <code>code</code> share a comfortable reading measure.
           </p>
@@ -187,6 +293,8 @@ export function ReactComponentPreview({ name, animatedSticker }: Props) {
       );
     case "CodeBlock":
       return <DS.CodeBlock code={codeBlockExample} language="typescript" copyable />;
+    case "Markdown":
+      return <Markdown source={markdownExample} headingLinks idPrefix="react-" size="default" />;
     case "TerminalCodeBlock":
       return <DS.TerminalCodeBlock entries={terminalEntries} />;
     case "AsciinemaPlayer":
@@ -246,9 +354,9 @@ export function ReactComponentPreview({ name, animatedSticker }: Props) {
           <header className="cf-section__header">
             <p className="cf-section__eyebrow">Foundation</p>
             <DS.Heading level={3} size="xl">
-              A clear section
+              Projects
             </DS.Heading>
-            <DS.Text tone="muted">Semantic page rhythm.</DS.Text>
+            <DS.Text tone="muted">Text of the section.</DS.Text>
           </header>
           <DS.Text>Section content follows its optional header.</DS.Text>
         </DS.Section>
@@ -342,14 +450,42 @@ export function ReactComponentPreview({ name, animatedSticker }: Props) {
           />
         </DS.Stack>
       );
+    case "RichTextEditor":
+      return (
+        <DS.Stack>
+          <RichTextEditor
+            id="react-editor-note"
+            label="Note"
+            defaultValue={editorExample}
+            hint="Markdown is supported."
+            maxLength={500}
+          />
+          <RichTextEditor
+            id="react-editor-comment"
+            label="Comment"
+            placeholder="Write a comment"
+            error="A comment is required."
+            formats={["bold", "italic", "link"]}
+            size="sm"
+          />
+          <RichTextEditor
+            id="react-editor-disabled"
+            label="Disabled"
+            defaultValue="Unavailable"
+            disabled
+            formats={["bold", "italic", "link"]}
+            size="sm"
+          />
+        </DS.Stack>
+      );
     case "Textarea":
       return (
         <div className="astro-preview-form-grid">
           <DS.Textarea
             id="react-note"
             label="Note"
-            defaultValue="Content comes first."
-            hint="20 characters"
+            defaultValue="Release notes"
+            hint="13 characters"
             rows={3}
           />
           <DS.Textarea id="react-summary" label="Required summary" error="A summary is required." rows={2} />
@@ -476,6 +612,111 @@ export function ReactComponentPreview({ name, animatedSticker }: Props) {
           hint="Use arrow keys for precise adjustments."
         />
       );
+    case "SegmentedControl":
+      return (
+        <DS.Stack className="astro-preview-fields" gap="md">
+          <DS.SegmentedControl
+            label="View"
+            name="react-view"
+            defaultValue="board"
+            options={[
+              { value: "list", label: "List" },
+              { value: "board", label: "Board" },
+              { value: "calendar", label: "Calendar" },
+            ]}
+          />
+          <DS.SegmentedControl
+            label="Density"
+            name="react-density"
+            size="sm"
+            defaultValue="default"
+            options={[
+              { value: "compact", label: "Compact" },
+              { value: "default", label: "Default" },
+              { value: "spacious", label: "Spacious", disabled: true },
+            ]}
+          />
+          <DS.SegmentedControl
+            label="Billing period"
+            name="react-billing"
+            size="lg"
+            fullWidth
+            defaultValue="yearly"
+            options={[
+              { value: "monthly", label: "Monthly" },
+              { value: "yearly", label: "Yearly" },
+            ]}
+          />
+        </DS.Stack>
+      );
+    case "CheckboxGroup":
+      return (
+        <DS.Stack className="astro-preview-fields" gap="lg">
+          <DS.CheckboxGroup
+            name="react-topics"
+            label="Notifications"
+            description="Choose any that apply."
+            defaultValue={["email"]}
+            options={[
+              { value: "email", label: "Email", description: "Receipts and product updates." },
+              { value: "push", label: "Push" },
+              { value: "sms", label: "SMS", disabled: true },
+            ]}
+          />
+          <DS.CheckboxGroup
+            name="react-regions"
+            label="Regions"
+            orientation="horizontal"
+            error="Choose at least one region."
+            options={[
+              { value: "europe", label: "Europe" },
+              { value: "asia", label: "Asia" },
+            ]}
+          />
+        </DS.Stack>
+      );
+    case "NumberField":
+      return (
+        <div className="astro-preview-form-grid">
+          <DS.NumberField label="Quantity" defaultValue={2} min={1} max={5} hint="Between 1 and 5." />
+          <DS.NumberField
+            label="Opacity"
+            defaultValue={0.2}
+            min={0}
+            max={1}
+            step={0.1}
+            hint="Exact 0.1 steps."
+          />
+          <DS.NumberField label="Retries" min={0} error="Enter a number of retries." />
+          <DS.NumberField label="Managed limit" defaultValue={10} disabled />
+        </div>
+      );
+    case "CopyButton":
+      return (
+        <DS.Inline gap="md">
+          <DS.CopyButton value="npm install @cofob/design-system-css" copyLabel="Copy command" />
+          <DS.CopyButton value="--cf-color-accent" copyLabel="Copy token" variant="ghost" size="sm" />
+          <DS.CopyButton value="https://design.cofob.dev" copyLabel="Copy link" iconOnly />
+        </DS.Inline>
+      );
+    case "TableOfContents":
+      return (
+        <div className="astro-toc-preview">
+          <DS.TableOfContents items={tableOfContents} />
+          <div className="astro-toc-preview__content" role="region" aria-label="Release guide" tabIndex={0}>
+            <h3 id="react-toc-install">Install</h3>
+            <p>Add the package and import the stylesheet once.</p>
+            <h4 id="react-toc-requirements">Requirements</h4>
+            <p>Use a current Node.js release and a browser with cascade layers.</p>
+            <h3 id="react-toc-configure">Configure</h3>
+            <p>Set the theme before the first paint, then add the components you need.</p>
+            <h3 id="react-toc-release">Release</h3>
+            <p>Build, check, and publish.</p>
+          </div>
+        </div>
+      );
+    case "CommandPalette":
+      return <CommandPaletteExample />;
     case "Captcha":
       return (
         <div className="astro-captcha-grid">
@@ -533,7 +774,7 @@ export function ReactComponentPreview({ name, animatedSticker }: Props) {
         <div className="astro-preview-card-grid">
           <DS.Card padding="sm">
             <strong>Default</strong>
-            <p>Quiet structure.</p>
+            <p>Text of the card.</p>
           </DS.Card>
           <DS.Card variant="elevated" padding="sm">
             <strong>Elevated</strong>
@@ -594,13 +835,11 @@ export function ReactComponentPreview({ name, animatedSticker }: Props) {
         </DS.Stack>
       );
     case "AudioPlayer":
-      return (
-        <DS.AudioPlayer src="/stickers/animated-chris/animated-chris.7e882faa1b4d.webm" durationHint={2} />
-      );
+      return <DS.AudioPlayer src="/audio/buzzer.wav" durationHint={2} />;
     case "VideoPlayer":
       return (
         <DS.VideoPlayer
-          src="/stickers/animated-chris/animated-chris.7e882faa1b4d.webm"
+          src="https://sticks.cfb.wtf/animated-chris/001.06140375ec88.webm"
           label="Animated Chris preview"
           caption="Themed controls remain available to keyboard and assistive technology users."
           durationHint={2}
@@ -647,10 +886,12 @@ export function ReactComponentPreview({ name, animatedSticker }: Props) {
           description="Review the details before continuing."
           footer={
             <form method="dialog" className="cf-inline" data-gap="sm">
-              <DS.Button variant="secondary" value="cancel">
+              <DS.Button type="submit" variant="secondary" value="cancel">
                 Cancel
               </DS.Button>
-              <DS.Button value="confirm">Confirm</DS.Button>
+              <DS.Button type="submit" value="confirm">
+                Confirm
+              </DS.Button>
             </form>
           }
         >
@@ -664,7 +905,11 @@ export function ReactComponentPreview({ name, animatedSticker }: Props) {
           title="Filter components"
           description="Narrow the component catalog."
           side="right"
-          footer={<DS.Button>Apply filters</DS.Button>}
+          footer={
+            <form method="dialog">
+              <DS.Button type="submit">Apply filters</DS.Button>
+            </form>
+          }
         >
           <DS.Stack gap="md">
             <DS.Checkbox label="Interactive only" />
@@ -846,7 +1091,7 @@ export function ReactComponentPreview({ name, animatedSticker }: Props) {
           <figure className="astro-sticker-figure">
             <DS.Sticker tone="neutral" rotation={3} data-image="true">
               <img
-                src="/stickers/fox_pack/ya_ahuenen.webp"
+                src="https://sticks.cfb.wtf/ph-silver/084.647a049ccbc2.webp"
                 alt="A fox looking pleased with itself beneath the Russian caption ‘Как же я хорош’"
                 width={192}
                 height={192}
@@ -891,6 +1136,197 @@ export function ReactComponentPreview({ name, animatedSticker }: Props) {
           label="Animated stickers"
           description="Turn off WebM playback, persist the choice, and keep SVG/WebP first frames."
         />
+      );
+    case "Grid":
+      return (
+        <DS.Grid columns={3} gap="sm" minColumnWidth="9rem">
+          <DS.Card variant="outlined" padding="sm">
+            Three columns when there is room.
+          </DS.Card>
+          <DS.Card variant="outlined" padding="sm">
+            Fewer when a column would be narrower than 9rem.
+          </DS.Card>
+          <DS.Card variant="outlined" padding="sm">
+            Always equal widths.
+          </DS.Card>
+        </DS.Grid>
+      );
+    case "ButtonGroup":
+      return (
+        <DS.Inline gap="lg" justify="center">
+          <DS.ButtonGroup label="Range" attached>
+            <DS.Button variant="secondary">Day</DS.Button>
+            <DS.Button variant="secondary">Week</DS.Button>
+            <DS.Button variant="secondary">Month</DS.Button>
+          </DS.ButtonGroup>
+          <DS.ButtonGroup label="Deployment" attached>
+            <DS.Button>Deploy</DS.Button>
+            <DS.Button>Schedule</DS.Button>
+          </DS.ButtonGroup>
+          <DS.ButtonGroup label="Draft">
+            <DS.Button>Save</DS.Button>
+            <DS.Button variant="ghost">Cancel</DS.Button>
+          </DS.ButtonGroup>
+          <DS.ButtonGroup label="Order" orientation="vertical" attached>
+            <DS.Button variant="secondary" size="sm">
+              Move up
+            </DS.Button>
+            <DS.Button variant="secondary" size="sm">
+              Move down
+            </DS.Button>
+          </DS.ButtonGroup>
+        </DS.Inline>
+      );
+    case "Kbd":
+      return (
+        <DS.Stack className="astro-preview-flow" gap="sm">
+          <DS.Text>
+            Press <DS.Kbd keys={["Ctrl", "K"]} /> to search and <DS.Kbd>Esc</DS.Kbd> to close.
+          </DS.Text>
+          <DS.Text>
+            On a Mac, press <DS.Kbd keys={["⌘", "⇧", "P"]} />.
+          </DS.Text>
+          <DS.Text>
+            Open the inbox with <DS.Kbd keys={["G", "I"]} separator="then" />.
+          </DS.Text>
+        </DS.Stack>
+      );
+    case "DescriptionList":
+      return (
+        <DS.Stack className="astro-preview-copy" gap="lg">
+          <DS.DescriptionList
+            layout="side-by-side"
+            divided
+            items={[
+              { term: "Status", description: "Deployed" },
+              { term: "Commit", description: "bf27993" },
+              {
+                term: "Environment",
+                description: "Production, served from the edge network in eleven regions",
+              },
+            ]}
+          />
+          <DS.DescriptionList
+            items={[
+              { term: "Author", description: "Ada Lovelace" },
+              { term: "Reading time", description: "4 minutes" },
+            ]}
+          />
+        </DS.Stack>
+      );
+    case "Stat":
+      return (
+        <DS.Grid minColumnWidth="12rem">
+          <DS.Stat
+            label="Visitors"
+            value="12,480"
+            trend={{ value: "8.2%", direction: "up", tone: "success" }}
+            description="vs last week"
+          />
+          <DS.Stat
+            label="Error rate"
+            value="0.42"
+            unit="%"
+            trend={{ value: "0.1 points", direction: "down", tone: "success" }}
+            description="vs last week"
+          />
+          <DS.Stat
+            label="Build time"
+            value={94}
+            unit="seconds"
+            trend={{ value: "12 seconds", direction: "up", tone: "danger" }}
+            description="vs last week"
+          />
+          <DS.Stat
+            label="Published posts"
+            value={37}
+            trend={{ value: "0", direction: "flat" }}
+            description="vs last week"
+          />
+        </DS.Grid>
+      );
+    case "Timeline":
+      return (
+        <DS.Timeline
+          className="astro-preview-copy"
+          items={[
+            {
+              id: "started",
+              title: "Release started",
+              time: "19 July, 09:00",
+              dateTime: "2026-07-19T09:00Z",
+            },
+            {
+              id: "failed",
+              title: "Health check failed",
+              time: "19 July, 09:12",
+              dateTime: "2026-07-19T09:12Z",
+              tone: "danger",
+              body: "Traffic stayed on the previous version.",
+            },
+            {
+              id: "fixed",
+              title: "Fix merged",
+              time: "19 July, 09:30",
+              dateTime: "2026-07-19T09:30Z",
+              tone: "accent",
+            },
+            {
+              id: "complete",
+              title: "Release complete",
+              time: "19 July, 09:45",
+              dateTime: "2026-07-19T09:45Z",
+              tone: "success",
+              body: "All regions serve the new version.",
+            },
+          ]}
+        />
+      );
+    case "VisuallyHidden":
+      return (
+        <DS.Stack className="astro-preview-flow" gap="sm" align="start">
+          <DS.Link href="#release-notes">
+            Read more<DS.VisuallyHidden> about the July release</DS.VisuallyHidden>
+          </DS.Link>
+          <DS.Text size="sm" tone="muted">
+            Press Tab after the link to show the focusable variant.
+          </DS.Text>
+          <DS.VisuallyHidden focusable>
+            <DS.Link href="#archive">Go to the release archive</DS.Link>
+          </DS.VisuallyHidden>
+        </DS.Stack>
+      );
+    case "Figure":
+      return (
+        <DS.Stack className="astro-preview-copy" gap="lg">
+          <DS.Figure
+            number={1}
+            caption="A layered landscape built from simple shapes."
+            credit="Illustration: cofob"
+          >
+            <DS.ResponsiveImage image={lightImage} aspectRatio="16 / 9" />
+          </DS.Figure>
+          <DS.Figure label="Table" number={1} caption="Build time by package." captionPosition="top">
+            <DS.Table label="Build time by package" density="compact" minWidth="12rem">
+              <thead>
+                <tr>
+                  <th scope="col">Package</th>
+                  <th scope="col">Seconds</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">CSS</th>
+                  <td>4</td>
+                </tr>
+                <tr>
+                  <th scope="row">React</th>
+                  <td>7</td>
+                </tr>
+              </tbody>
+            </DS.Table>
+          </DS.Figure>
+        </DS.Stack>
       );
     default:
       return <p>React preview unavailable.</p>;

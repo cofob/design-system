@@ -1,0 +1,7 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "unit", "title": "Unit and description" },
+  { "id": "trend", "title": "Trends" },
+  { "id": "sizes", "title": "Sizes" },
+  { "id": "cards", "title": "In cards" }
+]

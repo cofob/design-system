@@ -1,0 +1,6 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "sizes", "title": "Sizes" },
+  { "id": "text", "title": "With visible text" },
+  { "id": "loading", "title": "Loading content" }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "id": "basic",
+    "title": "Basic"
+  },
+  {
+    "id": "units",
+    "title": "Units"
+  },
+  {
+    "id": "locale",
+    "title": "Locale"
+  }
+]

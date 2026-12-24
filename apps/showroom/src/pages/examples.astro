@@ -1,0 +1,84 @@
+---
+import PageHeader from "../components/PageHeader.astro";
+import Layout from "../layouts/Layout.astro";
+
+const examples = [
+  {
+    id: "scene-editor",
+    title: "3D scene editor",
+    description:
+      "React and WebGL. Move, rotate, and scale objects, change materials, and switch the density.",
+  },
+  {
+    id: "messenger",
+    title: "Messenger",
+    description: "React. Chats, groups, and channels with photos, voice messages, polls, and stickers.",
+  },
+  {
+    id: "react-admin",
+    title: "Admin application",
+    description: "React. Services, deployments, logs, backups, and members of a hosting platform.",
+  },
+  {
+    id: "workspace",
+    title: "Team workspace",
+    description: "SvelteKit. Chat, notes, files, and tasks. The data stays in your browser.",
+  },
+  {
+    id: "keyboard",
+    title: "Keyboard",
+    description: "React and WebGL. Turn the keyboard, type on it, and configure it.",
+  },
+  {
+    id: "observatory",
+    title: "Observatory",
+    description: "SvelteKit and canvas. A sky map for each hour, the calendar of nights, and a booking.",
+  },
+  {
+    id: "sveltekit-settings",
+    title: "Account settings",
+    description: "SvelteKit form actions. The server code runs in your browser here.",
+  },
+  {
+    id: "static-status",
+    title: "Status page",
+    description: "HTML and ES modules without a framework. Services, incidents, and an admin page.",
+  },
+  {
+    id: "astro-docs",
+    title: "Documentation site",
+    description: "Astro and Markdown with React and Svelte islands. Fifteen pages with search.",
+  },
+  {
+    id: "cofob-dev",
+    title: "Personal site and blog",
+    description: "SvelteKit. Open a post, search, and filter by tag.",
+  },
+];
+---
+
+<Layout title="Examples" description="Ten projects that use the design system.">
+  <PageHeader
+    title="Examples"
+    description="Ten projects that use the design system. Copy one to start a real project."
+  />
+  <div class="astro-examples">
+    {
+      examples.map(({ id, title, description }) => (
+        <section class="astro-example-project" aria-labelledby={id}>
+          <h2 id={id}>{title}</h2>
+          <p>{description}</p>
+          <p class="cf-inline" data-gap="md">
+            <a class="cf-link" href={`/examples/${id}/`}>
+              Open the page<span class="cf-visually-hidden">: {title}</span>
+            </a>
+            <a class="cf-link" href={`https://github.com/cofob/design-system/tree/main/examples/${id}`}>
+              Source code<span class="cf-visually-hidden">: {title}</span>
+            </a>
+          </p>
+          <iframe src={`/examples/${id}/`} title={title} loading="lazy" />
+        </section>
+      ))
+    }
+  </div>
+</Layout>

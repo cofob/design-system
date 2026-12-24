@@ -1,0 +1,10 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "confirm", "title": "With a footer" },
+  { "id": "form", "title": "With a form" },
+  { "id": "sizes", "title": "Sizes" },
+  { "id": "long-content", "title": "Long content, full screen on phones" },
+  { "id": "menu", "title": "Opened from a menu" },
+  { "id": "labels", "title": "Button labels" },
+  { "id": "default-open", "title": "Open on load", "live": false }
+]

@@ -1,0 +1,19 @@
+<!-- Put this in <head> before the stylesheets. getThemeScript() returns the same code. -->
+<script>
+  (() => {
+    try {
+      const e = document.documentElement,
+        k = "cf-theme";
+      let v;
+      try {
+        v = localStorage.getItem(k);
+      } catch {}
+      const p = v === "light" || v === "dark" || v === "system" ? v : "system",
+        d = p === "system" ? matchMedia("(prefers-color-scheme: dark)").matches : p === "dark",
+        t = d ? "dark" : "light";
+      e.dataset.theme = t;
+      e.dataset.themePreference = p;
+      e.style.colorScheme = t;
+    } catch {}
+  })();
+</script>

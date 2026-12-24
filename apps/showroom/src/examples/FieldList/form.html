@@ -1,0 +1,75 @@
+<div class="cf-stack">
+  <form class="cf-form" id="guests-form">
+    <fieldset
+      class="cf-fieldset cf-field-list"
+      data-cf-field-list
+      data-max="3"
+      aria-describedby="guests-description"
+    >
+      <legend class="cf-fieldset__legend">Guests</legend>
+      <div class="cf-fieldset__description" id="guests-description">Up to 3.</div>
+      <div class="cf-field-list__rows">
+        <div class="cf-field-list__row">
+          <div class="cf-field-list__fields">
+            <div class="cf-field">
+              <label class="cf-field__label" for="guest-name-0">Name</label>
+              <input class="cf-input" id="guest-name-0" name="guests.0.name" value="Mira" />
+            </div>
+            <div class="cf-field">
+              <label class="cf-field__label" for="guest-email-0">Email</label>
+              <input
+                class="cf-input"
+                id="guest-email-0"
+                name="guests.0.email"
+                type="email"
+                value="mira@example.com"
+              />
+            </div>
+          </div>
+          <button class="cf-field-list__remove" type="button"></button>
+        </div>
+        <noscript
+          ><div class="cf-field-list__row">
+            <div class="cf-field-list__fields">
+              <div class="cf-field">
+                <label class="cf-field__label" for="guest-name-1">Name</label>
+                <input class="cf-input" id="guest-name-1" name="guests.1.name" />
+              </div>
+              <div class="cf-field">
+                <label class="cf-field__label" for="guest-email-1">Email</label>
+                <input class="cf-input" id="guest-email-1" name="guests.1.email" type="email" />
+              </div>
+            </div>
+            <button class="cf-field-list__remove" type="button"></button></div
+        ></noscript>
+      </div>
+      <template
+        ><div class="cf-field-list__row">
+          <div class="cf-field-list__fields">
+            <div class="cf-field">
+              <label class="cf-field__label" for="guest-name-{index}">Name</label>
+              <input class="cf-input" id="guest-name-{index}" name="guests.{index}.name" />
+            </div>
+            <div class="cf-field">
+              <label class="cf-field__label" for="guest-email-{index}">Email</label>
+              <input class="cf-input" id="guest-email-{index}" name="guests.{index}.email" type="email" />
+            </div>
+          </div>
+          <button class="cf-field-list__remove" type="button"></button></div
+      ></template>
+      <button class="cf-button cf-field-list__add" type="button" data-variant="secondary" data-size="sm">
+        Add guest
+      </button>
+    </fieldset>
+    <button class="cf-button" type="submit">Send</button>
+  </form>
+  <p class="cf-text">Sent: <span id="guests-sent">nothing</span></p>
+</div>
+<script type="module">
+  document.querySelector("#guests-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    document.querySelector("#guests-sent").textContent = [...new FormData(event.target)]
+      .map(([name, value]) => `${name}=${value}`)
+      .join(", ");
+  });
+</script>

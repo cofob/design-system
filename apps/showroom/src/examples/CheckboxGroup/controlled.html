@@ -1,0 +1,31 @@
+<div class="cf-stack" data-gap="sm">
+  <fieldset class="cf-checkbox-group" id="columns">
+    <legend class="cf-checkbox-group__legend">Columns</legend>
+    <div class="cf-checkbox-group__options">
+      <label class="cf-checkbox">
+        <input type="checkbox" name="columns" value="author" checked />
+        <span class="cf-checkbox__control" aria-hidden="true"></span>
+        <span class="cf-checkbox__content"><span>Author</span></span>
+      </label>
+      <label class="cf-checkbox">
+        <input type="checkbox" name="columns" value="date" checked />
+        <span class="cf-checkbox__control" aria-hidden="true"></span>
+        <span class="cf-checkbox__content"><span>Date</span></span>
+      </label>
+      <label class="cf-checkbox">
+        <input type="checkbox" name="columns" value="size" />
+        <span class="cf-checkbox__control" aria-hidden="true"></span>
+        <span class="cf-checkbox__content"><span>Size</span></span>
+      </label>
+    </div>
+  </fieldset>
+  <p class="cf-text">Visible: <output id="visible-columns">author, date</output></p>
+</div>
+
+<script type="module">
+  const group = document.querySelector("#columns");
+  group.addEventListener("change", () => {
+    const visible = [...group.querySelectorAll("input:checked")].map((input) => input.value);
+    document.querySelector("#visible-columns").value = visible.join(", ") || "none";
+  });
+</script>

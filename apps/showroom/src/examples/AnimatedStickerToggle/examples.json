@@ -1,0 +1,8 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "label", "title": "Label and description" },
+  { "id": "sizes", "title": "Sizes" },
+  { "id": "sticker", "title": "With a sticker" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "default-off", "title": "Off by default", "live": false }
+]

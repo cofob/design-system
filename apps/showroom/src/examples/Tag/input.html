@@ -1,0 +1,43 @@
+<form class="cf-stack" id="tag-form" data-gap="sm">
+  <div class="cf-field">
+    <label class="cf-field__label" for="new-tag">Add a tag</label>
+    <input class="cf-input" id="new-tag" aria-describedby="new-tag-hint" />
+    <p class="cf-field__hint" id="new-tag-hint">Press Enter to add it.</p>
+  </div>
+  <div class="cf-inline" data-gap="sm"></div>
+</form>
+<template id="tag-template">
+  <span class="cf-tag" data-tone="accent">
+    <span></span>
+    <button class="cf-tag__remove" type="button">×</button>
+  </span>
+</template>
+
+<script type="module">
+  const form = document.querySelector("#tag-form");
+  const input = form.querySelector("input");
+  const list = form.querySelector(".cf-inline");
+  const template = document.querySelector("#tag-template");
+  const tags = new Set();
+
+  function add(name) {
+    if (!name || tags.has(name)) return;
+    const tag = template.content.firstElementChild.cloneNode(true);
+    const button = tag.querySelector("button");
+    tag.querySelector("span").textContent = name;
+    button.setAttribute("aria-label", `Remove ${name}`);
+    button.addEventListener("click", () => {
+      tags.delete(name);
+      tag.remove();
+    });
+    tags.add(name);
+    list.append(tag);
+  }
+
+  add("release");
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    add(input.value.trim());
+    input.value = "";
+  });
+</script>

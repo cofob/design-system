@@ -1,0 +1,27 @@
+<div class="cf-stack" data-gap="sm">
+  <div class="cf-toggle-group" id="tags" role="toolbar" aria-label="Tags">
+    <button class="cf-toggle-group__item" type="button" data-value="bug" aria-pressed="true">Bugs</button>
+    <button class="cf-toggle-group__item" type="button" data-value="feature" aria-pressed="false">
+      Features
+    </button>
+    <button class="cf-toggle-group__item" type="button" data-value="docs" aria-pressed="true">Docs</button>
+  </div>
+  <p class="cf-text" id="tags-result">Login fails, Install guide</p>
+</div>
+
+<script type="module">
+  import { createToggleGroupController } from "@cofob/design-system-css";
+
+  const issues = [
+    { title: "Login fails", tag: "bug" },
+    { title: "Dark theme", tag: "feature" },
+    { title: "Install guide", tag: "docs" },
+  ];
+  createToggleGroupController(document.querySelector("#tags"), {
+    multiple: true,
+    onValueChange(tags) {
+      const shown = issues.filter((issue) => tags.length === 0 || tags.includes(issue.tag));
+      document.querySelector("#tags-result").textContent = shown.map((issue) => issue.title).join(", ");
+    },
+  });
+</script>

@@ -1,0 +1,16 @@
+<div class="cf-stack" data-gap="sm">
+  <div class="cf-field">
+    <label class="cf-field__label" for="slug">Address</label>
+    <input class="cf-input" id="slug" name="slug" value="field-notes" />
+  </div>
+  <p class="cf-text" data-tone="muted">
+    example.com/<output for="slug" id="slug-preview">field-notes</output>
+  </p>
+</div>
+
+<script type="module">
+  const input = document.querySelector("#slug");
+  input.addEventListener("input", () => {
+    document.querySelector("#slug-preview").value = input.value;
+  });
+</script>

@@ -1,0 +1,39 @@
+<div class="cf-stack" data-gap="sm">
+  <div class="cf-combobox" data-cf-combobox>
+    <label class="cf-combobox__label" for="language">Language</label>
+    <div class="cf-combobox__input-wrap">
+      <input
+        class="cf-input cf-combobox__input"
+        id="language"
+        role="combobox"
+        autocomplete="off"
+        aria-autocomplete="list"
+        aria-controls="language-options"
+        aria-expanded="false"
+        data-cf-combobox-input
+      />
+    </div>
+    <input type="hidden" value="en" data-cf-combobox-value />
+    <div
+      class="cf-combobox__listbox"
+      id="language-options"
+      role="listbox"
+      aria-label="Language"
+      data-cf-combobox-listbox
+      hidden
+    >
+      <div class="cf-combobox__option" role="option" data-value="en">English</div>
+      <div class="cf-combobox__option" role="option" data-value="et">Estonian</div>
+      <div class="cf-combobox__option" role="option" data-value="fi">Finnish</div>
+    </div>
+  </div>
+  <p class="cf-text">Code: <output for="language" id="language-code">en</output></p>
+</div>
+
+<script type="module">
+  const input = document.querySelector("#language");
+  const value = input.closest(".cf-combobox").querySelector("[data-cf-combobox-value]");
+  input.addEventListener("change", () => {
+    document.querySelector("#language-code").value = value.value;
+  });
+</script>

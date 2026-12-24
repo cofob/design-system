@@ -1,0 +1,39 @@
+<div class="cf-stack" data-gap="sm">
+  <div class="cf-field cf-color-field" data-cf-color-field>
+    <label class="cf-field__label" id="label-color-label" for="label-color">Label color</label>
+    <span class="cf-input cf-color-field__control"
+      ><span class="cf-input__leading"
+        ><input
+          class="cf-color-field__picker"
+          id="label-color-picker"
+          type="color"
+          aria-label="Color picker"
+          aria-labelledby="label-color-label label-color-picker"
+          value="#7c3aed"
+      /></span>
+      <input
+        class="cf-color-field__input"
+        id="label-color"
+        name="label-color"
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        value="#7c3aed"
+    /></span>
+  </div>
+  <p class="cf-text">
+    Current: <span id="label-color-current">#7c3aed</span>. Saved: <span id="label-color-saved">#7c3aed</span>
+  </p>
+</div>
+
+<script type="module">
+  const color = document.querySelector("#label-color");
+  color.addEventListener("input", () => {
+    if (/^#[\da-f]{6}$/i.test(color.value))
+      document.querySelector("#label-color-current").textContent = color.value;
+  });
+  color.addEventListener("change", () => {
+    document.querySelector("#label-color-current").textContent = color.value;
+    document.querySelector("#label-color-saved").textContent = color.value;
+  });
+</script>

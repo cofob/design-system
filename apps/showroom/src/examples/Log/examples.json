@@ -1,0 +1,22 @@
+[
+  {
+    "id": "basic",
+    "title": "Basic"
+  },
+  {
+    "id": "new-lines",
+    "title": "New lines"
+  },
+  {
+    "id": "search",
+    "title": "Search"
+  },
+  {
+    "id": "output",
+    "title": "Command output"
+  },
+  {
+    "id": "locale",
+    "title": "Locale and time zone"
+  }
+]

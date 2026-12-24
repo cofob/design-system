@@ -14,12 +14,13 @@ interface Props {
 
 const {
   entries,
-  label = "Terminal",
+  label: callerLabel,
   prompt = "$",
   copyable = true,
   copyLabel = "Copy command",
   outputLabel = "Command output",
 } = Astro.props;
+const label = callerLabel ?? "Terminal";
 const escapeHtml = (value: string) =>
   value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 const renderBashCommand = (command: string) =>
@@ -34,7 +35,7 @@ const renderBashCode = (command: string) =>
   `<code data-cf-copy-source data-language="bash">${renderBashCommand(command)}</code>`;
 ---
 
-<div class="cf-terminal-code-block" role="region" aria-label={label}>
+<div class="cf-terminal-code-block" role={callerLabel ? "region" : "group"} aria-label={label}>
   <div class="cf-terminal-code-block__toolbar">
     <span class="cf-terminal-code-block__label">{label}</span>
   </div>
@@ -67,7 +68,7 @@ const renderBashCode = (command: string) =>
           {entry.output !== undefined && (
             <pre
               class="cf-terminal-code-block__output"
-              role="region"
+              role="group"
               tabindex="0"
               aria-label={`${outputLabel} ${index + 1}`}
               set:html={renderTerminalOutput(entry.output)}

@@ -1,0 +1,34 @@
+<form class="cf-stack">
+  <div class="cf-combobox" data-cf-combobox>
+    <label class="cf-combobox__label" for="country">Country</label>
+    <div class="cf-combobox__input-wrap">
+      <input
+        class="cf-input cf-combobox__input"
+        id="country"
+        role="combobox"
+        autocomplete="off"
+        aria-autocomplete="list"
+        aria-controls="country-options"
+        aria-expanded="false"
+        aria-describedby="country-hint"
+        required
+        data-cf-combobox-input
+      />
+    </div>
+    <input type="hidden" name="country" data-cf-combobox-value />
+    <div class="cf-combobox__hint" id="country-hint">Used for the invoice.</div>
+    <div
+      class="cf-combobox__listbox"
+      id="country-options"
+      role="listbox"
+      aria-label="Country"
+      data-cf-combobox-listbox
+      hidden
+    >
+      <div class="cf-combobox__option" role="option" data-value="ee">Estonia</div>
+      <div class="cf-combobox__option" role="option" data-value="fi">Finland</div>
+      <div class="cf-combobox__option" role="option" data-value="lv">Latvia</div>
+    </div>
+  </div>
+  <button class="cf-button" type="submit">Continue</button>
+</form>

@@ -1,0 +1,20 @@
+<div class="cf-inline" id="calendar-view" role="group" aria-label="Calendar view">
+  <label class="cf-radio">
+    <input type="radio" name="view" value="day" checked />
+    <span class="cf-radio__control" aria-hidden="true"></span>
+    <span class="cf-radio__content"><span>Day</span></span>
+  </label>
+  <label class="cf-radio">
+    <input type="radio" name="view" value="week" />
+    <span class="cf-radio__control" aria-hidden="true"></span>
+    <span class="cf-radio__content"><span>Week</span></span>
+  </label>
+  <span class="cf-text" data-tone="muted">View: <output>day</output></span>
+</div>
+
+<script type="module">
+  const group = document.querySelector("#calendar-view");
+  group.addEventListener("change", (event) => {
+    group.querySelector("output").value = event.target.value;
+  });
+</script>

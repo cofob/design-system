@@ -1,0 +1,8 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "commands", "title": "Several commands" },
+  { "id": "colors", "title": "Colors and links" },
+  { "id": "prompt", "title": "Prompt" },
+  { "id": "no-copy", "title": "Without a copy button" },
+  { "id": "labels", "title": "Labels" }
+]

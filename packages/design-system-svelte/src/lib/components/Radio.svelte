@@ -2,10 +2,14 @@
   import type { Snippet } from "svelte";
   import type { HTMLInputAttributes } from "svelte/elements";
   import { cx } from "../internal.js";
-  import type { Size } from "../types.js";
+  import type { DensityProps, Size } from "../types.js";
 
-  interface Props extends Omit<HTMLInputAttributes, "children" | "type" | "checked" | "size"> {
+  interface Props
+    extends
+      Omit<HTMLInputAttributes, "children" | "type" | "checked" | "defaultChecked" | "size">,
+      DensityProps {
     checked?: boolean;
+    defaultChecked?: boolean;
     label?: string;
     description?: string | undefined;
     size?: Size;
@@ -14,10 +18,12 @@
   }
 
   let {
-    checked = $bindable(false),
+    defaultChecked = false,
+    checked = $bindable(defaultChecked),
     label,
     description,
     size = "md",
+    density,
     children,
     onCheckedChange,
     class: className,
@@ -34,8 +40,13 @@
   }
 </script>
 
-<label class={cx("cf-radio", className)} data-size={size} data-disabled={disabled || undefined}>
-  <input type="radio" {checked} {disabled} onchange={handleChange} {...rest} />
+<label
+  class={cx("cf-radio", className)}
+  data-density={density}
+  data-size={size}
+  data-disabled={disabled || undefined}
+>
+  <input type="radio" {checked} {defaultChecked} {disabled} onchange={handleChange} {...rest} />
   <span class="cf-radio__control" aria-hidden="true"></span>
   <span class="cf-radio__content">
     <span class="cf-radio__label"

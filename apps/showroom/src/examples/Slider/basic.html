@@ -1,0 +1,14 @@
+<div class="cf-slider">
+  <div class="cf-slider__header">
+    <label class="cf-slider__label" for="volume">Volume</label>
+    <output class="cf-slider__value" for="volume" id="volume-value">40</output>
+  </div>
+  <input class="cf-slider__control" id="volume" name="volume" type="range" value="40" />
+</div>
+
+<script type="module">
+  const slider = document.querySelector("#volume");
+  slider.addEventListener("input", () => {
+    document.querySelector("#volume-value").value = slider.value;
+  });
+</script>

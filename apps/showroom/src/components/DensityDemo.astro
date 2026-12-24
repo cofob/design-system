@@ -1,0 +1,63 @@
+---
+import { getComponentExamples } from "../data/component-examples";
+
+const steps = ["comfortable", "compact", "dense"];
+const label = (step: string) => `${step[0]!.toUpperCase()}${step.slice(1)}`;
+const tool = getComponentExamples("Split").find((example) => example.key === "Split/tool")!;
+---
+
+<div class="cf-grid astro-density-steps" data-columns="3">
+  {
+    steps.map((step) => (
+      <div class="cf-stack" data-density={step} data-gap="sm">
+        <h3>{label(step)}</h3>
+        <label class="cf-field">
+          <span class="cf-field__label">Name</span>
+          <input class="cf-input" value="Cube" />
+        </label>
+        <label class="cf-checkbox">
+          <input type="checkbox" checked />
+          <span class="cf-checkbox__control" aria-hidden="true" />
+          <span class="cf-checkbox__content">
+            <span>Visible</span>
+          </span>
+        </label>
+        <div class="cf-inline" data-gap="sm">
+          <button class="cf-button" type="button">
+            Save
+          </button>
+          <button class="cf-button" type="button" data-variant="secondary">
+            Cancel
+          </button>
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<fieldset class="cf-segmented-control astro-density-switch" data-density-switch>
+  <legend class="cf-segmented-control__legend">Density of the tool</legend>
+  <div class="cf-segmented-control__options">
+    {
+      steps.map((step) => (
+        <label class="cf-segmented-control__option">
+          <input type="radio" name="density" value={step} checked={step === "dense"} autocomplete="off" />
+          <span>{label(step)}</span>
+        </label>
+      ))
+    }
+  </div>
+</fieldset>
+<div class="astro-demo" data-density-tool>
+  <Fragment set:html={tool.code.native} />
+</div>
+<p class="astro-note astro-density-note">
+  <a class="cf-link" href="/components/split/">Code of the tool in HTML, React, and Svelte</a>
+</p>
+
+<script>
+  const tool = document.querySelector<HTMLElement>("[data-density-tool] > [data-density]");
+  document.querySelector("[data-density-switch]")?.addEventListener("change", (event) => {
+    if (tool && event.target instanceof HTMLInputElement) tool.dataset.density = event.target.value;
+  });
+</script>

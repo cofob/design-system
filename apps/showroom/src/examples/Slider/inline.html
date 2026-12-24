@@ -1,0 +1,14 @@
+<div class="cf-slider" data-layout="inline">
+  <div class="cf-slider__header">
+    <label class="cf-slider__label" for="opacity">Opacity</label>
+    <output class="cf-slider__value" for="opacity" id="opacity-value">80</output>
+  </div>
+  <input class="cf-slider__control" id="opacity" name="opacity" type="range" value="80" />
+</div>
+
+<script type="module">
+  const slider = document.querySelector("#opacity");
+  slider.addEventListener("input", () => {
+    document.querySelector("#opacity-value").value = slider.value;
+  });
+</script>

@@ -2,16 +2,11 @@
 import CodeBlock from "../../components/CodeBlock.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import StickerMedia from "../../components/StickerMedia.astro";
-import {
-  hydrateStickerPack,
-  loadStickerPackCatalogs,
-  stickerMediaUrl,
-  type StickerPackCatalog,
-} from "../../data/sticker-gallery";
+import { loadStickerPackCatalogs, type StickerPackCatalog } from "../../data/sticker-gallery";
 import Layout from "../../layouts/Layout.astro";
 
-export function getStaticPaths() {
-  return loadStickerPackCatalogs().map((catalog) => ({
+export async function getStaticPaths() {
+  return (await loadStickerPackCatalogs()).map((catalog) => ({
     params: { pack: catalog.pack.slug },
     props: { catalog },
   }));
@@ -22,31 +17,27 @@ interface Props {
 }
 
 const { catalog } = Astro.props;
-const stickers = await hydrateStickerPack(catalog);
+const { stickers } = catalog;
+const isEmoji = catalog.pack.type === "emoji";
+const items = isEmoji ? "emoji" : "stickers";
 const animatedCount = stickers.filter((sticker) => sticker.kind === "animated").length;
 const first = stickers[0];
 if (!first) throw new Error(`${catalog.pack.key} has no stickers.`);
-const componentImport = `import ${first.componentName} from "@cofob/design-system-stickers/react/${first.componentName}";
+const componentImport = `import { ${first.componentName} } from "@cofob2/design-system-stickers/react/${catalog.pack.slug}";
 
-<${first.componentName} alt="Describe this sticker in context" />`;
+${isEmoji ? `<p>Hello <${first.componentName} /></p>` : `<${first.componentName} alt="Describe this sticker in context" />`}`;
 ---
 
-<Layout
-  title={catalog.pack.title}
-  description={`Browse all ${stickers.length} optimized stickers from ${catalog.pack.title}.`}
->
-  <p><a class="cf-link" href="/stickers/">← All sticker packs</a></p>
+<Layout title={catalog.pack.title} description={`${stickers.length} ${items} from ${catalog.pack.title}.`}>
   <PageHeader
-    eyebrow="Sticker pack"
     title={catalog.pack.title}
-    description={`${stickers.length} optimized assets: ${stickers.length - animatedCount} static WebP and ${animatedCount} animated VP9 WebM. Source attribution is preserved for every item.`}
+    marked={false}
+    description={`${stickers.length} ${items}, ${animatedCount} of them animated.`}
   />
 
   <div class="astro-sticker-pack-toolbar">
-    <a class="cf-button" data-variant="secondary" href={catalog.pack.sourceUrl} rel="noreferrer">
-      Open original pack
-    </a>
-    <span class="cf-badge" data-tone="neutral">{catalog.pack.key}</span>
+    <a class="cf-link" href="/stickers/">All packs</a>
+    <a class="cf-link" href={catalog.pack.sourceUrl} rel="noreferrer">Original pack</a>
     <label
       class="cf-switch cf-animated-sticker-toggle"
       data-cf-animated-sticker-toggle-root
@@ -66,31 +57,13 @@ const componentImport = `import ${first.componentName} from "@cofob/design-syste
     </label>
   </div>
 
-  <section class="astro-section" aria-labelledby="pack-import-heading">
-    <div class="astro-section-header">
-      <h2 id="pack-import-heading">Import one sticker</h2>
-      <p>
-        Replace the component name with any label shown below. The equivalent Svelte path uses
-        <code>/svelte/</code> instead of <code>/react/</code>.
-      </p>
-    </div>
-    <CodeBlock code={componentImport} lang="tsx" label={`${catalog.pack.title} isolated import`} />
-  </section>
+  <CodeBlock code={componentImport} lang="tsx" label={`${catalog.pack.title} import`} />
 
   <section class="astro-section" aria-labelledby="pack-gallery-heading">
-    <div class="astro-section-header">
-      <h2 id="pack-gallery-heading">All stickers</h2>
-      <p>
-        Animated WebM is lazy: below-the-fold videos have no <code>src</code> until their card intersects the viewport,
-        and playback pauses whenever a card leaves it. The global switch unloads animated WebM while keeping ordinary
-        WebP stickers and SVG/WebP first frames visible. The preference is preserved across page reloads.
-      </p>
-    </div>
-    <div class="astro-sticker-gallery" data-sticker-gallery>
+    <h2 class="cf-visually-hidden" id="pack-gallery-heading">All {items}</h2>
+    <div class="astro-sticker-gallery" data-pack-type={catalog.pack.type} data-sticker-gallery>
       {
         stickers.map((sticker) => {
-          const reactSnippet = `import ${sticker.componentName} from "@cofob/design-system-stickers/react/${sticker.componentName}";\n\n<${sticker.componentName} alt="Describe this sticker in context" />`;
-          const svelteSnippet = `<script>\n  import ${sticker.componentName} from "@cofob/design-system-stickers/svelte/${sticker.componentName}";\n</script>\n\n<${sticker.componentName} alt="Describe this sticker in context" />`;
           return (
             <article class="astro-sticker-card" data-sticker-kind={sticker.kind}>
               <div class="astro-sticker-card-media" data-cf-copy-scope>
@@ -108,70 +81,14 @@ const componentImport = `import ${first.componentName} from "@cofob/design-syste
                   data-copied-aria-label={`${sticker.componentName} copied`}
                   aria-label={`Copy component name ${sticker.componentName}`}
                 >
-                  <StickerMedia sticker={sticker} src={stickerMediaUrl(sticker)} alt="" decorative />
+                  <StickerMedia sticker={sticker} alt="" decorative />
                   <span class="astro-sticker-copy-label" data-cf-copy-label>
                     Copy name
                   </span>
                 </button>
                 <span class="cf-visually-hidden" aria-live="polite" data-cf-copy-status />
               </div>
-              <div class="astro-sticker-card-meta">
-                <code>{sticker.componentName}</code>
-                <span class="cf-badge" data-tone="neutral" data-size="sm">
-                  {sticker.kind === "animated" ? sticker.sourceFormat : "webp"}
-                </span>
-              </div>
-              <div
-                class="astro-sticker-card-actions"
-                role="group"
-                aria-label={`Copy code for ${sticker.componentName}`}
-              >
-                <span data-cf-copy-scope>
-                  <span hidden data-cf-copy-source>
-                    {reactSnippet}
-                  </span>
-                  <button
-                    class="cf-button"
-                    data-variant="secondary"
-                    data-size="sm"
-                    type="button"
-                    data-cf-copy-button
-                    data-copy-label="React"
-                    data-copied-label="Copied"
-                    data-copy-aria-label={`Copy React snippet for ${sticker.componentName}`}
-                    data-copied-aria-label={`React snippet for ${sticker.componentName} copied`}
-                    aria-label={`Copy React snippet for ${sticker.componentName}`}
-                  >
-                    <span data-cf-copy-label>React</span>
-                  </button>
-                  <span class="cf-visually-hidden" aria-live="polite" data-cf-copy-status />
-                </span>
-                <span data-cf-copy-scope>
-                  <span hidden data-cf-copy-source>
-                    {svelteSnippet}
-                  </span>
-                  <button
-                    class="cf-button"
-                    data-variant="secondary"
-                    data-size="sm"
-                    type="button"
-                    data-cf-copy-button
-                    data-copy-label="Svelte"
-                    data-copied-label="Copied"
-                    data-copy-aria-label={`Copy Svelte snippet for ${sticker.componentName}`}
-                    data-copied-aria-label={`Svelte snippet for ${sticker.componentName} copied`}
-                    aria-label={`Copy Svelte snippet for ${sticker.componentName}`}
-                  >
-                    <span data-cf-copy-label>Svelte</span>
-                  </button>
-                  <span class="cf-visually-hidden" aria-live="polite" data-cf-copy-status />
-                </span>
-              </div>
-              {sticker.emoji && (
-                <span class="astro-sticker-emoji" aria-label="Telegram emoji">
-                  {sticker.emoji}
-                </span>
-              )}
+              <code>{sticker.componentName}</code>
             </article>
           );
         })

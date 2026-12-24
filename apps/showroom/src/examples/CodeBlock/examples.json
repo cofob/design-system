@@ -1,0 +1,42 @@
+[
+  {
+    "id": "basic",
+    "title": "Basic"
+  },
+  {
+    "id": "language",
+    "title": "Language"
+  },
+  {
+    "id": "title",
+    "title": "Title"
+  },
+  {
+    "id": "hidden-language",
+    "title": "Hidden language"
+  },
+  {
+    "id": "line-numbers",
+    "title": "Line numbers"
+  },
+  {
+    "id": "highlighted-lines",
+    "title": "Highlighted lines"
+  },
+  {
+    "id": "files",
+    "title": "Files"
+  },
+  {
+    "id": "no-copy",
+    "title": "Without a copy button"
+  },
+  {
+    "id": "labels",
+    "title": "Copy button labels"
+  },
+  {
+    "id": "tabs",
+    "title": "In tabs"
+  }
+]

@@ -1,0 +1,37 @@
+<div class="cf-stack" data-gap="sm">
+  <ul class="cf-tree" id="folders" aria-label="Folders" data-multiple="true">
+    <li class="cf-tree__item">
+      <div class="cf-tree__row" data-value="inbox" data-expanded="true">
+        <span class="cf-tree__label">Inbox</span>
+      </div>
+      <ul class="cf-tree__group">
+        <li class="cf-tree__item">
+          <div class="cf-tree__row" data-value="invoices" data-selected="true">
+            <span class="cf-tree__label">Invoices</span>
+          </div>
+        </li>
+        <li class="cf-tree__item">
+          <div class="cf-tree__row" data-value="travel" data-selected="true">
+            <span class="cf-tree__label">Travel</span>
+          </div>
+        </li>
+      </ul>
+    </li>
+    <li class="cf-tree__item">
+      <div class="cf-tree__row" data-value="drafts"><span class="cf-tree__label">Drafts</span></div>
+    </li>
+    <li class="cf-tree__item">
+      <div class="cf-tree__row" data-value="sent"><span class="cf-tree__label">Sent</span></div>
+    </li>
+  </ul>
+  <p class="cf-text">Selected: <output id="folders-selected">invoices, travel</output></p>
+</div>
+<script type="module">
+  import { createTreeController } from "@cofob/design-system-css";
+
+  createTreeController(document.querySelector("#folders"), {
+    onValueChange(value) {
+      document.querySelector("#folders-selected").textContent = value.join(", ") || "none";
+    },
+  });
+</script>

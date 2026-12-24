@@ -6,6 +6,8 @@
     [
       "@cofob/design-system-css",
       "@cofob/design-system-asciinema-player",
+      "@cofob/design-system-markdown",
+      "@cofob/design-system-editor",
       "@cofob/design-system-react",
       "@cofob/design-system-svelte"
     ]

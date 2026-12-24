@@ -1,0 +1,13 @@
+<div id="markdown-plain-code"></div>
+
+<script type="module">
+  import { createMarkdownController } from "@cofob/design-system-markdown";
+
+  createMarkdownController(document.querySelector("#markdown-plain-code"), {
+    source: `~~~js
+applyTheme("system");
+~~~`,
+    copyable: false,
+    showLanguage: false,
+  });
+</script>

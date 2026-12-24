@@ -20,6 +20,16 @@ const packageSources = {
     "./react": "packages/design-system-asciinema-player/src/react/index.tsx",
     "./svelte": "packages/design-system-asciinema-player/src/svelte/index.ts",
   },
+  "@cofob/design-system-markdown": {
+    ".": "packages/design-system-markdown/src/index.ts",
+    "./react": "packages/design-system-markdown/src/react/index.tsx",
+    "./svelte": "packages/design-system-markdown/src/svelte/index.ts",
+  },
+  "@cofob/design-system-editor": {
+    ".": "packages/design-system-editor/src/index.ts",
+    "./react": "packages/design-system-editor/src/react/index.tsx",
+    "./svelte": "packages/design-system-editor/src/svelte/index.ts",
+  },
   "@cofob/design-system-css": {
     ".": "packages/design-system-css/src/index.ts",
     "./types": "packages/design-system-css/src/types.ts",
@@ -35,20 +45,13 @@ const packageSources = {
   },
   "@cofob/design-system-stickers": {
     ".": "packages/design-system-stickers/src/index.ts",
-    "./react": "packages/design-system-stickers/src/react/index.tsx",
+    "./react": "packages/design-system-stickers/src/react/index.ts",
     "./svelte": "packages/design-system-stickers/src/svelte/index.ts",
   },
 };
 
 const dataEntrypoints = {
-  "@cofob/design-system-stickers": new Set([
-    "./react/*",
-    "./svelte/*",
-    "./stickers/*",
-    "./manifests/*",
-    "./catalogs/*",
-    "./assets/*",
-  ]),
+  "@cofob/design-system-stickers": new Set(["./react/*", "./svelte/*", "./stickers/*"]),
 };
 
 function hasExportModifier(node) {
@@ -138,6 +141,34 @@ async function collectExports(sourcePath) {
   return result;
 }
 
+/** webpack reports an error for a name that two `export *` give. The entry must name such an export itself. */
+async function findConflictingExports(sourcePath) {
+  const source = ts.createSourceFile(
+    sourcePath,
+    await readFile(path.resolve(repositoryRoot, sourcePath), "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const named = new Set();
+  const seen = new Set();
+  const conflicts = new Set();
+  for (const statement of source.statements.filter(ts.isExportDeclaration)) {
+    if (statement.exportClause && ts.isNamedExports(statement.exportClause)) {
+      for (const element of statement.exportClause.elements) named.add(element.name.text);
+      continue;
+    }
+    for (const candidate of resolveRelativeModule(sourcePath, statement.moduleSpecifier.text) ?? []) {
+      try {
+        for (const name of await collectExports(candidate)) (seen.has(name) ? conflicts : seen).add(name);
+        break;
+      } catch {
+        // Try the next TypeScript-compatible module candidate.
+      }
+    }
+  }
+  return conflicts.difference(named);
+}
+
 function formatNames(names) {
   return [...names].sort((left, right) => left.localeCompare(right)).join(", ");
 }
@@ -190,6 +221,8 @@ for (const [packageName, entrypointSources] of Object.entries(packageSources)) {
   }
 
   const rootExports = await collectExports(entrypointSources["."]);
+  const conflicts = await findConflictingExports(entrypointSources["."]);
+  if (conflicts.size) throw new Error(`${packageName} exports a name twice: ${formatNames(conflicts)}`);
   const adapterComponents = packageName === "@cofob/design-system-css" ? new Set() : componentNames;
   const expectedDocumentation = rootExports.difference(adapterComponents);
   const documentedExports = new Set(documentedNames);

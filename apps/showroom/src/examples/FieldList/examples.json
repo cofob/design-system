@@ -1,0 +1,22 @@
+[
+  {
+    "id": "basic",
+    "title": "Basic"
+  },
+  {
+    "id": "columns",
+    "title": "Column widths"
+  },
+  {
+    "id": "form",
+    "title": "Limit and native form"
+  },
+  {
+    "id": "error",
+    "title": "With errors"
+  },
+  {
+    "id": "labels",
+    "title": "Translated"
+  }
+]

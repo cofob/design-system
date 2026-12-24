@@ -1,0 +1,6 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "badge", "title": "Badge in the label" },
+  { "id": "sizes", "title": "Sizes" }
+]

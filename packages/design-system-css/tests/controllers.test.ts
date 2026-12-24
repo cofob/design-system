@@ -516,7 +516,7 @@ describe("framework-agnostic controllers", () => {
     trigger.focus();
     trigger.blur();
     expect(controller.isOpen()).toBe(true);
-    trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     expect(controller.isOpen()).toBe(false);
 
     controller.destroy();
@@ -576,6 +576,8 @@ describe("framework-agnostic controllers", () => {
     expect(tooltip.style.top).toBe("200px");
 
     trigger.dispatchEvent(new MouseEvent("mouseleave"));
+    expect(controller.isOpen()).toBe(true);
+    vi.advanceTimersByTime(120);
     expect(controller.isOpen()).toBe(false);
 
     trigger.click();

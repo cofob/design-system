@@ -1,6 +1,28 @@
 import type { BashToken, BashTokenKind } from "./types.js";
 
-const operators = ["&&", "||", ">>", "<<", "&>", "2>", "|", ";", ">", "<", "&", "(", ")"] as const;
+const operators = [
+  "2>>",
+  "2>&",
+  "&>>",
+  "<<<",
+  "&&",
+  "||",
+  ";;",
+  ">>",
+  ">&",
+  "<<",
+  "<&",
+  "&>",
+  "2>",
+  "|",
+  ";",
+  ">",
+  "<",
+  "&",
+  "(",
+  ")",
+] as const;
+const lineContinuation = /^\\\r?\n/;
 const commandPrefixes = new Set(["command", "env", "exec", "sudo", "time", "xargs"]);
 
 function append(tokens: BashToken[], kind: BashTokenKind, value: string): void {
@@ -23,8 +45,14 @@ function readQuoted(source: string, start: number): number {
 
 function readVariable(source: string, start: number): number {
   if (source[start + 1] === "{") {
-    const end = source.indexOf("}", start + 2);
-    return end === -1 ? source.length : end + 1;
+    let depth = 1;
+    let index = start + 2;
+    while (index < source.length && depth > 0) {
+      if (source[index] === "{") depth += 1;
+      if (source[index] === "}") depth -= 1;
+      index += 1;
+    }
+    return index;
   }
   if (source[start + 1] === "(") {
     let depth = 1;
@@ -45,6 +73,10 @@ export function tokenizeBashCommand(source: string): BashToken[] {
   const tokens: BashToken[] = [];
   let index = 0;
   let expectsCommand = true;
+  const continuesAssignment = (): boolean => {
+    const previous = tokens.at(-1);
+    return previous?.kind === "variable" && /^[A-Za-z_][A-Za-z0-9_]*=/.test(previous.value);
+  };
 
   while (index < source.length) {
     const whitespace = source.slice(index).match(/^\s+/)?.[0];
@@ -52,6 +84,14 @@ export function tokenizeBashCommand(source: string): BashToken[] {
       append(tokens, "plain", whitespace);
       if (whitespace.includes("\n")) expectsCommand = true;
       index += whitespace.length;
+      continue;
+    }
+
+    const continuation =
+      source[index] === "\\" ? source.slice(index, index + 3).match(lineContinuation) : null;
+    if (continuation) {
+      append(tokens, "plain", continuation[0]);
+      index += continuation[0].length;
       continue;
     }
 
@@ -67,7 +107,7 @@ export function tokenizeBashCommand(source: string): BashToken[] {
 
     if (character === '"' || character === "'") {
       const end = readQuoted(source, index);
-      const followsAssignment = tokens.at(-1)?.kind === "variable" && tokens.at(-1)?.value.endsWith("=");
+      const followsAssignment = continuesAssignment();
       append(tokens, "string", source.slice(index, end));
       if (!followsAssignment) expectsCommand = false;
       index = end;
@@ -76,8 +116,8 @@ export function tokenizeBashCommand(source: string): BashToken[] {
 
     if (character === "$") {
       const end = readVariable(source, index);
+      if (!continuesAssignment()) expectsCommand = false;
       append(tokens, "variable", source.slice(index, end));
-      expectsCommand = false;
       index = end;
       continue;
     }
@@ -85,13 +125,17 @@ export function tokenizeBashCommand(source: string): BashToken[] {
     const operator = operators.find((candidate) => source.startsWith(candidate, index));
     if (operator) {
       append(tokens, "operator", operator);
-      if (["&&", "||", "|", ";", "&", "("].includes(operator)) expectsCommand = true;
+      if (["&&", "||", "|", ";", ";;", "&", "("].includes(operator)) expectsCommand = true;
       index += operator.length;
       continue;
     }
 
-    let end = index + 1;
-    while (end < source.length && !/\s|["'$;|&()<>]/.test(source[end] ?? "")) end += 1;
+    let end = index;
+    while (end < source.length && !/\s|["'$;|&()<>]/.test(source[end] ?? "")) {
+      if (source[end] !== "\\") end += 1;
+      else if (lineContinuation.test(source.slice(end, end + 3))) break;
+      else end = Math.min(end + 2, source.length);
+    }
     const value = source.slice(index, end);
 
     if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(value)) {

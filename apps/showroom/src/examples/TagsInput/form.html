@@ -1,0 +1,26 @@
+<form class="cf-stack">
+  <div class="cf-field cf-tags-input" data-cf-tags-input>
+    <label class="cf-field__label" for="skills"
+      >Skills<span class="cf-field__required" aria-hidden="true">*</span></label
+    >
+    <div class="cf-chips">
+      <input
+        class="cf-chips__input"
+        id="skills"
+        type="text"
+        autocomplete="off"
+        aria-describedby="skills-hint"
+        required
+        data-cf-tags-input-control
+      />
+    </div>
+    <select name="skills" multiple hidden data-cf-tags-input-value>
+      <option selected>TypeScript</option>
+    </select>
+    <div class="cf-field__hint" id="skills-hint">Separate the skills with commas.</div>
+  </div>
+  <div class="cf-inline">
+    <button class="cf-button" type="submit">Save</button>
+    <button class="cf-button" type="reset" data-variant="secondary">Reset</button>
+  </div>
+</form>

@@ -1,0 +1,61 @@
+<button
+  class="cf-button"
+  type="button"
+  data-variant="secondary"
+  aria-haspopup="menu"
+  data-cf-menu-trigger="file-menu"
+>
+  File
+</button>
+<div class="cf-menu" id="file-menu" role="menu" aria-label="File" popover="auto" data-cf-menu>
+  <div role="group" aria-labelledby="file-edit">
+    <div class="cf-menu__group-label" id="file-edit">Edit</div>
+    <button class="cf-menu__item" type="button" role="menuitem">
+      <span class="cf-menu__icon" aria-hidden="true"
+        ><svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m15 5 4 4M4 20l1-5L16 4l4 4L9 19Z" /></svg></span
+      ><span class="cf-menu__label">Rename</span><kbd class="cf-menu__shortcut">F2</kbd>
+    </button>
+    <button class="cf-menu__item" type="button" role="menuitem">
+      <span class="cf-menu__icon" aria-hidden="true"
+        ><svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <rect x="9" y="9" width="12" height="12" rx="2" />
+          <path d="M5 15H3V3h12v2" /></svg></span
+      ><span class="cf-menu__label">Copy</span
+      ><kbd class="cf-menu__shortcut" data-cf-shortcut="mod+c">Ctrl+C</kbd>
+    </button>
+  </div>
+  <div class="cf-menu__separator" role="separator"></div>
+  <div role="group" aria-labelledby="file-export">
+    <div class="cf-menu__group-label" id="file-export">Export</div>
+    <button class="cf-menu__item" type="button" role="menuitem">
+      <span class="cf-menu__icon" aria-hidden="true"
+        ><svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 3v12m-5-5 5 5 5-5M4 21h16" /></svg></span
+      ><span class="cf-menu__label">Download</span>
+    </button>
+  </div>
+  <div class="cf-menu__separator" role="separator"></div>
+  <button class="cf-menu__item" type="button" role="menuitem" data-tone="danger">Delete</button>
+</div>

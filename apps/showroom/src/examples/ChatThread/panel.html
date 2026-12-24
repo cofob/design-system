@@ -1,0 +1,117 @@
+<div style="block-size: 20rem">
+  <section
+    class="cf-panel"
+    data-cf-panel
+    data-padding="none"
+    data-scrollable="false"
+    aria-labelledby="tests-title"
+  >
+    <div class="cf-panel__bar"><h2 class="cf-panel__title" id="tests-title">Tests</h2></div>
+    <div class="cf-panel__body">
+      <ol
+        class="cf-chat-thread"
+        aria-label="Messages in tests"
+        id="tests-thread"
+        data-scrollable="true"
+        data-full-height="true"
+        data-cf-chat-thread
+        tabindex="0"
+      >
+        <li class="cf-chat__row" data-group-start="true">
+          <span class="cf-chat__avatar" aria-hidden="true">M</span>
+          <div class="cf-chat__message">
+            <div class="cf-chat__bubble">
+              <p class="cf-chat__author"><strong>Mira</strong></p>
+              <span class="cf-chat__text">The tests run.</span>
+            </div>
+          </div>
+        </li>
+        <li class="cf-chat__row" data-group-end="true">
+          <span class="cf-chat__avatar" aria-hidden="true">M</span>
+          <div class="cf-chat__message">
+            <div class="cf-chat__bubble">
+              <span class="cf-visually-hidden">Mira: </span>
+              <span class="cf-chat__text">Two tests fail.</span>
+            </div>
+          </div>
+        </li>
+        <li class="cf-chat__row" data-own="true" data-group-start="true" data-group-end="true">
+          <span class="cf-chat__avatar" aria-hidden="true">J</span>
+          <div class="cf-chat__message">
+            <div class="cf-chat__bubble">
+              <p class="cf-chat__author"><strong>Jonas</strong></p>
+              <span class="cf-chat__text">The port is in use.</span>
+            </div>
+          </div>
+        </li>
+        <li class="cf-chat__row" data-group-start="true" data-group-end="true">
+          <span class="cf-chat__avatar" aria-hidden="true">M</span>
+          <div class="cf-chat__message">
+            <div class="cf-chat__bubble">
+              <p class="cf-chat__author"><strong>Mira</strong></p>
+              <span class="cf-chat__text">All tests pass.</span>
+            </div>
+          </div>
+        </li>
+        <li class="cf-chat__new">
+          <span class="cf-visually-hidden" aria-live="polite" data-cf-chat-status></span>
+          <button
+            class="cf-button"
+            type="button"
+            data-variant="secondary"
+            data-size="sm"
+            data-cf-chat-new
+            hidden
+          >
+            New messages <span class="cf-badge" data-tone="accent" data-cf-chat-new-count></span>
+          </button>
+        </li>
+      </ol>
+    </div>
+    <div class="cf-panel__footer">
+      <form class="cf-message-composer" id="tests-form" data-cf-message-composer>
+        <div class="cf-message-composer__control">
+          <textarea
+            class="cf-message-composer__input"
+            name="message"
+            rows="1"
+            required
+            aria-label="Message to tests"
+            placeholder="Message to tests"
+          ></textarea>
+          <div class="cf-message-composer__actions">
+            <button
+              class="cf-icon-button"
+              type="submit"
+              data-variant="primary"
+              aria-label="Send"
+              title="Send"
+              data-cf-message-send
+            >
+              <span class="cf-message-composer__send-icon" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+<template id="tests-message"
+  ><li class="cf-chat__row" data-own="true" data-group-start="true" data-group-end="true">
+    <span class="cf-chat__avatar" aria-hidden="true">J</span>
+    <div class="cf-chat__message">
+      <div class="cf-chat__bubble">
+        <p class="cf-chat__author"><strong>Jonas</strong></p>
+        <span class="cf-chat__text"></span>
+      </div>
+    </div></li
+></template>
+<script type="module">
+  document.querySelector("#tests-form").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const row = document.querySelector("#tests-message").content.cloneNode(true);
+    row.querySelector(".cf-chat__text").textContent = new FormData(event.target).get("message").trim();
+    document.querySelector("#tests-thread .cf-chat__new").before(row);
+    event.target.reset();
+  });
+</script>

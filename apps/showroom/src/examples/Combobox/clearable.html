@@ -1,0 +1,31 @@
+<div class="cf-combobox" data-cf-combobox>
+  <label class="cf-combobox__label" for="shirt-size">Size</label>
+  <div class="cf-combobox__input-wrap">
+    <input
+      class="cf-input cf-combobox__input"
+      id="shirt-size"
+      role="combobox"
+      autocomplete="off"
+      aria-autocomplete="list"
+      aria-controls="shirt-size-options"
+      aria-expanded="false"
+      data-cf-combobox-input
+    />
+    <button class="cf-combobox__clear" type="button" aria-label="Clear Size" data-cf-combobox-clear hidden>
+      ×
+    </button>
+  </div>
+  <input type="hidden" value="m" data-cf-combobox-value />
+  <div
+    class="cf-combobox__listbox"
+    id="shirt-size-options"
+    role="listbox"
+    aria-label="Size"
+    data-cf-combobox-listbox
+    hidden
+  >
+    <div class="cf-combobox__option" role="option" data-value="s">Small</div>
+    <div class="cf-combobox__option" role="option" data-value="m">Medium</div>
+    <div class="cf-combobox__option" role="option" data-value="l">Large</div>
+  </div>
+</div>

@@ -1,0 +1,95 @@
+<main>
+  <div class="cf-container" data-size="narrow">
+    <section class="cf-section">
+      <div class="cf-stack" data-gap="lg">
+        <h1 class="cf-heading" data-level="1" data-size="2xl">Settings</h1>
+        <nav class="cf-tab-nav" aria-label="Settings" data-cf-tab-nav>
+          <ul class="cf-tabs__list">
+            <li><a class="cf-tabs__tab" href="/settings/" aria-current="page">Profile</a></li>
+            <li><a class="cf-tabs__tab" href="/settings/security/">Security</a></li>
+            <li><a class="cf-tabs__tab" href="/settings/billing/">Billing</a></li>
+          </ul>
+        </nav>
+        <!-- novalidate turns off the browser messages, so that all errors show at the same time. -->
+        <form class="cf-form" id="settings" data-cf-form novalidate>
+          <div class="cf-field">
+            <label class="cf-field__label" for="name">
+              Name<span class="cf-field__required" aria-hidden="true">*</span>
+            </label>
+            <input class="cf-input" id="name" name="name" autocomplete="name" required />
+          </div>
+          <div class="cf-field">
+            <label class="cf-field__label" for="email">
+              Email<span class="cf-field__required" aria-hidden="true">*</span>
+            </label>
+            <input
+              class="cf-input"
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              aria-describedby="email-hint"
+              required
+            />
+            <div class="cf-field__hint" id="email-hint">Only you can see it.</div>
+          </div>
+          <div class="cf-field">
+            <label class="cf-field__label" for="language">Language</label>
+            <span class="cf-select">
+              <select id="language" name="language">
+                <option value="en">English</option>
+                <option value="de">German</option>
+              </select>
+            </span>
+          </div>
+          <fieldset class="cf-radio-group">
+            <legend class="cf-radio-group__legend">Profile visibility</legend>
+            <div class="cf-radio-group__options">
+              <label class="cf-radio">
+                <input type="radio" name="visibility" value="public" />
+                <span class="cf-radio__control" aria-hidden="true"></span>
+                <span class="cf-radio__content"><span>Everyone</span></span>
+              </label>
+              <label class="cf-radio">
+                <input type="radio" name="visibility" value="members" checked />
+                <span class="cf-radio__control" aria-hidden="true"></span>
+                <span class="cf-radio__content"><span>Members only</span></span>
+              </label>
+            </div>
+          </fieldset>
+          <label class="cf-switch">
+            <input class="cf-switch__control" type="checkbox" role="switch" name="digest" checked />
+            <span class="cf-switch__track" aria-hidden="true"><span class="cf-switch__thumb"></span></span>
+            <span class="cf-switch__content"><span>Weekly summary by email</span></span>
+          </label>
+          <button class="cf-button" type="submit">Save</button>
+        </form>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div data-cf-toast-viewport></div>
+
+<script type="module">
+  import { initDesignSystem } from "@cofob/design-system-css";
+
+  const toasts = initDesignSystem().getToastController();
+  const form = document.querySelector("#settings");
+
+  function validate(data) {
+    const errors = {};
+    if (!data.get("name").trim()) errors.name = "Enter your name.";
+    if (!/^\S+@\S+\.\S+$/.test(data.get("email")))
+      errors.email = "Enter an email address, for example ada@example.com.";
+    return errors;
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const errors = validate(new FormData(form));
+    form.dataset.cfErrors = JSON.stringify(errors);
+    // Send the data to your server here.
+    if (Object.keys(errors).length === 0) toasts.toast({ title: "Settings saved", tone: "success" });
+  });
+</script>

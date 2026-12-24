@@ -1,0 +1,31 @@
+<ol class="cf-chat-thread" aria-label="Reise" id="reise" lang="de">
+  <li class="cf-chat__date"><time datetime="2026-07-20">20. Juli 2026</time></li>
+  <li class="cf-chat__row" data-own="true" data-group-start="true" data-group-end="true" tabindex="-1">
+    <span class="cf-chat__avatar" aria-hidden="true">J</span>
+    <div class="cf-chat__message">
+      <div class="cf-chat__bubble">
+        <p class="cf-chat__author"><strong>Jonas</strong></p>
+        <span class="cf-chat__text">Ich komme später.</span>
+        <div class="cf-chat__meta">
+          <time class="cf-chat__timestamp" datetime="2026-07-20T07:12:00Z">09:12</time
+          ><span class="cf-chat__status" data-status="failed" aria-live="polite">Nicht gesendet</span
+          ><button class="cf-chat__retry" type="button">Erneut senden</button>
+        </div>
+      </div>
+    </div>
+  </li>
+  <li class="cf-chat__typing" aria-live="polite" aria-atomic="true">
+    <span class="cf-chat__typing-dots" aria-hidden="true"><span></span></span><span>Mira schreibt</span>
+  </li>
+</ol>
+<script type="module">
+  const retry = document.querySelector("#reise .cf-chat__retry");
+  retry.addEventListener("click", () => {
+    const status = document.querySelector("#reise .cf-chat__status");
+    status.ariaLive = "off";
+    status.dataset.status = "sent";
+    status.textContent = "Gesendet";
+    retry.closest("li").focus({ preventScroll: true });
+    retry.remove();
+  });
+</script>

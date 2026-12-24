@@ -1,4 +1,6 @@
 ---
+import playerPackage from "@cofob/design-system-asciinema-player/package.json";
+import cssPackage from "@cofob/design-system-css/package.json";
 import Layout from "../layouts/Layout.astro";
 import PageHeader from "../components/PageHeader.astro";
 import CodeBlock from "../components/CodeBlock.astro";
@@ -6,47 +8,67 @@ import TerminalCodeBlock from "../components/TerminalCodeBlock.astro";
 
 const authSnippet = `@cofob:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=\${GITHUB_PACKAGES_TOKEN}`;
-const nativeSnippet = `import "@cofob/design-system-css/index.css";
-import { initDesignSystem } from "@cofob/design-system-css";
+const headSnippet = `import { getThemeScript } from "@cofob2/design-system-css";
+
+// Put this in a <script> element in <head>, before the stylesheet.
+const themeScript = getThemeScript();`;
+const cdn = "https://design.cofob.dev/cdn";
+const cdnSnippet = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Report</title>
+    <link rel="stylesheet" href="${cdn}/css/${cssPackage.version}/index.css" />
+  </head>
+  <body>
+    <main class="cf-container">
+      <h1 class="cf-heading" data-level="1">Report</h1>
+    </main>
+    <script type="module">
+      import { initDesignSystem } from "${cdn}/css/${cssPackage.version}/index.min.js";
+
+      initDesignSystem();
+    </script>
+  </body>
+</html>`;
+const cdnFilesSnippet = `${cdn}/asciinema-player/${playerPackage.version}/styles.css
+${cdn}/asciinema-player/${playerPackage.version}/index.min.js
+https://sticks.cfb.wtf/catalogs/index.json
+https://sticks.cfb.wtf/catalogs/animated-chris.json
+https://sticks.cfb.wtf/<assetPath from the catalog>`;
+const nativeSnippet = `import "@cofob2/design-system-css/index.css";
+import { initDesignSystem } from "@cofob2/design-system-css";
 
 initDesignSystem(document);`;
-const reactSnippet = `import "@cofob/design-system-css/index.css";
-import { Button, ThemeProvider } from "@cofob/design-system-react";`;
+const reactSnippet = `import "@cofob2/design-system-css/index.css";
+import { Button, ThemeProvider } from "@cofob2/design-system-react";`;
 const svelteSnippet = `<script>
-  import "@cofob/design-system-css/index.css";
-  import { Button, ThemeProvider } from "@cofob/design-system-svelte";
+  import "@cofob2/design-system-css/index.css";
+  import { Button, ThemeProvider } from "@cofob2/design-system-svelte";
 </script>`;
-const granularSnippet = `@import "@cofob/design-system-css/tokens.css";
-@import "@cofob/design-system-css/fonts.css";
-@import "@cofob/design-system-css/base.css";
-@import "@cofob/design-system-css/components.css";`;
+const granularSnippet = `@import "@cofob2/design-system-css/tokens.css";
+@import "@cofob2/design-system-css/fonts.css";
+@import "@cofob2/design-system-css/base.css";
+@import "@cofob2/design-system-css/components.css";`;
 ---
 
-<Layout title="Installation" description="Install the cofob design system from GitHub Packages.">
-  <PageHeader
-    eyebrow="Installation"
-    title="Start with the shared CSS contract."
-    description="Packages are public on GitHub Packages, which still requires registry authentication for npm clients."
-  />
+<Layout title="Installation" description="Install the cofob design system from npm or GitHub Packages.">
+  <PageHeader title="Installation" />
 
   <div class="cf-prose astro-doc-content">
-    <h2>Authenticate npm</h2>
-    <p>
-      Create a classic GitHub token with <code>read:packages</code>, then keep the token in your user-level
-      configuration or environment—not in the repository.
-    </p>
-    <CodeBlock code={authSnippet} lang="ini" label="npm registry configuration" />
-
-    <h2>Native CSS and controllers</h2>
+    <h2>HTML</h2>
     <TerminalCodeBlock
-      entries={[{ command: "npm install @cofob/design-system-css lucide" }]}
+      entries={[{ command: "npm install @cofob2/design-system-css lucide" }]}
       label="Native installation"
     />
     <CodeBlock code={nativeSnippet} lang="typescript" label="Native setup" />
 
     <h2>React</h2>
     <TerminalCodeBlock
-      entries={[{ command: "npm install @cofob/design-system-react @cofob/design-system-css lucide-react" }]}
+      entries={[
+        { command: "npm install @cofob2/design-system-react @cofob2/design-system-css lucide-react" },
+      ]}
       label="React installation"
     />
     <CodeBlock code={reactSnippet} lang="tsx" label="React setup" />
@@ -54,23 +76,42 @@ const granularSnippet = `@import "@cofob/design-system-css/tokens.css";
     <h2>Svelte and SvelteKit</h2>
     <TerminalCodeBlock
       entries={[
-        { command: "npm install @cofob/design-system-svelte @cofob/design-system-css @lucide/svelte" },
+        { command: "npm install @cofob2/design-system-svelte @cofob2/design-system-css @lucide/svelte" },
       ]}
       label="Svelte installation"
     />
     <CodeBlock code={svelteSnippet} lang="svelte" label="Svelte setup" />
 
+    <h2>Prevent a theme flash</h2>
+    <p>
+      Run this script before the first paint. React and Svelte applications can render{" "}
+      <code>ThemeScript</code> instead.
+    </p>
+    <CodeBlock code={headSnippet} lang="typescript" label="Theme script" />
+
+    <h2>CDN</h2>
+    <p>
+      A page without a bundler can load the files from this site. The page follows the system theme. Set{" "}
+      <code>data-theme="light"</code> or <code>data-theme="dark"</code> on <code>&lt;html&gt;</code> to select a
+      theme.
+    </p>
+    <CodeBlock code={cdnSnippet} lang="html" label="HTML page with the CDN" />
+    <p>
+      The files of a version do not change. <code>latest</code>, <code>0</code>, and <code>0.5</code> in place of
+      the version redirect to the newest matching version.
+    </p>
+    <p>The Asciinema Player and the stickers are also available:</p>
+    <CodeBlock code={cdnFilesSnippet} lang="bash" label="Asciinema Player and sticker URLs" />
+
     <h2>Granular CSS</h2>
     <CodeBlock code={granularSnippet} lang="css" label="Granular CSS imports" />
 
-    <div class="cf-alert" data-tone="info">
-      <div class="cf-alert__content">
-        <strong class="cf-alert__title">CSS is included explicitly</strong>
-        <p class="cf-alert__description">
-          The packages publish complete standards-based CSS and a PostCSS authoring entry. Import the full
-          stylesheet or the granular entries once at the application boundary.
-        </p>
-      </div>
-    </div>
+    <h2>GitHub Packages</h2>
+    <p>
+      The same packages are on GitHub Packages under <code>@cofob/</code>, the scope that the other pages
+      show. GitHub requires a classic token with <code>read:packages</code>, also for public packages. Keep
+      the token out of the repository.
+    </p>
+    <CodeBlock code={authSnippet} lang="ini" label="GitHub Packages registry configuration" />
   </div>
 </Layout>

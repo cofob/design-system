@@ -15,10 +15,13 @@
     Captcha,
     ChatThread,
     Checkbox,
+    CheckboxGroup,
     CircularProgress,
     Combobox,
     CodeBlock,
+    CommandPalette,
     Container,
+    CopyButton,
     Dialog,
     Drawer,
     DropdownMenu,
@@ -34,6 +37,7 @@
     Link,
     MediaGrid,
     Navbar,
+    NumberField,
     Pagination,
     Popover,
     PostCard,
@@ -44,6 +48,7 @@
     ResponsiveImage,
     SearchResultCard,
     Section,
+    SegmentedControl,
     Select,
     Separator,
     SkipLink,
@@ -55,6 +60,7 @@
     Spinner,
     Switch,
     Table,
+    TableOfContents,
     TerminalCodeBlock,
     Tabs,
     Tag,
@@ -68,10 +74,20 @@
     ToastViewport,
     Tooltip,
     VideoPlayer,
+    ButtonGroup,
+    DescriptionList,
+    Figure,
+    Grid,
+    Kbd,
+    Stat,
+    Timeline,
+    VisuallyHidden,
     toast,
   } from "@cofob/design-system-svelte";
-  import type { AnimatedStickerModel } from "@cofob/design-system-svelte";
+  import type { AnimatedStickerModel, CommandGroup, TableOfContentsItem } from "@cofob/design-system-svelte";
   import { AsciinemaPlayer } from "@cofob/design-system-asciinema-player/svelte";
+  import { RichTextEditor } from "@cofob/design-system-editor/svelte";
+  import { Markdown } from "@cofob/design-system-markdown/svelte";
   import { Plus } from "@lucide/svelte";
 
   interface Props {
@@ -98,8 +114,8 @@
   };
   const post = {
     href: "#post",
-    title: "Building a calmer interface",
-    excerpt: "A practical note about content-first design.",
+    title: "How to set up WireGuard",
+    excerpt: "Install the server and add a client.",
     published: "19 July 2026",
     publishedAt: "2026-07-19",
     updated: "20 July 2026",
@@ -109,6 +125,41 @@
   };
   const codeBlockExample = `const preference = "system";
 applyTheme(preference);`;
+  const editorExample = `## Release
+
+Read the **guide** or the [API](https://example.com), and run \`npm test\`.
+
+- [x] Install
+- [ ] Configure
+
+> Use Node.js 24 or later.
+
+| Package | Size |
+| --- | --- |
+| CSS | 80 kB |`;
+  const markdownExample = `## Setup
+
+Read the **guide** or the [API](#api), and run \`npm install\`.[^node]
+
+- [x] Install
+- [ ] Configure
+  1. Theme
+  2. Fonts
+
+> Use Node.js 24 or later.
+
+| Package | Size  |
+| :------ | ----: |
+| CSS     | 80 kB |
+| React   | 40 kB |
+
+~~~js
+applyTheme("system");
+~~~
+
+---
+
+[^node]: Older versions are not tested.`;
   const terminalEntries = [
     {
       command: "npm install @cofob/design-system-css",
@@ -136,8 +187,64 @@ applyTheme(preference);`;
     { id: "frameworks", heading: "Which frameworks?", content: "Native, React, and Svelte." },
   ];
 
+  const commandGroups: readonly CommandGroup[] = [
+    {
+      id: "navigation",
+      label: "Navigation",
+      commands: [
+        {
+          id: "components",
+          label: "Browse components",
+          description: "Examples and parameters",
+          keywords: ["docs", "guide"],
+          shortcut: "G C",
+          href: "/components/",
+        },
+        {
+          id: "installation",
+          label: "Installation guide",
+          keywords: ["setup", "npm"],
+          href: "/installation/",
+        },
+      ],
+    },
+    {
+      id: "actions",
+      label: "Actions",
+      commands: [
+        {
+          id: "new-draft",
+          label: "New draft",
+          description: "Start an empty post",
+          keywords: ["create", "post"],
+          shortcut: "N",
+        },
+        { id: "archive", label: "Archive post", description: "Select a post first", disabled: true },
+        { id: "copy-link", label: "Copy link", keywords: ["share", "url"] },
+      ],
+    },
+  ];
+  const tableOfContents: readonly TableOfContentsItem[] = [
+    {
+      id: "svelte-toc-install",
+      label: "Install",
+      children: [{ id: "svelte-toc-requirements", label: "Requirements" }],
+    },
+    { id: "svelte-toc-configure", label: "Configure" },
+    { id: "svelte-toc-release", label: "Release" },
+  ];
+
+  let viewValue = $state("board");
+  let densityValue = $state("default");
+  let billingValue = $state("yearly");
+  let topicValues = $state<readonly string[]>(["email"]);
+  let regionValues = $state<readonly string[]>([]);
+  let quantityValue = $state<number | null>(2);
+  let opacityValue = $state<number | null>(0.2);
+  let retriesValue = $state<number | null>(null);
+  let commandResult = $state("none");
   let textValue = $state("hello@cofob.dev");
-  let textareaValue = $state("Content comes first.");
+  let textareaValue = $state("Release notes");
   let selectValue = $state("system");
   let checked = $state(true);
   let switched = $state(true);
@@ -169,8 +276,8 @@ applyTheme(preference);`;
       <div class="astro-theme-context__heading">
         <span class="astro-theme-context__mark" aria-hidden="true"></span>
         <div>
-          <span class="astro-theme-context__eyebrow">Theme context</span>
-          <strong>One preference, resolved before paint.</strong>
+          <span class="astro-theme-context__eyebrow">Theme</span>
+          <strong>Saved in this browser</strong>
         </div>
       </div>
       <div class="astro-theme-context__footer">
@@ -205,17 +312,17 @@ applyTheme(preference);`;
     <footer><Text size="sm" tone="muted">Sticky footer</Text></footer>
   </AppShell>
 {:else if name === "Heading"}
-  <Heading as="h3" size="2xl">Content comes first.</Heading>
+  <Heading as="h3" size="2xl">Release notes</Heading>
 {:else if name === "Text"}
   <Stack class="astro-preview-copy" gap="sm">
     <Text size="lg">Readable body text for long-form content.</Text>
-    <Text tone="muted" size="sm">Supporting metadata stays quiet.</Text>
+    <Text tone="muted" size="sm">Updated on 14 July</Text>
   </Stack>
 {:else if name === "Link"}
   <Link href="#installation">Read the installation guide</Link>
 {:else if name === "Prose"}
   <Prose size="default">
-    <h3>Long-form rhythm</h3>
+    <h3>How to install</h3>
     <p>Headings, paragraphs, links, and inline <code>code</code> share a comfortable reading measure.</p>
   </Prose>
 {:else if name === "Breadcrumbs"}
@@ -228,6 +335,8 @@ applyTheme(preference);`;
   />
 {:else if name === "CodeBlock"}
   <CodeBlock code={codeBlockExample} language="typescript" copyable />
+{:else if name === "Markdown"}
+  <Markdown source={markdownExample} headingLinks idPrefix="svelte-" size="default" />
 {:else if name === "TerminalCodeBlock"}
   <TerminalCodeBlock entries={terminalEntries} />
 {:else if name === "AsciinemaPlayer"}
@@ -261,8 +370,8 @@ applyTheme(preference);`;
   <Section class="astro-preview-section" data-spacing="sm">
     <header class="cf-section__header">
       <p class="cf-section__eyebrow">Foundation</p>
-      <Heading as="h3" size="xl">A clear section</Heading>
-      <Text tone="muted">Semantic page rhythm.</Text>
+      <Heading as="h3" size="xl">Projects</Heading>
+      <Text tone="muted">Text of the section.</Text>
     </header>
     <Text>Section content follows its optional header.</Text>
   </Section>
@@ -314,6 +423,32 @@ applyTheme(preference);`;
     />
     <TextField label="Email with error" type="email" value="not-an-email" error="Enter a valid address." />
     <TextField label="Disabled" type="email" value="locked@cofob.dev" disabled />
+  </Stack>
+{:else if name === "RichTextEditor"}
+  <Stack>
+    <RichTextEditor
+      id="svelte-editor-note"
+      label="Note"
+      defaultValue={editorExample}
+      description="Markdown is supported."
+      maxlength={500}
+    />
+    <RichTextEditor
+      id="svelte-editor-comment"
+      label="Comment"
+      placeholder="Write a comment"
+      error="A comment is required."
+      formats={["bold", "italic", "link"]}
+      size="sm"
+    />
+    <RichTextEditor
+      id="svelte-editor-disabled"
+      label="Disabled"
+      defaultValue="Unavailable"
+      disabled
+      formats={["bold", "italic", "link"]}
+      size="sm"
+    />
   </Stack>
 {:else if name === "Textarea"}
   <div class="astro-preview-form-grid">
@@ -413,6 +548,125 @@ applyTheme(preference);`;
     formatValue={(value) => `${value}%`}
     hint="Use arrow keys for precise adjustments."
   />
+{:else if name === "SegmentedControl"}
+  <Stack class="astro-preview-fields" gap="md">
+    <SegmentedControl
+      bind:value={viewValue}
+      label="View"
+      name="svelte-view"
+      options={[
+        { value: "list", label: "List" },
+        { value: "board", label: "Board" },
+        { value: "calendar", label: "Calendar" },
+      ]}
+    />
+    <SegmentedControl
+      bind:value={densityValue}
+      label="Density"
+      name="svelte-density"
+      size="sm"
+      options={[
+        { value: "compact", label: "Compact" },
+        { value: "default", label: "Default" },
+        { value: "spacious", label: "Spacious", disabled: true },
+      ]}
+    />
+    <SegmentedControl
+      bind:value={billingValue}
+      label="Billing period"
+      name="svelte-billing"
+      size="lg"
+      fullWidth
+      options={[
+        { value: "monthly", label: "Monthly" },
+        { value: "yearly", label: "Yearly" },
+      ]}
+    />
+  </Stack>
+{:else if name === "CheckboxGroup"}
+  <Stack class="astro-preview-fields" gap="lg">
+    <CheckboxGroup
+      bind:value={topicValues}
+      name="svelte-topics"
+      label="Notifications"
+      description="Choose any that apply."
+      options={[
+        { value: "email", label: "Email", description: "Receipts and product updates." },
+        { value: "push", label: "Push" },
+        { value: "sms", label: "SMS", disabled: true },
+      ]}
+    />
+    <CheckboxGroup
+      bind:value={regionValues}
+      name="svelte-regions"
+      label="Regions"
+      orientation="horizontal"
+      error="Choose at least one region."
+      options={[
+        { value: "europe", label: "Europe" },
+        { value: "asia", label: "Asia" },
+      ]}
+    />
+  </Stack>
+{:else if name === "NumberField"}
+  <div class="astro-preview-form-grid">
+    <NumberField bind:value={quantityValue} label="Quantity" min={1} max={5} description="Between 1 and 5." />
+    <NumberField
+      bind:value={opacityValue}
+      label="Opacity"
+      min={0}
+      max={1}
+      step={0.1}
+      description="Exact 0.1 steps."
+    />
+    <NumberField bind:value={retriesValue} label="Retries" min={0} error="Enter a number of retries." />
+    <NumberField value={10} label="Managed limit" disabled />
+  </div>
+{:else if name === "CopyButton"}
+  <Inline gap="md" wrap>
+    <CopyButton value="npm install @cofob/design-system-css" copyLabel="Copy command" />
+    <CopyButton value="--cf-color-accent" copyLabel="Copy token" variant="ghost" size="sm" />
+    <CopyButton value="https://design.cofob.dev" copyLabel="Copy link" iconOnly />
+  </Inline>
+{:else if name === "TableOfContents"}
+  <div class="astro-toc-preview">
+    <TableOfContents items={tableOfContents} />
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex (keyboard access for the scrollable article) -->
+    <div class="astro-toc-preview__content" role="region" aria-label="Release guide" tabindex="0">
+      <h3 id="svelte-toc-install">Install</h3>
+      <p>Add the package and import the stylesheet once.</p>
+      <h4 id="svelte-toc-requirements">Requirements</h4>
+      <p>Use a current Node.js release and a browser with cascade layers.</p>
+      <h3 id="svelte-toc-configure">Configure</h3>
+      <p>Set the theme before the first paint, then add the components you need.</p>
+      <h3 id="svelte-toc-release">Release</h3>
+      <p>Build, check, and publish.</p>
+    </div>
+  </div>
+{:else if name === "CommandPalette"}
+  <Stack gap="sm">
+    <CommandPalette
+      shortcut="mod+k"
+      groups={commandGroups}
+      onSelect={(command) => {
+        if (!command.href) commandResult = command.label;
+      }}
+    >
+      {#snippet trigger({ open, expanded, controls, keyShortcuts })}
+        <Button
+          variant="secondary"
+          onclick={open}
+          aria-expanded={expanded}
+          aria-controls={controls}
+          aria-haspopup="dialog"
+          aria-keyshortcuts={keyShortcuts}>Open command palette</Button
+        >
+      {/snippet}
+    </CommandPalette>
+    <Text size="sm" tone="muted">
+      Or press Ctrl K or ⌘ K. Last command: <span data-command-result>{commandResult}</span>.
+    </Text>
+  </Stack>
 {:else if name === "Captcha"}
   <div class="astro-captcha-grid">
     <Captcha state="idle" />
@@ -448,7 +702,7 @@ applyTheme(preference);`;
   <div class="astro-preview-card-grid">
     <Card variant="default" padding="sm"
       ><strong>Default</strong>
-      <p>Quiet structure.</p></Card
+      <p>Text of the card.</p></Card
     >
     <Card variant="elevated" padding="sm"
       ><strong>Elevated</strong>
@@ -496,10 +750,10 @@ applyTheme(preference);`;
     <Skeleton height="6rem" />
   </Stack>
 {:else if name === "AudioPlayer"}
-  <AudioPlayer src="/stickers/animated-chris/animated-chris.7e882faa1b4d.webm" durationHint={2} />
+  <AudioPlayer src="/audio/buzzer.wav" durationHint={2} />
 {:else if name === "VideoPlayer"}
   <VideoPlayer
-    src="/stickers/animated-chris/animated-chris.7e882faa1b4d.webm"
+    src="https://sticks.cfb.wtf/animated-chris/001.06140375ec88.webm"
     label="Animated Chris preview"
     caption="Themed controls remain available to keyboard and assistive technology users."
     durationHint={2}
@@ -674,7 +928,7 @@ applyTheme(preference);`;
     <figure class="astro-sticker-figure">
       <Sticker tone="neutral" rotation={3} data-image="true">
         <img
-          src="/stickers/fox_pack/ya_ahuenen.webp"
+          src="https://sticks.cfb.wtf/ph-silver/084.647a049ccbc2.webp"
           alt="A fox looking pleased with itself beneath the Russian caption ‘Как же я хорош’"
           width="192"
           height="192"
@@ -713,6 +967,134 @@ applyTheme(preference);`;
     label="Animated stickers"
     description="Turn off WebM playback, persist the choice, and keep SVG/WebP first frames."
   />
+{:else if name === "Grid"}
+  <Grid columns={3} gap="sm" minColumnWidth="9rem">
+    <Card variant="outlined" padding="sm">Three columns when there is room.</Card>
+    <Card variant="outlined" padding="sm">Fewer when a column would be narrower than 9rem.</Card>
+    <Card variant="outlined" padding="sm">Always equal widths.</Card>
+  </Grid>
+{:else if name === "ButtonGroup"}
+  <Inline gap="lg" justify="center">
+    <ButtonGroup label="Range" attached>
+      <Button variant="secondary">Day</Button>
+      <Button variant="secondary">Week</Button>
+      <Button variant="secondary">Month</Button>
+    </ButtonGroup>
+    <ButtonGroup label="Deployment" attached>
+      <Button>Deploy</Button>
+      <Button>Schedule</Button>
+    </ButtonGroup>
+    <ButtonGroup label="Draft">
+      <Button>Save</Button>
+      <Button variant="ghost">Cancel</Button>
+    </ButtonGroup>
+    <ButtonGroup label="Order" orientation="vertical" attached>
+      <Button variant="secondary" size="sm">Move up</Button>
+      <Button variant="secondary" size="sm">Move down</Button>
+    </ButtonGroup>
+  </Inline>
+{:else if name === "Kbd"}
+  <Stack class="astro-preview-flow" gap="sm">
+    <Text>Press <Kbd keys={["Ctrl", "K"]} /> to search and <Kbd>Esc</Kbd> to close.</Text>
+    <Text>On a Mac, press <Kbd keys={["⌘", "⇧", "P"]} />.</Text>
+    <Text>Open the inbox with <Kbd keys={["G", "I"]} separator="then" />.</Text>
+  </Stack>
+{:else if name === "DescriptionList"}
+  <Stack class="astro-preview-copy" gap="lg">
+    <DescriptionList
+      layout="side-by-side"
+      divided
+      items={[
+        { term: "Status", description: "Deployed" },
+        { term: "Commit", description: "bf27993" },
+        { term: "Environment", description: "Production, served from the edge network in eleven regions" },
+      ]}
+    />
+    <DescriptionList
+      items={[
+        { term: "Author", description: "Ada Lovelace" },
+        { term: "Reading time", description: "4 minutes" },
+      ]}
+    />
+  </Stack>
+{:else if name === "Stat"}
+  <Grid minColumnWidth="12rem">
+    <Stat
+      label="Visitors"
+      value="12,480"
+      trend={{ value: "8.2%", direction: "up", tone: "success" }}
+      description="vs last week"
+    />
+    <Stat
+      label="Error rate"
+      value="0.42"
+      unit="%"
+      trend={{ value: "0.1 points", direction: "down", tone: "success" }}
+      description="vs last week"
+    />
+    <Stat
+      label="Build time"
+      value={94}
+      unit="seconds"
+      trend={{ value: "12 seconds", direction: "up", tone: "danger" }}
+      description="vs last week"
+    />
+    <Stat
+      label="Published posts"
+      value={37}
+      trend={{ value: "0", direction: "flat" }}
+      description="vs last week"
+    />
+  </Grid>
+{:else if name === "Timeline"}
+  <Timeline
+    class="astro-preview-copy"
+    items={[
+      { id: "started", title: "Release started", time: "19 July, 09:00", dateTime: "2026-07-19T09:00Z" },
+      {
+        id: "failed",
+        title: "Health check failed",
+        time: "19 July, 09:12",
+        dateTime: "2026-07-19T09:12Z",
+        tone: "danger",
+        body: "Traffic stayed on the previous version.",
+      },
+      {
+        id: "fixed",
+        title: "Fix merged",
+        time: "19 July, 09:30",
+        dateTime: "2026-07-19T09:30Z",
+        tone: "accent",
+      },
+      {
+        id: "complete",
+        title: "Release complete",
+        time: "19 July, 09:45",
+        dateTime: "2026-07-19T09:45Z",
+        tone: "success",
+        body: "All regions serve the new version.",
+      },
+    ]}
+  />
+{:else if name === "VisuallyHidden"}
+  <Stack class="astro-preview-flow" gap="sm" align="start">
+    <Link href="#release-notes">Read more<VisuallyHidden>about the July release</VisuallyHidden></Link>
+    <Text size="sm" tone="muted">Press Tab after the link to show the focusable variant.</Text>
+    <VisuallyHidden focusable><Link href="#archive">Go to the release archive</Link></VisuallyHidden>
+  </Stack>
+{:else if name === "Figure"}
+  <Stack class="astro-preview-copy" gap="lg">
+    <Figure number={1} caption="A layered landscape built from simple shapes." credit="Illustration: cofob">
+      <ResponsiveImage {image} aspectRatio="16 / 9" />
+    </Figure>
+    <Figure label="Table" number={1} caption="Build time by package." captionPosition="top">
+      <Table label="Build time by package" density="compact" minWidth="12rem">
+        <thead><tr><th scope="col">Package</th><th scope="col">Seconds</th></tr></thead>
+        <tbody><tr><th scope="row">CSS</th><td>4</td></tr><tr><th scope="row">React</th><td>7</td></tr></tbody
+        >
+      </Table>
+    </Figure>
+  </Stack>
 {:else}
   <Alert title="Unknown component" tone="warning">No Svelte preview is registered for {name}.</Alert>
 {/if}

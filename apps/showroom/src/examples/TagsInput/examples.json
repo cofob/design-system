@@ -1,0 +1,9 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "form", "title": "In a form" },
+  { "id": "validation", "title": "Validation" },
+  { "id": "max", "title": "Maximum" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "states", "title": "States" },
+  { "id": "labels", "title": "Translated" }
+]

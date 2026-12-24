@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Stickers and emoji</title>
+    <link rel="icon" href="data:," />
+    <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt" />
+    <script>
+      (() => {
+        try {
+          const root = document.documentElement;
+          const stored = localStorage.getItem("cf-theme");
+          const preference = ["light", "dark"].includes(stored) ? stored : "system";
+          const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+          const theme = preference === "system" ? (dark ? "dark" : "light") : preference;
+          root.dataset.theme = theme;
+          root.dataset.themePreference = preference;
+          root.style.colorScheme = theme;
+        } catch {}
+      })();
+    </script>
+    <style>
+      /* styles */
+    </style>
+  </head>
+  <body>
+    <main class="cf-container catalog-page" data-size="wide">
+      <div class="catalog-view" id="packs">
+        <header class="catalog-header">
+          <h1 class="cf-heading" data-level="1" id="list-title" tabindex="-1">Stickers and emoji</h1>
+          <button class="cf-theme-toggle" type="button" data-cf-theme-toggle data-cf-theme-label-auto>
+            <span class="cf-theme-toggle__icon" aria-hidden="true" data-cf-theme-icon></span>
+            <span
+              class="cf-theme-toggle__label"
+              aria-hidden="true"
+              data-cf-theme-label
+              data-label-system="System theme"
+              data-label-light="Light theme"
+              data-label-dark="Dark theme"
+            ></span>
+          </button>
+        </header>
+        <div class="catalog-filters">
+          <div class="cf-field">
+            <label class="cf-field__label" for="query">Search</label>
+            <span class="cf-input cf-search-field" data-cf-search-field>
+              <span class="cf-search-field__icon" aria-hidden="true"></span>
+              <input type="search" enterkeyhint="search" placeholder=" " id="query" />
+              <button
+                class="cf-input__action"
+                type="button"
+                aria-label="Clear search"
+                data-cf-search-clear
+              ></button>
+            </span>
+          </div>
+          <fieldset class="cf-segmented-control" id="views">
+            <legend class="cf-segmented-control__legend">Show</legend>
+            <div class="cf-segmented-control__options">
+              <label class="cf-segmented-control__option">
+                <input type="radio" name="view" value="" checked />
+                <span>Packs</span>
+              </label>
+              <label class="cf-segmented-control__option">
+                <input type="radio" name="view" value="items" />
+                <span>All items</span>
+              </label>
+            </div>
+          </fieldset>
+          <fieldset class="cf-segmented-control" id="types">
+            <legend class="cf-segmented-control__legend">Type</legend>
+            <div class="cf-segmented-control__options">
+              <label class="cf-segmented-control__option">
+                <input type="radio" name="type" value="" checked />
+                <span>All</span>
+              </label>
+              <label class="cf-segmented-control__option">
+                <input type="radio" name="type" value="sticker" />
+                <span>Stickers</span>
+              </label>
+              <label class="cf-segmented-control__option">
+                <input type="radio" name="type" value="emoji" />
+                <span>Emoji</span>
+              </label>
+            </div>
+          </fieldset>
+          <button
+            class="cf-button"
+            type="button"
+            data-variant="secondary"
+            id="emoji-open"
+            data-cf-popover-trigger="emoji-picker"
+          >
+            Choose emoji
+          </button>
+        </div>
+        <div class="catalog-options">
+          <label class="cf-checkbox">
+            <input type="checkbox" id="animated" />
+            <span class="cf-checkbox__control" aria-hidden="true"></span>
+            <span class="cf-checkbox__content"><span>Only animated</span></span>
+          </label>
+          <label class="cf-checkbox">
+            <input type="checkbox" data-option="nsfw" autocomplete="off" />
+            <span class="cf-checkbox__control" aria-hidden="true"></span>
+            <span class="cf-checkbox__content"><span>Show NSFW</span></span>
+          </label>
+          <label class="cf-checkbox">
+            <input type="checkbox" data-option="meta" autocomplete="off" />
+            <span class="cf-checkbox__control" aria-hidden="true"></span>
+            <span class="cf-checkbox__content"><span>Show credits and ads</span></span>
+          </label>
+        </div>
+        <div
+          class="cf-popover catalog-picker"
+          id="emoji-picker"
+          popover="auto"
+          aria-label="Emoji"
+          data-cf-popover
+        >
+          <div class="cf-field">
+            <label class="cf-field__label" for="emoji-query">Search emoji</label>
+            <span class="cf-input cf-search-field" data-cf-search-field>
+              <span class="cf-search-field__icon" aria-hidden="true"></span>
+              <input type="search" enterkeyhint="search" placeholder=" " id="emoji-query" autofocus />
+              <button
+                class="cf-input__action"
+                type="button"
+                aria-label="Clear emoji search"
+                data-cf-search-clear
+              ></button>
+            </span>
+          </div>
+          <p class="cf-text" id="emoji-status" role="status">Loading</p>
+          <div class="catalog-emoji-list" id="emoji-list"></div>
+        </div>
+        <div class="cf-inline" data-gap="sm">
+          <p class="cf-text" data-tone="muted" id="count" role="status"></p>
+          <span class="cf-tag" id="emoji-tag" hidden>
+            <span id="emoji-value"></span>
+            <button
+              class="cf-tag__remove"
+              type="button"
+              id="emoji-remove"
+              aria-label="Remove the emoji filter"
+            >
+              ×
+            </button>
+          </span>
+        </div>
+        <ul class="catalog-list" id="packs-list"></ul>
+        <ul class="catalog-grid" id="items-list" hidden></ul>
+      </div>
+
+      <div class="catalog-view" id="pack" hidden>
+        <p class="cf-text"><a class="cf-link" href="#">All packs</a></p>
+        <h1 class="cf-heading" data-level="1" id="pack-title" tabindex="-1"></h1>
+        <p class="cf-text">
+          <span id="pack-count" role="status"></span>
+          <a class="cf-link" id="pack-source" target="_blank" rel="noreferrer">Open in Telegram</a>
+        </p>
+        <div class="catalog-options">
+          <label class="cf-checkbox">
+            <input type="checkbox" data-option="nsfw" autocomplete="off" />
+            <span class="cf-checkbox__control" aria-hidden="true"></span>
+            <span class="cf-checkbox__content"><span>Show NSFW</span></span>
+          </label>
+          <label class="cf-checkbox">
+            <input type="checkbox" data-option="meta" autocomplete="off" />
+            <span class="cf-checkbox__control" aria-hidden="true"></span>
+            <span class="cf-checkbox__content"><span>Show credits and ads</span></span>
+          </label>
+        </div>
+        <ul class="catalog-grid" id="pack-list"></ul>
+      </div>
+    </main>
+
+    <dialog class="cf-dialog" id="item" aria-labelledby="item-title">
+      <div class="cf-dialog__surface">
+        <header class="cf-dialog__header">
+          <h2 class="cf-dialog__title" id="item-title"></h2>
+          <button class="cf-dialog__close" type="button" aria-label="Close dialog" data-cf-dialog-close>
+            <span aria-hidden="true">×</span>
+          </button>
+        </header>
+        <div class="cf-dialog__body">
+          <div class="catalog-dialog-media" id="item-media"></div>
+          <div class="catalog-description" id="item-description"></div>
+          <ul class="catalog-formats" id="item-formats" aria-label="Files"></ul>
+          <p class="catalog-formats">
+            <a class="cf-link" id="item-pack"></a>
+            <a class="cf-link" id="item-emoji"></a>
+          </p>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="application/json" id="packs-data">
+      /* packs */
+    </script>
+    <script type="module">
+      /* script */
+    </script>
+  </body>
+</html>

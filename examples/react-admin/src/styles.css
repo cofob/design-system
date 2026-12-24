@@ -1,0 +1,29 @@
+/* Only parts that the design system does not have. All values are its tokens. */
+
+.columns {
+  display: grid;
+  align-items: start;
+  gap: var(--cf-space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (width >= 108rem) {
+  .columns:has(> :nth-child(2)) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 2fr);
+  }
+}
+
+@media (width >= 160rem) {
+  .columns:has(> :nth-child(2)) {
+    grid-template-columns: minmax(0, 4fr) minmax(61rem, 3fr);
+  }
+}
+
+/* The focus goes here after a change of the page. The area itself has no action. */
+#main-content:focus-visible {
+  outline: none;
+}
+
+.sparkline-cell {
+  inline-size: 7rem;
+}

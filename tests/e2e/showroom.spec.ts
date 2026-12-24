@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import componentGroups from "../../apps/showroom/src/data/components.json" with { type: "json" };
@@ -8,6 +9,8 @@ const accessibilityRoutes = [
   "/stickers/",
   "/stickers/animated-chris/",
   "/foundations/",
+  "/helpers/",
+  "/examples/",
   "/accessibility/",
   "/installation/",
   "/migration/",
@@ -18,6 +21,37 @@ const componentRoutes = componentGroups.flatMap((group) =>
     (component) => `/components/${component.name.replaceAll(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()}/`,
   ),
 );
+
+const docsFrameworks = { HTML: "native", React: "react", Svelte: "svelte" } as const;
+const docsFrameworkNames = ["HTML", "React", "Svelte"] as const;
+
+// The tests must not depend on the media host, so each sticker file is a local image or video.
+test.beforeEach(({ page }) =>
+  page.route("https://sticks.cfb.wtf/**", async (route) => {
+    const extension = route.request().url().endsWith(".webm") ? "webm" : "webp";
+    const file = await readFile(`tests/e2e/fixtures/heart.${extension}`);
+    const contentType = extension === "webm" ? "video/webm" : "image/webp";
+    // A video without ranges cannot seek.
+    const range = /^bytes=(\d+)-(\d*)$/u.exec((await route.request().headerValue("range")) ?? "");
+    if (!range) return route.fulfill({ body: file, contentType });
+    const start = Number(range[1]);
+    const end = Math.min(range[2] ? Number(range[2]) : Infinity, file.length - 1);
+    return route.fulfill({
+      status: 206,
+      body: file.subarray(start, end + 1),
+      contentType,
+      headers: { "accept-ranges": "bytes", "content-range": `bytes ${start}-${end}/${file.length}` },
+    });
+  }),
+);
+
+/** Waits until the visible example islands are interactive. */
+async function expectHydrated(page: Page) {
+  await expect(page.locator("astro-island[ssr]:visible")).toHaveCount(0);
+}
+
+/** The page with the test fixture of a component. */
+const previewRoute = (route: string) => route.replace("/components/", "/previews/");
 
 test("pages expose generated social previews", async ({ page, request }) => {
   for (const route of ["/", "/foundations/", "/components/button/"]) {
@@ -41,28 +75,23 @@ test("pages expose generated social previews", async ({ page, request }) => {
 });
 
 const parityFixtures = [
-  { slug: "heading", text: ["Content comes first."] },
+  { slug: "heading", text: ["Release notes"] },
   {
     slug: "text",
-    text: ["Readable body text for long-form content.", "Supporting metadata stays quiet."],
+    text: ["Readable body text for long-form content.", "Updated on 14 July"],
   },
   { slug: "link", text: ["Read the installation guide"] },
   {
     slug: "prose",
     text: [
-      "Long-form rhythm",
+      "How to install",
       "Headings, paragraphs, links, and inline code share a comfortable reading measure.",
     ],
   },
   { slug: "container", text: ["A centered, narrow content container."] },
   {
     slug: "section",
-    text: [
-      "Foundation",
-      "A clear section",
-      "Semantic page rhythm.",
-      "Section content follows its optional header.",
-    ],
+    text: ["Foundation", "Projects", "Text of the section.", "Section content follows its optional header."],
   },
   { slug: "stack", text: ["First", "Second", "Third"] },
   { slug: "inline", text: ["One", "Two", "Three"] },
@@ -72,7 +101,7 @@ const parityFixtures = [
   },
   {
     slug: "textarea",
-    text: ["Note", "20 characters", "Required summary", "A summary is required.", "Disabled"],
+    text: ["Note", "13 characters", "Required summary", "A summary is required.", "Disabled"],
   },
   {
     slug: "select",
@@ -93,7 +122,7 @@ const parityFixtures = [
     slug: "card",
     text: [
       "Default",
-      "Quiet structure.",
+      "Text of the card.",
       "Elevated",
       "Raised context.",
       "Outlined",
@@ -194,7 +223,7 @@ async function selectEveryOverviewFramework(
   page: Page,
   framework: Exclude<(typeof frameworkNames)[number], "Native">,
 ) {
-  const cards = page.locator(".astro-component-card");
+  const cards = page.locator("[data-preview]");
   await expect(cards).toHaveCount(componentRoutes.length);
 
   for (let index = 0; index < componentRoutes.length; index += 1) {
@@ -215,49 +244,86 @@ async function selectEveryOverviewFramework(
   await page.waitForTimeout(250);
 }
 
-test("documents every public component", async ({ page }) => {
+test("component list links to every component and filters by name and description", async ({ page }) => {
   await page.goto("/components/");
-  const cards = page.locator(".astro-component-card");
-  await expect(cards).toHaveCount(componentRoutes.length);
-  await expect(page.getByRole("link", { name: "Dialog API and examples" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Sticker API and examples", exact: true })).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "AnimatedSticker API and examples", exact: true }),
-  ).toBeVisible();
+  const links = page.locator(".astro-component-list a");
+  await expect(links).toHaveCount(componentRoutes.length);
+  expect(await links.evaluateAll((items) => items.map((item) => item.getAttribute("href")))).toEqual(
+    componentRoutes,
+  );
+
+  const search = page.getByRole("searchbox", { name: "Search" });
+  await search.fill("dialog");
+  await expect(page.getByRole("link", { name: "Dialog", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Badge", exact: true })).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Foundation and layout" })).toBeHidden();
+  await expect(page.getByRole("status")).toHaveText(/^\d+ components? found$/u);
+
+  await search.fill("no such component");
+  await expect(page.getByText("No components match this search.")).toBeVisible();
+  await search.fill("");
+  await expect(page.locator(".astro-component-list a:visible")).toHaveCount(componentRoutes.length);
 });
 
 for (const route of componentRoutes) {
-  test(`${route} exposes detailed examples and a complete parameter table`, async ({ page }) => {
+  test(`${route} shows live examples, their code, and the parameters of each framework`, async ({ page }) => {
+    const problems: string[] = [];
+    page.on("pageerror", (error) => problems.push(error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error") problems.push(message.text());
+    });
     await page.goto(route);
-    const componentName = route
-      .split("/")
-      .filter(Boolean)
-      .at(-1)
-      ?.split("-")
-      .map((part) => `${part[0]?.toUpperCase()}${part.slice(1)}`)
-      .join("");
-
-    await expect(page.getByRole("heading", { name: "React", exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Svelte", exact: true })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "HTML", exact: true })).toBeVisible();
-    await expect(page.locator(".astro-code-block")).toHaveCount(3);
-    await expect(page.locator(".astro-detail-grid > section > .astro-code-block .cf-code-copy")).toHaveCount(
-      3,
-    );
-    await expect(page.locator(".astro-parameter-table tbody tr").first()).toBeVisible();
-    await expect(page.locator(".astro-code").first()).toContainText(
-      `Complete ${componentName} parameter reference`,
-    );
+    const titles: string[][] = [];
+    for (const framework of docsFrameworkNames) {
+      await page.getByRole("tab", { name: framework, exact: true }).first().click();
+      await expectHydrated(page);
+      const view = page.locator(`[data-framework-view="${docsFrameworks[framework]}"]`);
+      await expect(view).toBeVisible();
+      const examples = view.locator("[data-example]");
+      titles.push(await examples.locator(":scope > h2").allTextContents());
+      await expect(examples.locator(":scope > .astro-code-block .cf-code-copy")).toHaveCount(
+        await examples.count(),
+      );
+      if (framework !== "HTML")
+        await expect(view.getByRole("heading", { name: "Props", exact: true })).toBeVisible();
+      const repeatedIds = await page.evaluate(() => {
+        // asciinema-player repeats the IDs of its own icons.
+        const ids = [...document.querySelectorAll("[id]")]
+          .filter((element) => !element.closest(".cf-asciinema-player svg"))
+          .map(({ id }) => id);
+        return ids.filter((id, index) => ids.indexOf(id) !== index);
+      });
+      expect(repeatedIds, `${framework} repeats IDs`).toEqual([]);
+    }
+    expect(titles[0]?.length).toBeGreaterThan(0);
+    expect(titles[1]).toEqual(titles[0]);
+    expect(titles[2]).toEqual(titles[0]);
+    expect(problems).toEqual([]);
   });
 }
 
-test("framework exploration actions are real links", async ({ page }) => {
-  await page.goto("/");
-  for (const framework of ["React", "Svelte"] as const) {
-    const link = page.getByRole("link", { name: `Explore ${framework}`, exact: true });
-    await expect(link).toBeVisible();
-    await expect(link).toHaveAttribute("href", "/components/");
-  }
+test("examples keep their state when the reader changes the framework", async ({ page }) => {
+  await page.goto("/components/button/");
+  await page.getByRole("tab", { name: "React", exact: true }).click();
+  await expectHydrated(page);
+  const email = page.locator('[data-example="Button/form"]').getByRole("textbox", { name: "Email" });
+  await email.fill("me@example.com");
+  await page.getByRole("tab", { name: "Svelte", exact: true }).click();
+  await expect(email).toHaveValue("");
+  await page.getByRole("tab", { name: "React", exact: true }).click();
+  await expect(email).toHaveValue("me@example.com");
+});
+
+test("the selected framework stays selected on the next component page", async ({ page }) => {
+  await page.goto("/components/button/");
+  await page.getByRole("tab", { name: "Svelte", exact: true }).click();
+  await page.goto("/components/badge/");
+  await expect(page.getByRole("tab", { name: "Svelte", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.locator('[data-framework-view="svelte"]')).toBeVisible();
+  await expect(page.locator('[data-framework-view="native"]')).toBeHidden();
 });
 
 test("SkipLink is the first keyboard stop and moves focus to main content", async ({ page }) => {
@@ -319,11 +385,11 @@ test("tablet and mobile navigation expands from an accessible toggle", async ({ 
 test("documentation pages share the showroom alignment and highlighted code treatment", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/accessibility/");
-  const referenceX = (await page.locator(".astro-hero").boundingBox())?.x;
+  const referenceX = (await page.locator(".astro-main").boundingBox())?.x;
 
   for (const route of ["/installation/", "/migration/"]) {
     await page.goto(route);
-    expect((await page.locator(".astro-hero").boundingBox())?.x).toBe(referenceX);
+    expect((await page.locator(".astro-main").boundingBox())?.x).toBe(referenceX);
   }
 
   await page.goto("/installation/");
@@ -332,22 +398,8 @@ test("documentation pages share the showroom alignment and highlighted code trea
   expect(await code.locator("span[style]").count()).toBeGreaterThan(2);
 });
 
-test("Design principles heading remains a single readable line at the reference width", async ({ page }) => {
-  await page.setViewportSize({ width: 920, height: 700 });
-  await page.goto("/");
-  const heading = page.locator("#principles-heading");
-  const metrics = await heading.evaluate((element) => {
-    const style = getComputedStyle(element);
-    return {
-      height: element.getBoundingClientRect().height,
-      lineHeight: Number.parseFloat(style.lineHeight),
-    };
-  });
-  expect(metrics.height).toBeLessThan(metrics.lineHeight * 1.5);
-});
-
-test("component overview switches Native, React, and Svelte previews independently", async ({ page }) => {
-  await page.goto("/components/");
+test("each preview switches between Native, React, and Svelte independently", async ({ page }) => {
+  await page.goto("/previews/");
   const themeCard = page.locator("#theme-provider");
   const buttonCard = page.locator("#button");
 
@@ -373,8 +425,8 @@ test("component overview switches Native, React, and Svelte previews independent
   await expect(buttonCard.locator('[data-framework-panel="native"]')).toBeVisible();
 });
 
-test("compact previews preserve the component typography across adapters", async ({ page }) => {
-  await page.goto("/components/");
+test("previews keep the component typography across adapters", async ({ page }) => {
+  await page.goto("/previews/");
 
   const cases = [
     { card: "blue-line", selector: ".cf-heading", tag: "H3" },
@@ -410,10 +462,10 @@ test("compact previews preserve the component typography across adapters", async
   }
 });
 
-test("preview dots and form states remain visible in every implementation", async ({ page }) => {
+test("form states remain visible in every implementation", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.addInitScript(() => localStorage.setItem("cf-theme", "light"));
-  await page.goto("/components/text-field/");
+  await page.goto("/previews/text-field/");
   const sveltePanel = await selectFramework(page, "Svelte");
   const svelteFields = sveltePanel.locator(".cf-input");
   await expect(svelteFields).toHaveCount(3);
@@ -421,14 +473,7 @@ test("preview dots and form states remain visible in every implementation", asyn
   await expect(svelteFields.nth(2)).toHaveCSS("opacity", "0.7");
   await expect(svelteFields.nth(2).locator("input")).toBeDisabled();
 
-  const previewBackground = await sveltePanel.locator(".astro-demo").evaluate((element) => {
-    const style = getComputedStyle(element);
-    return { image: style.backgroundImage, size: style.backgroundSize };
-  });
-  expect(previewBackground.image).toContain("radial-gradient");
-  expect(previewBackground.size).toBe("12px 12px");
-
-  await page.goto("/components/select/");
+  await page.goto("/previews/select/");
   for (const framework of frameworkNames) {
     const panel = await selectFramework(page, framework);
     const arrows = await panel
@@ -441,7 +486,7 @@ test("preview dots and form states remain visible in every implementation", asyn
 
 test("ChatThread keeps its background dots visible in the light theme", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("cf-theme", "light"));
-  await page.goto("/components/chat-thread/");
+  await page.goto("/previews/chat-thread/");
 
   for (const framework of frameworkNames) {
     const panel = await selectFramework(page, framework);
@@ -468,7 +513,7 @@ test("ChatThread keeps its background dots visible in the light theme", async ({
 });
 
 test("ChatThread groups consecutive messages from the same sender", async ({ page }) => {
-  await page.goto("/components/chat-thread/");
+  await page.goto("/previews/chat-thread/");
 
   for (const framework of frameworkNames) {
     const panel = await selectFramework(page, framework);
@@ -502,17 +547,17 @@ test("ChatThread groups consecutive messages from the same sender", async ({ pag
 test("Post cards use their full surfaces as their only links", async ({ page }) => {
   const cases = [
     {
-      path: "/components/post-card/",
+      path: "/previews/post-card/",
       selector: "a.cf-post-card",
       clickTarget: ".cf-post-card__excerpt",
     },
     {
-      path: "/components/latest-post-card/",
+      path: "/previews/latest-post-card/",
       selector: "a.cf-latest-post-card",
       clickTarget: ".cf-latest-post-card__description",
     },
     {
-      path: "/components/search-result-card/",
+      path: "/previews/search-result-card/",
       selector: "a.cf-search-result-card",
       clickTarget: ".cf-search-result-card__description",
     },
@@ -525,7 +570,7 @@ test("Post cards use their full surfaces as their only links", async ({ page }) 
       const card = panel.locator(item.selector);
       await expect(card).toHaveCount(1);
       await expect(card).toHaveAttribute("href", "#post");
-      await expect(card).toHaveAttribute("aria-label", "Building a calmer interface");
+      await expect(card).toHaveAttribute("aria-label", "How to set up WireGuard");
       await expect(card.locator("a")).toHaveCount(0);
       await card.locator(item.clickTarget).click();
       await expect(page).toHaveURL(/#post$/);
@@ -541,7 +586,7 @@ test("Post cards use their full surfaces as their only links", async ({ page }) 
 });
 
 test("Avatar component surfaces are borderless", async ({ page }) => {
-  await page.goto("/components/avatar/");
+  await page.goto("/previews/avatar/");
 
   for (const framework of frameworkNames) {
     const panel = await selectFramework(page, framework);
@@ -555,7 +600,7 @@ test("Avatar component surfaces are borderless", async ({ page }) => {
 
 test("Footer keeps horizontal padding on narrow viewports", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto("/components/footer/");
+  await page.goto("/previews/footer/");
 
   for (const framework of frameworkNames) {
     const panel = await selectFramework(page, framework);
@@ -568,7 +613,7 @@ test("Footer keeps horizontal padding on narrow viewports", async ({ page }) => 
 });
 
 test("Prose exposes a wider default content measure", async ({ page }) => {
-  await page.goto("/components/prose/");
+  await page.goto("/previews/prose/");
 
   for (const framework of frameworkNames) {
     const panel = await selectFramework(page, framework);
@@ -580,7 +625,7 @@ test("Prose exposes a wider default content measure", async ({ page }) => {
 
 test("large Section spacing contracts at the tablet navbar breakpoint", async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 800 });
-  await page.goto("/components/section/");
+  await page.goto("/previews/section/");
 
   for (const framework of frameworkNames) {
     const panel = await selectFramework(page, framework);
@@ -610,7 +655,7 @@ test("CodeBlock and TerminalCodeBlock copy only their explicit sources", async (
     });
   });
 
-  await page.goto("/components/code-block/");
+  await page.goto("/previews/code-block/");
   await page.evaluate(() => localStorage.setItem("cf-theme", "light"));
   await page.reload();
   for (const framework of frameworkNames) {
@@ -623,7 +668,7 @@ test("CodeBlock and TerminalCodeBlock copy only their explicit sources", async (
     ).toBe('const preference = "system";\napplyTheme(preference);');
   }
 
-  await page.goto("/components/terminal-code-block/");
+  await page.goto("/previews/terminal-code-block/");
   for (const framework of frameworkNames) {
     const panel = await selectFramework(page, framework);
     const firstEntry = panel.locator(".cf-terminal-code-block__entry").first();
@@ -690,7 +735,7 @@ test("AsciinemaPlayer mounts and supports keyboard playback in every adapter", a
   expect(await recording.text()).toContain('"version":2');
 
   await page.addInitScript(() => localStorage.setItem("cf-theme", "light"));
-  await page.goto("/components/asciinema-player/");
+  await page.goto("/previews/asciinema-player/");
 
   for (const framework of frameworkNames) {
     const panel = await selectFramework(page, framework);
@@ -740,7 +785,7 @@ test("AsciinemaPlayer mounts and supports keyboard playback in every adapter", a
 
 for (const fixture of parityFixtures) {
   test(`Native, React, and Svelte ${fixture.slug} fixtures present the same content`, async ({ page }) => {
-    await page.goto(`/components/${fixture.slug}/`);
+    await page.goto(`/previews/${fixture.slug}/`);
     for (const framework of frameworkNames) {
       const panel = await selectFramework(page, framework);
       for (const text of fixture.text) {
@@ -757,7 +802,7 @@ for (const route of componentRoutes) {
   test(`${route} examples expose the same visible fixture contract in every adapter`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" });
     await page.addInitScript(() => localStorage.setItem("cf-theme", "system"));
-    await page.goto(route);
+    await page.goto(previewRoute(route));
 
     const native = await previewSignature(await selectFramework(page, "Native"));
     for (const framework of ["React", "Svelte"] as const) {
@@ -768,7 +813,7 @@ for (const route of componentRoutes) {
 }
 
 test("Captcha exposes identical controlled visual states in every adapter", async ({ page }) => {
-  await page.goto("/components/captcha/");
+  await page.goto("/previews/captcha/");
   const signatures: Awaited<ReturnType<typeof previewSignature>>[] = [];
 
   for (const framework of frameworkNames) {
@@ -791,7 +836,7 @@ test("Captcha exposes identical controlled visual states in every adapter", asyn
 test("Captcha showroom simulation ignores repeated starts and supports success, error, and retry", async ({
   page,
 }) => {
-  await page.goto("/components/captcha/");
+  await page.goto("/previews/captcha/");
   const demo = page.locator("[data-captcha-interactive]");
   const captcha = demo.locator(".cf-captcha");
   const liveStatus = captcha.locator(":scope > .cf-visually-hidden");
@@ -819,29 +864,8 @@ test("Captcha showroom simulation ignores repeated starts and supports success, 
   await runSimulation(0.75, "error");
 });
 
-test("Captcha detail blocks keep the shared vertical rhythm", async ({ page }) => {
-  await page.goto("/components/captcha/");
-  const content = page.locator(".astro-detail-grid > section");
-  const simulation = content.locator(":scope > [data-captcha-interactive]");
-  const attribution = content.locator(":scope > .cf-alert");
-  const usage = content.getByRole("heading", { name: "Usage", exact: true });
-  const [simulationBox, attributionBox, usageBox] = await Promise.all([
-    simulation.boundingBox(),
-    attribution.boundingBox(),
-    usage.boundingBox(),
-  ]);
-
-  expect(simulationBox).not.toBeNull();
-  expect(attributionBox).not.toBeNull();
-  expect(usageBox).not.toBeNull();
-  if (simulationBox && attributionBox && usageBox) {
-    expect(attributionBox.y - (simulationBox.y + simulationBox.height)).toBeGreaterThanOrEqual(20);
-    expect(usageBox.y - (attributionBox.y + attributionBox.height)).toBeGreaterThanOrEqual(20);
-  }
-});
-
 test("native loading button uses the shared spinner and label contract", async ({ page }) => {
-  await page.goto("/components/button/");
+  await page.goto("/previews/button/");
   const panel = await selectFramework(page, "Native");
   const loadingButton = panel.getByRole("button", { name: "Loading", exact: true });
 
@@ -851,14 +875,14 @@ test("native loading button uses the shared spinner and label contract", async (
 });
 
 test("Sticker includes the attributed cofob.dev image example in every adapter", async ({ page }) => {
-  await page.goto("/components/sticker/");
+  await page.goto("/previews/sticker/");
 
   for (const framework of frameworkNames) {
     const panel = await selectFramework(page, framework);
     const image = panel.getByRole("img", {
       name: "A fox looking pleased with itself beneath the Russian caption ‘Как же я хорош’",
     });
-    await expect(image).toHaveAttribute("src", "/stickers/fox_pack/ya_ahuenen.webp");
+    await expect(image).toHaveAttribute("src", "https://sticks.cfb.wtf/ph-silver/084.647a049ccbc2.webp");
     await expect(image).toHaveAttribute("width", "192");
     await expect(image).toHaveAttribute("height", "192");
     await expect(image.locator("xpath=..")).toHaveAttribute("data-image", "true");
@@ -875,7 +899,8 @@ test("AnimatedSticker lazy-loads WebM, removes its SVG, and pauses outside the v
 }) => {
   const stickerRequests: string[] = [];
   page.on("request", (request) => {
-    if (request.url().includes("/stickers/animated-chris/")) stickerRequests.push(request.url());
+    if (request.url().startsWith("https://sticks.cfb.wtf/animated-chris/"))
+      stickerRequests.push(request.url());
   });
   await page.addInitScript(() => {
     type Record = {
@@ -936,7 +961,7 @@ test("AnimatedSticker lazy-loads WebM, removes its SVG, and pauses outside the v
     };
   });
 
-  const response = await page.goto("/components/animated-sticker/", { waitUntil: "domcontentloaded" });
+  const response = await page.goto("/previews/animated-sticker/", { waitUntil: "domcontentloaded" });
   if (!response) throw new Error("AnimatedSticker page did not return an HTTP response.");
   const html = await response.text();
   expect(html.match(/cf-animated-sticker__skeleton/gu)?.length).toBeGreaterThanOrEqual(3);
@@ -963,7 +988,7 @@ test("AnimatedSticker lazy-loads WebM, removes its SVG, and pauses outside the v
     });
     await expect(video).toHaveAttribute(
       "src",
-      /^\/stickers\/animated-chris\/animated-chris\.[a-f0-9]{12}\.webm$/u,
+      /^https:\/\/sticks\.cfb\.wtf\/animated-chris\/001\.[a-f0-9]{12}\.webm$/u,
     );
     await expect(video).toHaveAttribute("data-play-calls", "1");
     await expect(root).toHaveAttribute("data-state", "playing");
@@ -1021,7 +1046,7 @@ test("AnimatedSticker lazy-loads WebM, removes its SVG, and pauses outside the v
 });
 
 test("AnimatedStickerToggle synchronizes the global flag across adapters", async ({ page }) => {
-  await page.goto("/components/animated-sticker-toggle/");
+  await page.goto("/previews/animated-sticker-toggle/");
 
   const nativePanel = await selectFramework(page, "Native");
   const nativeToggle = nativePanel.getByRole("switch", { name: "Animated stickers" });
@@ -1050,15 +1075,73 @@ test("AnimatedStickerToggle synchronizes the global flag across adapters", async
   await expect(reloadedNativePanel.getByRole("switch", { name: "Animated stickers" })).not.toBeChecked();
 });
 
-// The static build adds a hash to emitted first frames and inlines the small ones as data URLs.
-const firstFrameSource =
-  /(?:first-frame\.[a-f0-9]{12}(?:\.[\w-]{8})?\.webp|^data:image\/webp;base64,[A-Za-z0-9+/=]+)$/u;
-const firstFrameImages =
-  /class="cf-animated-sticker__skeleton"[^>]*>\s*<img\b[^>]*\ssrc="(?:[^"]*first-frame\.[a-f0-9]{12}(?:\.[\w-]{8})?\.webp|data:image\/webp;base64,[A-Za-z0-9+/=]+)"/gu;
+test("AnimatedEmoji plays at the size of the text in every adapter", async ({ page }) => {
+  await page.goto("/previews/animated-emoji/");
+  for (const framework of frameworkNames) {
+    const panel = await selectFramework(page, framework);
+    const emoji = panel.getByRole("img", { name: "heart" });
+    await expect(emoji).toHaveAttribute("data-state", "playing");
+    await expect(emoji.locator("video")).toHaveAttribute(
+      "src",
+      "https://sticks.cfb.wtf/telegram-emoji/2764.1186b5d3ffc9.webm",
+    );
+    const { width, height, fontSize } = await emoji.evaluate((element) => ({
+      ...element.getBoundingClientRect().toJSON(),
+      fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
+    }));
+    expect(width).toBeCloseTo(fontSize * 1.25, 0);
+    expect(height).toBeCloseTo(width, 0);
+  }
 
-test("sticker gallery shards packs, lazy-loads WebM, and copies names or framework snippets", async ({
-  page,
-}) => {
+  await page.evaluate(() => {
+    document.documentElement.dataset.cfAnimatedStickers = "disabled";
+  });
+  for (const framework of frameworkNames) {
+    const panel = await selectFramework(page, framework);
+    const emoji = panel.getByRole("img", { name: "heart" });
+    await expect(emoji).toHaveAttribute("data-state", "disabled");
+    await expect(emoji.locator("video")).not.toHaveAttribute("src", /.+/u);
+    await expect(emoji.locator(".cf-animated-sticker__skeleton > img")).toBeVisible();
+  }
+});
+
+test("AnimatedEmoji keeps its first frame with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/previews/animated-emoji/");
+  for (const framework of frameworkNames) {
+    const panel = await selectFramework(page, framework);
+    const emoji = panel.getByRole("img", { name: "heart" });
+    await expect(emoji).toHaveAttribute("data-state", "reduced-motion");
+    await expect(emoji.locator("video")).not.toHaveAttribute("src", /.+/u);
+  }
+});
+
+for (const name of ["animated-emoji", "inline-emoji"]) {
+  test(`${name} takes the text color in both themes`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const colors = new Set<string>();
+    await page.goto(`/components/${name}/`);
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate((selectedTheme) => localStorage.setItem("cf-theme", selectedTheme), theme);
+      await page.reload();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      const emoji = page.locator('.cf-link [data-repaint="true"]').first();
+      const { color, filter } = await emoji.evaluate((element) => ({
+        color: getComputedStyle(element.closest("a")!).color,
+        filter: getComputedStyle(element.firstElementChild!).filter,
+      }));
+      expect(filter).toContain(`drop-shadow(${color} `);
+      colors.add(color);
+    }
+    expect(colors.size).toBe(2);
+  });
+}
+
+const firstFrameSource = /^https:\/\/sticks\.cfb\.wtf\/.+\.first-frame\.[a-f0-9]{12}\.webp$/u;
+const firstFrameImages =
+  /class="cf-animated-sticker__skeleton"[^>]*>\s*<img\b[^>]*\ssrc="https:\/\/sticks\.cfb\.wtf\/[^"]+\.first-frame\.[a-f0-9]{12}\.webp"/gu;
+
+test("sticker gallery shards packs, lazy-loads WebM, and copies names", async ({ page }) => {
   const externalSkeletonRequests: string[] = [];
   page.on("request", (request) => {
     if (/\.(?:json|svg)(?:$|\?)/u.test(request.url())) externalSkeletonRequests.push(request.url());
@@ -1078,13 +1161,18 @@ test("sticker gallery shards packs, lazy-loads WebM, and copies names or framewo
   });
 
   await page.goto("/stickers/");
-  await expect(page.locator(".astro-sticker-pack-card")).toHaveCount(8);
-  await expect(page.getByRole("heading", { name: "576 stickers, split by pack." })).toBeVisible();
+  const summary = await page
+    .locator(".astro-page-header, header")
+    .filter({ hasText: "stickers in" })
+    .innerText();
+  const packCounts = [...summary.matchAll(/ in (\d+) packs/gu)].map((match) => Number(match[1]));
+  expect(packCounts).toHaveLength(2);
+  await expect(page.locator(".astro-sticker-pack-card")).toHaveCount(packCounts[0]! + packCounts[1]!);
 
   const response = await page.goto("/stickers/animated-chris/", { waitUntil: "domcontentloaded" });
   if (!response) throw new Error("Animated Chris gallery did not return an HTTP response.");
   const html = await response.text();
-  expect(html.match(/class="astro-sticker-card"/gu)).toHaveLength(37);
+  expect(html.match(/class="astro-sticker-card"/gu)).toHaveLength(36);
   expect(html.match(/class="cf-animated-sticker__skeleton"[^>]*>[\s\S]*?<svg\b/gu)).toHaveLength(35);
   expect(html.match(firstFrameImages)).toHaveLength(1);
   const videoTags = html.match(/<video\b[^>]*>/gu) ?? [];
@@ -1102,22 +1190,6 @@ test("sticker gallery shards packs, lazy-loads WebM, and copies names or framewo
     )
     .toBe("AnimatedChris001");
 
-  const reactButton = firstCard.getByRole("button", { name: "Copy React snippet for AnimatedChris001" });
-  await reactButton.click();
-  expect(
-    await page.evaluate(() =>
-      (window as typeof window & { __copiedStickerText: string[] }).__copiedStickerText.at(-1),
-    ),
-  ).toContain("@cofob/design-system-stickers/react/AnimatedChris001");
-
-  const svelteButton = firstCard.getByRole("button", { name: "Copy Svelte snippet for AnimatedChris001" });
-  await svelteButton.click();
-  expect(
-    await page.evaluate(() =>
-      (window as typeof window & { __copiedStickerText: string[] }).__copiedStickerText.at(-1),
-    ),
-  ).toContain("@cofob/design-system-stickers/svelte/AnimatedChris001");
-
   const lastAnimated = page.locator('.astro-sticker-card[data-sticker-kind="animated"]').last();
   const deferredVideo = lastAnimated.locator("video");
   await expect(deferredVideo).not.toHaveAttribute("src", /.+/u);
@@ -1130,8 +1202,9 @@ test("sticker gallery shards packs, lazy-loads WebM, and copies names or framewo
   const videoHtml = await videoResponse.text();
   expect(videoHtml.match(firstFrameImages)).toHaveLength(48);
   expect(videoHtml.match(/class="cf-animated-sticker__skeleton"[^>]*>[\s\S]*?<img\b/gu)).toHaveLength(48);
-  const firstVideoCard = page.locator('.astro-sticker-card[data-sticker-kind="animated"]').first();
-  await expect(firstVideoCard.locator(".cf-animated-sticker__skeleton > img")).toHaveAttribute(
+  // The first cards can already play, and a playing video removes its first frame.
+  const waitingCard = page.locator('.astro-sticker-card[data-sticker-kind="animated"]').last();
+  await expect(waitingCard.locator(".cf-animated-sticker__skeleton > img")).toHaveAttribute(
     "src",
     firstFrameSource,
   );
@@ -1139,7 +1212,7 @@ test("sticker gallery shards packs, lazy-loads WebM, and copies names or framewo
 
 test("BlueLine preserves the original marker geometry and motion in every adapter", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("cf-theme", "light"));
-  await page.goto("/components/blue-line/");
+  await page.goto("/previews/blue-line/");
   const sizes: Array<{ width: number; height: number }> = [];
 
   for (const framework of frameworkNames) {
@@ -1197,7 +1270,7 @@ test("BlueLine preserves the original marker geometry and motion in every adapte
   expect(sizes[1]?.height).toBeCloseTo(sizes[0]?.height ?? 0, 0);
   expect(sizes[2]?.height).toBeCloseTo(sizes[0]?.height ?? 0, 0);
 
-  await page.goto("/components/terminal-code-block/");
+  await page.goto("/previews/animated-sticker-toggle/");
   const extremeMetrics = await page.locator(".astro-hero .cf-blue-line").evaluate((element) => ({
     contentWidth: element.getBoundingClientRect().width,
     markerWidth: Number.parseFloat(getComputedStyle(element, "::before").width),
@@ -1240,7 +1313,7 @@ test("BlueLine reserves its overhang and uses the dark semantic marker", async (
   expect(geometry.trailingTextLeft).toBeGreaterThanOrEqual(geometry.markerRight);
 
   const largeMarkerBottom = await page
-    .locator("#principles-heading .cf-blue-line")
+    .locator(".astro-hero .cf-blue-line")
     .evaluate((line) => Number.parseFloat(getComputedStyle(line, "::before").bottom));
   expect(largeMarkerBottom).toBeGreaterThan(2);
 });
@@ -1252,7 +1325,7 @@ test("Tooltip waits one second on hover, toggles on click, stays tethered, and n
   test.setTimeout(30_000);
 
   for (const framework of frameworkNames) {
-    await page.goto("/components/tooltip/");
+    await page.goto("/previews/tooltip/");
     const panel = await selectFramework(page, framework);
     const trigger = panel.getByRole("button", { name: "More information", exact: true });
     const tooltip = panel.getByRole("tooltip");
@@ -1288,7 +1361,7 @@ test("Dialog examples render the same platform surface and entrance motion", asy
   const states: Array<{ text: string; width: number; height: number }> = [];
 
   for (const framework of frameworkNames) {
-    await page.goto("/components/dialog/");
+    await page.goto("/previews/dialog/");
     const panel = await selectFramework(page, framework);
     const trigger = panel.getByRole("button", { name: "Open dialog", exact: true });
     await trigger.click();
@@ -1316,21 +1389,21 @@ test("Dialog examples render the same platform surface and entrance motion", asy
 
 test("Accordion switches equal-height examples without moving following page content", async ({ page }) => {
   for (const framework of frameworkNames) {
-    await page.goto("/components/accordion/");
+    await page.goto("/previews/accordion/");
     const panel = await selectFramework(page, framework);
-    const usage = page.getByRole("heading", { name: "Usage", exact: true });
-    const before = await usage.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+    const next = page.locator(".cf-footer");
+    const before = await next.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
     const toggle = panel.locator("summary", { hasText: "Which frameworks?" });
     await toggle.click();
     await page.waitForTimeout(400);
-    const after = await usage.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+    const after = await next.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
     expect(after).toBeCloseTo(before, 0);
   }
 });
 
 test("ResponsiveImage swaps to the dark artwork for an explicit dark theme", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("cf-theme", "light"));
-  await page.goto("/components/responsive-image/");
+  await page.goto("/previews/responsive-image/");
   for (const framework of frameworkNames) {
     const panel = await selectFramework(page, framework);
     const light = panel.locator(".cf-responsive-image__light");
@@ -1351,7 +1424,7 @@ test("ResponsiveImage swaps to the dark artwork for an explicit dark theme", asy
 });
 
 test("ResponsiveImage keeps its only artwork visible in a dark theme", async ({ page }) => {
-  await page.goto("/components/responsive-image/");
+  await page.goto("/previews/responsive-image/");
   for (const framework of frameworkNames) {
     const panel = await selectFramework(page, framework);
     const image = panel.locator(".cf-responsive-image__light");
@@ -1383,7 +1456,7 @@ test("ToastProvider and ToastViewport create one matching bottom-right notificat
 
   for (const slug of ["toast-provider", "toast-viewport"] as const) {
     for (const framework of frameworkNames) {
-      await page.goto(`/components/${slug}/`);
+      await page.goto(`/previews/${slug}/`);
       const panel = await selectFramework(page, framework);
       await panel.getByRole("button", { name: "Show toast", exact: true }).click();
       const toast = page.locator(".cf-toast", { hasText: "Saved" });
@@ -1426,7 +1499,7 @@ test("theme choice persists and updates the resolved theme", async ({ page }) =>
 
 test("hydrated component previews never overwrite the saved page theme", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("cf-theme", "dark"));
-  await page.goto("/components/");
+  await page.goto("/previews/");
 
   const themeIslands = page.locator("#theme-provider astro-island, #theme-toggle astro-island");
   await expect(themeIslands).toHaveCount(4);
@@ -1528,7 +1601,7 @@ test("theme toggle active feedback never changes document geometry", async ({ pa
 });
 
 test("native Checkbox and Switch use the visual control contract and toggle natively", async ({ page }) => {
-  await page.goto("/components/checkbox/");
+  await page.goto("/previews/checkbox/");
   let panel = page.locator('[data-framework-panel="native"]');
   const checkbox = panel.locator('.cf-checkbox input[type="checkbox"]').first();
   const checkboxControl = panel.locator(".cf-checkbox__control").first();
@@ -1537,7 +1610,7 @@ test("native Checkbox and Switch use the visual control contract and toggle nati
   await panel.locator(".cf-checkbox").first().click();
   await expect(checkbox).not.toBeChecked();
 
-  await page.goto("/components/switch/");
+  await page.goto("/previews/switch/");
   panel = page.locator('[data-framework-panel="native"]');
   const switchInput = panel.locator('.cf-switch input[role="switch"]').first();
   const switchTrack = panel.locator(".cf-switch__track").first();
@@ -1565,7 +1638,7 @@ test.describe("CSS-only showroom theme", () => {
 });
 
 test("native dialog controller opens and closes the platform dialog", async ({ page }) => {
-  await page.goto("/components/dialog/");
+  await page.goto("/previews/dialog/");
   await page.getByRole("button", { name: "Open dialog" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
@@ -1574,7 +1647,7 @@ test("native dialog controller opens and closes the platform dialog", async ({ p
 });
 
 test("native menu supports roving focus, typeahead, Escape, and focus return", async ({ page }) => {
-  await page.goto("/components/dropdown-menu/");
+  await page.goto("/previews/dropdown-menu/");
   const trigger = page.getByRole("button", { name: "Actions" });
   await trigger.focus();
   await trigger.press("ArrowDown");
@@ -1591,7 +1664,7 @@ test("native menu supports roving focus, typeahead, Escape, and focus return", a
 });
 
 test("native tabs and accordion expose complete keyboard flows", async ({ page }) => {
-  await page.goto("/components/tabs/");
+  await page.goto("/previews/tabs/");
   const nativePanel = page.locator('[data-framework-panel="native"]');
   const reactTab = nativePanel.getByRole("tab", { name: "React" });
   await reactTab.focus();
@@ -1599,7 +1672,7 @@ test("native tabs and accordion expose complete keyboard flows", async ({ page }
   await expect(nativePanel.getByRole("tab", { name: "Svelte" })).toHaveAttribute("aria-selected", "true");
   await expect(nativePanel.getByRole("tabpanel", { name: "Svelte" })).toBeVisible();
 
-  await page.goto("/components/accordion/");
+  await page.goto("/previews/accordion/");
   const accordionNativePanel = page.locator('[data-framework-panel="native"]');
   const first = accordionNativePanel.locator("summary", { hasText: "What is shared?" });
   const second = accordionNativePanel.locator("summary", { hasText: "Which frameworks?" });
@@ -1612,7 +1685,7 @@ test("native tabs and accordion expose complete keyboard flows", async ({ page }
 });
 
 test("native tooltip and toast remain keyboard operable", async ({ page }) => {
-  await page.goto("/components/tooltip/");
+  await page.goto("/previews/tooltip/");
   const tooltipPanel = await selectFramework(page, "Native");
   const trigger = tooltipPanel.getByRole("button", { name: "More information", exact: true });
   await trigger.focus();
@@ -1620,7 +1693,7 @@ test("native tooltip and toast remain keyboard operable", async ({ page }) => {
   await trigger.press("Escape");
   await expect(tooltipPanel.getByRole("tooltip")).not.toBeVisible();
 
-  await page.goto("/components/toast-provider/");
+  await page.goto("/previews/toast-provider/");
   const toastPanel = await selectFramework(page, "Native");
   await toastPanel.getByRole("button", { name: "Show toast", exact: true }).click();
   const toast = page.getByRole("status");
@@ -1631,7 +1704,7 @@ test("native tooltip and toast remain keyboard operable", async ({ page }) => {
 
 test("reduced motion and forced colors preserve usable feedback", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "active" });
-  await page.goto("/components/button/");
+  await page.goto("/previews/button/");
   const button = page.getByRole("button", { name: "Primary" });
   await button.focus();
   const presentation = await button.evaluate((element) => {
@@ -1649,7 +1722,7 @@ test("reduced motion and forced colors preserve usable feedback", async ({ page 
   expect(presentation.outlineStyle).not.toBe("none");
   expect(presentation.outlineWidth).toBeGreaterThanOrEqual(3);
 
-  await page.goto("/components/terminal-code-block/");
+  await page.goto("/previews/terminal-code-block/");
   const terminalPanel = await selectFramework(page, "Native");
   const styledOutput = terminalPanel.locator(".cf-terminal-output__token").nth(1);
   const forcedPresentation = await styledOutput.evaluate((element) => {
@@ -1672,14 +1745,14 @@ test("reduced motion and forced colors preserve usable feedback", async ({ page 
 
 for (const framework of frameworkNames) {
   test(`${framework} adapter passes the core interactive keyboard flows`, async ({ page }) => {
-    await page.goto("/components/dialog/");
+    await page.goto("/previews/dialog/");
     let panel = await selectFramework(page, framework);
     await panel.getByRole("button", { name: "Open dialog" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).not.toBeVisible();
 
-    await page.goto("/components/dropdown-menu/");
+    await page.goto("/previews/dropdown-menu/");
     panel = await selectFramework(page, framework);
     const menuTrigger = panel.locator("button").first();
     await menuTrigger.focus();
@@ -1693,21 +1766,21 @@ for (const framework of frameworkNames) {
     await page.keyboard.press("Escape");
     await expect(menuTrigger).toBeFocused();
 
-    await page.goto("/components/tabs/");
+    await page.goto("/previews/tabs/");
     panel = await selectFramework(page, framework);
     const tabs = panel.getByRole("tab");
     await tabs.first().focus();
     await tabs.first().press("ArrowRight");
     await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
 
-    await page.goto("/components/accordion/");
+    await page.goto("/previews/accordion/");
     panel = await selectFramework(page, framework);
     const summaries = panel.locator("summary");
     await summaries.first().focus();
     await summaries.first().press("End");
     await expect(summaries.last()).toBeFocused();
 
-    await page.goto("/components/tooltip/");
+    await page.goto("/previews/tooltip/");
     panel = await selectFramework(page, framework);
     const tooltipTrigger = panel.locator("button").first();
     await tooltipTrigger.focus();
@@ -1715,12 +1788,12 @@ for (const framework of frameworkNames) {
     await tooltipTrigger.press("Escape");
     await expect(page.getByRole("tooltip")).not.toBeVisible();
 
-    await page.goto("/components/toast-provider/");
+    await page.goto("/previews/toast-provider/");
     panel = await selectFramework(page, framework);
     await panel.locator("button").first().click();
     await expect(page.getByRole("status").or(page.getByRole("alert"))).toBeVisible();
 
-    await page.goto("/components/combobox/");
+    await page.goto("/previews/combobox/");
     panel = await selectFramework(page, framework);
     const combobox = panel.getByRole("combobox", { name: "Framework" });
     await combobox.fill("svelte");
@@ -1734,7 +1807,7 @@ for (const framework of frameworkNames) {
     await expect(combobox).toHaveAttribute("aria-expanded", "false");
     await expect(panel.locator('input[type="hidden"][name="framework"]')).toHaveValue("svelte");
 
-    await page.goto("/components/drawer/");
+    await page.goto("/previews/drawer/");
     panel = await selectFramework(page, framework);
     const drawerTrigger = panel.getByRole("button", { name: "Open filters" });
     await drawerTrigger.click();
@@ -1744,7 +1817,7 @@ for (const framework of frameworkNames) {
     await expect(drawerTrigger).toBeFocused();
 
     for (const mediaComponent of ["audio-player", "video-player"] as const) {
-      await page.goto(`/components/${mediaComponent}/`);
+      await page.goto(`/previews/${mediaComponent}/`);
       panel = await selectFramework(page, framework);
       if (mediaComponent === "video-player") {
         const player = panel.locator(".cf-video-player");
@@ -1772,7 +1845,7 @@ for (const framework of frameworkNames) {
 
 test("CircularProgress loops smoothly across its animation boundary", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium-desktop", "Animation timing only needs one viewport.");
-  await page.goto("/components/circular-progress/");
+  await page.goto("/previews/circular-progress/");
 
   const graphic = page
     .locator('.cf-circular-progress[data-animated="true"] .cf-circular-progress__graphic')
@@ -1800,7 +1873,7 @@ test("VideoPlayer fullscreen fills the viewport and supports keyboard shortcuts"
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== "chromium-desktop", "Fullscreen is verified in a desktop browser.");
-  await page.goto("/components/video-player/");
+  await page.goto("/previews/video-player/");
 
   for (const framework of frameworkNames) {
     const panel = await selectFramework(page, framework);
@@ -1891,7 +1964,7 @@ for (const route of accessibilityRoutes) {
     test(`@a11y ${route} has no axe violations in ${theme}`, async ({ page }) => {
       await page.addInitScript((selectedTheme) => localStorage.setItem("cf-theme", selectedTheme), theme);
       await page.goto(route);
-      const results = await new AxeBuilder({ page }).analyze();
+      const results = await new AxeBuilder({ page }).exclude("iframe").analyze();
       expectNoAxeViolations(`${route} in ${theme}`, results.violations);
     });
   }
@@ -1904,17 +1977,26 @@ test.describe("component detail accessibility", { tag: "@desktop-only" }, () => 
   });
 
   for (const route of componentRoutes) {
-    test(`@a11y ${route} includes violation-free Native, React, and Svelte panels`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: "dark" });
+    test(`@a11y ${route} includes violation-free HTML, React, and Svelte panels`, async ({ page }) => {
+      // One page has three frameworks to check.
+      test.slow();
+      // Without motion, a color cannot be in the middle of a transition.
+      await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
       await page.addInitScript(() => localStorage.setItem("cf-theme", "system"));
       await page.goto(route);
 
       const failures: Array<{ framework: string; violations: unknown[] }> = [];
-      for (const framework of frameworkNames) {
-        const panel = await selectFramework(page, framework);
-        const panelId = await panel.getAttribute("id");
-        if (!panelId) throw new Error(`${route} ${framework} panel has no id.`);
-        const results = await new AxeBuilder({ page }).include(`#${panelId}`).analyze();
+      for (const framework of docsFrameworkNames) {
+        await page.getByRole("tab", { name: framework, exact: true }).first().click();
+        await expectHydrated(page);
+        // The toolbar of an editor is faded until the editor is ready.
+        await expect(page.locator('.cf-rich-text-editor:not([data-state="ready"]):visible')).toHaveCount(0);
+        await page.evaluate(
+          () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+        );
+        const results = await new AxeBuilder({ page })
+          .include(`[data-framework-view="${docsFrameworks[framework]}"]`)
+          .analyze();
         if (results.violations.length > 0) failures.push({ framework, violations: results.violations });
       }
       expectNoAxeViolations(`${route} accessibility failures`, failures);
@@ -1928,7 +2010,7 @@ const fullPageScreenshot = { fullPage: true, timeout: 30_000 };
 
 test("@visual component overview remains stable in explicit and system themes", async ({ page }) => {
   test.setTimeout(120_000);
-  await page.goto("/components/");
+  await page.goto("/previews/");
   await page.evaluate(() => localStorage.setItem("cf-theme", "light"));
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme-preference", "light");
@@ -1954,7 +2036,8 @@ test("@visual sticker pack gallery remains stable in both themes", async ({ page
     await page.evaluate((selectedTheme) => localStorage.setItem("cf-theme", selectedTheme), theme);
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme-preference", theme);
-    await expect(page).toHaveScreenshot(`stickers-${theme}.png`, fullPageScreenshot);
+    // The page has all packs, so a picture of the complete page would change with each new pack.
+    await expect(page).toHaveScreenshot(`stickers-${theme}.png`);
   }
 });
 
@@ -1969,7 +2052,7 @@ test("@visual sticker copy card remains stable", async ({ page }) => {
 test("@visual AnimatedSticker preserves its first frame under reduced motion", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.addInitScript(() => localStorage.setItem("cf-theme", "light"));
-  await page.goto("/components/animated-sticker/");
+  await page.goto("/previews/animated-sticker/");
   const panel = page.locator('[data-framework-panel="native"]');
   const root = panel.getByRole("img", {
     name: "Animated cartoon rat Chris from the ‘Крис анимированный’ Telegram sticker pack.",
@@ -1983,7 +2066,7 @@ test("@visual AsciinemaPlayer remains stable across themes and media preferences
   await page.addInitScript(() => {
     if (localStorage.getItem("cf-theme") === null) localStorage.setItem("cf-theme", "light");
   });
-  await page.goto("/components/asciinema-player/");
+  await page.goto("/previews/asciinema-player/");
 
   const preview = page.locator("[data-framework-preview]");
   const player = preview.locator('[data-framework-panel="native"] [data-cf-asciinema-player]');
@@ -2027,15 +2110,15 @@ test("@visual React and Svelte representative states remain stable", async ({ pa
   for (const framework of ["React", "Svelte"] as const) {
     const adapter = framework.toLowerCase();
 
-    await page.goto("/components/button/");
+    await page.goto("/previews/button/");
     let panel = await selectFramework(page, framework);
     await expect(panel).toHaveScreenshot(`${adapter}-button-states.png`);
 
-    await page.goto("/components/text-field/");
+    await page.goto("/previews/text-field/");
     panel = await selectFramework(page, framework);
     await expect(panel).toHaveScreenshot(`${adapter}-text-field-error-states.png`);
 
-    await page.goto("/components/dialog/");
+    await page.goto("/previews/dialog/");
     panel = await selectFramework(page, framework);
     await panel.getByRole("button", { name: "Open dialog" }).click();
     const dialog = page.getByRole("dialog");
@@ -2046,12 +2129,12 @@ test("@visual React and Svelte representative states remain stable", async ({ pa
   }
 });
 
-test("@visual every React and Svelte component remains stable in both themes", async ({ page }) => {
-  test.setTimeout(180_000);
-
-  for (const framework of ["React", "Svelte"] as const) {
+for (const framework of ["React", "Svelte"] as const) {
+  test(`@visual every ${framework} component remains stable in both themes`, async ({ page }) => {
+    // The page has all components, and each one needs a click.
+    test.setTimeout(300_000);
     const adapter = framework.toLowerCase();
-    await page.goto("/components/");
+    await page.goto("/previews/");
     await page.evaluate(() => localStorage.setItem("cf-theme", "light"));
     await page.reload();
     await selectEveryOverviewFramework(page, framework);
@@ -2064,60 +2147,37 @@ test("@visual every React and Svelte component remains stable in both themes", a
       document.documentElement.style.colorScheme = "dark";
     });
     await expect(page).toHaveScreenshot(`components-${adapter}-dark.png`, fullPageScreenshot);
-  }
-});
+  });
+}
 
-test("llms.txt exposes the index and Markdown sub-pages", async ({ page, request }) => {
-  test.setTimeout(120_000);
+for (const saved of ["native", "react"]) {
+  test(`scripts of HTML examples run when the page opens with ${saved}`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.addInitScript((value) => localStorage.setItem("cf-showroom-framework", value), saved);
+    await page.goto("/components/tabs/");
+    await page.getByRole("tab", { name: "HTML", exact: true }).click();
+    const tabs = page.locator('[data-example="Tabs/vertical"]').getByRole("tab");
+    await expect(tabs.nth(1)).toHaveAttribute("tabindex", "-1");
+    await tabs.nth(0).focus();
+    await page.keyboard.press("ArrowDown");
+    await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+    expect(errors).toEqual([]);
+  });
+}
 
-  const indexResponse = await request.get("/llms.txt");
-  expect(indexResponse.ok()).toBe(true);
-  expect(indexResponse.headers()["content-type"]).toContain("text/plain");
-  const indexBody = await indexResponse.text();
-  expect(indexBody.startsWith("# cofob Design System")).toBe(true);
-  expect(indexBody).toContain("> A content-first design language and component system");
-  expect(indexBody).toContain("## Sticker packs");
-  expect(indexBody).toContain("## Optional");
-
-  for (const group of componentGroups) {
-    for (const component of group.components) {
-      const slug = component.name.replaceAll(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
-      expect(indexBody).toContain(`/llms/components/${slug}.md`);
-    }
-  }
-
-  await page.goto("/components/button/");
-  await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveAttribute(
-    "href",
-    "https://design.cofob.dev/llms/components/button.md",
-  );
-  await expect(page.locator('link[rel="describedby"]')).toHaveAttribute(
-    "href",
-    "https://design.cofob.dev/llms.txt",
-  );
-
+test("the home page shows working components with links to their pages", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator('link[rel="alternate"][type="text/markdown"]')).toHaveAttribute(
-    "href",
-    "https://design.cofob.dev/llms/index.md",
-  );
-
-  const pageResponse = await request.get("/llms/components/button.md");
-  expect(pageResponse.ok()).toBe(true);
-  expect(pageResponse.headers()["content-type"]).toContain("text/markdown");
-  const pageBody = await pageResponse.text();
-  expect(pageBody).toContain("# Button");
-  expect(pageBody).toContain("```tsx");
-  expect(pageBody).toContain("https://design.cofob.dev/");
-  expect(pageBody).not.toContain("data-framework-preview");
-  expect(pageBody).not.toContain("data-cf-copy");
-
-  const fullResponse = await request.get("/llms-full.txt");
-  expect(fullResponse.ok()).toBe(true);
-  const fullBody = await fullResponse.text();
-  expect(fullBody).toContain("# Button");
-  expect(fullBody).toContain("## Authenticate npm");
-
-  const missingResponse = await request.get("/llms/components/does-not-exist.md");
-  expect(missingResponse.status()).toBe(404);
+  const samples = page.getByRole("list", { name: "Components" }).locator(":scope > li");
+  await expect(samples).toHaveCount(10);
+  for (const href of await samples
+    .locator(":scope > a")
+    .evaluateAll((links) => links.map((a) => a.getAttribute("href"))))
+    expect(componentRoutes).toContain(href);
+  await page.getByRole("tab", { name: "Logs" }).click();
+  await expect(page.getByRole("tabpanel", { name: "Logs" })).toBeVisible();
+  await page.getByRole("button", { name: "Increase Guests" }).click();
+  await expect(page.getByRole("spinbutton", { name: "Guests" })).toHaveValue("3");
+  const ids = await page.locator("[id]").evaluateAll((elements) => elements.map(({ id }) => id));
+  expect(new Set(ids).size).toBe(ids.length);
 });

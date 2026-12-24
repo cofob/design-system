@@ -1,0 +1,204 @@
+<main>
+  <div class="cf-container" data-size="wide">
+    <section class="cf-section">
+      <div class="cf-stack">
+        <h1 class="cf-heading" data-level="1" data-size="2xl">Services</h1>
+        <div class="cf-inline" data-align="end">
+          <div class="cf-field">
+            <label class="cf-field__label" for="query">Search</label>
+            <span class="cf-input cf-search-field" data-cf-search-field>
+              <span class="cf-search-field__icon" aria-hidden="true"></span>
+              <input id="query" type="search" enterkeyhint="search" placeholder=" " />
+              <button
+                class="cf-input__action"
+                type="button"
+                aria-label="Clear search"
+                data-cf-search-clear
+              ></button>
+            </span>
+          </div>
+          <div class="cf-field">
+            <label class="cf-field__label" for="status">Status</label>
+            <span class="cf-select">
+              <select id="status">
+                <option value="">all</option>
+                <option>running</option>
+                <option>failed</option>
+                <option>stopped</option>
+              </select>
+            </span>
+          </div>
+        </div>
+        <div class="cf-inline" data-justify="between">
+          <p class="cf-text" id="count" data-size="sm" data-tone="muted" role="status"></p>
+          <button class="cf-button" id="delete" type="button" data-variant="danger" data-size="sm" disabled>
+            Delete
+          </button>
+        </div>
+        <div class="cf-empty-state" id="empty" hidden>
+          <h2 class="cf-empty-state__title">No services match</h2>
+          <p class="cf-empty-state__description">Change the search text or the status.</p>
+        </div>
+        <div class="cf-table-selection" id="services" data-cf-table-selection>
+          <div
+            class="cf-table-container"
+            role="group"
+            aria-label="Services"
+            tabindex="0"
+            style="--cf-table-min-width: 0"
+          >
+            <table class="cf-table" aria-label="Services" data-striped="true" data-cf-table-sort>
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <label class="cf-checkbox cf-table-checkbox">
+                      <input type="checkbox" aria-label="Select all services" data-cf-table-select-all />
+                      <span class="cf-checkbox__control" aria-hidden="true"></span>
+                    </label>
+                  </th>
+                  <th class="cf-table-sort-header" scope="col" data-column="name" aria-sort="ascending">
+                    <button class="cf-table-sort-header__button" type="button" data-cf-table-sort-button>
+                      Name
+                    </button>
+                  </th>
+                  <th scope="col">Status</th>
+                  <th class="cf-table-sort-header" scope="col" data-column="memory" data-numeric>
+                    <button class="cf-table-sort-header__button" type="button" data-cf-table-sort-button>
+                      Memory
+                    </button>
+                  </th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <span
+            class="cf-visually-hidden"
+            role="status"
+            data-cf-table-selection-status
+            data-label="Rows selected"
+          ></span>
+        </div>
+        <nav class="cf-pagination" id="pages" aria-label="Pages of services">
+          <button class="cf-pagination__link" type="button">Previous</button>
+          <button class="cf-pagination__link" type="button" aria-label="Page 1">1</button>
+          <button class="cf-pagination__link" type="button" aria-label="Page 2">2</button>
+          <button class="cf-pagination__link" type="button">Next</button>
+        </nav>
+      </div>
+    </section>
+  </div>
+</main>
+
+<template id="row">
+  <tr>
+    <td>
+      <label class="cf-checkbox cf-table-checkbox">
+        <input type="checkbox" data-cf-table-select-row />
+        <span class="cf-checkbox__control" aria-hidden="true"></span>
+      </label>
+    </td>
+    <th scope="row"></th>
+    <td><span class="cf-status-indicator"></span></td>
+    <td data-numeric></td>
+  </tr>
+</template>
+
+<div data-cf-toast-viewport></div>
+
+<script type="module">
+  import { createConfirm, initDesignSystem } from "@cofob/design-system-css";
+
+  let services = [
+    { name: "api", status: "running", memory: 512 },
+    { name: "backup", status: "stopped", memory: 0 },
+    { name: "cache", status: "running", memory: 256 },
+    { name: "database", status: "running", memory: 2048 },
+    { name: "mail", status: "failed", memory: 96 },
+    { name: "queue", status: "running", memory: 128 },
+    { name: "search", status: "running", memory: 1024 },
+    { name: "website", status: "running", memory: 192 },
+  ];
+  const tones = { running: "success", failed: "danger", stopped: "neutral" };
+  const pageSize = 5;
+
+  const { confirm } = createConfirm();
+  const query = document.querySelector("#query");
+  const status = document.querySelector("#status");
+  const table = document.querySelector("#services");
+  const deleteButton = document.querySelector("#delete");
+  const [previous, ...pages] = document.querySelectorAll("#pages button");
+  const next = pages.pop();
+  let page = 1;
+
+  function createRow({ name, status, memory }) {
+    const row = document.querySelector("#row").content.firstElementChild.cloneNode(true);
+    const checkbox = row.querySelector("input");
+    const indicator = row.querySelector(".cf-status-indicator");
+    checkbox.value = name;
+    checkbox.ariaLabel = `Select ${name}`;
+    row.querySelector("th").textContent = name;
+    indicator.dataset.tone = tones[status];
+    indicator.textContent = status;
+    row.lastElementChild.textContent = `${memory} MB`;
+    return row;
+  }
+
+  /** Shows a page from its start. The new rows are not selected. */
+  function show(nextPage = 1) {
+    page = nextPage;
+    const header = table.querySelector("[aria-sort]");
+    const order = header.ariaSort === "ascending" ? 1 : -1;
+    const text = query.value.trim().toLowerCase();
+    const matches = services
+      .filter(({ name, status: state }) => name.includes(text) && (!status.value || state === status.value))
+      .sort(
+        (a, b) =>
+          order * (header.dataset.column === "memory" ? a.memory - b.memory : a.name.localeCompare(b.name)),
+      );
+    const totalPages = Math.ceil(matches.length / pageSize);
+
+    table
+      .querySelector("tbody")
+      .replaceChildren(...matches.slice((page - 1) * pageSize, page * pageSize).map(createRow));
+    table.hidden = matches.length === 0;
+    deleteButton.disabled = true;
+    document.querySelector("#empty").hidden = matches.length > 0;
+    document.querySelector("#count").textContent = `${matches.length} of ${services.length} services`;
+    document.querySelector("#pages").hidden = totalPages < 2;
+    pages.forEach((button, index) => (button.ariaCurrent = index + 1 === page ? "page" : null));
+    previous.disabled = page === 1;
+    next.disabled = page === totalPages;
+  }
+
+  show();
+  const toasts = initDesignSystem().getToastController();
+
+  const getSelected = () => [...table.querySelectorAll("tbody input:checked")].map(({ value }) => value);
+
+  query.addEventListener("input", () => show());
+  status.addEventListener("change", () => show());
+  previous.addEventListener("click", () => show(page - 1));
+  next.addEventListener("click", () => show(page + 1));
+  pages.forEach((button, index) => button.addEventListener("click", () => show(index + 1)));
+  table.addEventListener("change", () => (deleteButton.disabled = getSelected().length === 0));
+  // The button has changed aria-sort before this listener runs.
+  table.querySelector("thead").addEventListener("click", (event) => {
+    if (event.target.closest("[data-cf-table-sort-button]")) show();
+  });
+
+  deleteButton.addEventListener("click", async () => {
+    const selected = getSelected();
+    const names = selected.join(", ");
+    const ok = await confirm({
+      title: `Delete ${names}?`,
+      description: "You cannot undo this action.",
+      tone: "danger",
+      confirmLabel: "Delete",
+    });
+    if (!ok) return;
+    services = services.filter(({ name }) => !selected.includes(name));
+    show();
+    toasts.toast({ title: "Deleted", description: names });
+  });
+</script>

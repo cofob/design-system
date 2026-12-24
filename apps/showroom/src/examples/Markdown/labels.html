@@ -1,0 +1,23 @@
+<div id="markdown-labels"></div>
+
+<script type="module">
+  import { createMarkdownController } from "@cofob/design-system-markdown";
+
+  const labels = {
+    copy: "Kopieren",
+    copied: "Kopiert",
+    copyError: "Noch einmal",
+    code: "Code",
+    taskDone: "Erledigt",
+    taskOpen: "Offen",
+  };
+
+  createMarkdownController(document.querySelector("#markdown-labels"), {
+    source: `- [x] Fertig
+
+~~~js
+start();
+~~~`,
+    labels,
+  });
+</script>

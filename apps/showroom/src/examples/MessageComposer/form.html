@@ -1,0 +1,25 @@
+<!-- It works without JavaScript. The controller only adds the Enter key. -->
+<form class="cf-message-composer" action="/questions/" method="get" data-cf-message-composer>
+  <div class="cf-message-composer__control">
+    <textarea
+      class="cf-message-composer__input"
+      name="question"
+      rows="1"
+      required
+      aria-label="Question"
+      placeholder="Question"
+    ></textarea>
+    <div class="cf-message-composer__actions">
+      <button
+        class="cf-icon-button"
+        type="submit"
+        data-variant="primary"
+        aria-label="Send"
+        title="Send"
+        data-cf-message-send
+      >
+        <span class="cf-message-composer__send-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</form>

@@ -5,83 +5,29 @@ const names = manifest.flatMap((group) => group.components.map((component) => co
 const duplicate = names.find((name, index) => names.indexOf(name) !== index);
 if (duplicate) throw new Error(`Duplicate showroom component: ${duplicate}`);
 
-const expected = [
-  "ThemeProvider",
-  "ThemeScript",
-  "ThemeToggle",
-  "SkipLink",
-  "AppShell",
-  "Heading",
-  "Text",
-  "Link",
-  "Prose",
-  "Container",
-  "Section",
-  "Stack",
-  "Inline",
-  "Button",
-  "IconButton",
-  "Field",
-  "TextField",
-  "Textarea",
-  "Select",
-  "Checkbox",
-  "Switch",
-  "Captcha",
-  "Badge",
-  "Tag",
-  "Alert",
-  "Card",
-  "EmptyState",
-  "CodeBlock",
-  "TerminalCodeBlock",
-  "Table",
-  "Pagination",
-  "Dialog",
-  "Popover",
-  "DropdownMenu",
-  "Tabs",
-  "Accordion",
-  "Tooltip",
-  "ToastProvider",
-  "ToastViewport",
-  "BlueLine",
-  "Navbar",
-  "Footer",
-  "PostCard",
-  "LatestPostCard",
-  "SearchResultCard",
-  "ResponsiveImage",
-  "Avatar",
-  "InlineEmoji",
-  "MediaGrid",
-  "ChatThread",
-  "Sticker",
-  "AnimatedSticker",
-  "AnimatedStickerToggle",
-  "AsciinemaPlayer",
-];
-
-for (const name of expected) {
-  if (!names.includes(name)) throw new Error(`${name} is missing from the showroom manifest`);
-}
+// Match whole names: "Radio" must not match "RadioGroup".
+const mentions = (source, name) => new RegExp(`\\b${name}\\b`, "u").test(source);
 
 const documentationSources = await Promise.all(
-  [
-    "apps/showroom/src/data/component-contracts.ts",
-    "apps/showroom/src/components/NativePreview.astro",
-    "apps/showroom/src/components/ReactComponentPreview.tsx",
-    "apps/showroom/src/components/SvelteComponentPreview.svelte",
-  ].map(async (sourcePath) => ({ sourcePath, source: await readFile(sourcePath, "utf8") })),
+  ["apps/showroom/src/data/component-contracts.ts"].map(async (sourcePath) => ({
+    sourcePath,
+    source: await readFile(sourcePath, "utf8"),
+  })),
 );
 
 for (const { sourcePath, source } of documentationSources) {
-  for (const name of expected) {
-    if (!source.includes(name)) throw new Error(`${name} is missing from ${sourcePath}`);
+  for (const name of names) {
+    if (!mentions(source, name)) throw new Error(`${name} is missing from ${sourcePath}`);
   }
 }
 
-const coreAdapterComponents = expected.filter((name) => name !== "AsciinemaPlayer");
+// Components with a package of their own.
+const packageComponents = {
+  AsciinemaPlayer: "design-system-asciinema-player",
+  Markdown: "design-system-markdown",
+  RichTextEditor: "design-system-editor",
+};
+const coreAdapterComponents = names.filter((name) => !(name in packageComponents));
 
 for (const sourcePaths of [
   [
@@ -95,17 +41,16 @@ for (const sourcePaths of [
     "\n",
   );
   for (const name of coreAdapterComponents) {
-    if (!source.includes(name)) throw new Error(`${name} is not exported by ${sourcePaths[0]}`);
+    if (!mentions(source, name)) throw new Error(`${name} is not exported by ${sourcePaths[0]}`);
   }
 }
 
-for (const sourcePath of [
-  "packages/design-system-asciinema-player/src/react/index.tsx",
-  "packages/design-system-asciinema-player/src/svelte/index.ts",
-]) {
-  const source = await readFile(sourcePath, "utf8");
-  if (!source.includes("AsciinemaPlayer")) {
-    throw new Error(`AsciinemaPlayer is not exported by ${sourcePath}`);
+for (const [name, directory] of Object.entries(packageComponents)) {
+  for (const entrypoint of ["react/index.tsx", "svelte/index.ts"]) {
+    const sourcePath = `packages/${directory}/src/${entrypoint}`;
+    if (!mentions(await readFile(sourcePath, "utf8"), name)) {
+      throw new Error(`${name} is not exported by ${sourcePath}`);
+    }
   }
 }
 

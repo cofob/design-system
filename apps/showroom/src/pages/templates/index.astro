@@ -1,0 +1,21 @@
+---
+import PageHeader from "../../components/PageHeader.astro";
+import { templates } from "../../data/templates";
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout title="Templates" description="Complete pages to copy, in HTML, React, and Svelte.">
+  <PageHeader title="Templates" description="Complete pages to copy." />
+  <ul class="astro-component-list">
+    {
+      templates.map(({ id, title, description }) => (
+        <li>
+          <a class="cf-link" href={`/templates/${id}/`}>
+            {title}
+          </a>
+          <span>{description}</span>
+        </li>
+      ))
+    }
+  </ul>
+</Layout>

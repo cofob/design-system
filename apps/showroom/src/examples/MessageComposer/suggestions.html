@@ -1,0 +1,66 @@
+<form class="cf-message-composer" id="suggestions-composer" data-results-label="People: {count}">
+  <div class="cf-message-composer__control">
+    <textarea
+      class="cf-message-composer__input"
+      name="message"
+      rows="1"
+      required
+      aria-label="Message"
+      placeholder="Write @ to name a person"
+    ></textarea>
+    <div class="cf-message-composer__actions">
+      <button
+        class="cf-icon-button"
+        id="suggestions-person"
+        type="button"
+        data-variant="ghost"
+        aria-label="Name a person"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4" />
+          <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
+        </svg>
+      </button>
+      <button
+        class="cf-icon-button"
+        type="submit"
+        data-variant="primary"
+        aria-label="Send"
+        title="Send"
+        data-cf-message-send
+      >
+        <span class="cf-message-composer__send-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</form>
+<script type="module">
+  import { createMessageComposerController, insertText } from "@cofob/design-system-css";
+
+  const people = [
+    { id: "ada", label: "Ada Green", description: "Design", text: "@Ada" },
+    { id: "bo", label: "Bo Lind", description: "Support", text: "@Bo" },
+    { id: "mira", label: "Mira Rao", description: "Development", text: "@Mira" },
+  ];
+  const form = document.querySelector("#suggestions-composer");
+  createMessageComposerController(form, {
+    suggestions: [
+      {
+        sign: "@",
+        label: "People",
+        search: (query) => people.filter(({ label }) => label.toLowerCase().startsWith(query.toLowerCase())),
+      },
+    ],
+  });
+  document.querySelector("#suggestions-person").addEventListener("click", () => {
+    insertText(form.elements.message, "@");
+  });
+</script>

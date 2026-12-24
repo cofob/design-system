@@ -1,0 +1,32 @@
+<div class="cf-stack" data-gap="sm" style="inline-size: 100%">
+  <p class="cf-text" id="map-status">Closed</p>
+  <section
+    class="cf-card"
+    id="map"
+    role="group"
+    aria-label="Map"
+    tabindex="0"
+    style="block-size: 12rem"
+  ></section>
+</div>
+<div class="cf-menu" id="map-actions" role="menu" aria-label="Map actions" popover="manual">
+  <button class="cf-menu__item" type="button" role="menuitem">Add a pin</button>
+  <button class="cf-menu__item" type="button" role="menuitem">Center the map</button>
+</div>
+
+<script type="module">
+  import { createContextMenuController, getContextMenuPosition } from "@cofob/design-system-css";
+
+  const status = document.querySelector("#map-status");
+  const menu = createContextMenuController(document.querySelector("#map-actions"), {
+    onPositionChange(position) {
+      status.textContent = position ? "Open" : "Closed";
+    },
+  });
+
+  document.querySelector("#map").addEventListener("contextmenu", (event) => {
+    event.preventDefault();
+    menu.open(getContextMenuPosition(event));
+    status.textContent = "Open";
+  });
+</script>

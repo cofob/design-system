@@ -1,0 +1,38 @@
+<div class="cf-stack" data-gap="md">
+  <div
+    class="cf-log"
+    role="log"
+    aria-label="Copied files"
+    aria-live="off"
+    tabindex="0"
+    data-cf-log
+    id="copied-files"
+    style="max-block-size: 10rem"
+  >
+    <ol class="cf-log__lines">
+      <li class="cf-log__line"><span class="cf-log__text">Copied file 1</span></li>
+      <li class="cf-log__line"><span class="cf-log__text">Copied file 2</span></li>
+      <li class="cf-log__line"><span class="cf-log__text">Copied file 3</span></li>
+      <li class="cf-log__line"><span class="cf-log__text">Copied file 4</span></li>
+      <li class="cf-log__line"><span class="cf-log__text">Copied file 5</span></li>
+      <li class="cf-log__line"><span class="cf-log__text">Copied file 6</span></li>
+      <li class="cf-log__line"><span class="cf-log__text">Copied file 7</span></li>
+      <li class="cf-log__line"><span class="cf-log__text">Copied file 8</span></li>
+      <li class="cf-log__line"><span class="cf-log__text">Copied file 9</span></li>
+      <li class="cf-log__line"><span class="cf-log__text">Copied file 10</span></li>
+      <li class="cf-log__line"><span class="cf-log__text">Copied file 11</span></li>
+      <li class="cf-log__line"><span class="cf-log__text">Copied file 12</span></li>
+    </ol>
+  </div>
+  <button class="cf-button" type="button" id="copy-file">Copy a file</button>
+</div>
+
+<script type="module">
+  const lines = document.querySelector("#copied-files .cf-log__lines");
+
+  document.querySelector("#copy-file").addEventListener("click", () => {
+    const line = lines.lastElementChild.cloneNode(true);
+    line.querySelector(".cf-log__text").textContent = `Copied file ${lines.children.length + 1}`;
+    lines.append(line);
+  });
+</script>

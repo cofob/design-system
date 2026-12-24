@@ -1,0 +1,41 @@
+<form
+  class="cf-form"
+  id="join-form"
+  data-cf-form
+  data-cf-errors='{
+    "nickname": "Enter another nickname. This one is taken.",
+    "plan": "Select a plan.",
+    "terms": "Accept the terms."
+  }'
+>
+  <div class="cf-alert" data-tone="danger" data-cf-form-summary hidden>
+    <div class="cf-alert__content">
+      <p class="cf-alert__title">Correct these fields</p>
+      <ul class="cf-form__errors" data-cf-form-summary-list></ul>
+    </div>
+  </div>
+  <div class="cf-field">
+    <label class="cf-field__label" for="nickname">Nickname</label>
+    <input class="cf-input" id="nickname" name="nickname" value="mira" />
+  </div>
+  <div class="cf-field">
+    <label class="cf-field__label" for="plan">Plan</label>
+    <span class="cf-select">
+      <select id="plan" name="plan">
+        <option value="" disabled selected>Select a plan</option>
+        <option value="free">Free</option>
+        <option value="team">Team</option>
+      </select>
+    </span>
+  </div>
+  <label class="cf-checkbox">
+    <input type="checkbox" name="terms" />
+    <span class="cf-checkbox__control" aria-hidden="true"></span>
+    <span class="cf-checkbox__content">I accept the terms</span>
+  </label>
+  <button class="cf-button" type="submit">Join</button>
+</form>
+
+<script type="module">
+  document.querySelector("#join-form").addEventListener("submit", (event) => event.preventDefault());
+</script>

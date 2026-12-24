@@ -1,15 +1,22 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { createTabsSync, revealTab, type TabsSync } from "@cofob/design-system-css";
+  import { untrack, type Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "../internal.js";
-  import type { TabItem } from "../types.js";
+  import type { DensityProps, TabItem } from "../types.js";
 
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children">, DensityProps {
     tabs: TabItem[];
     value?: string;
     defaultValue?: string;
     orientation?: "horizontal" | "vertical";
     activationMode?: "automatic" | "manual";
+    /** Scrolls the content when the parent has a fixed height. */
+    scrollable?: boolean;
+    /** Fills the height of the parent. The content scrolls, or a Panel fills it. */
+    fullHeight?: boolean;
+    /** Tabs with the same key have the same selection, also on the next page. */
+    syncKey?: string;
     label?: string;
     children?: Snippet<[TabItem]>;
     onValueChange?: (value: string) => void;
@@ -23,9 +30,13 @@
     value = $bindable(defaultValue ?? tabs.find((tab) => !tab.disabled)?.id ?? ""),
     orientation = "horizontal",
     activationMode = "automatic",
+    scrollable = false,
+    fullHeight = false,
+    syncKey,
     label = "Tabs",
     children,
     onValueChange,
+    density,
     class: className,
     id,
     ...rest
@@ -40,6 +51,25 @@
     tabs.some((tab) => !tab.disabled && tab.id === focusedId) ? focusedId : selected?.id,
   );
   let list: HTMLDivElement;
+  let sync: TabsSync | undefined;
+
+  function apply(next: string) {
+    if (value === next || !tabs.some((tab) => tab.id === next && !tab.disabled)) return;
+    value = next;
+    onValueChange?.(next);
+  }
+
+  $effect(() => {
+    if (!syncKey) return;
+    const current = createTabsSync(syncKey, apply);
+    sync = current;
+    const saved = current.get();
+    if (saved) untrack(() => apply(saved));
+    return () => {
+      sync = undefined;
+      current.destroy();
+    };
+  });
 
   const tabId = (tab: TabItem) => `${baseId}-tab-${encodeURIComponent(tab.id)}`;
   const panelId = (tab: TabItem) => `${baseId}-panel-${encodeURIComponent(tab.id)}`;
@@ -47,12 +77,15 @@
   function select(tab: TabItem) {
     if (tab.disabled) return;
     focusedId = tab.id;
+    if (value === tab.id) return;
     value = tab.id;
     onValueChange?.(tab.id);
+    sync?.set(tab.id, list);
   }
 
   function handleKeydown(event: KeyboardEvent) {
     const keys = orientation === "horizontal" ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"];
+    if (orientation === "horizontal" && getComputedStyle(list).direction === "rtl") keys.reverse();
     const candidates = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)')];
     if (!candidates.length) return;
     const current = candidates.indexOf(document.activeElement as HTMLButtonElement);
@@ -72,6 +105,7 @@
     event.preventDefault();
     const button = candidates[(next + candidates.length) % candidates.length];
     button?.focus();
+    if (button) revealTab(button);
     focusedId = button?.dataset.value;
     if (activationMode === "automatic") {
       const tab = tabs.find((item) => item.id === button?.dataset.value);
@@ -83,8 +117,11 @@
 <div
   {id}
   class={cx("cf-tabs", className)}
+  data-density={density}
   data-orientation={orientation}
   data-activation-mode={activationMode}
+  data-scrollable={scrollable || undefined}
+  data-full-height={fullHeight || undefined}
   {...rest}
 >
   <div
@@ -95,6 +132,10 @@
     aria-label={label}
     aria-orientation={orientation}
     onkeydown={handleKeydown}
+    onfocusout={(event) => {
+      // Tab must come back to the active tab, not to the one that was focused last.
+      if (!list.contains(event.relatedTarget as Node | null)) focusedId = undefined;
+    }}
   >
     {#each tabs as tab (tab.id)}
       <button

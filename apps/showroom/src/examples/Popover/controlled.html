@@ -1,0 +1,19 @@
+<div class="cf-stack" data-gap="sm" data-align="center">
+  <p class="cf-text" id="share-status">Closed</p>
+  <button class="cf-button" type="button" data-variant="secondary" data-cf-popover-trigger="share">
+    Share
+  </button>
+</div>
+<div class="cf-popover" id="share" popover="auto" data-placement="bottom">
+  <button class="cf-button" type="button" data-cf-popover-close>Copy link</button>
+</div>
+
+<script type="module">
+  import { createPopoverController } from "@cofob/design-system-css";
+
+  createPopoverController(document.querySelector("#share"), {
+    onOpenChange(open) {
+      document.querySelector("#share-status").textContent = open ? "Open" : "Closed";
+    },
+  });
+</script>

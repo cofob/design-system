@@ -1,0 +1,11 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "hint", "title": "Hint and required" },
+  { "id": "error", "title": "With an error" },
+  { "id": "sizes", "title": "Sizes" },
+  { "id": "affixes", "title": "Icon and unit" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "validation", "title": "Validation on submit" },
+  { "id": "counter", "title": "Character counter" },
+  { "id": "native-validation", "title": "Native validation" }
+]

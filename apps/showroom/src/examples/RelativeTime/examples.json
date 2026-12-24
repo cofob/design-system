@@ -1,0 +1,14 @@
+[
+  {
+    "id": "basic",
+    "title": "Basic"
+  },
+  {
+    "id": "now",
+    "title": "Time of the request"
+  },
+  {
+    "id": "locale",
+    "title": "Locale and time zone"
+  }
+]

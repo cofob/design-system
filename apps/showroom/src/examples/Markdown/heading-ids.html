@@ -1,0 +1,13 @@
+<div id="markdown-heading-ids"></div>
+
+<script type="module">
+  import { createMarkdownController } from "@cofob/design-system-markdown";
+
+  createMarkdownController(document.querySelector("#markdown-heading-ids"), {
+    source: `### Backups
+
+Link to this section with [#policy-backups](#backups).`,
+    headingIds: true,
+    idPrefix: "policy-",
+  });
+</script>

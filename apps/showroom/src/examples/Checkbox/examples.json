@@ -1,0 +1,9 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "description", "title": "Description and default value" },
+  { "id": "error", "title": "With an error" },
+  { "id": "link", "title": "Link in the label" },
+  { "id": "sizes", "title": "Sizes" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "select-all", "title": "Select all" }
+]

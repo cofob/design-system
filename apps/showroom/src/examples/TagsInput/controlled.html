@@ -1,0 +1,29 @@
+<div class="cf-stack" data-gap="sm">
+  <div class="cf-field cf-tags-input" id="ingredients-field">
+    <label class="cf-field__label" for="ingredients">Ingredients</label>
+    <div class="cf-chips">
+      <input
+        class="cf-chips__input"
+        id="ingredients"
+        type="text"
+        autocomplete="off"
+        data-cf-tags-input-control
+      />
+    </div>
+    <select multiple hidden data-cf-tags-input-value>
+      <option selected>Flour</option>
+      <option selected>Water</option>
+    </select>
+  </div>
+  <p class="cf-text">Ingredients: <output for="ingredients" id="ingredients-count">2</output></p>
+</div>
+
+<script type="module">
+  import { createTagsInputController } from "@cofob/design-system-css";
+
+  createTagsInputController(document.querySelector("#ingredients-field"), {
+    onValueChange: (value) => {
+      document.querySelector("#ingredients-count").value = value.length;
+    },
+  });
+</script>

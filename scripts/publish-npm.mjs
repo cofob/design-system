@@ -6,12 +6,12 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 const registry = "https://registry.npmjs.org/";
-const packages = ["assets", "css", "react", "svelte", "asciinema-player", "stickers"];
+const packages = ["assets", "css", "react", "svelte", "asciinema-player", "markdown", "editor", "stickers"];
 const root = fileURLToPath(new URL("../", import.meta.url));
 
 export function renamePackages(text) {
   return text.replace(
-    /@cofob\/design-system-(assets|css|react|svelte|asciinema-player|stickers)(?![\w-])/g,
+    /@cofob\/design-system-(assets|css|react|svelte|asciinema-player|markdown|editor|stickers)(?![\w-])/g,
     "@cofob2/design-system-$1",
   );
 }
@@ -94,6 +94,42 @@ export async function preparePackage(source, destination, targetRegistry = regis
   return { manifest, archive: path.join(destination, prepared.filename) };
 }
 
+async function publishPackage(name, { destination, dryRun, targetRegistry }) {
+  const source = path.join(root, "packages", `design-system-${name}`);
+  const manifest = JSON.parse(renamePackages(await readFile(path.join(source, "package.json"), "utf8")));
+  if (!dryRun && isPublished(manifest, run, targetRegistry)) {
+    console.log(`Skip ${manifest.name}@${manifest.version}: already published`);
+    return;
+  }
+  const prepared = await preparePackage(source, destination, targetRegistry);
+  const args = [
+    "publish",
+    prepared.archive,
+    "--ignore-scripts",
+    "--access",
+    "public",
+    "--registry",
+    targetRegistry,
+  ];
+  if (dryRun) args.push("--dry-run", "--force");
+  console.log(checked("npm", args, destination));
+  console.log(`${manifest.name}@${manifest.version}: ${prepared.archive}`);
+}
+
+/** Publishes every package that it can, and then fails if there was an error. */
+export async function publishAll(names, publish) {
+  const failed = [];
+  for (const name of names) {
+    try {
+      await publish(name);
+    } catch (error) {
+      console.error(`${name}: ${error.message}`);
+      failed.push(name);
+    }
+  }
+  if (failed.length > 0) throw new Error(`Not published: ${failed.join(", ")}`);
+}
+
 async function main() {
   const { values } = parseArgs({
     options: { "dry-run": { type: "boolean" }, registry: { type: "string", default: registry } },
@@ -102,27 +138,7 @@ async function main() {
   const targetRegistry = values.registry;
   const destination = await mkdtemp(path.join(tmpdir(), "cofob-npm-"));
   try {
-    for (const name of packages) {
-      const source = path.join(root, "packages", `design-system-${name}`);
-      const manifest = JSON.parse(renamePackages(await readFile(path.join(source, "package.json"), "utf8")));
-      if (!dryRun && isPublished(manifest, run, targetRegistry)) {
-        console.log(`Skip ${manifest.name}@${manifest.version}: already published`);
-        continue;
-      }
-      const prepared = await preparePackage(source, destination, targetRegistry);
-      const args = [
-        "publish",
-        prepared.archive,
-        "--ignore-scripts",
-        "--access",
-        "public",
-        "--registry",
-        targetRegistry,
-      ];
-      if (dryRun) args.push("--dry-run", "--force");
-      console.log(checked("npm", args, destination));
-      console.log(`${manifest.name}@${manifest.version}: ${prepared.archive}`);
-    }
+    await publishAll(packages, (name) => publishPackage(name, { destination, dryRun, targetRegistry }));
   } finally {
     if (!dryRun) await rm(destination, { recursive: true, force: true });
   }

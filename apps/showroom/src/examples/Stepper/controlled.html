@@ -1,0 +1,43 @@
+<div class="cf-container" data-size="sm">
+  <div class="cf-stack">
+    <nav class="cf-stepper" id="checkout-steps" aria-label="Checkout" data-orientation="horizontal">
+      <ol class="cf-stepper__list">
+        <li class="cf-stepper__item" data-state="current">
+          <button class="cf-stepper__trigger" type="button" value="address" aria-current="step">
+            <span class="cf-stepper__indicator" aria-hidden="true">1</span>
+            <span class="cf-stepper__label">Address</span>
+          </button>
+        </li>
+        <li class="cf-stepper__item" data-state="upcoming">
+          <button class="cf-stepper__trigger" type="button" value="payment">
+            <span class="cf-stepper__indicator" aria-hidden="true">2</span>
+            <span class="cf-stepper__label">Payment</span>
+          </button>
+        </li>
+        <li class="cf-stepper__item" data-state="upcoming">
+          <button class="cf-stepper__trigger" type="button" value="confirm">
+            <span class="cf-stepper__indicator" aria-hidden="true">3</span>
+            <span class="cf-stepper__label">Confirm</span>
+          </button>
+        </li>
+      </ol>
+    </nav>
+    <p class="cf-text" id="checkout-status">Current step: address</p>
+  </div>
+</div>
+
+<script type="module">
+  const steps = [...document.querySelectorAll("#checkout-steps button")];
+
+  function show(current) {
+    steps.forEach((step, index) => {
+      const state = index < current ? "complete" : index === current ? "current" : "upcoming";
+      step.parentElement.dataset.state = state;
+      step.ariaCurrent = state === "current" ? "step" : null;
+      step.firstElementChild.textContent = state === "complete" ? "✓" : index + 1;
+    });
+    document.querySelector("#checkout-status").textContent = `Current step: ${steps[current].value}`;
+  }
+
+  steps.forEach((step, index) => step.addEventListener("click", () => show(index)));
+</script>

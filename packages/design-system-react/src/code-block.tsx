@@ -1,25 +1,30 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
-import type { CSSProperties, HTMLAttributes } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
+import type { CSSProperties, HTMLAttributes, KeyboardEvent } from "react";
 import {
   copyText,
+  splitCodeLines,
   terminalColorToCss,
   tokenizeBashCommand,
   tokenizeTerminalOutput,
 } from "@cofob/design-system-css";
 import type {
   BashToken,
+  CodeBlockFile,
   TerminalCodeEntry,
   TerminalOutputToken,
   TerminalTextStyle,
 } from "@cofob/design-system-css";
 import { cx } from "./utils.js";
+import type { DensityProps } from "./types.js";
 
 type CopyState = "idle" | "copied" | "error";
 
 interface CopyButtonProps {
   value: string;
+  state: CopyState;
+  onStateChange: (state: CopyState) => void;
   label: string;
   copiedLabel: string;
   errorLabel: string;
@@ -130,8 +135,21 @@ function TerminalOutputView({ output }: { output: string }) {
   });
 }
 
+function copyStatusText(state: CopyState): string {
+  if (state === "copied") return "Copied to clipboard.";
+  return state === "error" ? "Could not copy to clipboard." : "";
+}
+
+/** Keeps the visible label in the accessible name when the caller changes the label. */
+function accessibleLabel(label: string, name: string, position?: number): string {
+  if (name.toLowerCase().includes(label.toLowerCase())) return name;
+  return position === undefined ? label : `${label} ${position}`;
+}
+
 function CopyButton({
   value,
+  state,
+  onStateChange,
   label,
   copiedLabel,
   errorLabel,
@@ -140,8 +158,11 @@ function CopyButton({
   errorAriaLabel,
   resetAfter,
 }: CopyButtonProps) {
-  const [state, setState] = useState<CopyState>("idle");
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  // Set on mount only, so initDesignSystem() can still serve markup that never hydrates.
+  useEffect(() => buttonRef.current?.setAttribute("data-cf-copy-managed", "true"), []);
 
   useEffect(
     () => () => {
@@ -156,21 +177,24 @@ function CopyButton({
 
   return (
     <button
+      ref={buttonRef}
       type="button"
       className="cf-code-copy"
       data-cf-copy-button
-      data-cf-copy-managed="true"
+      data-copied-label={copiedLabel}
+      data-copy-error-label={errorLabel}
       data-copy-state={state}
       aria-label={activeAriaLabel}
       onClick={async () => {
         if (resetTimer.current) clearTimeout(resetTimer.current);
         try {
           await copyText(value);
-          setState("copied");
+          onStateChange("copied");
         } catch {
-          setState("error");
+          onStateChange("error");
         }
-        resetTimer.current = setTimeout(() => setState("idle"), resetAfter);
+        if (resetTimer.current) clearTimeout(resetTimer.current);
+        resetTimer.current = setTimeout(() => onStateChange("idle"), resetAfter);
       }}
     >
       <span data-cf-copy-label>{visibleLabel}</span>
@@ -178,10 +202,17 @@ function CopyButton({
   );
 }
 
-export interface CodeBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
-  code: string;
+export interface CodeBlockProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "title">, DensityProps {
+  code?: string;
+  files?: readonly CodeBlockFile[];
   language?: string;
   showLanguage?: boolean;
+  /** Text in the place of the language, such as a file name. */
+  title?: string;
+  lineNumbers?: boolean;
+  /** Numbers of the marked lines, from 1. */
+  highlightLines?: readonly number[];
   copyable?: boolean;
   copyLabel?: string;
   copiedLabel?: string;
@@ -189,60 +220,250 @@ export interface CodeBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, "ch
   copyResetAfter?: number;
 }
 
+function CodeLines({ code, highlightLines = [] }: { code: string; highlightLines?: readonly number[] }) {
+  return splitCodeLines(code).map((line, index) => (
+    <span
+      className="cf-code-block__line"
+      data-highlighted={highlightLines.includes(index + 1) || undefined}
+      key={index}
+    >
+      {line}
+    </span>
+  ));
+}
+
 export function CodeBlock({
-  code,
+  code: singleCode = "",
+  files = [],
   language,
   showLanguage,
+  title,
+  lineNumbers = false,
+  highlightLines,
   copyable = true,
   copyLabel = "Copy",
   copiedLabel = "Copied",
   copyErrorLabel = "Try again",
   copyResetAfter = 1800,
+  density,
   className,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
   ...props
 }: CodeBlockProps) {
-  const displaysLanguage = Boolean(language) && (showLanguage ?? true);
-  const hasToolbar = displaysLanguage || copyable;
+  const defaultLabel = title ?? (language ? `${language} code` : "Code");
+  const [copyState, setCopyState] = useState<CopyState>("idle");
+  const id = useId();
+  const tabs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [selectedFile, setSelectedFile] = useState(0);
+  const hasFiles = files.length > 0;
+  const selected = Math.min(selectedFile, files.length - 1);
+  const code = files[selected]?.code ?? singleCode;
+  const displaysLanguage = !hasFiles && !title && Boolean(language) && (showLanguage ?? true);
+  const hasToolbar = hasFiles || Boolean(title) || displaysLanguage || copyable;
+  const renderCode = (source: string, lines?: readonly number[]) => (
+    <code data-cf-copy-source>
+      {lineNumbers || lines?.length ? <CodeLines code={source} highlightLines={lines} /> : source}
+    </code>
+  );
+  const status = (
+    <span className="cf-visually-hidden" aria-live="polite" data-cf-copy-status>
+      {copyStatusText(copyState)}
+    </span>
+  );
+  const moveToFile = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const isRtl = getComputedStyle(event.currentTarget).direction === "rtl";
+    const next = {
+      [isRtl ? "ArrowRight" : "ArrowLeft"]: selected - 1,
+      [isRtl ? "ArrowLeft" : "ArrowRight"]: selected + 1,
+      Home: 0,
+      End: files.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const index = (next + files.length) % files.length;
+    setSelectedFile(index);
+    tabs.current[index]?.focus();
+  };
 
   return (
     <div
       className={cx("cf-code-block", className)}
+      data-density={density}
       data-language={language || undefined}
+      data-line-numbers={lineNumbers || undefined}
       data-copyable={copyable || undefined}
       data-cf-copy-scope
       {...props}
     >
       {hasToolbar ? (
         <div className="cf-code-block__toolbar">
-          {displaysLanguage ? <span className="cf-code-block__language">{language}</span> : <span />}
+          {hasFiles ? (
+            <div
+              className="cf-code-block__files"
+              role="tablist"
+              aria-label={ariaLabel ?? (ariaLabelledby ? undefined : "Files")}
+              aria-labelledby={ariaLabelledby}
+            >
+              {files.map((file, index) => (
+                <button
+                  ref={(node) => {
+                    tabs.current[index] = node;
+                  }}
+                  className="cf-code-block__file"
+                  type="button"
+                  role="tab"
+                  id={`${id}-tab-${index}`}
+                  aria-controls={`${id}-panel-${index}`}
+                  aria-selected={index === selected}
+                  tabIndex={index === selected ? 0 : -1}
+                  onClick={() => setSelectedFile(index)}
+                  onKeyDown={moveToFile}
+                  key={index}
+                >
+                  {file.name}
+                </button>
+              ))}
+            </div>
+          ) : title ? (
+            <span className="cf-code-block__title">{title}</span>
+          ) : displaysLanguage ? (
+            <span className="cf-code-block__language">{language}</span>
+          ) : (
+            <span />
+          )}
           {copyable ? (
             <CopyButton
               value={code}
+              state={copyState}
+              onStateChange={setCopyState}
               label={copyLabel}
               copiedLabel={copiedLabel}
               errorLabel={copyErrorLabel}
-              ariaLabel={`Copy${language ? ` ${language}` : ""} code`}
-              copiedAriaLabel="Code copied to clipboard"
-              errorAriaLabel="Could not copy code. Try again"
+              ariaLabel={accessibleLabel(
+                copyLabel,
+                title && !hasFiles ? `Copy ${title}` : `Copy${language ? ` ${language}` : ""} code`,
+              )}
+              copiedAriaLabel={accessibleLabel(copiedLabel, "Code copied to clipboard")}
+              errorAriaLabel={accessibleLabel(copyErrorLabel, "Could not copy code. Try again")}
               resetAfter={copyResetAfter}
             />
           ) : null}
         </div>
       ) : null}
-      <pre
-        className="cf-code-block__pre"
-        role="region"
-        aria-label={language ? `${language} code` : "Code"}
-        tabIndex={0}
-      >
-        <code data-cf-copy-source>{code}</code>
-        <span className="cf-visually-hidden" aria-live="polite" data-cf-copy-status />
-      </pre>
+      {hasFiles ? (
+        <>
+          {files.map((file, index) => (
+            <pre
+              className="cf-code-block__pre"
+              role="tabpanel"
+              id={`${id}-panel-${index}`}
+              aria-labelledby={`${id}-tab-${index}`}
+              tabIndex={0}
+              hidden={index !== selected}
+              key={index}
+            >
+              {renderCode(file.code, file.highlightLines)}
+            </pre>
+          ))}
+          {status}
+        </>
+      ) : (
+        <pre
+          className="cf-code-block__pre"
+          // Landmarks need distinct names, so only a caller-provided one makes the code a region.
+          role={ariaLabel || ariaLabelledby ? "region" : "group"}
+          aria-label={ariaLabel ?? (ariaLabelledby ? undefined : defaultLabel)}
+          aria-labelledby={ariaLabelledby}
+          tabIndex={0}
+        >
+          {renderCode(code, highlightLines)}
+          {status}
+        </pre>
+      )}
     </div>
   );
 }
 
-export interface TerminalCodeBlockProps extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+interface TerminalEntryViewProps extends Required<
+  Pick<
+    TerminalCodeBlockProps,
+    "prompt" | "copyable" | "copyLabel" | "copiedLabel" | "copyErrorLabel" | "copyResetAfter" | "outputLabel"
+  >
+> {
+  entry: TerminalCodeEntry;
+  index: number;
+}
+
+function TerminalEntryView({
+  entry,
+  index,
+  prompt,
+  copyable,
+  copyLabel,
+  copiedLabel,
+  copyErrorLabel,
+  copyResetAfter,
+  outputLabel,
+}: TerminalEntryViewProps) {
+  const [copyState, setCopyState] = useState<CopyState>("idle");
+  return (
+    <div className="cf-terminal-code-block__entry" data-cf-copy-scope>
+      <div className="cf-terminal-code-block__command-row">
+        <span className="cf-terminal-code-block__prompt" aria-hidden="true">
+          {prompt}
+        </span>
+        <pre className="cf-terminal-code-block__command">
+          <code data-cf-copy-source data-language="bash">
+            {tokenizeBashCommand(entry.command).map((token, tokenIndex) => (
+              <BashTokenView token={token} key={tokenIndex} />
+            ))}
+          </code>
+        </pre>
+        {copyable ? (
+          <CopyButton
+            value={entry.command}
+            state={copyState}
+            onStateChange={setCopyState}
+            label={copyLabel}
+            copiedLabel={copiedLabel}
+            errorLabel={copyErrorLabel}
+            ariaLabel={accessibleLabel(copyLabel, `Copy command ${index + 1}`, index + 1)}
+            copiedAriaLabel={accessibleLabel(
+              copiedLabel,
+              `Command ${index + 1} copied to clipboard`,
+              index + 1,
+            )}
+            errorAriaLabel={accessibleLabel(
+              copyErrorLabel,
+              `Could not copy command ${index + 1}. Try again`,
+              index + 1,
+            )}
+            resetAfter={copyResetAfter}
+          />
+        ) : null}
+      </div>
+      {entry.output !== undefined ? (
+        <pre
+          className="cf-terminal-code-block__output"
+          role="group"
+          tabIndex={0}
+          aria-label={`${outputLabel} ${index + 1}`}
+        >
+          <code>
+            <TerminalOutputView output={entry.output} />
+          </code>
+        </pre>
+      ) : null}
+      <span className="cf-visually-hidden" aria-live="polite" data-cf-copy-status>
+        {copyStatusText(copyState)}
+      </span>
+    </div>
+  );
+}
+
+export interface TerminalCodeBlockProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "children">, DensityProps {
   entries: readonly TerminalCodeEntry[];
   label?: string;
   prompt?: string;
@@ -256,7 +477,7 @@ export interface TerminalCodeBlockProps extends Omit<HTMLAttributes<HTMLDivEleme
 
 export function TerminalCodeBlock({
   entries,
-  label = "Terminal",
+  label: callerLabel,
   prompt = "$",
   copyable = true,
   copyLabel = "Copy command",
@@ -264,55 +485,37 @@ export function TerminalCodeBlock({
   copyErrorLabel = "Try again",
   copyResetAfter = 1800,
   outputLabel = "Command output",
+  density,
   className,
   ...props
 }: TerminalCodeBlockProps) {
+  const label = callerLabel ?? "Terminal";
+  const isRegion = Boolean(callerLabel || props["aria-label"] || props["aria-labelledby"]);
   return (
-    <div className={cx("cf-terminal-code-block", className)} role="region" aria-label={label} {...props}>
+    <div
+      className={cx("cf-terminal-code-block", className)}
+      data-density={density}
+      role={isRegion ? "region" : "group"}
+      aria-label={label}
+      {...props}
+    >
       <div className="cf-terminal-code-block__toolbar">
         <span className="cf-terminal-code-block__label">{label}</span>
       </div>
       <div className="cf-terminal-code-block__entries">
         {entries.map((entry, index) => (
-          <div className="cf-terminal-code-block__entry" data-cf-copy-scope key={`${entry.command}:${index}`}>
-            <div className="cf-terminal-code-block__command-row">
-              <span className="cf-terminal-code-block__prompt" aria-hidden="true">
-                {prompt}
-              </span>
-              <pre className="cf-terminal-code-block__command">
-                <code data-cf-copy-source data-language="bash">
-                  {tokenizeBashCommand(entry.command).map((token, tokenIndex) => (
-                    <BashTokenView token={token} key={tokenIndex} />
-                  ))}
-                </code>
-              </pre>
-              {copyable ? (
-                <CopyButton
-                  value={entry.command}
-                  label={copyLabel}
-                  copiedLabel={copiedLabel}
-                  errorLabel={copyErrorLabel}
-                  ariaLabel={`Copy command ${index + 1}`}
-                  copiedAriaLabel={`Command ${index + 1} copied to clipboard`}
-                  errorAriaLabel={`Could not copy command ${index + 1}. Try again`}
-                  resetAfter={copyResetAfter}
-                />
-              ) : null}
-            </div>
-            {entry.output !== undefined ? (
-              <pre
-                className="cf-terminal-code-block__output"
-                role="region"
-                tabIndex={0}
-                aria-label={`${outputLabel} ${index + 1}`}
-              >
-                <code>
-                  <TerminalOutputView output={entry.output} />
-                </code>
-              </pre>
-            ) : null}
-            <span className="cf-visually-hidden" aria-live="polite" data-cf-copy-status />
-          </div>
+          <TerminalEntryView
+            entry={entry}
+            index={index}
+            prompt={prompt}
+            copyable={copyable}
+            copyLabel={copyLabel}
+            copiedLabel={copiedLabel}
+            copyErrorLabel={copyErrorLabel}
+            copyResetAfter={copyResetAfter}
+            outputLabel={outputLabel}
+            key={`${entry.command}:${index}`}
+          />
         ))}
       </div>
     </div>

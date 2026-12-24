@@ -1,0 +1,99 @@
+<div class="cf-sidebar" data-cf-sidebar>
+  <nav class="cf-sidebar__nav" aria-label="Team">
+    <div class="cf-sidebar__group">
+      <ul class="cf-sidebar__list">
+        <li>
+          <a class="cf-sidebar__link" href="/team/" aria-current="page">
+            <span class="cf-sidebar__icon" aria-hidden="true">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+                <path
+                  d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+                />
+              </svg>
+            </span>
+            <span class="cf-sidebar__label">Overview</span>
+          </a>
+        </li>
+        <li>
+          <a class="cf-sidebar__link" href="/team/inbox/">
+            <span class="cf-sidebar__icon" aria-hidden="true">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="22 12 16 12 14 15 10 15 8 12 2 12" />
+                <path
+                  d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+                />
+              </svg>
+            </span>
+            <span class="cf-sidebar__label">Inbox</span>
+            <span class="cf-badge cf-sidebar__badge" data-size="sm">12</span>
+          </a>
+        </li>
+        <li>
+          <a class="cf-sidebar__link" href="/team/members/">
+            <span class="cf-sidebar__icon" aria-hidden="true">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <circle cx="9" cy="7" r="4" />
+              </svg>
+            </span>
+            <span class="cf-sidebar__label">Members</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+  <button
+    class="cf-button cf-sidebar__toggle"
+    type="button"
+    data-variant="secondary"
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    aria-controls="team-menu"
+  >
+    Menu
+  </button>
+  <dialog class="cf-drawer" id="team-menu" data-side="left" aria-labelledby="team-menu-title">
+    <div class="cf-drawer__surface">
+      <header class="cf-drawer__header">
+        <h2 class="cf-drawer__title" id="team-menu-title">Team</h2>
+        <button class="cf-drawer__close" type="button" aria-label="Close menu" data-cf-dialog-close>
+          <span aria-hidden="true">×</span>
+        </button>
+      </header>
+      <div class="cf-drawer__body"></div>
+    </div>
+  </dialog>
+</div>

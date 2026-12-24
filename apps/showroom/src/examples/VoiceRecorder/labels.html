@@ -1,0 +1,45 @@
+<div
+  id="aufnahme"
+  class="cf-voice-recorder"
+  role="group"
+  aria-label="Sprachnachricht"
+  lang="de"
+  data-waiting-label="Warten auf das Mikrofon"
+  data-unavailable-label="Das Mikrofon ist nicht verfügbar."
+  hidden
+>
+  <button type="button" class="cf-button" data-variant="ghost" data-size="sm" data-cf-voice-cancel>
+    Abbrechen</button
+  ><span class="cf-voice-recorder__status" role="status" data-cf-voice-status></span
+  ><span class="cf-voice-recorder__time" data-cf-voice-time></span
+  ><span class="cf-voice-recorder__levels" aria-hidden="true" data-cf-voice-levels></span
+  ><button
+    type="button"
+    class="cf-icon-button"
+    data-variant="primary"
+    aria-label="Senden"
+    title="Senden"
+    disabled
+    data-cf-voice-send
+  >
+    <span class="cf-message-composer__send-icon" aria-hidden="true"></span>
+  </button>
+</div>
+<button type="button" class="cf-button" lang="de" id="aufnahme-start">Aufnehmen</button>
+<script type="module">
+  import { createVoiceRecorderController } from "@cofob/design-system-css";
+
+  const root = document.querySelector("#aufnahme");
+  const button = document.querySelector("#aufnahme-start");
+
+  function setRecording(recording) {
+    root.hidden = !recording;
+    button.hidden = recording;
+    (recording ? root.querySelector("button") : button).focus();
+  }
+  const recorder = createVoiceRecorderController(root, { onCancel: () => setRecording(false) });
+  button.addEventListener("click", () => {
+    setRecording(true);
+    recorder.start();
+  });
+</script>

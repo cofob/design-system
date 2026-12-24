@@ -6,6 +6,7 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
   type HTMLAttributes,
   type MutableRefObject,
   type Ref,
@@ -20,13 +21,37 @@ import {
   type Source,
 } from "../index.js";
 import { cx } from "../internal.js";
+import type { DensityProps } from "@cofob/design-system-css";
 
 function setRef<T>(ref: Ref<T> | undefined, value: T | null): void {
   if (typeof ref === "function") ref(value);
   else if (ref) (ref as MutableRefObject<T | null>).current = value;
 }
 
-export interface AsciinemaPlayerProps extends Omit<HTMLAttributes<HTMLElement>, "children"> {
+function isEqual(left: unknown, right: unknown): boolean {
+  if (Object.is(left, right)) return true;
+  if (typeof left !== "object" || typeof right !== "object" || !left || !right) return false;
+  const prototype: unknown = Object.getPrototypeOf(left);
+  if (prototype !== Object.getPrototypeOf(right)) return false;
+  if (prototype !== Object.prototype && prototype !== Array.prototype) return false;
+  const leftEntries = Object.entries(left);
+  return (
+    leftEntries.length === Object.keys(right).length &&
+    leftEntries.every(
+      ([key, value]) => key in right && isEqual(value, (right as Record<string, unknown>)[key]),
+    )
+  );
+}
+
+/** Keeps the previous reference for equal inline objects, so a parent render cannot restart playback. */
+function useStableValue<T>(value: T): T {
+  const [stable, setStable] = useState(value);
+  if (isEqual(stable, value)) return stable;
+  setStable(() => value);
+  return value;
+}
+
+export interface AsciinemaPlayerProps extends Omit<HTMLAttributes<HTMLElement>, "children">, DensityProps {
   source: Source;
   options?: Options;
   label?: string;
@@ -39,23 +64,28 @@ export interface AsciinemaPlayerProps extends Omit<HTMLAttributes<HTMLElement>, 
 /** SSR-safe design-system shell that mounts asciinema-player after hydration. */
 export const AsciinemaPlayer = forwardRef<HTMLElement, AsciinemaPlayerProps>(function AsciinemaPlayer(
   {
-    source,
-    options,
+    source: sourceProp,
+    options: optionsProp,
     label = "Terminal recording",
     fallbackHref,
     labels,
     onPlayerReady,
     onPlayerLoadError,
+    density,
     className,
     ...props
   },
   forwardedRef,
 ) {
+  const source = useStableValue(sourceProp);
+  const options = useStableValue(optionsProp);
   const rootRef = useRef<HTMLElement | null>(null);
   const readyCallbackRef = useRef(onPlayerReady);
   const errorCallbackRef = useRef(onPlayerLoadError);
-  readyCallbackRef.current = onPlayerReady;
-  errorCallbackRef.current = onPlayerLoadError;
+  useEffect(() => {
+    readyCallbackRef.current = onPlayerReady;
+    errorCallbackRef.current = onPlayerLoadError;
+  });
 
   const setRoot = useCallback(
     (node: HTMLElement | null) => {
@@ -97,6 +127,7 @@ export const AsciinemaPlayer = forwardRef<HTMLElement, AsciinemaPlayerProps>(fun
       {...props}
       ref={setRoot}
       className={cx("cf-asciinema-player", className)}
+      data-density={density}
       aria-label={label}
       aria-busy="true"
       data-cf-asciinema-player

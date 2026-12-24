@@ -1,0 +1,20 @@
+<div class="cf-stack" data-gap="sm" data-align="center">
+  <p class="cf-text" id="archive-status">Active</p>
+  <button class="cf-button" id="archive" type="button">Archive note</button>
+</div>
+<div class="cf-toast-viewport" id="archive-messages"></div>
+
+<script type="module">
+  import { createToastController } from "@cofob/design-system-css";
+
+  const { toast } = createToastController(document.querySelector("#archive-messages"));
+  const status = document.querySelector("#archive-status");
+
+  document.querySelector("#archive").addEventListener("click", () => {
+    status.textContent = "Archived";
+    toast({
+      title: "Note archived",
+      action: { label: "Undo", onClick: () => (status.textContent = "Active") },
+    });
+  });
+</script>

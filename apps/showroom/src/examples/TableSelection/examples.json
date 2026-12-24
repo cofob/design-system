@@ -1,0 +1,4 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "actions", "title": "Actions for selected rows" }
+]

@@ -1,0 +1,35 @@
+<button
+  class="cf-button"
+  type="button"
+  data-variant="secondary"
+  aria-haspopup="dialog"
+  data-cf-dialog-trigger="publish-post"
+>
+  Publish
+</button>
+<dialog
+  class="cf-dialog cf-confirm-dialog"
+  id="publish-post"
+  role="alertdialog"
+  aria-labelledby="publish-post-title"
+  data-cf-confirm-dialog
+>
+  <div class="cf-dialog__surface">
+    <header class="cf-dialog__header">
+      <div>
+        <h2 class="cf-dialog__title" id="publish-post-title">Publish this post?</h2>
+      </div>
+    </header>
+    <footer class="cf-dialog__footer">
+      <button class="cf-button" type="button" data-variant="secondary" data-cf-dialog-close>Cancel</button>
+      <button class="cf-button" type="button" autofocus data-cf-confirm-dialog-accept>Publish</button>
+    </footer>
+  </div>
+</dialog>
+
+<script type="module">
+  const dialog = document.querySelector("#publish-post");
+  dialog.addEventListener("close", () => {
+    if (dialog.returnValue === "confirm") console.log("Published");
+  });
+</script>

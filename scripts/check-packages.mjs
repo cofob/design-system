@@ -16,6 +16,7 @@ const packageRequirements = {
       "README.md",
       "THIRD_PARTY_NOTICES.md",
       "dist/index.js",
+      "dist/index.min.js",
       "dist/index.d.ts",
       "dist/react/index.js",
       "dist/react/index.d.ts",
@@ -27,6 +28,40 @@ const packageRequirements = {
       { description: "compiled JavaScript", test: (file) => /^dist\/.+\.js$/.test(file) },
       { description: "TypeScript declarations", test: (file) => /^dist\/.+\.d\.ts$/.test(file) },
       { description: "compiled player stylesheet", test: (file) => file === "dist/styles.css" },
+    ],
+  },
+  "@cofob/design-system-markdown": {
+    files: [
+      "LICENSE",
+      "README.md",
+      "dist/index.js",
+      "dist/index.d.ts",
+      "dist/react/index.js",
+      "dist/react/index.d.ts",
+      "dist/svelte/index.js",
+      "dist/svelte/index.d.ts",
+      "dist/styles.css",
+    ],
+    patterns: [
+      { description: "compiled JavaScript", test: (file) => /^dist\/.+\.js$/.test(file) },
+      { description: "TypeScript declarations", test: (file) => /^dist\/.+\.d\.ts$/.test(file) },
+    ],
+  },
+  "@cofob/design-system-editor": {
+    files: [
+      "LICENSE",
+      "README.md",
+      "dist/index.js",
+      "dist/index.d.ts",
+      "dist/react/index.js",
+      "dist/react/index.d.ts",
+      "dist/svelte/index.js",
+      "dist/svelte/index.d.ts",
+      "dist/styles.css",
+    ],
+    patterns: [
+      { description: "compiled JavaScript", test: (file) => /^dist\/.+\.js$/.test(file) },
+      { description: "TypeScript declarations", test: (file) => /^dist\/.+\.d\.ts$/.test(file) },
     ],
   },
   "@cofob/design-system-assets": {
@@ -59,25 +94,16 @@ const packageRequirements = {
       "dist/cli.js",
     ],
     patterns: [
-      { description: "optimized WebP sticker assets", test: (file) => /^dist\/assets\/.+\.webp$/.test(file) },
-      { description: "optimized WebM sticker assets", test: (file) => /^dist\/assets\/.+\.webm$/.test(file) },
+      { description: "metadata of each pack", test: (file) => /^dist\/packs\/.+\.js$/.test(file) },
       {
-        description: "per-pack sticker catalogs",
-        test: (file) => /^dist\/generated\/catalogs\/.+\.json$/.test(file),
+        description: "React components of each pack",
+        test: (file) => /^dist\/react\/packs\/.+\.js$/.test(file),
       },
       {
-        description: "per-sticker manifests",
-        test: (file) => /^dist\/generated\/manifests\/.+\.json$/.test(file),
-      },
-      {
-        description: "per-sticker metadata exports",
-        test: (file) => /^dist\/generated\/stickers\/.+\.js$/.test(file),
+        description: "Svelte components of each pack",
+        test: (file) => /^dist\/svelte\/packs\/.+\.js$/.test(file),
       },
       { description: "generated React exports", test: (file) => file === "dist/react/index.js" },
-      {
-        description: "generated Svelte components",
-        test: (file) => /^dist\/svelte\/generated\/.+\.svelte$/.test(file),
-      },
     ],
   },
   "@cofob/design-system-css": {
@@ -89,7 +115,9 @@ const packageRequirements = {
       "dist/fonts.css",
       "dist/base.css",
       "dist/components.css",
+      "dist/shiki.css",
       "dist/postcss.css",
+      "dist/index.min.js",
       "dist/index.js",
       "dist/index.d.ts",
       "dist/fonts/Manrope.woff2",
@@ -134,6 +162,8 @@ const attwArguments = {
   "design-system-stickers": ["--entrypoints", ".", "./react"],
   "design-system-css": ["--entrypoints", ".", "./types"],
   "design-system-asciinema-player": ["--entrypoints", ".", "./react"],
+  "design-system-markdown": ["--entrypoints", ".", "./react"],
+  "design-system-editor": ["--entrypoints", ".", "./react"],
   "design-system-react": ["--entrypoints", ".", "./static", "./client", "./types"],
   "design-system-svelte": ["--ignore-rules", "internal-resolution-error"],
 };

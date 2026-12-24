@@ -1,0 +1,75 @@
+<form id="drop-composer" class="cf-message-composer">
+  <div class="cf-message-composer__control">
+    <div class="cf-message-composer__header">
+      <ul role="list" aria-label="Attachments" class="cf-attachment-list">
+        <li class="cf-attachment-list__item">
+          <span class="cf-attachment-list__icon" aria-hidden="true">PDF</span
+          ><span class="cf-attachment-list__content"
+            ><span class="cf-attachment-list__name" title="Route.pdf">Route.pdf</span>
+            <span class="cf-attachment-list__size">48.2 kB</span></span
+          ><button
+            type="button"
+            class="cf-icon-button"
+            data-variant="ghost"
+            data-size="sm"
+            aria-label="Remove Route.pdf"
+            title="Remove Route.pdf"
+          >
+            <span class="cf-message-quote__remove-icon" aria-hidden="true"></span>
+          </button>
+        </li>
+      </ul>
+    </div>
+    <textarea
+      rows="1"
+      aria-label="Message with files"
+      class="cf-message-composer__input"
+      name="message"
+      placeholder="Message with files"
+    ></textarea>
+    <div class="cf-message-composer__actions">
+      <button
+        type="submit"
+        class="cf-icon-button"
+        data-variant="primary"
+        aria-label="Send"
+        title="Send"
+        data-cf-message-send
+      >
+        <span class="cf-message-composer__send-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</form>
+<script type="module">
+  import { createMessageComposerController, formatBytes, getFileExtension } from "@cofob/design-system-css";
+
+  const composer = document.querySelector("#drop-composer");
+  const header = composer.querySelector(".cf-message-composer__header");
+  const list = header.querySelector("ul");
+  const template = list.firstElementChild.cloneNode(true);
+
+  createMessageComposerController(composer, {
+    onFiles(files) {
+      for (const { name, size } of files) {
+        const item = template.cloneNode(true);
+        item.querySelector(".cf-attachment-list__icon").textContent = getFileExtension(name);
+        item.querySelector(".cf-attachment-list__name").textContent = name;
+        item.querySelector(".cf-attachment-list__size").textContent = formatBytes(size);
+        item.querySelector("button").ariaLabel = `Remove ${name}`;
+        list.append(item);
+      }
+      header.hidden = false;
+    },
+  });
+  list.addEventListener("click", (event) => {
+    event.target.closest("button")?.closest("li").remove();
+    header.hidden = list.children.length === 0;
+  });
+  composer.addEventListener("submit", (event) => {
+    event.preventDefault();
+    list.replaceChildren();
+    header.hidden = true;
+    composer.reset();
+  });
+</script>

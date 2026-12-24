@@ -15,7 +15,7 @@ npm install @cofob/design-system-svelte @cofob/design-system-css @lucide/svelte
 
 <ThemeProvider>
   <ThemeToggle />
-  <Button tone="accent">Continue</Button>
+  <Button>Continue</Button>
 </ThemeProvider>
 ```
 
@@ -62,6 +62,10 @@ by default; set `headerTone="muted"` for a quieter surface.
   <tbody><tr><th scope="row">CSS</th><td>Ready</td></tr></tbody>
 </Table>
 ```
+
+Use `TableSortHeader` for a sortable column, `TableSelection` with `TableCheckbox` for selected rows, and
+`TableSkeleton` or `TableEmpty` in place of `tbody`. The application sorts the rows. `maxHeight` adds a sticky
+header, and `data-numeric` aligns cells with numbers.
 
 ## Captcha presentation
 

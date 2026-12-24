@@ -1,0 +1,69 @@
+<div class="cf-stack" data-gap="sm">
+  <div class="cf-inline" data-gap="sm" id="files-list"></div>
+  <form class="cf-message-composer" id="files-composer" data-cf-message-composer>
+    <div class="cf-message-composer__control">
+      <textarea
+        class="cf-message-composer__input"
+        name="message"
+        rows="1"
+        required
+        aria-label="Message with files"
+        placeholder="Message with files"
+      ></textarea>
+      <div class="cf-message-composer__actions">
+        <button
+          class="cf-icon-button"
+          type="button"
+          data-variant="ghost"
+          aria-label="Attach a photo"
+          title="Attach a photo"
+          id="files-attach"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="m16 6-8.4 8.6a2 2 0 0 0 2.8 2.8L18.8 9a4 4 0 0 0-5.6-5.7l-8.4 8.6a6 6 0 0 0 8.5 8.5l8.4-8.6"
+            />
+          </svg>
+        </button>
+        <button
+          class="cf-icon-button"
+          type="submit"
+          data-variant="primary"
+          aria-label="Send"
+          title="Send"
+          data-cf-message-send
+        >
+          <span class="cf-message-composer__send-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+<script type="module">
+  const form = document.querySelector("#files-composer");
+  const list = document.querySelector("#files-list");
+
+  document.querySelector("#files-attach").addEventListener("click", () => {
+    const tag = document.createElement("span");
+    tag.className = "cf-tag";
+    tag.textContent = `photo-${list.children.length + 1}.jpg`;
+    list.append(tag);
+    // A message with a file needs no text.
+    form.elements.message.required = false;
+    form.elements.message.focus();
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    list.replaceChildren();
+    form.elements.message.required = true;
+    form.reset();
+  });
+</script>

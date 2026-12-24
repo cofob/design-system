@@ -1,0 +1,13 @@
+<div class="cf-field">
+  <label class="cf-field__label" for="invite-link">Invite link</label>
+  <div class="cf-inline" data-gap="sm" data-wrap="false">
+    <input class="cf-input" id="invite-link" value="https://example.com/i/4f2a" readonly />
+    <button class="cf-button" type="button" id="select-invite-link" data-variant="secondary">Select</button>
+  </div>
+</div>
+
+<script type="module">
+  document.querySelector("#select-invite-link").addEventListener("click", () => {
+    document.querySelector("#invite-link").select();
+  });
+</script>

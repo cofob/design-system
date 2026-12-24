@@ -1,6 +1,6 @@
 {
   "name": "@cofob/design-system-asciinema-player",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Accessible Native, React, and Svelte adapters for asciinema-player using the cofob design system.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
@@ -47,6 +47,11 @@
       "svelte": "./dist/svelte/index.js",
       "default": "./dist/svelte/index.js"
     },
+    "./index.min.js": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.min.js",
+      "default": "./dist/index.min.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },
@@ -54,7 +59,7 @@
     "node": ">=24.11.0"
   },
   "scripts": {
-    "build": "npm run clean && tsc -p tsconfig.build.json && svelte-package -i src/svelte -o dist/svelte && node ./scripts/build-css.mjs",
+    "build": "npm run clean && tsc -p tsconfig.build.json && svelte-package -i src/svelte -o dist/svelte && node ./scripts/build-css.mjs && node ./scripts/build-bundle.mjs",
     "clean": "node ./scripts/clean.mjs",
     "typecheck": "tsc -p tsconfig.build.json --noEmit && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run"
@@ -63,9 +68,9 @@
     "asciinema-player": "3.17.0"
   },
   "peerDependencies": {
-    "@cofob/design-system-css": ">=0.4.1 <1",
+    "@cofob/design-system-css": ">=0.6.0 <1",
     "react": "^18.3.0 || ^19.0.0",
-    "svelte": "^5.0.0"
+    "svelte": "^5.20.0"
   },
   "peerDependenciesMeta": {
     "react": {
@@ -76,7 +81,7 @@
     }
   },
   "devDependencies": {
-    "@cofob/design-system-css": "0.5.0",
+    "@cofob/design-system-css": "0.6.0",
     "@sveltejs/package": "^2.3.7",
     "@sveltejs/vite-plugin-svelte": "^6.0.0",
     "@testing-library/jest-dom": "^6.6.3",
@@ -85,6 +90,7 @@
     "@types/react-dom": "^19.1.6",
     "autoprefixer": "^10.4.21",
     "cssnano": "^7.1.1",
+    "esbuild": "^0.28.1",
     "jsdom": "^26.1.0",
     "postcss": "^8.5.6",
     "postcss-import": "^16.1.1",

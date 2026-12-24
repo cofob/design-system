@@ -1,0 +1,37 @@
+<div class="cf-combobox" id="city-combobox">
+  <label class="cf-combobox__label" for="city">City</label>
+  <div class="cf-combobox__input-wrap">
+    <input
+      class="cf-input cf-combobox__input"
+      id="city"
+      role="combobox"
+      autocomplete="off"
+      aria-autocomplete="list"
+      aria-controls="city-options"
+      aria-expanded="false"
+      placeholder="Type the name of a city"
+      data-cf-combobox-input
+    />
+  </div>
+  <div
+    class="cf-combobox__listbox"
+    id="city-options"
+    role="listbox"
+    aria-label="City"
+    data-cf-combobox-listbox
+    hidden
+  ></div>
+</div>
+
+<script type="module">
+  import { createComboboxController } from "@cofob/design-system-css";
+
+  const cities = ["Tallinn", "Tampere", "Tartu", "Turku"].map((label) => ({ value: label, label }));
+
+  async function findCities(query) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return cities.filter((city) => city.label.toLowerCase().includes(query.toLowerCase()));
+  }
+
+  createComboboxController(document.querySelector("#city-combobox"), { loadOptions: findCities });
+</script>

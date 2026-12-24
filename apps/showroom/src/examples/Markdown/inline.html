@@ -1,0 +1,10 @@
+<span id="markdown-inline"></span>
+
+<script type="module">
+  import { createMarkdownController } from "@cofob/design-system-markdown";
+
+  createMarkdownController(document.querySelector("#markdown-inline"), {
+    source: `Fix the **crash** in \`parse()\` with empty lists`,
+    inline: true,
+  });
+</script>

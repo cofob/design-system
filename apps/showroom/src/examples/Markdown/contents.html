@@ -1,0 +1,39 @@
+<div class="cf-grid" data-columns="2">
+  <nav class="cf-table-of-contents" aria-labelledby="guide-contents">
+    <p class="cf-table-of-contents__title" id="guide-contents">On this page</p>
+    <ol class="cf-table-of-contents__list" id="guide-list"></ol>
+  </nav>
+  <div id="markdown-contents"></div>
+</div>
+
+<script type="module">
+  import { createTableOfContentsController } from "@cofob/design-system-css";
+  import { createMarkdownController, escapeHtml, getMarkdownHeadings } from "@cofob/design-system-markdown";
+
+  const source = `## Install
+
+Add the package.
+
+### Requirements
+
+Node.js 24 or later.
+
+## Configure
+
+Set the theme. See [Install](#install).`;
+  const idPrefix = "guide-";
+  const list = document.querySelector("#guide-list");
+
+  createMarkdownController(document.querySelector("#markdown-contents"), {
+    source,
+    headingLinks: true,
+    idPrefix,
+  });
+  list.innerHTML = getMarkdownHeadings(source, { idPrefix })
+    .map(
+      ({ id, text }) =>
+        `<li><a class="cf-table-of-contents__link" href="#${id}">${escapeHtml(text)}</a></li>`,
+    )
+    .join("");
+  createTableOfContentsController(list.parentElement);
+</script>

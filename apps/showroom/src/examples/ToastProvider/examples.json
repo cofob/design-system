@@ -1,0 +1,10 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "tones", "title": "Tones" },
+  { "id": "action", "title": "With an action" },
+  { "id": "promise", "title": "Running task" },
+  { "id": "update", "title": "Update a toast" },
+  { "id": "duration", "title": "Duration and limit" },
+  { "id": "viewport", "title": "Own viewport" },
+  { "id": "position", "title": "Position", "live": false }
+]

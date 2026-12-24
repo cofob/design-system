@@ -1,0 +1,55 @@
+---
+import { Alert, Table } from "@cofob/design-system-react/static";
+import Code from "../../components/Code.astro";
+import RetrySchedule from "../../components/RetrySchedule.svelte";
+import Docs from "../../layouts/Docs.astro";
+import { href } from "../../data/site";
+
+const headings = [
+  { depth: 2, slug: "which-errors", text: "Which errors" },
+  { depth: 2, slug: "schedule", text: "Schedule" },
+  { depth: 2, slug: "retry-after", text: "Retry-After" },
+  { depth: 2, slug: "after-the-last-attempt", text: "After the last attempt" },
+];
+---
+
+<Docs headings={headings} file="guides/retries.astro">
+  <h2 id="which-errors">Which errors</h2>
+  <p>The relay sends a webhook again if another attempt can help:</p>
+  <Table label="Which errors" headerTone="muted" striped={false} minWidth="24rem">
+    <thead>
+      <tr><th scope="col">Result of the attempt</th><th scope="col">Next step</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>No connection, or no response before <code>timeout</code></td><td>Retry</td></tr>
+      <tr><td>Status 408, 429, or from 500 to 599</td><td>Retry</td></tr>
+      <tr><td>Other status from 300 to 499</td><td>Failed, no retry</td></tr>
+    </tbody>
+  </Table>
+
+  <h2 id="schedule">Schedule</h2>
+  <p>
+    <code>retries.delay</code> is the time before the first retry. Each next delay is two times longer. Change the
+    values to see the time of each attempt:
+  </p>
+  <RetrySchedule client:visible />
+
+  <h2 id="retry-after">Retry-After</h2>
+  <p><span class="cf-badge" data-size="sm" data-since="2.2">Added in 2.2</span></p>
+  <p>
+    If the target sends the header <code>Retry-After</code>, the relay waits for that time instead. It does
+    not wait longer than one hour.
+  </p>
+  <Code lang="http" code={"HTTP/1.1 429 Too Many Requests\nRetry-After: 30"} meta="{2}" />
+
+  <h2 id="after-the-last-attempt">After the last attempt</h2>
+  <p>
+    The state of the webhook changes to <code>failed</code>. The relay keeps it for <code>store.days</code> days.
+    Correct the error in your service, and then send all failed webhooks again:
+  </p>
+  <Code lang="sh" code="relay replay --failed" />
+  <Alert tone="warning" title="Your service can get a webhook two times">
+    If the service processed the webhook, but the response came too late, the relay sends it again. Compare
+    the header <code>Relay-Id</code>. See <a href={href("/start/how-it-works/#headers")}>Headers</a>.
+  </Alert>
+</Docs>

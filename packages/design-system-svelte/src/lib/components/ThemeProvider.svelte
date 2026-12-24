@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, setContext } from "svelte";
+  import { onMount, setContext, untrack } from "svelte";
   import type { Snippet } from "svelte";
   import { applyTheme, THEME_CONTEXT, type ThemeContext } from "../theme-context.js";
   import type { ThemePreference } from "../types.js";
@@ -20,6 +20,7 @@
     onPreferenceChange,
   }: Props = $props();
 
+  const controlled = untrack(() => preference !== undefined);
   let internalPreference = $state<ThemePreference>();
   let mounted = $state(false);
   const current = $derived(preference ?? internalPreference ?? defaultPreference);
@@ -42,6 +43,7 @@
       const stored = localStorage.getItem(storageKey);
       if (preference === undefined && (stored === "light" || stored === "dark" || stored === "system")) {
         internalPreference = stored;
+        preference = stored;
       }
     } catch {
       // Storage can be unavailable in hardened browsing contexts.
@@ -53,13 +55,27 @@
     const updateSystemTheme = () => {
       if (current === "system") applyTheme(current);
     };
+    // A null key means that another tab cleared the storage.
+    const followOtherTabs = (event: StorageEvent) => {
+      if (controlled || (event.key !== storageKey && event.key !== null)) return;
+      const stored = event.newValue;
+      const next =
+        stored === "light" || stored === "dark" || stored === "system" ? stored : defaultPreference;
+      if (next !== current) context.setPreference(next);
+    };
     media.addEventListener("change", updateSystemTheme);
-    return () => media.removeEventListener("change", updateSystemTheme);
+    window.addEventListener("storage", followOtherTabs);
+    return () => {
+      media.removeEventListener("change", updateSystemTheme);
+      window.removeEventListener("storage", followOtherTabs);
+    };
   });
 
   $effect(() => {
     if (!mounted) return;
     applyTheme(current);
+    // Persisting an untouched default would pin it for visitors who never chose a theme.
+    if (preference === undefined && internalPreference === undefined) return;
     try {
       localStorage.setItem(storageKey, current);
     } catch {

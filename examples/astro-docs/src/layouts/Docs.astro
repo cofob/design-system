@@ -1,0 +1,95 @@
+---
+import "@cofob/design-system-css/index.css";
+import "@cofob/design-system-css/shiki.css";
+import "../styles/docs.css";
+import { getThemeScript } from "@cofob/design-system-css";
+import { Breadcrumbs, PageLinks } from "@cofob/design-system-react/static";
+import type { MarkdownHeading } from "astro";
+import Contents from "../components/Contents.astro";
+import Feedback from "../components/Feedback.astro";
+import PageNavigation from "../components/PageNavigation.astro";
+import Search from "../components/Search.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import { latest } from "../data/releases";
+import { groups, href, pagePath, pages } from "../data/site";
+
+interface Props {
+  /** Markdown pages get the headings from Astro. Other pages pass them. */
+  headings?: MarkdownHeading[];
+  /** File in src/pages, for pages that are not Markdown. */
+  file?: string;
+  /** Set by Astro on Markdown pages. */
+  frontmatter?: { file: string };
+}
+
+const { headings = [], file = Astro.props.frontmatter?.file ?? "" } = Astro.props;
+const path = pagePath(Astro.url);
+const group = groups.find(({ pages }) => pages.some((page) => page.path === path));
+const page = group?.pages.find((item) => item.path === path);
+if (!group || !page) throw new Error(`Add ${path} to src/data/site.ts.`);
+
+const index = pages.indexOf(page);
+const linkTo = (item?: (typeof pages)[number]) => item && { href: href(item.path), title: item.title };
+const source = `https://github.com/cofob/design-system/edit/main/examples/astro-docs/src/pages/${file.split("/src/pages/").at(-1)}`;
+---
+
+<!doctype html>
+<html lang="en" data-latest={latest}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{page.title} — relay</title>
+    <meta name="description" content={page.description} />
+    <link rel="icon" href="data:," />
+    <script is:inline set:html={getThemeScript()} />
+  </head>
+  <body class="cf-app-shell" data-width="full">
+    <a class="cf-skip-link" href="#main-content">Skip to content</a>
+    <SiteHeader />
+    <PageNavigation path={path} />
+    <main class="cf-container cf-section" data-spacing="sm" id="main-content" tabindex="-1">
+      <div class="cf-split" data-sticky="true" data-narrow-side="hidden" style="--cf-split-side-width: 13rem">
+        <article class="cf-split__content cf-stack" data-gap="lg">
+          <header class="cf-stack" data-gap="sm">
+            <Breadcrumbs
+              items={[
+                { label: "Docs", href: href("/") },
+                { label: group.label, href: href(group.pages[0].path) },
+                { label: page.title },
+              ]}
+            />
+            <h1 class="cf-heading" data-level="1" data-size="2xl">{page.title}</h1>
+            <p class="cf-text" data-size="lg" data-tone="muted">{page.description}</p>
+          </header>
+          <div class="cf-alert" data-tone="warning" role="status" id="version-note" hidden>
+            <div class="cf-alert__content">
+              <p class="cf-alert__description">
+                These pages describe version {latest}. Labels show what is missing in version
+                {" "}<span data-selected-version></span>. See the <a
+                  class="cf-link"
+                  href={href("/help/changelog/")}>changelog</a
+                >.
+              </p>
+            </div>
+          </div>
+          <div class="cf-prose" data-size="full" data-readable-text="true">
+            <slot />
+          </div>
+          <footer class="cf-stack cf-screen-only" data-gap="lg" data-align="start">
+            <hr class="cf-separator" />
+            <Feedback path={path} />
+            <a class="cf-link" href={source}>Edit this page on GitHub</a>
+            <PageLinks previous={linkTo(pages[index - 1])} next={linkTo(pages[index + 1])} />
+          </footer>
+        </article>
+        <div class="cf-split__side">
+          {headings.length > 0 && <Contents headings={headings} />}
+        </div>
+      </div>
+    </main>
+    <Search />
+    <script>
+      import "../scripts/docs";
+    </script>
+  </body>
+</html>

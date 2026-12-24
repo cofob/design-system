@@ -1,0 +1,22 @@
+<div class="cf-field cf-tags-input" id="invite-field">
+  <label class="cf-field__label" for="invite">Invite people</label>
+  <div class="cf-chips">
+    <input
+      class="cf-chips__input"
+      id="invite"
+      type="text"
+      autocomplete="off"
+      inputmode="email"
+      data-cf-tags-input-control
+    />
+  </div>
+  <select multiple hidden data-cf-tags-input-value></select>
+</div>
+
+<script type="module">
+  import { createTagsInputController } from "@cofob/design-system-css";
+
+  const checkEmail = (value) => (value.includes("@") ? undefined : `${value} is not an email address.`);
+
+  createTagsInputController(document.querySelector("#invite-field"), { validate: checkEmail });
+</script>

@@ -1,10 +1,12 @@
 <script lang="ts">
-  import { createPopoverController } from "@cofob/design-system-css";
+  import { createMenuNavigation, createPopoverController, restoreFocus } from "@cofob/design-system-css";
   import { onMount } from "svelte";
   import type { Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
-  import { cx, runComposedEventHandlers } from "../internal.js";
-  import type { MenuItem } from "../types.js";
+  import { cx, focusableSelector, menuTabStop, ownsFocus, runComposedEventHandlers } from "../internal.js";
+  import type { DensityProps, MenuGroup, MenuItem, Size } from "../types.js";
+
+  import MenuEntries from "./MenuEntries.svelte";
 
   interface TriggerControls {
     open: (focus?: "first" | "last") => void;
@@ -15,12 +17,13 @@
     onkeydown: (event: KeyboardEvent) => void;
   }
 
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children"> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children">, DensityProps {
     open?: boolean;
     defaultOpen?: boolean;
     label?: string;
     placement?: "top" | "right" | "bottom" | "left";
-    items: MenuItem[];
+    size?: Size;
+    items: readonly (MenuItem | MenuGroup)[];
     trigger?: Snippet<[TriggerControls]>;
     onSelect?: (item: MenuItem) => void;
     onOpenChange?: (open: boolean) => void;
@@ -36,10 +39,12 @@
     open = $bindable(defaultOpen),
     label = "Open menu",
     placement = "bottom",
-    items,
+    size = "md",
+    items: entries,
     trigger,
     onSelect,
     onOpenChange,
+    density,
     class: className,
     id,
     popover: popoverMode = "manual",
@@ -54,19 +59,20 @@
   let anchor: HTMLDivElement;
   let nativePopover = $state(true);
   let activeId = $state<string>();
-  const rovingId = $derived(
-    items.some((item) => !item.disabled && item.id === activeId)
-      ? activeId
-      : (items.find((item) => !item.disabled)?.id ?? ""),
-  );
-  let returnFocus: HTMLElement | null = null;
+  let navigation: ReturnType<typeof createMenuNavigation> | undefined;
+  let returnFocus: Element | null = null;
   let restoreFocusOnClose = false;
-  let typeahead = "";
-  let typeaheadTimer: ReturnType<typeof setTimeout>;
 
   onMount(() => {
     nativePopover = "showPopover" in HTMLElement.prototype;
-    return () => clearTimeout(typeaheadTimer);
+    navigation = createMenuNavigation(menu, {
+      onClose({ key }) {
+        // Focus returns to the trigger first, so Tab continues from there.
+        if (key === "Tab") focusTrigger();
+        hide(key !== "Tab");
+      },
+    });
+    return () => navigation?.destroy();
   });
 
   function setOpen(next: boolean) {
@@ -75,26 +81,32 @@
     onOpenChange?.(next);
   }
 
+  function rememberFocus() {
+    returnFocus = ownsFocus(menu) ? null : document.activeElement;
+  }
+
   function show(focus: "first" | "last" = "first") {
-    if (typeof document !== "undefined") returnFocus = document.activeElement as HTMLElement | null;
-    if (nativePopover) {
-      if (menu && !menu.matches(":popover-open")) menu.showPopover();
-    } else {
-      setOpen(true);
-    }
-    queueMicrotask(() => focusItem(focus === "first" ? 0 : -1));
+    setOpen(true);
+    sync();
+    queueMicrotask(() => navigation?.focusItem(focus));
+  }
+
+  function focusTrigger() {
+    restoreFocus(returnFocus ?? anchor?.querySelector(focusableSelector));
   }
 
   function restoreTriggerFocus() {
-    queueMicrotask(() => returnFocus?.focus());
+    queueMicrotask(() => {
+      if (ownsFocus(menu)) focusTrigger();
+    });
   }
 
-  function hide(restoreFocus = true) {
-    restoreFocusOnClose = restoreFocus;
-    if (nativePopover && menu?.matches(":popover-open")) {
-      menu.hidePopover();
+  function hide(returnToTrigger = true) {
+    restoreFocusOnClose = returnToTrigger;
+    setOpen(false);
+    if (nativePopover) {
+      if (!open && menu?.matches(":popover-open")) menu.hidePopover();
     } else {
-      setOpen(false);
       if (restoreFocusOnClose) restoreTriggerFocus();
       restoreFocusOnClose = false;
     }
@@ -105,13 +117,22 @@
     else show();
   }
 
-  $effect(() => {
+  function sync() {
     if (!menu || !nativePopover) return;
-    if (open && !menu.matches(":popover-open")) menu.showPopover();
+    if (open && !menu.matches(":popover-open")) {
+      rememberFocus();
+      menu.showPopover();
+    }
     if (!open && menu.matches(":popover-open")) {
       restoreFocusOnClose = true;
       menu.hidePopover();
     }
+  }
+
+  $effect(sync);
+
+  $effect(() => {
+    if (!open) navigation?.closeSubmenus();
   });
 
   $effect(() => {
@@ -119,21 +140,6 @@
     const controller = createPopoverController(menu, { triggers: [], anchor, placement });
     return () => controller.destroy();
   });
-
-  function menuItems(): HTMLElement[] {
-    return menu
-      ? [...menu.querySelectorAll<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])')]
-      : [];
-  }
-
-  function focusItem(index: number) {
-    const candidates = menuItems();
-    if (!candidates.length) return;
-    const item = candidates[(index + candidates.length) % candidates.length];
-    if (!item) return;
-    activeId = item.dataset.menuItemId ?? "";
-    item.focus();
-  }
 
   function handleTriggerKeydown(event: KeyboardEvent) {
     if (event.key === "ArrowDown") {
@@ -145,51 +151,18 @@
     }
   }
 
-  function handleInternalKeydown(event: KeyboardEvent) {
-    const candidates = menuItems();
-    const current = candidates.indexOf(document.activeElement as HTMLElement);
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      focusItem(current < 0 ? 0 : current + 1);
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      focusItem(current < 0 ? -1 : current - 1);
-    } else if (event.key === "Home") {
-      event.preventDefault();
-      focusItem(0);
-    } else if (event.key === "End") {
-      event.preventDefault();
-      focusItem(candidates.length - 1);
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      hide(true);
-    } else if (event.key === "Tab") {
-      hide(false);
-    } else if (event.key.length === 1 && /\S/.test(event.key)) {
-      event.preventDefault();
-      typeahead += event.key.toLowerCase();
-      clearTimeout(typeaheadTimer);
-      typeaheadTimer = setTimeout(() => (typeahead = ""), 500);
-      const match = candidates.find((item) => item.textContent?.trim().toLowerCase().startsWith(typeahead));
-      if (match) {
-        activeId = match.dataset.menuItemId ?? "";
-        match.focus();
-      }
-    }
-  }
-
   function handleKeydown(event: MenuKeyboardEvent) {
-    runComposedEventHandlers(event, onkeydown, handleInternalKeydown, true);
+    runComposedEventHandlers(event, onkeydown, (current) => navigation?.handleKey(current), true);
   }
 
-  function select(item: MenuItem, event: MouseEvent) {
-    if (item.disabled) {
-      event.preventDefault();
-      return;
-    }
-    activeId = item.id;
+  function select(item: MenuItem, event: MouseEvent & { currentTarget: HTMLElement }) {
     onSelect?.(item);
-    hide(true);
+    // Some browsers do not focus a clicked button.
+    if (item.keepOpen) event.currentTarget.focus();
+    else {
+      navigation?.closeSubmenus();
+      hide(true);
+    }
   }
 
   function handleToggle(event: MenuToggleEvent) {
@@ -198,11 +171,13 @@
       setOpen(next);
       if (!next && restoreFocusOnClose) restoreTriggerFocus();
       if (!next) restoreFocusOnClose = false;
+      // A binding can refuse the change after the platform has already applied it.
+      if (open !== next) sync();
     });
   }
 </script>
 
-<div class="cf-dropdown-menu-root">
+<div class="cf-dropdown-menu-root" data-density={density}>
   <div bind:this={anchor} class="cf-dropdown-menu__anchor">
     {#if trigger}
       {@render trigger({
@@ -238,38 +213,19 @@
     data-cf-fallback-open={!nativePopover && open ? "true" : undefined}
     data-cf-positioned="anchor"
     data-placement={placement}
+    data-size={size}
     hidden={!nativePopover && !open}
     ontoggle={handleToggle}
     onkeydown={handleKeydown}
     {...rest}
   >
-    {#each items as item (item.id)}
-      {#if item.href}
-        <a
-          class="cf-menu__item cf-dropdown-menu__item"
-          data-menu-item-id={item.id}
-          data-tone={item.destructive ? "danger" : undefined}
-          href={item.disabled ? undefined : item.href}
-          role="menuitem"
-          tabindex={!item.disabled && item.id === rovingId ? 0 : -1}
-          aria-disabled={item.disabled || undefined}
-          onfocus={() => (activeId = item.id)}
-          onclick={(event) => select(item, event)}>{item.label}</a
-        >
-      {:else}
-        <button
-          type="button"
-          class="cf-menu__item cf-dropdown-menu__item"
-          data-menu-item-id={item.id}
-          data-tone={item.destructive ? "danger" : undefined}
-          role="menuitem"
-          tabindex={!item.disabled && item.id === rovingId ? 0 : -1}
-          disabled={item.disabled}
-          aria-disabled={item.disabled || undefined}
-          onfocus={() => (activeId = item.id)}
-          onclick={(event) => select(item, event)}>{item.label}</button
-        >
-      {/if}
-    {/each}
+    <MenuEntries
+      {entries}
+      id={menuId}
+      {size}
+      tabStop={menuTabStop(entries, activeId)}
+      onItemFocus={(itemId) => (activeId = itemId)}
+      onItemClick={select}
+    />
   </div>
 </div>

@@ -1,0 +1,12 @@
+<script lang="ts">
+  import { Figure } from "@cofob/design-system-svelte";
+</script>
+
+<Figure number={1} caption="The lake in July." credit="Photo: Ada Lovelace">
+  <img
+    src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'><path fill='%237dd3fc' d='M0 0h16v9H0'/><path fill='%23166534' d='m0 9 5-5 4 3 3-3 4 5'/></svg>"
+    alt="A lake between two hills"
+    width="640"
+    height="360"
+  />
+</Figure>

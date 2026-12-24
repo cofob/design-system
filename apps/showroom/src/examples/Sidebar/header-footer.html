@@ -1,0 +1,41 @@
+<div class="cf-sidebar" data-cf-sidebar>
+  <nav class="cf-sidebar__nav" aria-label="Admin">
+    <div class="cf-sidebar__header"><strong>Field notes</strong></div>
+    <div class="cf-sidebar__group">
+      <ul class="cf-sidebar__list">
+        <li>
+          <a class="cf-sidebar__link" href="/admin/posts/" aria-current="page">
+            <span class="cf-sidebar__label">Posts</span>
+          </a>
+        </li>
+        <li>
+          <a class="cf-sidebar__link" href="/admin/comments/">
+            <span class="cf-sidebar__label">Comments</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="cf-sidebar__footer"><a class="cf-link" href="/logout/">Log out</a></div>
+  </nav>
+  <button
+    class="cf-button cf-sidebar__toggle"
+    type="button"
+    data-variant="secondary"
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    aria-controls="admin-menu"
+  >
+    Menu
+  </button>
+  <dialog class="cf-drawer" id="admin-menu" data-side="left" aria-labelledby="admin-menu-title">
+    <div class="cf-drawer__surface">
+      <header class="cf-drawer__header">
+        <h2 class="cf-drawer__title" id="admin-menu-title">Admin</h2>
+        <button class="cf-drawer__close" type="button" aria-label="Close menu" data-cf-dialog-close>
+          <span aria-hidden="true">×</span>
+        </button>
+      </header>
+      <div class="cf-drawer__body"></div>
+    </div>
+  </dialog>
+</div>

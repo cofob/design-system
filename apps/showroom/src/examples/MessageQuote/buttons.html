@@ -1,0 +1,28 @@
+<div class="cf-stack" data-gap="sm" data-align="stretch">
+  <div id="photo-quote" class="cf-message-quote">
+    <button type="button" class="cf-message-quote__content">
+      <span class="cf-message-quote__leading"
+        ><img src="https://sticks.cfb.wtf/telegram-emoji/2764.first-frame.a9731b1d2017.webp" alt="" /></span
+      ><span class="cf-message-quote__author">Ada</span>
+      <span class="cf-message-quote__text">Photo</span></button
+    ><button
+      type="button"
+      class="cf-icon-button"
+      data-variant="ghost"
+      data-size="sm"
+      aria-label="Cancel the answer"
+      title="Cancel the answer"
+    >
+      <span class="cf-message-quote__remove-icon" aria-hidden="true"></span>
+    </button>
+  </div>
+  <p class="cf-text" data-size="md" id="photo-quote-status" role="status"></p>
+</div>
+<script type="module">
+  document.querySelector("#photo-quote").addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const isContent = button.classList.contains("cf-message-quote__content");
+    document.querySelector("#photo-quote-status").textContent = isContent ? "Opened" : "Removed";
+  });
+</script>

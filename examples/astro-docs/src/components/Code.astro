@@ -1,0 +1,14 @@
+---
+import type { ComponentProps } from "astro/types";
+import { Code } from "astro:components";
+import { createShikiTransformer } from "@cofob/design-system-markdown";
+
+interface Props {
+  code: string;
+  lang: ComponentProps<typeof Code>["lang"];
+  /** Same text as after the language in a Markdown code block, such as `title="relay.json" {2}`. */
+  meta?: string;
+}
+---
+
+<Code {...Astro.props} theme="css-variables" transformers={[createShikiTransformer()]} />

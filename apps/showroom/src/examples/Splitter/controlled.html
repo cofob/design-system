@@ -1,0 +1,22 @@
+<div style="block-size: 10rem">
+  <div class="cf-splitter" id="chat-splitter" data-orientation="horizontal">
+    <div class="cf-splitter__pane" id="chats" style="--cf-splitter-size: 160px">
+      <section class="cf-panel" data-cf-panel><div class="cf-panel__body">Chats</div></section>
+    </div>
+    <div class="cf-splitter__line" aria-label="Chats"></div>
+    <div class="cf-splitter__pane" id="chat">
+      <section class="cf-panel" data-cf-panel><div class="cf-panel__body">Chat</div></section>
+    </div>
+    <div class="cf-splitter__line" aria-label="Profile"></div>
+    <div class="cf-splitter__pane" id="profile" style="--cf-splitter-size: 160px">
+      <section class="cf-panel" data-cf-panel><div class="cf-panel__body">Profile</div></section>
+    </div>
+  </div>
+</div>
+<button class="cf-button" type="button" data-variant="secondary" id="reset-sizes">Reset sizes</button>
+<script type="module">
+  import { createSplitterController } from "@cofob/design-system-css";
+
+  const splitter = createSplitterController(document.querySelector("#chat-splitter"));
+  document.querySelector("#reset-sizes").addEventListener("click", () => splitter.setValue({}));
+</script>

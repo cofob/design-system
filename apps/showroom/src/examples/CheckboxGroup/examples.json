@@ -1,0 +1,10 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "descriptions", "title": "Descriptions" },
+  { "id": "horizontal", "title": "Horizontal" },
+  { "id": "columns", "title": "Columns" },
+  { "id": "disabled", "title": "Disabled" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "validation", "title": "Validation on submit" },
+  { "id": "children", "title": "Custom options" }
+]

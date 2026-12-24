@@ -1,0 +1,32 @@
+<div class="cf-stack" data-gap="sm" data-align="center">
+  <p class="cf-text" id="sort-status">Closed, selected: newest</p>
+  <button
+    class="cf-button"
+    type="button"
+    data-variant="secondary"
+    aria-haspopup="menu"
+    data-cf-menu-trigger="sort"
+  >
+    Sort
+  </button>
+</div>
+<div class="cf-menu" id="sort" role="menu" aria-label="Sort" popover="auto">
+  <button class="cf-menu__item" type="button" role="menuitem" value="newest">Newest</button>
+  <button class="cf-menu__item" type="button" role="menuitem" value="oldest">Oldest</button>
+</div>
+
+<script type="module">
+  import { createMenuController } from "@cofob/design-system-css";
+
+  const menu = document.querySelector("#sort");
+  let order = "newest";
+
+  menu.addEventListener("click", (event) => {
+    order = event.target.value;
+  });
+  createMenuController(menu, {
+    onOpenChange(open) {
+      document.querySelector("#sort-status").textContent = `${open ? "Open" : "Closed"}, selected: ${order}`;
+    },
+  });
+</script>

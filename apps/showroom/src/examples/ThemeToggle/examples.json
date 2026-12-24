@@ -1,0 +1,7 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "labels", "title": "Labels" },
+  { "id": "cycle", "title": "Two themes" },
+  { "id": "icon-only", "title": "Icon only" },
+  { "id": "on-change", "title": "On change" }
+]

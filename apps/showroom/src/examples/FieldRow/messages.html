@@ -1,0 +1,43 @@
+<div class="cf-stack" data-gap="md" data-align="stretch">
+  <div
+    class="cf-field cf-field-row"
+    role="group"
+    aria-labelledby="trip-label"
+    aria-describedby="trip-message"
+  >
+    <span class="cf-field__label" id="trip-label">Trip</span>
+    <div class="cf-field-row__controls">
+      <input id="trip-start" class="cf-input" aria-label="First day" type="date" value="2026-08-01" />
+      <input id="trip-end" class="cf-input" aria-label="Last day" type="date" value="2026-08-09" />
+    </div>
+    <div class="cf-field__hint" id="trip-message">First and last day.</div>
+  </div>
+  <div
+    class="cf-field cf-field-row"
+    role="group"
+    aria-labelledby="stay-label"
+    aria-describedby="stay-message"
+    data-invalid="true"
+  >
+    <span class="cf-field__label" id="stay-label">Stay</span>
+    <div class="cf-field-row__controls">
+      <input
+        id="stay-start"
+        class="cf-input"
+        aria-invalid="true"
+        aria-label="Arrival"
+        type="date"
+        value="2026-08-04"
+      />
+      <input
+        id="stay-end"
+        class="cf-input"
+        aria-invalid="true"
+        aria-label="Departure"
+        type="date"
+        value="2026-08-02"
+      />
+    </div>
+    <div class="cf-field__error" id="stay-message" role="alert">The last day is before the first day.</div>
+  </div>
+</div>

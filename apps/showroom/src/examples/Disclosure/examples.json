@@ -1,0 +1,7 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "default-open", "title": "Open at first" },
+  { "id": "no-animation", "title": "Without animation" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "form", "title": "In a form" }
+]

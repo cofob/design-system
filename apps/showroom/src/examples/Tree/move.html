@@ -1,0 +1,97 @@
+<ul class="cf-tree" id="project" aria-label="Project" data-multiple="true">
+  <li class="cf-tree__item">
+    <div class="cf-tree__row" data-value="design" data-expanded="true">
+      <span class="cf-tree__icon" aria-hidden="true"
+        ><svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+          /></svg></span
+      ><span class="cf-tree__label">Design</span>
+    </div>
+    <ul class="cf-tree__group">
+      <li class="cf-tree__item">
+        <div class="cf-tree__row" data-value="sketch">
+          <span class="cf-tree__icon" aria-hidden="true"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8l6 6v12a2 2 0 0 1-2 2z" />
+              <path d="M14 2v5a1 1 0 0 0 1 1h5" /></svg></span
+          ><span class="cf-tree__label">sketch.png</span>
+        </div>
+      </li>
+      <li class="cf-tree__item">
+        <div class="cf-tree__row" data-value="colors">
+          <span class="cf-tree__icon" aria-hidden="true"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8l6 6v12a2 2 0 0 1-2 2z" />
+              <path d="M14 2v5a1 1 0 0 0 1 1h5" /></svg></span
+          ><span class="cf-tree__label">colors.json</span>
+        </div>
+      </li>
+    </ul>
+  </li>
+  <li class="cf-tree__item">
+    <div class="cf-tree__row" data-value="texts" data-expanded="true">
+      <span class="cf-tree__icon" aria-hidden="true"
+        ><svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+          /></svg></span
+      ><span class="cf-tree__label">Texts</span>
+    </div>
+    <ul class="cf-tree__group">
+      <li class="cf-tree__item">
+        <div class="cf-tree__row" data-value="readme">
+          <span class="cf-tree__icon" aria-hidden="true"
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8l6 6v12a2 2 0 0 1-2 2z" />
+              <path d="M14 2v5a1 1 0 0 0 1 1h5" /></svg></span
+          ><span class="cf-tree__label">readme.md</span>
+        </div>
+      </li>
+    </ul>
+  </li>
+</ul>
+<script type="module">
+  import { createTreeController } from "@cofob/design-system-css";
+
+  const folders = ["design", "texts"];
+  createTreeController(document.querySelector("#project"), {
+    onMove: (move) => console.log(move),
+    canMove: ({ target, place }) => place !== "inside" || folders.includes(target),
+  });
+</script>

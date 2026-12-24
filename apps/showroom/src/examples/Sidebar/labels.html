@@ -1,0 +1,39 @@
+<div class="cf-sidebar" data-cf-sidebar>
+  <nav class="cf-sidebar__nav" aria-label="Settings">
+    <div class="cf-sidebar__group">
+      <ul class="cf-sidebar__list">
+        <li>
+          <a class="cf-sidebar__link" href="/settings/profile/" aria-current="page">
+            <span class="cf-sidebar__label">Profile</span>
+          </a>
+        </li>
+        <li>
+          <a class="cf-sidebar__link" href="/settings/billing/">
+            <span class="cf-sidebar__label">Billing</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+  <button
+    class="cf-button cf-sidebar__toggle"
+    type="button"
+    data-variant="secondary"
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    aria-controls="settings-menu"
+  >
+    Settings
+  </button>
+  <dialog class="cf-drawer" id="settings-menu" data-side="left" aria-labelledby="settings-menu-title">
+    <div class="cf-drawer__surface">
+      <header class="cf-drawer__header">
+        <h2 class="cf-drawer__title" id="settings-menu-title">Settings</h2>
+        <button class="cf-drawer__close" type="button" aria-label="Close settings" data-cf-dialog-close>
+          <span aria-hidden="true">×</span>
+        </button>
+      </header>
+      <div class="cf-drawer__body"></div>
+    </div>
+  </dialog>
+</div>

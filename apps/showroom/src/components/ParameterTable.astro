@@ -1,0 +1,66 @@
+---
+import type { Adapter, ParameterDoc } from "../data/component-contracts";
+import Table from "./Table.astro";
+
+interface Props {
+  component: string;
+  adapter: Adapter;
+  parameters: readonly ParameterDoc[];
+}
+
+const { component, adapter, parameters } = Astro.props;
+const rows = parameters.flatMap((parameter) => {
+  const props = parameter.adapters[adapter];
+  return props ? [{ props, description: parameter.description }] : [];
+});
+---
+
+{
+  rows.length > 0 && (
+    <>
+      <h2>Props</h2>
+      <Table
+        label={`${component} ${adapter} props`}
+        minWidth="44rem"
+        density="compact"
+        headerTone="muted"
+        striped={false}
+        class="astro-parameter-table"
+      >
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Type</th>
+            <th scope="col">Default</th>
+            <th scope="col">Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ props, description }) => (
+            <tr>
+              <th scope="row">
+                {props.map((prop) => (
+                  <div>
+                    <code>{prop.name}</code>
+                  </div>
+                ))}
+              </th>
+              <td>
+                <code>{props[0]!.type}</code>
+              </td>
+              <td>
+                {props.every((prop) => prop.required) ? (
+                  "Required"
+                ) : (
+                  <code>{props.find((prop) => prop.defaultValue !== undefined)?.defaultValue ?? "—"}</code>
+                )}
+              </td>
+              <td>{description}</td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    </>
+  )
+}
+<p class="astro-note">Other attributes go to the native element.</p>

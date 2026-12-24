@@ -1,0 +1,27 @@
+<form class="cf-form" id="company-form" data-cf-form>
+  <div class="cf-field-layout">
+    <div class="cf-field">
+      <label class="cf-field__label" for="company"
+        >Company<span class="cf-field__required" aria-hidden="true">*</span>
+      </label>
+      <input id="company" class="cf-input" required name="company" />
+    </div>
+    <fieldset class="cf-fieldset">
+      <legend class="cf-fieldset__legend">Invoice address</legend>
+      <div class="cf-fieldset__content">
+        <div class="cf-field">
+          <label class="cf-field__label" for="street">Street</label>
+          <input id="street" class="cf-input" name="street" />
+        </div>
+        <div class="cf-field">
+          <label class="cf-field__label" for="city">City</label>
+          <input id="city" class="cf-input" name="city" />
+        </div>
+      </div>
+    </fieldset>
+    <button type="submit" class="cf-button">Save</button>
+  </div>
+</form>
+<script type="module">
+  document.querySelector("#company-form").addEventListener("submit", (event) => event.preventDefault());
+</script>

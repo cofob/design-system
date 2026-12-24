@@ -1,0 +1,22 @@
+[
+  {
+    "id": "basic",
+    "title": "Basic"
+  },
+  {
+    "id": "area",
+    "title": "Area and tone"
+  },
+  {
+    "id": "range",
+    "title": "Fixed range"
+  },
+  {
+    "id": "gaps",
+    "title": "Gaps"
+  },
+  {
+    "id": "table",
+    "title": "In a table"
+  }
+]

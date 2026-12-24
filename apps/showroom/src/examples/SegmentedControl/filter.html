@@ -1,0 +1,31 @@
+<div class="cf-stack">
+  <fieldset class="cf-segmented-control" id="task-filter">
+    <legend class="cf-segmented-control__legend cf-visually-hidden">Task status</legend>
+    <div class="cf-segmented-control__options">
+      <label class="cf-segmented-control__option">
+        <input type="radio" name="task-status" value="all" checked />
+        <span>All</span>
+      </label>
+      <label class="cf-segmented-control__option">
+        <input type="radio" name="task-status" value="open" />
+        <span>Open</span>
+      </label>
+      <label class="cf-segmented-control__option">
+        <input type="radio" name="task-status" value="done" />
+        <span>Done</span>
+      </label>
+    </div>
+  </fieldset>
+  <ul id="tasks">
+    <li data-status="open">Update the menu</li>
+    <li data-status="done">Order chairs</li>
+  </ul>
+</div>
+
+<script type="module">
+  document.querySelector("#task-filter").addEventListener("change", (event) => {
+    for (const task of document.querySelectorAll("#tasks li")) {
+      task.hidden = event.target.value !== "all" && task.dataset.status !== event.target.value;
+    }
+  });
+</script>

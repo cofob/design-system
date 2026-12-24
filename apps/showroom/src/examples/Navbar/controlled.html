@@ -1,0 +1,26 @@
+<nav class="cf-navbar" id="mail-navigation" aria-label="Mail">
+  <a class="cf-navbar__brand" href="/" aria-label="Mail home">Mail</a>
+  <details class="cf-navbar__mobile" data-cf-navbar-disclosure>
+    <summary class="cf-navbar__menu-trigger" data-cf-navbar-trigger>
+      <span class="cf-navbar__menu-icon" aria-hidden="true"></span>
+      <span class="cf-visually-hidden">Menu</span>
+    </summary>
+  </details>
+  <div class="cf-navbar__navigation" data-cf-navbar-panel>
+    <ul class="cf-navbar__links">
+      <li><a class="cf-navbar__link" href="/inbox/">Inbox</a></li>
+      <li><a class="cf-navbar__link" href="/sent/">Sent</a></li>
+    </ul>
+  </div>
+</nav>
+<p class="cf-text" id="mail-status">Small screen menu: closed</p>
+
+<script type="module">
+  import { createNavbarController } from "@cofob/design-system-css";
+
+  createNavbarController(document.querySelector("#mail-navigation"), {
+    onOpenChange(open) {
+      document.querySelector("#mail-status").textContent = `Small screen menu: ${open ? "open" : "closed"}`;
+    },
+  });
+</script>

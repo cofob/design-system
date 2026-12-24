@@ -3,10 +3,10 @@
   import type { HTMLAttributes } from "svelte/elements";
 
   import { resolveStickerAsset } from "../shared.js";
-  import type { StaticStickerAsset } from "../types.js";
+  import type { StaticStickerAsset as Asset } from "../types.js";
 
   interface Props extends Omit<HTMLAttributes<HTMLSpanElement>, "children"> {
-    asset: StaticStickerAsset;
+    asset: Asset;
     alt: string;
     assetBaseUrl?: string;
     tone?: "accent" | "neutral" | "info" | "success" | "warning" | "danger";

@@ -59,4 +59,68 @@ describe("copy controller", () => {
     expect(button.textContent).toContain("Try again");
     controller.destroy();
   });
+
+  it("restores the author's label after feedback and when destroyed mid-feedback", async () => {
+    vi.useFakeTimers();
+    document.body.innerHTML = `
+      <div data-cf-copy-scope>
+        <code data-cf-copy-source>npm ci</code>
+        <button data-cf-copy-button aria-label="Copy install command">
+          <span data-cf-copy-label>Copy snippet</span>
+        </button>
+      </div>
+    `;
+    const controller = createCopyController(document, {
+      writeText: async () => undefined,
+      copiedDuration: 1000,
+    });
+    const button = document.querySelector<HTMLButtonElement>("button")!;
+
+    button.click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(button.dataset.copyState).toBe("copied");
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(button.getAttribute("aria-label")).toBe("Copy install command");
+    expect(button.textContent?.trim()).toBe("Copy snippet");
+
+    button.click();
+    await vi.advanceTimersByTimeAsync(0);
+    controller.destroy();
+    expect(button.dataset.copyState).toBe("idle");
+    expect(button.getAttribute("aria-label")).toBe("Copy install command");
+  });
+
+  it("keeps the code in the name of a button around the code", async () => {
+    vi.useFakeTimers();
+    document.body.innerHTML = `<span data-cf-copy-scope><button data-cf-copy-button><code data-cf-copy-source>npm ci</code><span data-cf-copy-label>Copy</span></button><span data-cf-copy-status></span></span>`;
+    const writeText = vi.fn(async () => undefined);
+    const controller = createCopyController(document, { writeText, copiedDuration: 1000 });
+    const button = document.querySelector("button")!;
+    button.click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(writeText).toHaveBeenCalledExactlyOnceWith("npm ci");
+    expect(button.textContent).toBe("npm ciCopied");
+    expect(button.hasAttribute("aria-label")).toBe(false);
+    expect(document.querySelector("[data-cf-copy-status]")!.textContent).toBe("Copied to clipboard.");
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(button.textContent).toBe("npm ciCopy");
+    controller.destroy();
+  });
+
+  it("handles a click once when controllers have nested roots", async () => {
+    vi.useFakeTimers();
+    document.body.innerHTML = `<main><button data-cf-copy-button data-copy-value="x"><span data-cf-copy-label>Copy link</span></button></main>`;
+    const writeText = vi.fn(async () => undefined);
+    const controllers = [document, document.querySelector("main")!].map((root) =>
+      createCopyController(root, { writeText, copiedDuration: 1000 }),
+    );
+    const button = document.querySelector<HTMLButtonElement>("button")!;
+    button.click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(writeText).toHaveBeenCalledOnce();
+    expect(button.textContent).toBe("Copied");
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(button.textContent).toBe("Copy link");
+    for (const controller of controllers) controller.destroy();
+  });
 });

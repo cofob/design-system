@@ -1,0 +1,7 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "list", "title": "List with a search field" },
+  { "id": "input", "title": "Input at the bottom" },
+  { "id": "fill", "title": "Content that scrolls itself" },
+  { "id": "person", "title": "Avatar and state" }
+]

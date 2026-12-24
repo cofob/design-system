@@ -1,0 +1,78 @@
+[
+  {
+    "id": "basic",
+    "title": "Basic"
+  },
+  {
+    "id": "syntax",
+    "title": "Syntax"
+  },
+  {
+    "id": "table",
+    "title": "Table"
+  },
+  {
+    "id": "tasks",
+    "title": "Task list"
+  },
+  {
+    "id": "code",
+    "title": "Code"
+  },
+  {
+    "id": "code-title",
+    "title": "Code title and marked lines"
+  },
+  {
+    "id": "plain-code",
+    "title": "Code without a toolbar"
+  },
+  {
+    "id": "highlight",
+    "title": "Highlighting"
+  },
+  {
+    "id": "components",
+    "title": "Custom components"
+  },
+  {
+    "id": "features",
+    "title": "Without some syntax"
+  },
+  {
+    "id": "contents",
+    "title": "Table of contents"
+  },
+  {
+    "id": "heading-ids",
+    "title": "Heading IDs"
+  },
+  {
+    "id": "untrusted",
+    "title": "Untrusted text"
+  },
+  {
+    "id": "inline",
+    "title": "Inline"
+  },
+  {
+    "id": "line-breaks",
+    "title": "Line breaks"
+  },
+  {
+    "id": "links",
+    "title": "Links"
+  },
+  {
+    "id": "images",
+    "title": "Images"
+  },
+  {
+    "id": "streaming",
+    "title": "Streaming"
+  },
+  {
+    "id": "labels",
+    "title": "Translated labels"
+  }
+]

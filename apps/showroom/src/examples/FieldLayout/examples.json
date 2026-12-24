@@ -1,0 +1,7 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "label-width", "title": "Label width" },
+  { "id": "messages", "title": "Hints and errors" },
+  { "id": "form", "title": "In a form" },
+  { "id": "properties", "title": "Property panel" }
+]

@@ -1,0 +1,39 @@
+<div style="block-size: 12rem">
+  <div class="cf-tabs" data-scrollable="true" data-cf-tabs>
+    <div class="cf-tabs__list" role="tablist" aria-label="Release">
+      <button
+        class="cf-tabs__tab"
+        type="button"
+        role="tab"
+        aria-selected="true"
+        aria-controls="release-steps"
+      >
+        Steps
+      </button>
+      <button
+        class="cf-tabs__tab"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        aria-controls="release-result"
+      >
+        Result
+      </button>
+    </div>
+    <div class="cf-tabs__panel" id="release-steps" role="tabpanel" tabindex="0">
+      <ol>
+        <li>Install the packages</li>
+        <li>Check the types</li>
+        <li>Build the styles</li>
+        <li>Build the pages</li>
+        <li>Run the tests</li>
+        <li>Upload the files</li>
+        <li>Clear the cache</li>
+        <li>Send the report</li>
+      </ol>
+    </div>
+    <div class="cf-tabs__panel" id="release-result" role="tabpanel" tabindex="0" hidden>
+      All steps passed.
+    </div>
+  </div>
+</div>

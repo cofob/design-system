@@ -1,15 +1,16 @@
 <script lang="ts">
   import type { HTMLAnchorAttributes } from "svelte/elements";
+  import { splitHighlight } from "@cofob/design-system-css";
   import { cx } from "../internal.js";
-  import type { PostSummary } from "../types.js";
+  import type { DensityProps, PostSummary } from "../types.js";
 
-  interface Props extends Omit<HTMLAnchorAttributes, "href" | "title"> {
+  interface Props extends Omit<HTMLAnchorAttributes, "href" | "title">, DensityProps {
     result: PostSummary;
     query?: string;
     headingLevel?: 2 | 3 | 4;
   }
 
-  let { result, query, headingLevel = 2, class: className, ...rest }: Props = $props();
+  let { result, query, headingLevel = 2, density, class: className, ...rest }: Props = $props();
   const dateTime = $derived(result.publishedAt ?? result.published);
   const dateLabel = $derived(result.published ?? result.publishedAt);
   const updatedDateTime = $derived(result.updatedAt ?? result.updated);
@@ -18,21 +19,13 @@
   const HeadingElement = $derived(`h${headingLevel}` as "h2" | "h3" | "h4");
 
   function parts(value: string): Array<{ value: string; match: boolean }> {
-    const normalizedQuery = query?.trim();
-    if (!normalizedQuery) return [{ value, match: false }];
-    const escaped = normalizedQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return value
-      .split(new RegExp(`(${escaped})`, "gi"))
-      .filter(Boolean)
-      .map((part) => ({
-        value: part,
-        match: part.toLowerCase() === normalizedQuery.toLowerCase(),
-      }));
+    return splitHighlight(value, query);
   }
 </script>
 
 <a
   class={cx("cf-search-result-card", className)}
+  data-density={density}
   href={result.href}
   aria-label={result.title}
   data-query={query || undefined}
@@ -64,7 +57,7 @@
   {/if}
   {#if result.tags?.length}
     <div class="cf-search-result-card__tags" aria-label="Tags">
-      {#each result.tags as tag (tag)}
+      {#each result.tags as tag}
         <span class="cf-tag">
           {#each parts(tag) as part}{#if part.match}<mark>{part.value}</mark>{:else}{part.value}{/if}{/each}
         </span>

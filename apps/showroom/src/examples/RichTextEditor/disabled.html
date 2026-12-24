@@ -1,0 +1,19 @@
+<div class="cf-field cf-rich-text-editor" data-cf-rich-text-editor>
+  <label class="cf-field__label" for="locked">Summary</label>
+  <div class="cf-rich-text-editor__control">
+    <textarea
+      class="cf-rich-text-editor__source"
+      id="locked"
+      name="locked"
+      disabled
+      data-cf-rich-text-editor-source
+    >
+Locked by the **owner**.</textarea>
+  </div>
+</div>
+
+<script type="module">
+  import { createRichTextEditorController } from "@cofob/design-system-editor";
+
+  createRichTextEditorController(document.querySelector("#locked").closest("[data-cf-rich-text-editor]"));
+</script>

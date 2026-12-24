@@ -1,0 +1,8 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "captions", "title": "With captions" },
+  { "id": "figure", "title": "In a figure" },
+  { "id": "responsive-image", "title": "With ResponsiveImage" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "labels", "title": "Labels" }
+]

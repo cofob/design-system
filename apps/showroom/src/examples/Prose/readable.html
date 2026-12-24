@@ -1,0 +1,7 @@
+<article class="cf-prose" data-size="full" data-readable-text="true">
+  <p>
+    The pump sends its data every ten seconds. The server keeps each value for one day. After that, it keeps
+    one value for each hour, so a year of data needs less than one megabyte.
+  </p>
+  <pre><code>curl https://pump.example/values?from=2026-08-01&amp;to=2026-08-31&amp;step=hour&amp;format=csv --output august.csv</code></pre>
+</article>

@@ -82,4 +82,18 @@ describe("React AsciinemaPlayer", () => {
     view.unmount();
     expect(third.dispose).toHaveBeenCalledTimes(1);
   });
+
+  it("keeps playing when a parent render recreates equal inline options and source", async () => {
+    const instance = player();
+    createMock.mockReturnValue(instance);
+    const element = () => (
+      <AsciinemaPlayer source={{ url: "/demo.cast" }} options={{ cols: 80, markers: [[1, "Start"]] }} />
+    );
+    const view = render(element());
+    await waitFor(() => expect(createMock).toHaveBeenCalledTimes(1));
+    view.rerender(element());
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(instance.dispose).not.toHaveBeenCalled();
+    expect(createMock).toHaveBeenCalledTimes(1);
+  });
 });

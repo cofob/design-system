@@ -1,42 +1,32 @@
 ---
-import { readFile } from "node:fs/promises";
-import type { AnimatedStickerModel } from "@cofob/design-system-css";
+import { animatedChris001Sticker } from "@cofob/design-system-stickers/stickers/animated-chris";
+import { resolveAnimatedSticker } from "@cofob/design-system-stickers";
 import NativePreview from "./NativePreview.astro";
+import nativeSource from "./NativePreview.astro?raw";
+import ReactExample from "./ReactExample.tsx";
+import SvelteExample from "./SvelteExample.svelte";
+import { getComponentExamples } from "../data/component-examples";
 import { ReactComponentPreview } from "./ReactComponentPreview";
 import SvelteComponentPreview from "./SvelteComponentPreview.svelte";
 
 interface Props {
   name: string;
-  description?: string;
-  compact?: boolean;
-  linkHref?: string;
 }
 
-const { name, description, compact = false, linkHref } = Astro.props;
+const { name } = Astro.props;
+// A component without its own fixture shows its first example.
+const example = nativeSource.includes(`name === "${name}"`) ? undefined : getComponentExamples(name)[0];
 const slug = name.replaceAll(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 const id = `framework-preview-${slug}`;
 const animatedSticker =
-  name === "AnimatedSticker"
-    ? (
-        JSON.parse(await readFile("public/stickers/animated-chris/animated-chris.manifest.json", "utf8")) as {
-          sticker: AnimatedStickerModel;
-        }
-      ).sticker
-    : undefined;
+  name === "AnimatedSticker" ? resolveAnimatedSticker(animatedChris001Sticker) : undefined;
 ---
 
-<section
-  class:list={["astro-framework-preview", compact && "astro-framework-preview-compact"]}
-  data-framework-preview
-  aria-label={compact ? `${name} implementations` : undefined}
->
+<div class="astro-framework-preview" data-framework-preview>
   <div class="astro-framework-tabs" role="tablist" aria-label={`${name} implementation`}>
     {
       ["native", "react", "svelte"].map((adapter, index) => (
         <button
-          class="cf-button"
-          data-variant={index === 0 ? "primary" : "ghost"}
-          data-size="sm"
           type="button"
           role="tab"
           id={`${id}-tab-${adapter}`}
@@ -51,60 +41,60 @@ const animatedSticker =
     }
   </div>
 
-  {
-    compact && (
-      <>
-        <h3>{name}</h3>
-        {description && <p>{description}</p>}
-      </>
-    )
-  }
-
   <div
-    class="astro-framework-panel"
     id={`${id}-panel-native`}
     role="tabpanel"
     aria-labelledby={`${id}-tab-native`}
     data-framework-panel="native"
   >
-    <NativePreview {name} {compact} {animatedSticker} />
+    {
+      example ? (
+        <div class="astro-demo" data-example-script={example.key}>
+          <Fragment set:html={example.code.native.replaceAll(/<script[\s\S]*?<\/script>/g, "")} />
+        </div>
+      ) : (
+        <NativePreview {name} {animatedSticker} />
+      )
+    }
   </div>
   <div
-    class="astro-framework-panel"
     id={`${id}-panel-react`}
     role="tabpanel"
     aria-labelledby={`${id}-tab-react`}
     data-framework-panel="react"
     hidden
   >
-    <div class:list={["astro-demo", compact && "astro-demo-compact"]}>
-      <ReactComponentPreview {name} {animatedSticker} client:idle={{ timeout: 1500 }} />
+    <div class="astro-demo">
+      {
+        example ? (
+          <ReactExample example={example.key} client:idle={{ timeout: 1500 }} />
+        ) : (
+          <ReactComponentPreview {name} {animatedSticker} client:idle={{ timeout: 1500 }} />
+        )
+      }
     </div>
   </div>
   <div
-    class="astro-framework-panel"
     id={`${id}-panel-svelte`}
     role="tabpanel"
     aria-labelledby={`${id}-tab-svelte`}
     data-framework-panel="svelte"
     hidden
   >
-    <div class:list={["astro-demo", compact && "astro-demo-compact"]}>
-      <SvelteComponentPreview {name} {animatedSticker} client:idle={{ timeout: 1500 }} />
+    <div class="astro-demo">
+      {
+        example ? (
+          <SvelteExample example={example.key} client:idle={{ timeout: 1500 }} />
+        ) : (
+          <SvelteComponentPreview {name} {animatedSticker} client:idle={{ timeout: 1500 }} />
+        )
+      }
     </div>
   </div>
-  {
-    compact && linkHref && (
-      <a href={linkHref} aria-label={`${name} API and examples`}>
-        API and examples →
-      </a>
-    )
-  }
-</section>
+</div>
 
 <script>
   const adapters = ["native", "react", "svelte"];
-
   for (const preview of document.querySelectorAll<HTMLElement>("[data-framework-preview]")) {
     if (preview.dataset.initialized === "true") continue;
     preview.dataset.initialized = "true";
@@ -116,7 +106,6 @@ const animatedSticker =
         const selected = tab.dataset.frameworkTab === adapter;
         tab.setAttribute("aria-selected", String(selected));
         tab.tabIndex = selected ? 0 : -1;
-        tab.dataset.variant = selected ? "primary" : "ghost";
         if (selected && focus) tab.focus();
       }
       for (const panel of panels) panel.hidden = panel.dataset.frameworkPanel !== adapter;
@@ -137,4 +126,12 @@ const animatedSticker =
       });
     }
   }
+</script>
+
+<script>
+  import scripts from "virtual:html-example-scripts";
+  import { createScope } from "../live/scope";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-example-script]"))
+    void scripts[`examples/${root.dataset.exampleScript}`]?.().then(({ default: run }) => run(createScope()));
 </script>

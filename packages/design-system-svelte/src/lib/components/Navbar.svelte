@@ -8,10 +8,10 @@
     type NavbarMenuVariant,
     type NavbarSurface,
   } from "@cofob/design-system-css";
-  import { cx } from "../internal.js";
-  import type { LinkItem } from "../types.js";
+  import { cx, uniqueKeys } from "../internal.js";
+  import type { DensityProps, LinkItem } from "../types.js";
 
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, "children"> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, "children">, DensityProps {
     brand?: string;
     brandLabel?: string;
     brandHref?: string;
@@ -24,6 +24,8 @@
     collapseAt?: NavbarCollapseAt;
     menuVariant?: NavbarMenuVariant;
     surface?: NavbarSurface;
+    /** Keeps the bar at the top while its parent scrolls. */
+    sticky?: boolean;
     onOpenChange?: (open: boolean) => void;
   }
 
@@ -40,11 +42,14 @@
     collapseAt = "mobile",
     menuVariant = "floating",
     surface = "solid",
+    sticky = false,
     onOpenChange,
+    density,
     class: className,
     ...rest
   }: Props = $props();
 
+  const keys = $derived(uniqueKeys(links.map((link) => link.href)));
   let root: HTMLElement;
   let controller: NavbarController | undefined;
 
@@ -67,11 +72,13 @@
 <nav
   bind:this={root}
   class={cx("cf-navbar", className)}
+  data-density={density}
   data-cf-navbar
   data-cf-navbar-managed="true"
   data-collapse-at={collapseAt}
   data-menu-variant={menuVariant}
   data-surface={surface}
+  data-sticky={sticky || undefined}
   data-state={open ? "open" : "closed"}
   aria-label={menuLabel}
   {...rest}
@@ -86,21 +93,21 @@
     </summary>
   </details>
   <div class="cf-navbar__navigation" data-cf-navbar-panel>
-    <ul class="cf-navbar__links">
-      {#each links as link (link.href)}
-        <li>
-          <a
-            class="cf-navbar__link"
-            href={link.href}
-            aria-current={link.current ? "page" : undefined}
-            target={link.external ? "_blank" : undefined}
-            rel={link.external ? "noreferrer" : undefined}
-          >
-            {link.label}
-          </a>
-        </li>
-      {/each}
-    </ul>
+    {#if links.length > 0}<ul class="cf-navbar__links">
+        {#each links as link, index (keys[index])}
+          <li>
+            <a
+              class="cf-navbar__link"
+              href={link.href}
+              aria-current={link.current ? "page" : undefined}
+              target={link.external ? "_blank" : undefined}
+              rel={link.external ? "noreferrer" : undefined}
+            >
+              {link.label}
+            </a>
+          </li>
+        {/each}
+      </ul>{/if}
     {#if actions}<div class="cf-navbar__actions">{@render actions()}</div>{/if}
   </div>
 </nav>

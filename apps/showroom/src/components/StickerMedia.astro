@@ -1,33 +1,37 @@
 ---
+import { resolveStickerAsset } from "@cofob/design-system-stickers";
 import type { GallerySticker } from "../data/sticker-gallery";
-import { stickerMediaUrl } from "../data/sticker-gallery";
 
 interface Props {
   sticker: GallerySticker;
-  src: string;
   alt: string;
   decorative?: boolean;
 }
 
-const { sticker, src, alt, decorative = false } = Astro.props;
+const { sticker, alt, decorative = false } = Astro.props;
+const src = resolveStickerAsset(sticker);
+const isEmoji = sticker.type === "emoji";
+const repaint = isEmoji && sticker.needsRepainting ? "true" : undefined;
+const mediaClass = isEmoji ? "astro-emoji-gallery-media" : "astro-sticker-gallery-media";
 const firstFrameSrc =
-  sticker.kind === "animated" && sticker.sourceFormat === "video"
-    ? stickerMediaUrl({ assetPath: sticker.firstFrameAssetPath })
+  sticker.kind === "animated" && "firstFrameAssetPath" in sticker
+    ? resolveStickerAsset({ assetPath: sticker.firstFrameAssetPath })
     : undefined;
 ---
 
 {
   sticker.kind === "animated" ? (
     <span
-      class="cf-animated-sticker astro-sticker-gallery-media"
+      class:list={["cf-animated-sticker", isEmoji && "cf-animated-emoji", mediaClass]}
       data-cf-animated-sticker
+      data-repaint={repaint}
       data-state="loading"
       role={decorative ? undefined : "img"}
       aria-label={decorative ? undefined : alt}
       aria-hidden={decorative || undefined}
     >
       <span class="cf-animated-sticker__skeleton" aria-hidden="true">
-        {sticker.sourceFormat === "tgs" ? (
+        {"skeletonSvg" in sticker ? (
           <Fragment set:html={sticker.skeletonSvg} />
         ) : (
           <img
@@ -50,9 +54,20 @@ const firstFrameSrc =
         aria-hidden="true"
       />
     </span>
+  ) : repaint ? (
+    <span class:list={["cf-inline-emoji", mediaClass]} data-repaint={repaint}>
+      <img
+        src={src}
+        width={sticker.width}
+        height={sticker.height}
+        loading="lazy"
+        decoding="async"
+        alt={decorative ? "" : alt}
+      />
+    </span>
   ) : (
     <img
-      class="astro-sticker-gallery-media"
+      class:list={[isEmoji && "cf-inline-emoji", mediaClass]}
       src={src}
       width={sticker.width}
       height={sticker.height}

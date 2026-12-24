@@ -1,0 +1,7 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "repaint", "title": "Text color" },
+  { "id": "decorative", "title": "Decorative" },
+  { "id": "static", "title": "First frame only" },
+  { "id": "size", "title": "Size" }
+]

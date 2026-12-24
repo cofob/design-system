@@ -1,0 +1,3 @@
+{"version":1,"pack":{"key":"NixOS","slug":"nix-os","componentPrefix":"NixOs","type":"emoji","title":"NixOS","sourceUrl":"https://t.me/addemoji/NixOS","stickerCount":1,"catalogPath":"nix-os.json"},"stickers":[
+{"id":"nix-os/001","index":1,"componentName":"NixOs001","emoji":"❤️","pack":"NixOS","packTitle":"NixOS","sourceUrl":"https://t.me/addemoji/NixOS","width":100,"height":100,"type":"emoji","customEmojiId":"5857440556782717748","needsRepainting":false,"kind":"static","mediaType":"image/webp","assetPath":"nix-os/001.da57975c004b.webp","files":{"original":"nix-os/001.original.650cf8b1a3c8.webp","webp":"nix-os/001.da57975c004b.webp","jpg":"nix-os/001.4870d9a8d6b1.jpg"},"sha256":"da57975c004b234fe0eec92c659a65c50cc700ebd5934be05778f36f27a54865"}
+]}

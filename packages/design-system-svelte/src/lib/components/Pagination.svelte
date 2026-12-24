@@ -1,15 +1,21 @@
 <script lang="ts">
+  import { getPagination } from "@cofob/design-system-css";
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "../internal.js";
-  import type { PaginationItem } from "../types.js";
+  import type { DensityProps, PaginationItem } from "../types.js";
 
-  interface Props extends Omit<HTMLAttributes<HTMLElement>, "children"> {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, "children">, DensityProps {
     page?: number;
     totalPages?: number;
-    items?: PaginationItem[];
+    /** Page links that replace the calculated ones. */
+    items?: readonly PaginationItem[];
     getHref?: (page: number) => string;
     siblingCount?: number;
     label?: string;
+    previousLabel?: string;
+    nextLabel?: string;
+    /** Word before the number in the accessible name of a page link. */
+    pageLabel?: string;
     onPageChange?: (page: number) => void;
   }
 
@@ -20,49 +26,44 @@
     getHref,
     siblingCount = 1,
     label = "Pagination",
+    previousLabel = "Previous",
+    nextLabel = "Next",
+    pageLabel = "Page",
     onPageChange,
+    density,
     class: className,
     ...rest
   }: Props = $props();
 
-  const pages = $derived.by((): PaginationItem[] => {
-    if (items) return items;
-    const visible = new Set([1, totalPages]);
-    for (let value = page - siblingCount; value <= page + siblingCount; value += 1) {
-      if (value > 0 && value <= totalPages) visible.add(value);
-    }
-    return [...visible]
-      .sort((a, b) => a - b)
-      .map((value) => {
-        const generated: PaginationItem = { page: value };
-        const href = getHref?.(value);
-        if (href) generated.href = href;
-        return generated;
-      });
-  });
-  const lastPage = $derived(
-    items?.length ? Math.max(totalPages, ...items.map((item) => item.page)) : totalPages,
-  );
+  const pagination = $derived(getPagination({ page, totalPages, items, siblingCount, getHref }));
+  const pages = $derived(pagination.items);
+  const previous = $derived(pagination.previous);
+  const next = $derived(pagination.next);
 
-  function select(next: number, event?: MouseEvent) {
-    if (next < 1 || next > lastPage || next === page) return;
-    if (!getHref && !items?.find((item) => item.page === next)?.href) event?.preventDefault();
-    page = next;
-    onPageChange?.(next);
+  function select(target: number, event: MouseEvent) {
+    if (target === page) return;
+    // Opening a page in another tab must not move this one.
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      if (event.currentTarget instanceof HTMLAnchorElement) return;
+    }
+    // Updating now would rewrite the href of Previous/Next before the browser or router follows it.
+    if (event.currentTarget instanceof HTMLAnchorElement) setTimeout(() => (page = target));
+    else page = target;
+    onPageChange?.(target);
   }
 </script>
 
-<nav class={cx("cf-pagination", className)} aria-label={label} {...rest}>
-  {#if getHref && page > 1}
-    <a class="cf-pagination__link" href={getHref(page - 1)} onclick={(event) => select(page - 1, event)}
-      >Previous</a
+<nav class={cx("cf-pagination", className)} data-density={density} aria-label={label} {...rest}>
+  {#if previous.href}
+    <a class="cf-pagination__link" href={previous.href} onclick={(event) => select(previous.page, event)}
+      >{previousLabel}</a
     >
   {:else}
     <button
       type="button"
       class="cf-pagination__link"
-      disabled={page <= 1}
-      onclick={(event) => select(page - 1, event)}>Previous</button
+      disabled={previous.disabled}
+      onclick={(event) => select(previous.page, event)}>{previousLabel}</button
     >
   {/if}
   {#each pages as item, index (item.page)}
@@ -74,7 +75,7 @@
         class="cf-pagination__link"
         href={item.href}
         aria-current={item.page === page ? "page" : undefined}
-        aria-label={item.label ? undefined : `Page ${item.page}`}
+        aria-label={item.label ? undefined : `${pageLabel} ${item.page}`}
         onclick={(event) => select(item.page, event)}>{item.label ?? item.page}</a
       >
     {:else}
@@ -82,21 +83,21 @@
         type="button"
         class="cf-pagination__link"
         aria-current={item.page === page ? "page" : undefined}
-        aria-label={item.label ? undefined : `Page ${item.page}`}
+        aria-label={item.label ? undefined : `${pageLabel} ${item.page}`}
         onclick={(event) => select(item.page, event)}>{item.label ?? item.page}</button
       >
     {/if}
   {/each}
-  {#if getHref && page < lastPage}
-    <a class="cf-pagination__link" href={getHref(page + 1)} onclick={(event) => select(page + 1, event)}
-      >Next</a
+  {#if next.href}
+    <a class="cf-pagination__link" href={next.href} onclick={(event) => select(next.page, event)}
+      >{nextLabel}</a
     >
   {:else}
     <button
       type="button"
       class="cf-pagination__link"
-      disabled={page >= lastPage}
-      onclick={(event) => select(page + 1, event)}>Next</button
+      disabled={next.disabled}
+      onclick={(event) => select(next.page, event)}>{nextLabel}</button
     >
   {/if}
 </nav>

@@ -1,0 +1,27 @@
+<div id="markdown-syntax"></div>
+
+<script type="module">
+  import { createMarkdownController } from "@cofob/design-system-markdown";
+
+  createMarkdownController(document.querySelector("#markdown-syntax"), {
+    source: `## Release notes
+
+Text can be **strong**, _emphasized_, ~~removed~~, or \`code\`.
+A bare address becomes a link: https://design.cofob.dev
+
+1. Build the site.
+2. Publish it:
+   - to staging
+   - to production
+
+---
+
+The cache lives for one day.[^cache]
+
+> Check the preview before you publish.
+
+[^cache]: Files with a hash in the name live for a year.`,
+    size: "default",
+    headingOffset: 1,
+  });
+</script>

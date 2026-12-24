@@ -1,0 +1,23 @@
+<div class="cf-stack" id="last-sync" data-gap="md">
+  <div aria-busy="false">
+    <span class="cf-skeleton" data-variant="text" aria-hidden="true" style="width: 14rem" hidden></span>
+    <p class="cf-text">Last sync: 2 minutes ago</p>
+  </div>
+  <button class="cf-button" type="button">Refresh</button>
+</div>
+
+<script type="module">
+  const root = document.querySelector("#last-sync");
+  const content = root.querySelector("[aria-busy]");
+
+  function setLoading(loading) {
+    content.ariaBusy = String(loading);
+    content.querySelector(".cf-skeleton").hidden = !loading;
+    content.querySelector(".cf-text").hidden = loading;
+  }
+
+  root.querySelector("button").addEventListener("click", () => {
+    setLoading(true);
+    setTimeout(() => setLoading(false), 2000);
+  });
+</script>

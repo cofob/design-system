@@ -1,0 +1,7 @@
+[
+  { "id": "basic", "title": "Basic", "live": false },
+  { "id": "navigation", "title": "With navigation", "live": false },
+  { "id": "sidebar", "title": "With a sidebar", "live": false },
+  { "id": "width", "title": "Wide page", "live": false },
+  { "id": "full-height", "title": "Application that fills the window", "live": false }
+]

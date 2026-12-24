@@ -1,0 +1,10 @@
+<button class="cf-button" type="button" data-variant="secondary" id="notes-theme-toggle">Switch theme</button>
+
+<script type="module">
+  import { createThemeController } from "@cofob/design-system-css";
+
+  const theme = createThemeController({ storageKey: "notes-theme", defaultPreference: "dark" });
+  document.querySelector("#notes-theme-toggle").addEventListener("click", () => {
+    theme.setPreference(theme.getResolvedTheme() === "dark" ? "light" : "dark");
+  });
+</script>

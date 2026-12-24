@@ -5,6 +5,7 @@ import {
   Alert,
   AppShell,
   Avatar,
+  Badge,
   Breadcrumbs,
   BlueLine,
   Button,
@@ -31,6 +32,7 @@ import {
   Spinner,
   Stepper,
   Table,
+  Tag,
   ResponsiveImage,
 } from "./static.js";
 
@@ -48,6 +50,21 @@ describe("static components", () => {
     expect(html).toContain("cf-button");
     expect(html).toContain('aria-busy="true"');
     expect(html).toContain("disabled");
+  });
+
+  it("renders empty-state children, badge variants, and tag sizes", () => {
+    const { container } = render(
+      <>
+        <EmptyState title="No posts yet">Create the first one.</EmptyState>
+        <Badge variant="solid">New</Badge>
+        <Badge>Draft</Badge>
+        <Tag size="sm">css</Tag>
+      </>,
+    );
+    expect(container.querySelector(".cf-empty-state")).toHaveTextContent("No posts yetCreate the first one.");
+    expect(screen.getByText("New")).toHaveAttribute("data-variant", "solid");
+    expect(screen.getByText("Draft")).not.toHaveAttribute("data-variant");
+    expect(container.querySelector(".cf-tag")).toHaveAttribute("data-size", "sm");
   });
 
   it("renders Captcha as a controlled presentational state without verification logic", () => {
@@ -112,7 +129,7 @@ describe("static components", () => {
   });
 
   it("renders an accessible responsive table with explicit presentation options", () => {
-    const { container } = render(
+    render(
       <Table label="Package comparison" density="compact" minWidth="28rem">
         <thead>
           <tr>
@@ -129,12 +146,12 @@ describe("static components", () => {
       </Table>,
     );
 
-    const region = screen.getByRole("region", { name: "Package comparison" });
+    const container = screen.getByRole("group", { name: "Package comparison" });
     const table = screen.getByRole("table");
-    expect(region).toHaveClass("cf-table-container");
-    expect(region).toHaveStyle({ "--cf-table-min-width": "28rem" });
+    expect(container).toHaveClass("cf-table-container");
+    expect(container).toHaveStyle({ "--cf-table-min-width": "28rem" });
     expect(table).toHaveClass("cf-table");
-    expect(table).toHaveAttribute("data-density", "compact");
+    expect(container).toHaveAttribute("data-density", "compact");
     expect(table).toHaveAttribute("data-header-tone", "strong");
     expect(table).toHaveAttribute("data-striped", "true");
     expect(container.querySelector("th[scope='row']")).toHaveTextContent("CSS");
@@ -270,6 +287,17 @@ describe("static components", () => {
     expect(screen.getByRole("img", { name: "Reader profile" })).toHaveTextContent("RN");
     expect(container.querySelector(".cf-inline-emoji")).toHaveAttribute("width", "20");
     expect(screen.getByRole("list", { name: "Attachments" })).toHaveClass("cf-media-grid");
+  });
+
+  it("wraps an emoji in the text color and keeps the image attributes on the image", () => {
+    const image = { src: "/heart.webp", alt: "heart", width: 100, height: 100 };
+    render(<InlineEmoji image={image} repaint className="wide" style={{ color: "red" }} title="Like" />);
+    const emoji = screen.getByRole("img", { name: "heart" });
+    expect(emoji).toHaveAttribute("title", "Like");
+    expect(emoji).not.toHaveAttribute("class");
+    expect(emoji.parentElement).toHaveClass("cf-inline-emoji", "wide");
+    expect(emoji.parentElement).toHaveAttribute("data-repaint", "true");
+    expect(emoji.parentElement).toHaveStyle({ color: "rgb(255, 0, 0)" });
   });
 
   it("aligns Card variants, padding, and linked surfaces with the CSS contract", () => {

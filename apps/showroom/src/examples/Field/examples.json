@@ -1,0 +1,6 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "hint", "title": "Hint and required" },
+  { "id": "error", "title": "With an error" },
+  { "id": "button", "title": "With a button" }
+]

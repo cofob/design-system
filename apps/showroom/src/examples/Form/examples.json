@@ -1,0 +1,5 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "server", "title": "Errors from a server" },
+  { "id": "summary", "title": "Error summary" }
+]

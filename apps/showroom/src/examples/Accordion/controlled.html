@@ -1,0 +1,29 @@
+<div class="cf-container" data-size="sm">
+  <div class="cf-stack">
+    <div class="cf-accordion" id="order-help">
+      <details class="cf-accordion__item" data-value="shipping" open>
+        <summary class="cf-accordion__trigger">
+          Shipping<span class="cf-accordion__icon" aria-hidden="true"></span>
+        </summary>
+        <div class="cf-accordion__content">Two to four days.</div>
+      </details>
+      <details class="cf-accordion__item" data-value="returns">
+        <summary class="cf-accordion__trigger">
+          Returns<span class="cf-accordion__icon" aria-hidden="true"></span>
+        </summary>
+        <div class="cf-accordion__content">Free for 30 days.</div>
+      </details>
+    </div>
+    <p class="cf-text" id="order-help-status">Open: shipping</p>
+  </div>
+</div>
+
+<script type="module">
+  import { createAccordionController } from "@cofob/design-system-css";
+
+  createAccordionController(document.querySelector("#order-help"), {
+    onValueChange(values) {
+      document.querySelector("#order-help-status").textContent = `Open: ${values.join(", ") || "none"}`;
+    },
+  });
+</script>

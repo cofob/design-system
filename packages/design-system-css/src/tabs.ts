@@ -1,4 +1,14 @@
-import { addListener, createCleanup, createId, focusElement, isDisabled, queryAll } from "./internal/dom.js";
+import {
+  addListener,
+  createAttributeStore,
+  createCleanup,
+  createId,
+  focusElement,
+  isDisabled,
+  isRtl,
+  queryAll,
+} from "./internal/dom.js";
+import { createTabsSync } from "./tabs-sync.js";
 import type { Controller } from "./types.js";
 
 export interface TabsControllerOptions {
@@ -6,6 +16,8 @@ export interface TabsControllerOptions {
   defaultValue?: string;
   orientation?: "horizontal" | "vertical";
   activation?: "automatic" | "manual";
+  /** Tabs with the same key have the same selection, also on the next page. Default: `data-sync-key`. */
+  syncKey?: string;
   onValueChange?: (value: string) => void;
 }
 
@@ -18,13 +30,40 @@ function tabValue(tab: HTMLElement, index: number): string {
   return tab.dataset.value ?? tab.getAttribute("aria-controls") ?? String(index);
 }
 
+/** Scrolls the list of tabs until the tab is completely visible. The page does not scroll. */
+export function revealTab(tab: Element): void {
+  const list = tab.closest<HTMLElement>('[role="tablist"], .cf-tabs__list');
+  if (!list) return;
+  const frame = list.getBoundingClientRect();
+  const box = tab.getBoundingClientRect();
+  if (box.left >= frame.left && box.right <= frame.right) return;
+  list.scrollLeft += box.left + box.width / 2 - (frame.left + frame.width / 2);
+}
+
 export function createTabsController(root: HTMLElement, options: TabsControllerOptions = {}): TabsController {
   const cleanup = createCleanup();
-  const tabs = queryAll<HTMLElement>(root, '[role="tab"]');
-  const panels = queryAll<HTMLElement>(root, '[role="tabpanel"]');
-  const orientation = options.orientation ?? root.getAttribute("aria-orientation") ?? "horizontal";
+  const attributes = createAttributeStore();
+  const tabList = root.querySelector('[role="tablist"]');
+  const isOwn = (element: Element) => {
+    const owner = element.parentElement?.closest("[data-cf-tabs], .cf-tabs, .cf-code-block");
+    return !owner || owner === root || !root.contains(owner);
+  };
+  const tabs = queryAll<HTMLElement>(root, '[role="tab"]').filter(isOwn);
+  const panels = queryAll<HTMLElement>(root, '[role="tabpanel"]').filter(isOwn);
+  const orientation =
+    options.orientation ??
+    root.dataset.orientation ??
+    tabList?.getAttribute("aria-orientation") ??
+    root.getAttribute("aria-orientation") ??
+    "horizontal";
   const values = tabs.map((tab, index) => tabValue(tab, index));
   const idPrefix = root.id || createId("cf-tabs");
+
+  attributes.remember(root, "data-orientation");
+  if (tabList) attributes.remember(tabList, "aria-orientation");
+  for (const tab of tabs)
+    attributes.remember(tab, "id", "aria-controls", "aria-selected", "tabindex", "data-state");
+  for (const panel of panels) attributes.remember(panel, "id", "aria-labelledby", "hidden", "data-state");
 
   tabs.forEach((tab, index) => {
     if (!tab.id) tab.id = `${idPrefix}-tab-${index + 1}`;
@@ -42,7 +81,18 @@ export function createTabsController(root: HTMLElement, options: TabsControllerO
     return panel;
   });
   const valueAt = (index: number): string => values[index] ?? String(index);
-  let currentValue = options.value ?? options.defaultValue ?? valueAt(0);
+  const isSelectable = (value: string | undefined) =>
+    tabs.some((tab, index) => valueAt(index) === value && !isDisabled(tab));
+  const authored = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true" && !isDisabled(tab));
+  const requested = options.value ?? options.defaultValue;
+  let currentValue = isSelectable(requested)
+    ? requested!
+    : valueAt(
+        Math.max(
+          0,
+          authored >= 0 && requested === undefined ? authored : tabs.findIndex((tab) => !isDisabled(tab)),
+        ),
+      );
 
   const render = (value: string) => {
     currentValue = value;
@@ -60,12 +110,20 @@ export function createTabsController(root: HTMLElement, options: TabsControllerO
     });
   };
 
+  const syncKey = options.syncKey ?? root.dataset.syncKey;
+  const sync = syncKey ? createTabsSync(syncKey, (value) => apply(value)) : null;
+  /** Selects a tab. Returns whether the selection has changed. */
+  const apply = (value: string): boolean => {
+    if (!isSelectable(value) || currentValue === value) return false;
+    render(value);
+    options.onValueChange?.(value);
+    return true;
+  };
+
   const setValue = (value: string, focus = false) => {
     const index = tabs.findIndex((tab, tabIndex) => valueAt(tabIndex) === value && !isDisabled(tab));
     if (index < 0) return;
-    const changed = currentValue !== value;
-    render(value);
-    if (changed) options.onValueChange?.(value);
+    if (apply(value)) sync?.set(value, root);
     if (focus) focusElement(tabs[index]);
   };
 
@@ -76,6 +134,7 @@ export function createTabsController(root: HTMLElement, options: TabsControllerO
       const tab = tabs[next];
       if (tab && !isDisabled(tab)) {
         focusElement(tab);
+        revealTab(tab);
         if ((options.activation ?? "automatic") === "automatic") setValue(valueAt(next));
         break;
       }
@@ -91,6 +150,7 @@ export function createTabsController(root: HTMLElement, options: TabsControllerO
     if (targetIndex === undefined) return;
     const target = tabs[targetIndex];
     focusElement(target);
+    if (target) revealTab(target);
     if (target && (options.activation ?? "automatic") === "automatic") setValue(valueAt(targetIndex));
   };
 
@@ -103,8 +163,12 @@ export function createTabsController(root: HTMLElement, options: TabsControllerO
     cleanup.add(
       addListener(tab, "keydown", (event) => {
         const keyboardEvent = event as KeyboardEvent;
-        const previousKey = orientation === "vertical" ? "ArrowUp" : "ArrowLeft";
-        const nextKey = orientation === "vertical" ? "ArrowDown" : "ArrowRight";
+        const [previousKey, nextKey] =
+          orientation === "vertical"
+            ? ["ArrowUp", "ArrowDown"]
+            : isRtl(root)
+              ? ["ArrowRight", "ArrowLeft"]
+              : ["ArrowLeft", "ArrowRight"];
         if (keyboardEvent.key === previousKey || keyboardEvent.key === nextKey) {
           keyboardEvent.preventDefault();
           move(index, keyboardEvent.key === nextKey ? 1 : -1);
@@ -123,12 +187,18 @@ export function createTabsController(root: HTMLElement, options: TabsControllerO
   });
 
   root.setAttribute("data-orientation", orientation);
-  root.querySelector('[role="tablist"]')?.setAttribute("aria-orientation", orientation);
+  tabList?.setAttribute("aria-orientation", orientation);
   render(currentValue);
+  const saved = sync?.get();
+  if (saved) apply(saved);
 
   return {
     getValue: () => currentValue,
     setValue,
-    destroy: cleanup.destroy,
+    destroy() {
+      sync?.destroy();
+      cleanup.destroy();
+      attributes.restore();
+    },
   };
 }

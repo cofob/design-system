@@ -1,0 +1,16 @@
+<div class="cf-stack" data-gap="sm">
+  <div class="cf-field">
+    <label class="cf-field__label" for="recipients">Recipients</label>
+    <textarea class="cf-textarea" id="recipients" name="recipients" aria-describedby="recipients-hint">
+mira@example.com</textarea>
+    <p class="cf-field__hint" id="recipients-hint">One address on each line.</p>
+  </div>
+  <p class="cf-text">Recipients: <output for="recipients" id="recipients-count">1</output></p>
+</div>
+
+<script type="module">
+  document.querySelector("#recipients").addEventListener("input", (event) => {
+    const lines = event.target.value.split("\n").filter(Boolean);
+    document.querySelector("#recipients-count").value = lines.length;
+  });
+</script>

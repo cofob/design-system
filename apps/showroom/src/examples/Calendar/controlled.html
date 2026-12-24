@@ -1,0 +1,25 @@
+<div class="cf-stack" data-gap="md">
+  <div class="cf-calendar" id="controlled-calendar"></div>
+  <p class="cf-text" id="calendar-state">Day 2026-07-14, month 2026-07</p>
+  <button class="cf-button" type="button" id="calendar-reset">Show 14 July</button>
+</div>
+
+<script type="module">
+  import { createCalendarController } from "@cofob/design-system-css";
+
+  const text = document.querySelector("#calendar-state");
+  const show = () => {
+    text.textContent = `Day ${calendar.getValue()}, month ${calendar.getMonth()}`;
+  };
+  const calendar = createCalendarController(document.querySelector("#controlled-calendar"), {
+    value: "2026-07-14",
+    onValueChange: show,
+    onMonthChange: show,
+  });
+
+  document.querySelector("#calendar-reset").addEventListener("click", () => {
+    calendar.setValue("2026-07-14");
+    calendar.setMonth("2026-07");
+    show();
+  });
+</script>

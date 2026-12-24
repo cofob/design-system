@@ -1,0 +1,29 @@
+---
+interface Props {
+  path: string;
+}
+---
+
+<form class="cf-form docs-feedback" id="feedback" data-cf-form data-path={Astro.props.path}>
+  <fieldset class="cf-segmented-control" data-size="sm">
+    <legend class="cf-segmented-control__legend">Did this page answer your question?</legend>
+    <div class="cf-segmented-control__options">
+      <label class="cf-segmented-control__option">
+        <input type="radio" name="answer" value="yes" />
+        <span>Yes</span>
+      </label>
+      <label class="cf-segmented-control__option">
+        <input type="radio" name="answer" value="no" />
+        <span>No</span>
+      </label>
+    </div>
+  </fieldset>
+  <div class="cf-stack" data-gap="sm" data-align="start" data-details hidden>
+    <div class="cf-field">
+      <label class="cf-field__label" for="feedback-text">What is missing?</label>
+      <textarea class="cf-textarea" id="feedback-text" name="text" rows="3" maxlength="500"></textarea>
+    </div>
+    <button class="cf-button" type="submit" data-variant="secondary" data-size="sm">Save</button>
+  </div>
+  <p class="cf-text" data-size="sm" data-tone="muted" role="status"></p>
+</form>

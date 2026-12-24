@@ -1,0 +1,18 @@
+<script lang="ts">
+  import { Grid, Prose, TableOfContents } from "@cofob/design-system-svelte";
+
+  const items = [
+    { id: "summary", label: "Summary" },
+    { id: "results", label: "Results" },
+  ];
+</script>
+
+<Grid columns={2}>
+  <TableOfContents label="Report" {items} defaultActiveId="summary" />
+  <Prose>
+    <h3 id="summary">Summary</h3>
+    <p>Pages load faster.</p>
+    <h3 id="results">Results</h3>
+    <p>The median is 0.8 s.</p>
+  </Prose>
+</Grid>

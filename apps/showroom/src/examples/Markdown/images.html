@@ -1,0 +1,16 @@
+<div id="markdown-images"></div>
+
+<script type="module">
+  import { createMarkdownController } from "@cofob/design-system-markdown";
+
+  const transformImageUrl = (url) => (url.startsWith("data:") ? url : `https://sticks.cfb.wtf/${url}`);
+
+  createMarkdownController(document.querySelector("#markdown-images"), {
+    source: `![Smiling fox](ph-silver/084.647a049ccbc2.webp "Fox")
+
+![Blue rectangle](<data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='80'%3E%3Crect width='160' height='80' fill='%230ea5e9'/%3E%3C/svg%3E>)`,
+    transformImageUrl,
+    imageProtocols: ["https", "data"],
+    imageLoading: "eager",
+  });
+</script>

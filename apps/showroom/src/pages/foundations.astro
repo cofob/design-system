@@ -1,179 +1,287 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import PageHeader from "../components/PageHeader.astro";
-
-const colors = [
-  ["canvas", "var(--cf-color-canvas)"],
-  ["surface", "var(--cf-color-surface)"],
-  ["surface-raised", "var(--cf-color-surface-raised)"],
-  ["surface-muted", "var(--cf-color-surface-muted)"],
-  ["surface-inverse", "var(--cf-color-surface-inverse)"],
-  ["text", "var(--cf-color-text)"],
-  ["text-strong", "var(--cf-color-text-strong)"],
-  ["text-muted", "var(--cf-color-text-muted)"],
-  ["text-subtle", "var(--cf-color-text-subtle)"],
-  ["border", "var(--cf-color-border)"],
-  ["border-strong", "var(--cf-color-border-strong)"],
-  ["focus", "var(--cf-color-focus)"],
-  ["accent", "var(--cf-color-accent)"],
-  ["accent-soft", "var(--cf-color-accent-soft)"],
-  ["info", "var(--cf-color-info)"],
-  ["success", "var(--cf-color-success)"],
-  ["warning", "var(--cf-color-warning)"],
-  ["danger", "var(--cf-color-danger)"],
-];
+import CodeBlock from "../components/CodeBlock.astro";
+import DensityDemo from "../components/DensityDemo.astro";
+import Table from "../components/Table.astro";
+import densityExample from "../data/density-example.css?raw";
+import themeExample from "../data/theme-example.css?raw";
+import { breakpoints, colorTokens, tokensWithPrefix } from "../data/tokens";
 
 const tokenGroups = [
   {
+    id: "code-colors",
+    title: "Code colors",
+    note: "<code class='cf-code'>shiki.css</code> gives these colors to the CSS variables theme of Shiki and Astro.",
+    tokens: tokensWithPrefix("--cf-syntax-"),
+    preview: "color",
+  },
+  {
+    id: "spacing",
     title: "Spacing",
-    description: "A 4px-rooted rhythm with half steps only where compact controls need them.",
-    tokens: ["0", "0-5", "1", "1-5", "2", "3", "4", "5", "6", "8", "10", "12", "16", "20", "24"].map(
-      (name) => `--cf-space-${name}`,
+    tokens: tokensWithPrefix("--cf-space-"),
+    preview: "size",
+  },
+  {
+    id: "font-sizes",
+    title: "Font sizes",
+    tokens: tokensWithPrefix("--cf-font-size-"),
+    preview: "type",
+  },
+  {
+    id: "text-styles",
+    title: "Fonts, weights, and line heights",
+    tokens: ["font-sans", "font-mono", "font-weight-", "line-height-", "letter-spacing-"].flatMap((name) =>
+      tokensWithPrefix(`--cf-${name}`),
     ),
   },
   {
+    id: "radii",
     title: "Radii",
-    description: "Controls stay precise; content surfaces become progressively softer.",
-    tokens: ["xs", "sm", "md", "lg", "xl", "2xl", "full"].map((name) => `--cf-radius-${name}`),
+    tokens: tokensWithPrefix("--cf-radius-"),
+    preview: "radius",
   },
   {
+    id: "shadows",
     title: "Shadows",
-    description: "Elevation is reserved for raised content, popovers, and modal context.",
-    tokens: ["xs", "sm", "md", "lg"].map((name) => `--cf-shadow-${name}`),
+    tokens: tokensWithPrefix("--cf-shadow-"),
+    preview: "shadow",
   },
   {
+    id: "motion",
     title: "Motion",
-    description: "Durations and easing are semantic, and collapse under reduced-motion preferences.",
-    tokens: [
-      "--cf-duration-fast",
-      "--cf-duration-normal",
-      "--cf-duration-slow",
-      "--cf-ease-standard",
-      "--cf-ease-emphasized",
-    ],
+    tokens: [...tokensWithPrefix("--cf-duration-"), ...tokensWithPrefix("--cf-ease-")],
   },
   {
+    id: "controls",
+    title: "Controls, icons, and tables",
+    note: "The number of a <code class='cf-code'>size</code> token is its default size in quarters of a rem.",
+    tokens: ["control-", "row-", "target-", "size-", "icon-", "table-", "focus-", "density-"].flatMap(
+      (name) => tokensWithPrefix(`--cf-${name}`),
+    ),
+  },
+  {
+    id: "layout",
+    title: "Layout",
+    tokens: [...tokensWithPrefix("--cf-content-"), ...tokensWithPrefix("--cf-scroll-")],
+  },
+  {
+    id: "breakpoints",
+    title: "Breakpoints",
+    note: "Use them as <code class='cf-code'>@media (--cf-viewport-md)</code>. They need PostCSS with <code class='cf-code'>postcss-custom-media</code> and the <code class='cf-code'>postcss.css</code> entry.",
+    tokens: breakpoints(),
+  },
+  {
+    id: "z-index",
     title: "Z-index",
-    description: "A deliberately small layer scale prevents local stacking-context inflation.",
-    tokens: ["base", "sticky", "popover", "toast", "dialog"].map((name) => `--cf-z-${name}`),
+    tokens: tokensWithPrefix("--cf-z-"),
   },
 ];
 ---
 
-<Layout title="Foundations" description="Design tokens and principles for the cofob design system.">
-  <PageHeader
-    eyebrow="Foundations"
-    title="A small vocabulary with room to breathe."
-    description="Semantic tokens encode intent, so components can change theme, framework, and context without changing meaning."
-  />
+<Layout title="Foundations" description="Design tokens of the cofob design system.">
+  <PageHeader title="Foundations" />
 
-  <section class="astro-section">
-    <div class="astro-section-header">
-      <h2>Color</h2><p>
-        Sky carries action and identity. Zinc provides calm structure. Feedback colors never carry meaning
-        alone.
-      </p>
-    </div>
-    <div class="astro-token-grid">
-      {
-        colors.map(([name, value]) => (
-          <article class="astro-token">
-            <>
-              <div class="astro-token-swatch" style={`--cf-demo-token-color:${value}`} />
-              <code>--cf-color-{name}</code>
-            </>
-          </article>
-        ))
-      }
-    </div>
-  </section>
-
-  <section class="astro-section">
-    <div class="astro-section-header">
-      <h2>Token scales</h2><p>
-        Applications consume named decisions instead of literal lengths, shadows, durations, or arbitrary
-        stacking values.
-      </p>
-    </div>
-    <div class="astro-component-grid">
-      {
-        tokenGroups.map((group) => (
-          <article class="cf-card" data-padding="md">
-            <h3>{group.title}</h3>
-            <p>{group.description}</p>
-            <ul class="cf-stack" data-gap="xs">
-              {group.tokens.map((token) => (
-                <li>
-                  <code>{token}</code>
-                </li>
+  <section class="astro-section" aria-labelledby="color-heading">
+    <h2 id="color-heading">Color</h2>
+    <Table label="Color tokens" minWidth="32rem" density="compact" headerTone="muted" striped={false}>
+      <thead>
+        <tr>
+          <th scope="col">Token</th>
+          <th scope="col">Light</th>
+          <th scope="col">Dark</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          colorTokens().map((token) => (
+            <tr>
+              <th scope="row">
+                <code>{token.name}</code>
+              </th>
+              {[token.light, token.dark].map((value) => (
+                <td>
+                  <span class="astro-swatch" style={`--cf-demo-token:${value}`} aria-hidden="true" />
+                  <code>{value}</code>
+                </td>
               ))}
-            </ul>
-          </article>
-        ))
+            </tr>
+          ))
+        }
+      </tbody>
+    </Table>
+  </section>
+
+  {
+    tokenGroups.map((group) => (
+      <section class="astro-section" aria-labelledby={`${group.id}-heading`}>
+        <h2 id={`${group.id}-heading`}>{group.title}</h2>
+        {group.note && <p set:html={group.note} />}
+        <Table
+          label={`${group.title} tokens`}
+          minWidth={group.tokens.some((token) => token.compact) ? "36rem" : "0"}
+          density="compact"
+          headerTone="muted"
+          striped={false}
+        >
+          <thead>
+            <tr>
+              <th scope="col">Token</th>
+              {group.tokens.some((token) => token.compact) ? (
+                <>
+                  <th scope="col">Comfortable</th>
+                  <th scope="col">Compact</th>
+                  <th scope="col">Dense</th>
+                </>
+              ) : (
+                <th scope="col">Value</th>
+              )}
+              {group.preview && <th scope="col">Preview</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {group.tokens.map((token) => (
+              <tr>
+                <th scope="row">
+                  <code>{token.name}</code>
+                </th>
+                {(group.tokens.some(({ compact }) => compact)
+                  ? [token.value, token.compact ?? token.value, token.dense ?? token.value]
+                  : [token.value]
+                ).map((value) => (
+                  <td>
+                    <code>{value}</code>
+                  </td>
+                ))}
+                {group.preview && (
+                  <td>
+                    <span
+                      class="astro-token-preview"
+                      data-preview={group.preview}
+                      style={`--cf-demo-token:var(${token.name})`}
+                      aria-hidden="true"
+                    >
+                      {group.preview === "type" && "Ag"}
+                    </span>
+                  </td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </section>
+    ))
+  }
+
+  <section class="astro-section" aria-labelledby="density-heading">
+    <h2 id="density-heading">Density</h2>
+    <p>
+      Set <code class="cf-code">data-density</code> on <code class="cf-code">&lt;html&gt;</code> for the page, or
+      on any element for its content. In React and Svelte, each component with a size has a{" "}
+      <code class="cf-code">density</code> parameter. The default is comfortable. The inner value wins. The{
+        " "
       }
-    </div>
+      <code class="cf-code">size</code> parameter works in each step.
+    </p>
+    <DensityDemo />
+    <Table label="Density steps" minWidth="32rem" density="compact" headerTone="muted" striped={false}>
+      <thead>
+        <tr>
+          <th scope="col">Step</th>
+          <th scope="col">For</th>
+          <th scope="col">Text</th>
+          <th scope="col">Control</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row"><code>comfortable</code></th>
+          <td>Sites and forms</td>
+          <td>16px</td>
+          <td>40px</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>compact</code></th>
+          <td>Admin panels</td>
+          <td>14px</td>
+          <td>32px</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>dense</code></th>
+          <td>Editors with many controls</td>
+          <td>13px</td>
+          <td>24px</td>
+        </tr>
+      </tbody>
+    </Table>
+    <p class="astro-note astro-density-note">
+      Targets have 24px or enough space around them. On a touch screen, the controls and rows of dense are as
+      high as in compact, and iOS inputs have 16px text.
+    </p>
+    <h3>Change a step</h3>
+    <CodeBlock code={densityExample.trim()} lang="css" label="Density example" />
+    <p>Write these rules without a cascade layer, after the import of the design system.</p>
   </section>
 
-  <section class="astro-section">
-    <div class="astro-section-header">
-      <h2>Typography</h2><p>
-        Manrope is geometric without becoming cold. The scale gives long-form content a strong, readable
-        rhythm.
-      </p>
-    </div>
-    <div class="cf-stack" data-gap="lg">
-      <h1 class="cf-heading">Heading one</h1><h2 class="cf-heading">Heading two</h2><h3 class="cf-heading">
-        Heading three
-      </h3>
-      <p class="cf-text" data-variant="lead">Lead text introduces a page without competing with its title.</p>
-      <p class="cf-text">Body text stays comfortable across long articles and compact interfaces.</p>
-      <p class="cf-text" data-tone="muted">Muted text is reserved for supporting metadata.</p>
-      <p><code>Inline code uses a system monospace stack.</code></p>
-    </div>
+  <section class="astro-section" aria-labelledby="print-heading">
+    <h2 id="print-heading">Print</h2>
+    <p>
+      A printed page has the light theme. It has no navigation, breadcrumbs, table of contents, players, or
+      ActionBar. Put the class <code class="cf-code">cf-screen-only</code> on other elements that have no use on
+      paper, such as a print button.
+    </p>
   </section>
 
-  <section class="astro-section">
-    <div class="astro-section-header">
-      <h2>Shape and rhythm</h2><p>
-        Spacing follows a compact 4px-rooted scale. Soft radii group related content without turning every
-        surface into a pill.
-      </p>
-    </div>
-    <div class="astro-component-grid">
-      <article class="cf-card">
-        <h3>Spacing</h3><p>
-          Use Stack and Inline before one-off margins. Sections create page rhythm; fields own internal
-          rhythm.
-        </p>
-      </article>
-      <article class="cf-card">
-        <h3>Radius</h3><p>
-          Small for controls, large for content surfaces, full only for tags, avatars, and compact status.
-        </p>
-      </article>
-      <article class="cf-card">
-        <h3>Motion</h3><p>
-          150–240ms transitions clarify state. Reduced-motion removes movement without hiding feedback.
-        </p>
-      </article>
-    </div>
-  </section>
-
-  <section class="astro-section">
-    <div class="astro-section-header">
-      <h2>Themes</h2><p>
-        Light preserves the original cofob.dev palette. Dark uses purpose-built surfaces and contrast rather
-        than color inversion.
-      </p>
-    </div>
-    <div class="cf-alert" data-tone="info">
-      <div class="cf-alert__content">
-        <strong class="cf-alert__title">System by default</strong>
-        <p class="cf-alert__description">
-          The saved preference can be light, dark, or system. ThemeScript resolves it before paint and
-          ThemeProvider listens for OS changes.
-        </p>
-      </div>
-    </div>
+  <section class="astro-section" aria-labelledby="theme-heading">
+    <h2 id="theme-heading">Your own theme</h2>
+    <p>
+      Set these nine tokens together, after the import of the design system. A plain value, such as{" "}
+      <code class="cf-code">#6d28d9</code>, also replaces the value of the dark theme, so give one value for
+      each theme.
+    </p>
+    <CodeBlock code={themeExample.trim()} lang="css" label="Theme example" />
+    <p>Check the contrast in both themes:</p>
+    <Table
+      label="Contrast requirements"
+      minWidth="32rem"
+      density="compact"
+      headerTone="muted"
+      striped={false}
+    >
+      <thead>
+        <tr>
+          <th scope="col">Color</th>
+          <th scope="col">Background</th>
+          <th scope="col">Contrast</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>accent, accent-hover, accent-active</td>
+          <td>canvas, surface, surface-raised, surface-muted, accent-soft</td>
+          <td>4.5:1</td>
+        </tr>
+        <tr>
+          <td>accent-contrast</td>
+          <td>accent, accent-hover, accent-active</td>
+          <td>4.5:1</td>
+        </tr>
+        <tr>
+          <td>text</td>
+          <td>accent-soft, accent-soft-hover</td>
+          <td>4.5:1</td>
+        </tr>
+        <tr>
+          <td>marker-contrast</td>
+          <td>marker</td>
+          <td>4.5:1</td>
+        </tr>
+        <tr>
+          <td>focus</td>
+          <td>canvas, surface, surface-raised, surface-muted</td>
+          <td>3:1</td>
+        </tr>
+      </tbody>
+    </Table>
   </section>
 </Layout>

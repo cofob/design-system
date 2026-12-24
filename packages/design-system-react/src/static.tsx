@@ -3,8 +3,7 @@ import type {
   AnchorHTMLAttributes,
   ButtonHTMLAttributes,
   CSSProperties,
-  FieldsetHTMLAttributes,
-  FormEventHandler,
+  ForwardedRef,
   HTMLAttributes,
   ImgHTMLAttributes,
   InputHTMLAttributes,
@@ -14,11 +13,26 @@ import type {
   TableHTMLAttributes,
   TextareaHTMLAttributes,
 } from "react";
-import { getThemeScript, THEME_STORAGE_KEY } from "@cofob/design-system-css";
-import type { NavbarCollapseAt, NavbarMenuVariant, NavbarSurface } from "@cofob/design-system-css";
+import {
+  getAriaKeyShortcuts,
+  getBadgeName,
+  getBadgeText,
+  getPagination,
+  getThemeScript,
+  splitHighlight,
+  THEME_STORAGE_KEY,
+} from "@cofob/design-system-css";
+import type {
+  NavbarCollapseAt,
+  NavbarMenuVariant,
+  NavbarSurface,
+  TableSort,
+  TooltipPlacement,
+} from "@cofob/design-system-css";
 import type {
   ButtonVariant,
   ChatMessage,
+  DensityProps,
   FooterGroup,
   ImageSource,
   LinkItem,
@@ -27,91 +41,184 @@ import type {
   PostSummary,
   Size,
   SurfaceVariant,
+  ThemePreference,
   Tone,
 } from "./types.js";
-import { cx, externalLinkProps, slugId } from "./utils.js";
+import { CharacterCounter } from "./character-counter.js";
+import { checkedChange } from "./choice.js";
+import type { ChoiceProps } from "./choice.js";
+import { FieldMessage, FieldMessageProvider } from "./field-message.js";
+import { LoadingSpinner } from "./loading-spinner.js";
+import { MixedInput } from "./mixed-input.js";
+import { TableSortProvider } from "./table-sort.js";
+import { TooltipButton } from "./tooltip-button.js";
+import { cx, externalLinkProps, firstCharacter, slugId } from "./utils.js";
 
+export { SkipLink } from "./skip-link.js";
+export type { SkipLinkProps } from "./skip-link.js";
+export { Split } from "./split.js";
+export type { SplitProps } from "./split.js";
+export { Code, Highlight } from "./prose.js";
+export type { CodeCopyMode, CodeProps, HighlightProps } from "./prose.js";
+export { DateField, TimeField } from "./date-field.js";
+export type { DateFieldProps, TimeFieldProps } from "./date-field.js";
+export { Fieldset } from "./fieldset.js";
+export type { FieldsetProps } from "./fieldset.js";
+export { TableEmpty, TableSkeleton } from "./table-parts.js";
+export type { TableEmptyProps, TableSkeletonProps } from "./table-parts.js";
+export { FormatBytes, FormatNumber, Meter, Sparkline, StatusIndicator } from "./status.js";
+export type {
+  FormatBytesProps,
+  FormatNumberProps,
+  MeterProps,
+  SparklineProps,
+  StatusIndicatorProps,
+} from "./status.js";
+export { List } from "./list.js";
+export type { ListItem, ListProps } from "./list.js";
+import { defaultChatThreadLabels, getChatRows } from "@cofob/design-system-css";
+import type { ChatThreadLabels } from "@cofob/design-system-css";
+import { ChatScroll } from "./chat-scroll.js";
 export { Captcha } from "./captcha.js";
 export type { CaptchaProps } from "./captcha.js";
+export { Radio } from "./choice.js";
+export type { RadioProps } from "./choice.js";
+export { CodeBlock, TerminalCodeBlock } from "./code-block.js";
+export type { CodeBlockProps, TerminalCodeBlockProps } from "./code-block.js";
+export { RadioGroup } from "./radio-group.js";
+export type { RadioGroupProps, RadioOption } from "./radio-group.js";
+export { ButtonGroup, Grid, VisuallyHidden } from "./layout.js";
+export type { ButtonGroupProps, GridProps, VisuallyHiddenProps } from "./layout.js";
+export { DescriptionList, Figure, Kbd, Stat, Timeline } from "./data-display.js";
+export type {
+  DescriptionListItem,
+  DescriptionListProps,
+  FigureProps,
+  KbdProps,
+  StatProps,
+  StatTrend,
+  TimelineItem,
+  TimelineProps,
+} from "./data-display.js";
 
 export interface ThemeScriptProps {
   storageKey?: string;
+  /** Match the `defaultPreference` of ThemeProvider. */
+  defaultPreference?: ThemePreference;
   nonce?: string;
 }
 
 /** Place in document head before styles/content to prevent a theme flash. */
-export function ThemeScript({ storageKey = THEME_STORAGE_KEY, nonce }: ThemeScriptProps) {
+export function ThemeScript({
+  storageKey = THEME_STORAGE_KEY,
+  defaultPreference = "system",
+  nonce,
+}: ThemeScriptProps) {
   return (
     <script
       nonce={nonce}
       suppressHydrationWarning
-      dangerouslySetInnerHTML={{ __html: getThemeScript(storageKey) }}
+      dangerouslySetInnerHTML={{ __html: getThemeScript(storageKey, defaultPreference) }}
     />
   );
 }
 
-export interface SkipLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
-  targetId?: string;
+export interface AppShellProps extends HTMLAttributes<HTMLDivElement>, DensityProps {
+  /** Width of the content of Container, Navbar, and Footer. */
+  width?: "default" | "wide" | "full";
+  /** Makes the shell as high as the window. The page does not scroll, only main and the parts in it. */
+  fullHeight?: boolean;
 }
 
-export function SkipLink({
-  targetId = "main-content",
+export function AppShell({
+  width = "default",
+  fullHeight = false,
+  density,
   className,
-  children = "Skip to content",
   ...props
-}: SkipLinkProps) {
+}: AppShellProps) {
   return (
-    <a className={cx("cf-skip-link", className)} href={`#${targetId}`} {...props}>
-      {children}
-    </a>
-  );
-}
-
-export function AppShell({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cx("cf-app-shell", className)} {...props} />;
-}
-
-export interface HeadingProps extends HTMLAttributes<HTMLHeadingElement> {
-  level?: 1 | 2 | 3 | 4 | 5 | 6;
-  size?: Size | "xl" | "2xl";
-}
-
-export function Heading({ level = 2, size, className, ...props }: HeadingProps) {
-  const Component = `h${level}` as "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
-  return <Component className={cx("cf-heading", className)} data-size={size} data-level={level} {...props} />;
-}
-
-export interface TextProps extends HTMLAttributes<HTMLElement> {
-  as?: "p" | "span" | "div";
-  size?: Size;
-  tone?: "default" | "muted" | "subtle";
-}
-
-export function Text({ as: Component = "p", size = "md", tone = "default", className, ...props }: TextProps) {
-  return (
-    <Component
-      className={cx("cf-text", className)}
-      data-size={size}
-      data-tone={tone === "default" ? undefined : tone}
+    <div
+      className={cx("cf-app-shell", className)}
+      data-density={density}
+      data-width={width === "default" ? undefined : width}
+      data-full-height={fullHeight || undefined}
       {...props}
     />
   );
 }
 
-export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+export interface HeadingProps extends HTMLAttributes<HTMLHeadingElement>, DensityProps {
+  level?: 1 | 2 | 3 | 4 | 5 | 6;
+  size?: Size | "xl" | "2xl";
+  /** Cuts the text after this number of lines. */
+  lines?: 1 | 2 | 3;
+}
+
+export const Heading = forwardRef<HTMLHeadingElement, HeadingProps>(function Heading(
+  { level = 2, size, lines, density, className, ...props },
+  ref,
+) {
+  const Component = `h${level}` as "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+  return (
+    <Component
+      ref={ref}
+      className={cx("cf-heading", className)}
+      data-density={density}
+      data-size={size}
+      data-level={level}
+      data-lines={lines}
+      {...props}
+    />
+  );
+});
+
+export interface TextProps extends HTMLAttributes<HTMLElement>, DensityProps {
+  as?: "p" | "span" | "div";
+  size?: Size;
+  tone?: "default" | "muted" | "subtle";
+  /** Cuts the text after this number of lines. */
+  lines?: 1 | 2 | 3;
+}
+
+export function Text({
+  as: Component = "p",
+  size = "md",
+  tone = "default",
+  lines,
+  density,
+  className,
+  ...props
+}: TextProps) {
+  return (
+    <Component
+      className={cx("cf-text", className)}
+      data-density={density}
+      data-size={size}
+      data-tone={tone === "default" ? undefined : tone}
+      data-lines={lines}
+      {...props}
+    />
+  );
+}
+
+export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement>, DensityProps {
   external?: boolean;
   quiet?: boolean;
+  underline?: "always" | "hover" | "none";
 }
 
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
-  { external, quiet = false, className, children, ...props },
+  { external, quiet = false, underline, density, className, children, ...props },
   ref,
 ) {
   return (
     <a
       ref={ref}
       className={cx("cf-link", className)}
+      data-density={density}
       data-quiet={quiet || undefined}
+      data-underline={underline}
       {...externalLinkProps(external)}
       {...props}
     >
@@ -121,12 +228,22 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
   );
 });
 
-export interface ProseProps extends HTMLAttributes<HTMLElement> {
+export interface ProseProps extends HTMLAttributes<HTMLElement>, DensityProps {
   size?: "narrow" | "default" | "full";
+  /** Limits the length of text lines. Code, tables, and figures keep the complete width. */
+  readableText?: boolean;
 }
 
-export function Prose({ size = "narrow", className, ...props }: ProseProps) {
-  return <article className={cx("cf-prose", className)} data-size={size} {...props} />;
+export function Prose({ size = "narrow", readableText = false, density, className, ...props }: ProseProps) {
+  return (
+    <article
+      className={cx("cf-prose", className)}
+      data-density={density}
+      data-size={size}
+      data-readable-text={readableText || undefined}
+      {...props}
+    />
+  );
 }
 
 export interface BreadcrumbItem {
@@ -135,14 +252,14 @@ export interface BreadcrumbItem {
   current?: boolean;
 }
 
-export interface BreadcrumbsProps extends HTMLAttributes<HTMLElement> {
+export interface BreadcrumbsProps extends HTMLAttributes<HTMLElement>, DensityProps {
   items: readonly BreadcrumbItem[];
   label?: string;
 }
 
-export function Breadcrumbs({ items, label = "Breadcrumb", className, ...props }: BreadcrumbsProps) {
+export function Breadcrumbs({ items, label = "Breadcrumb", density, className, ...props }: BreadcrumbsProps) {
   return (
-    <nav className={cx("cf-breadcrumbs", className)} aria-label={label} {...props}>
+    <nav className={cx("cf-breadcrumbs", className)} data-density={density} aria-label={label} {...props}>
       <ol className="cf-breadcrumbs__list">
         {items.map((item, index) => {
           const current = item.current ?? index === items.length - 1;
@@ -163,58 +280,81 @@ export function Breadcrumbs({ items, label = "Breadcrumb", className, ...props }
   );
 }
 
-export interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
+export interface TableProps extends TableHTMLAttributes<HTMLTableElement>, DensityProps {
   label: string;
   caption?: ReactNode;
-  density?: "comfortable" | "compact";
   headerTone?: "strong" | "muted";
   striped?: boolean;
   minWidth?: string;
+  /** Limits the height. The rows then scroll below the header. */
+  maxHeight?: string;
+  /** Position of the content in each cell. Use middle for rows with buttons or fields. */
+  verticalAlign?: "top" | "middle";
+  /** Sorted column, or null. The application sorts the rows. */
+  sort?: TableSort | null;
+  defaultSort?: TableSort | null;
+  onSortChange?: (sort: TableSort) => void;
   containerClassName?: string;
 }
 
 export function Table({
   label,
   caption,
-  density = "comfortable",
+  density,
   headerTone = "strong",
   striped = true,
   minWidth = "36rem",
+  maxHeight,
+  verticalAlign,
+  sort,
+  defaultSort,
+  onSortChange,
   containerClassName,
   className,
   children,
   ...props
 }: TableProps) {
+  const sortable = sort !== undefined || defaultSort !== undefined || onSortChange !== undefined;
   return (
     <div
       className={cx("cf-table-container", containerClassName)}
-      role="region"
+      data-density={density}
+      // Not a region: a landmark must not have the name of the section around it.
+      role="group"
       aria-label={label}
       tabIndex={0}
-      style={{ "--cf-table-min-width": minWidth } as CSSProperties}
+      style={{ "--cf-table-min-width": minWidth, "--cf-table-max-height": maxHeight } as CSSProperties}
     >
       <table
         className={cx("cf-table", className)}
-        data-density={density}
+        aria-label={label}
         data-header-tone={headerTone}
         data-striped={striped || undefined}
+        data-vertical-align={verticalAlign}
         {...props}
       >
         {caption ? <caption>{caption}</caption> : null}
-        {children}
+        {sortable ? (
+          <TableSortProvider sort={sort} defaultSort={defaultSort} onSortChange={onSortChange}>
+            {children}
+          </TableSortProvider>
+        ) : (
+          children
+        )}
       </table>
     </div>
   );
 }
 
-export interface ContainerProps extends HTMLAttributes<HTMLDivElement> {
-  size?: "sm" | "md" | "lg" | "full";
+export interface ContainerProps extends HTMLAttributes<HTMLDivElement>, DensityProps {
+  size?: "narrow" | "default" | "wide" | "full" | "sm" | "md" | "lg";
 }
 
-export function Container({ size = "lg", className, ...props }: ContainerProps) {
+export function Container({ size = "default", density, className, ...props }: ContainerProps) {
   return (
     <div
       className={cx("cf-container", className)}
+      data-density={density}
       data-size={size}
       data-width={size === "sm" ? "narrow" : size}
       {...props}
@@ -222,49 +362,109 @@ export function Container({ size = "lg", className, ...props }: ContainerProps) 
   );
 }
 
-export interface SectionProps extends HTMLAttributes<HTMLElement> {
+export interface SectionProps extends Omit<HTMLAttributes<HTMLElement>, "title">, DensityProps {
+  /** Short text above the title. */
+  eyebrow?: ReactNode;
+  /** Heading of level 2. It also names the section. */
+  title?: ReactNode;
+  titleSize?: "md" | "lg" | "xl";
+  description?: ReactNode;
+  /** Side by side puts the title next to the content if there is space. */
+  layout?: "stacked" | "side-by-side";
   spacing?: Size;
   surface?: "canvas" | "subtle" | "accent";
 }
 
-export function Section({ spacing = "lg", surface = "canvas", className, ...props }: SectionProps) {
+export const Section = forwardRef<HTMLElement, SectionProps>(function Section(
+  {
+    eyebrow,
+    title,
+    titleSize = "xl",
+    description,
+    layout = "stacked",
+    spacing,
+    surface = "canvas",
+    density,
+    className,
+    children,
+    ...props
+  },
+  ref,
+) {
+  const titleId = useId();
+  const sideBySide = layout === "side-by-side";
   return (
     <section
+      ref={ref}
+      aria-labelledby={title && !props["aria-label"] ? titleId : undefined}
       className={cx("cf-section", className)}
+      data-density={density}
+      data-layout={sideBySide ? layout : undefined}
       data-spacing={spacing}
       data-surface={surface}
       {...props}
-    />
+    >
+      {eyebrow || title || description ? (
+        <header className="cf-section__header">
+          {eyebrow ? <p className="cf-section__eyebrow">{eyebrow}</p> : null}
+          {title ? (
+            <h2 className="cf-heading" data-size={titleSize} id={titleId}>
+              {title}
+            </h2>
+          ) : null}
+          {description ? (
+            <p className="cf-text" data-tone="muted">
+              {description}
+            </p>
+          ) : null}
+        </header>
+      ) : null}
+      {sideBySide ? <div className="cf-section__content">{children}</div> : children}
+    </section>
   );
-}
+});
 
-export interface StackProps extends HTMLAttributes<HTMLDivElement> {
-  gap?: Size;
+export interface StackProps extends HTMLAttributes<HTMLElement>, DensityProps {
+  as?: "div" | "ul" | "ol";
+  gap?: "none" | "xs" | "sm" | "md" | "lg" | "xl";
   align?: "start" | "center" | "end" | "stretch";
 }
 
-export function Stack({ gap = "md", align = "stretch", className, ...props }: StackProps) {
-  return <div className={cx("cf-stack", className)} data-gap={gap} data-align={align} {...props} />;
-}
+export const Stack = forwardRef<HTMLElement, StackProps>(function Stack(
+  { as = "div", gap = "md", align = "stretch", density, className, ...props },
+  ref,
+) {
+  const Component = as as "div";
+  return (
+    <Component
+      ref={ref as ForwardedRef<HTMLDivElement>}
+      className={cx("cf-stack", className)}
+      data-density={density}
+      data-gap={gap}
+      data-align={align}
+      {...props}
+    />
+  );
+});
 
-export interface InlineProps extends HTMLAttributes<HTMLDivElement> {
-  gap?: Size;
-  align?: "start" | "center" | "end" | "baseline";
+export interface InlineProps extends HTMLAttributes<HTMLElement>, DensityProps {
+  as?: "div" | "ul" | "ol";
+  gap?: "none" | "xs" | "sm" | "md" | "lg" | "xl";
+  align?: "start" | "center" | "end" | "baseline" | "stretch";
   justify?: "start" | "center" | "end" | "between";
   wrap?: boolean;
 }
 
-export function Inline({
-  gap = "md",
-  align = "center",
-  justify = "start",
-  wrap = true,
-  className,
-  ...props
-}: InlineProps) {
+export const Inline = forwardRef<HTMLElement, InlineProps>(function Inline(
+  { as = "div", gap = "md", align = "center", justify = "start", wrap = true, density, className, ...props },
+  ref,
+) {
+  const Component = as as "div";
   return (
-    <div
+    <Component
+      ref={ref as ForwardedRef<HTMLDivElement>}
       className={cx("cf-inline", className)}
+      data-density={density}
       data-gap={gap}
       data-align={align}
       data-justify={justify}
@@ -272,7 +472,7 @@ export function Inline({
       {...props}
     />
   );
-}
+});
 
 function Icon({ icon: Icon, node }: { icon?: LucideIcon; node?: ReactNode }) {
   if (node)
@@ -285,26 +485,47 @@ function Icon({ icon: Icon, node }: { icon?: LucideIcon; node?: ReactNode }) {
   return null;
 }
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps
+  extends
+    ButtonHTMLAttributes<HTMLButtonElement>,
+    Pick<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "target" | "rel" | "download">,
+    DensityProps {
   variant?: ButtonVariant;
   size?: Size;
   loading?: boolean;
+  fullWidth?: boolean;
   startIcon?: LucideIcon;
   endIcon?: LucideIcon;
   startIconNode?: ReactNode;
   endIconNode?: ReactNode;
 }
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+/** With `href`, a button is a link. A disabled or loading link has no `href`, so that nobody can follow it. */
+function linkAttributes(href: string | undefined, disabled: boolean | undefined, loading: boolean) {
+  if (href === undefined) return undefined;
+  return {
+    type: undefined,
+    disabled: undefined,
+    ...(disabled || loading
+      ? { href: undefined, onClick: undefined, role: "link", "aria-disabled": true }
+      : {}),
+    // The link keeps the focus while it loads.
+    ...(loading && !disabled ? { tabIndex: 0 } : {}),
+  };
+}
+
+export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(function Button(
   {
     variant = "primary",
     size = "md",
     loading = false,
+    fullWidth = false,
     startIcon,
     endIcon,
     startIconNode,
     endIconNode,
     disabled,
+    density,
     className,
     children,
     type = "button",
@@ -312,77 +533,115 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   },
   ref,
 ) {
+  const Component = (props.href === undefined ? "button" : "a") as "button";
   return (
-    <button
-      ref={ref}
+    <Component
+      ref={ref as ForwardedRef<HTMLButtonElement>}
       type={type}
       className={cx("cf-button", className)}
+      data-density={density}
       data-variant={variant}
       data-tone={variant === "danger" ? "danger" : undefined}
       data-size={size}
       data-loading={loading || undefined}
-      disabled={disabled || loading}
+      data-full-width={fullWidth || undefined}
+      disabled={disabled}
+      aria-disabled={loading || undefined}
       aria-busy={loading || undefined}
       {...props}
+      {...linkAttributes(props.href, disabled, loading)}
     >
-      {loading ? <span className="cf-button__spinner" aria-hidden="true" /> : null}
+      {loading ? <LoadingSpinner /> : null}
       {!loading ? <Icon icon={startIcon} node={startIconNode} /> : null}
       <span className="cf-button__label">{children}</span>
       {!loading ? <Icon icon={endIcon} node={endIconNode} /> : null}
-    </button>
+    </Component>
   );
 });
 
-export interface IconButtonProps extends Omit<
-  ButtonProps,
-  "children" | "startIcon" | "endIcon" | "startIconNode" | "endIconNode"
-> {
+export interface IconButtonProps
+  extends
+    Omit<
+      ButtonProps,
+      "children" | "fullWidth" | "size" | "startIcon" | "endIcon" | "startIconNode" | "endIconNode"
+    >,
+    DensityProps {
   label: string;
   icon?: LucideIcon;
+  size?: Size | "xs";
+  /** Shows the label and the shortcut as a tooltip, on this side of the button. True is `top`. */
+  tooltip?: boolean | TooltipPlacement;
+  /** Shortcut such as `mod+d`, for assistive technology and the tooltip. The button does not listen for it. */
+  shortcut?: string;
+  tone?: Tone;
+  /** Count, or true for a dot. Zero shows nothing. */
+  badge?: number | boolean;
+  badgeLabel?: string;
   children?: ReactNode;
 }
 
-export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
-  {
-    label,
-    icon,
-    children,
-    variant = "secondary",
-    size = "md",
-    loading = false,
-    disabled,
-    className,
-    type = "button",
-    title,
-    ...props
+export const IconButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, IconButtonProps>(
+  function IconButton(
+    {
+      label,
+      icon,
+      children,
+      variant = "secondary",
+      tone,
+      badge,
+      badgeLabel,
+      size = "md",
+      loading = false,
+      disabled,
+      tooltip = false,
+      shortcut,
+      density,
+      className,
+      type = "button",
+      title,
+      ...props
+    },
+    ref,
+  ) {
+    const name = getBadgeName(label, badge, badgeLabel);
+    const Component = (props.href === undefined ? "button" : "a") as "button";
+    const attributes = {
+      ref: ref as ForwardedRef<HTMLButtonElement>,
+      type,
+      className: cx("cf-icon-button", className),
+      "data-density": density,
+      "data-variant": variant === "secondary" ? undefined : variant,
+      "data-tone": variant === "danger" ? "danger" : tone,
+      "data-size": size,
+      "data-loading": loading || undefined,
+      "data-badge": getBadgeText(badge) ?? undefined,
+      disabled: disabled,
+      "aria-disabled": loading || undefined,
+      "aria-label": name,
+      "aria-busy": loading || undefined,
+      // A disabled button gets no focus and no pointer events, so only the browser can show its name.
+      title: title ?? (tooltip && !disabled ? undefined : name),
+      "aria-keyshortcuts": getAriaKeyShortcuts(shortcut ?? "") || undefined,
+      ...props,
+      ...linkAttributes(props.href, disabled, loading),
+    };
+    const content = loading ? <LoadingSpinner /> : <Icon icon={icon} node={children} />;
+    return tooltip ? (
+      <TooltipButton
+        component={Component}
+        placement={tooltip === true ? "top" : tooltip}
+        shortcut={shortcut}
+        {...attributes}
+      >
+        {content}
+      </TooltipButton>
+    ) : (
+      <Component {...attributes}>{content}</Component>
+    );
   },
-  ref,
-) {
-  return (
-    <button
-      ref={ref}
-      type={type}
-      className={cx("cf-icon-button", className)}
-      data-variant={variant === "secondary" ? undefined : variant}
-      data-tone={variant === "danger" ? "danger" : undefined}
-      data-size={size}
-      data-loading={loading || undefined}
-      disabled={disabled || loading}
-      aria-label={label}
-      aria-busy={loading || undefined}
-      title={title ?? label}
-      {...props}
-    >
-      {loading ? (
-        <span className="cf-button__spinner" aria-hidden="true" />
-      ) : (
-        <Icon icon={icon} node={children} />
-      )}
-    </button>
-  );
-});
+);
 
-export interface FieldProps extends HTMLAttributes<HTMLDivElement> {
+export interface FieldProps extends HTMLAttributes<HTMLDivElement>, DensityProps {
   label: ReactNode;
   htmlFor?: string;
   hint?: ReactNode;
@@ -400,12 +659,20 @@ export function Field({
   required,
   hintId,
   errorId,
+  density,
   className,
   children,
   ...props
 }: FieldProps) {
+  const resolvedHintId = hintId ?? (htmlFor ? `${htmlFor}-hint` : undefined);
+  const resolvedErrorId = errorId ?? (htmlFor ? `${htmlFor}-error` : undefined);
   return (
-    <div className={cx("cf-field", className)} data-invalid={Boolean(error) || undefined} {...props}>
+    <div
+      className={cx("cf-field", className)}
+      data-density={density}
+      data-invalid={Boolean(error) || undefined}
+      {...props}
+    >
       <label className="cf-field__label" htmlFor={htmlFor}>
         {label}
         {required ? (
@@ -414,14 +681,16 @@ export function Field({
           </span>
         ) : null}
       </label>
-      {children}
+      <FieldMessageProvider shown={error ? "error" : hint ? "hint" : undefined}>
+        {children}
+      </FieldMessageProvider>
       {error ? (
-        <div className="cf-field__error" id={errorId} role="alert">
+        <div className="cf-field__error" id={resolvedErrorId} role="alert">
           {error}
         </div>
       ) : null}
       {!error && hint ? (
-        <div className="cf-field__hint" id={hintId}>
+        <div className="cf-field__hint" id={resolvedHintId}>
           {hint}
         </div>
       ) : null}
@@ -429,15 +698,51 @@ export function Field({
   );
 }
 
-interface FormControlPresentation {
+interface FormControlPresentation extends DensityProps {
   label?: ReactNode;
   hint?: ReactNode;
   error?: ReactNode;
   size?: Size;
 }
 
+/** Without a label there is no Field. The message follows the control, which stays the same element. */
+function withMessage(
+  control: ReactNode,
+  { hint, error, hintId, errorId }: Pick<FieldProps, "hint" | "error" | "hintId" | "errorId">,
+) {
+  return (
+    <>
+      {control}
+      {error ? (
+        <FieldMessage kind="error" id={errorId}>
+          {error}
+        </FieldMessage>
+      ) : hint ? (
+        <FieldMessage kind="hint" id={hintId}>
+          {hint}
+        </FieldMessage>
+      ) : null}
+    </>
+  );
+}
+
+interface CharacterCountPresentation {
+  /** Shows the number of characters next to `maxLength`. It needs `label` and `maxLength`. */
+  showCount?: boolean;
+  /** Text for screen readers before the number of characters that are left. */
+  countLabel?: string;
+}
+
 export interface TextFieldProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, "size">, FormControlPresentation {}
+  extends
+    Omit<InputHTMLAttributes<HTMLInputElement>, "size">,
+    FormControlPresentation,
+    CharacterCountPresentation {
+  /** Content before the text, inside the field. Use null, not undefined, for content that comes and goes. */
+  leading?: ReactNode;
+  /** Content after the text, inside the field. Use null, not undefined, for content that comes and goes. */
+  trailing?: ReactNode;
+}
 
 export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function TextField(
   {
@@ -445,34 +750,53 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
     hint,
     error,
     size = "md",
+    density,
     className,
     id,
     name,
     required,
+    leading,
+    trailing,
+    showCount,
+    countLabel,
     "aria-describedby": ariaDescribedBy,
     ...props
   },
   ref,
 ) {
-  const controlId = id ?? name;
-  const hintId = controlId && hint ? `${controlId}-hint` : undefined;
-  const errorId = controlId && error ? `${controlId}-error` : undefined;
-  const input = (
+  const generatedId = useId();
+  const controlId = id ?? name ?? generatedId;
+  const hintId = hint ? `${controlId}-hint` : undefined;
+  const errorId = error ? `${controlId}-error` : undefined;
+  // Null keeps the place of the content. The input would lose its text and the focus if its parent changed.
+  const adorned = leading !== undefined || trailing !== undefined;
+  const control = (
     <input
       ref={ref}
       id={controlId}
       name={name}
-      className={cx("cf-input", className)}
-      data-size={size}
+      className={adorned ? undefined : cx("cf-input", className)}
+      data-density={label || adorned ? undefined : density}
+      data-size={adorned ? undefined : size}
       aria-invalid={Boolean(error) || undefined}
       aria-describedby={[ariaDescribedBy, errorId ?? hintId].filter(Boolean).join(" ") || undefined}
       required={required}
       {...props}
     />
   );
-  if (!label) return input;
+  const input = adorned ? (
+    <span className={cx("cf-input", className)} data-density={label ? undefined : density} data-size={size}>
+      {leading ? <span className="cf-input__leading">{leading}</span> : null}
+      {control}
+      {trailing ? <span className="cf-input__trailing">{trailing}</span> : null}
+    </span>
+  ) : (
+    control
+  );
+  if (!label) return withMessage(input, { hint, error, hintId, errorId });
   return (
     <Field
+      density={density}
       label={label}
       htmlFor={controlId}
       hint={hint}
@@ -482,11 +806,33 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
       errorId={errorId}
     >
       {input}
+      {showCount && props.maxLength !== undefined ? (
+        <CharacterCounter
+          value={props.value ?? undefined}
+          defaultValue={props.defaultValue}
+          maxLength={props.maxLength}
+          label={countLabel}
+        />
+      ) : null}
     </Field>
   );
 });
 
-export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement>, FormControlPresentation {}
+export interface TextareaProps
+  extends TextareaHTMLAttributes<HTMLTextAreaElement>, FormControlPresentation, CharacterCountPresentation {
+  /** Grows with the text. `rows` is then the smallest height. */
+  autosize?: boolean;
+  /** Largest height with `autosize`, in rows. The text scrolls after it. */
+  maxRows?: number;
+}
+
+function autosizeStyle(
+  rows: number | undefined,
+  maxRows: number | undefined,
+  style: CSSProperties | undefined,
+): CSSProperties {
+  return { "--cf-textarea-rows": rows, "--cf-textarea-max-rows": maxRows, ...style } as CSSProperties;
+}
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
   {
@@ -494,25 +840,37 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     hint,
     error,
     size = "md",
+    density,
     className,
     id,
     name,
     required,
+    rows,
+    style,
+    autosize,
+    maxRows,
+    showCount,
+    countLabel,
     "aria-describedby": ariaDescribedBy,
     ...props
   },
   ref,
 ) {
-  const controlId = id ?? name;
-  const hintId = controlId && hint ? `${controlId}-hint` : undefined;
-  const errorId = controlId && error ? `${controlId}-error` : undefined;
+  const generatedId = useId();
+  const controlId = id ?? name ?? generatedId;
+  const hintId = hint ? `${controlId}-hint` : undefined;
+  const errorId = error ? `${controlId}-error` : undefined;
   const control = (
     <textarea
       ref={ref}
       id={controlId}
       name={name}
       className={cx("cf-textarea", className)}
+      data-density={label ? undefined : density}
       data-size={size}
+      data-autosize={autosize || undefined}
+      rows={rows}
+      style={autosize ? autosizeStyle(rows, maxRows, style) : style}
       aria-invalid={Boolean(error) || undefined}
       aria-describedby={[ariaDescribedBy, errorId ?? hintId].filter(Boolean).join(" ") || undefined}
       required={required}
@@ -521,6 +879,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   );
   return label ? (
     <Field
+      density={density}
       label={label}
       htmlFor={controlId}
       hint={hint}
@@ -530,14 +889,33 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
       errorId={errorId}
     >
       {control}
+      {showCount && props.maxLength !== undefined ? (
+        <CharacterCounter
+          value={props.value ?? undefined}
+          defaultValue={props.defaultValue}
+          maxLength={props.maxLength}
+          label={countLabel}
+        />
+      ) : null}
     </Field>
   ) : (
-    control
+    withMessage(control, { hint, error, hintId, errorId })
   );
 });
 
+export interface SelectOption {
+  value: string;
+  label: string;
+  disabled?: boolean;
+}
+
 export interface SelectProps
-  extends Omit<SelectHTMLAttributes<HTMLSelectElement>, "size">, FormControlPresentation {}
+  extends Omit<SelectHTMLAttributes<HTMLSelectElement>, "size">, FormControlPresentation {
+  /** Options in order. Use children for groups or other markup. */
+  options?: readonly SelectOption[];
+  /** Text shown until the user selects an option. */
+  placeholder?: string;
+}
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
   {
@@ -545,37 +923,61 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
     hint,
     error,
     size = "md",
+    density,
     className,
     id,
     name,
     required,
     children,
+    options = [],
+    placeholder,
+    defaultValue,
     "aria-describedby": ariaDescribedBy,
     ...props
   },
   ref,
 ) {
-  const controlId = id ?? name;
-  const hintId = controlId && hint ? `${controlId}-hint` : undefined;
-  const errorId = controlId && error ? `${controlId}-error` : undefined;
+  const generatedId = useId();
+  const controlId = id ?? name ?? generatedId;
+  const hintId = hint ? `${controlId}-hint` : undefined;
+  const errorId = error ? `${controlId}-error` : undefined;
   const control = (
-    <span className="cf-select" data-size={size} data-invalid={Boolean(error) || undefined}>
+    <span
+      className={cx("cf-select", className)}
+      data-density={label ? undefined : density}
+      data-size={size}
+      data-invalid={Boolean(error) || undefined}
+    >
       <select
         ref={ref}
         id={controlId}
         name={name}
-        className={className}
         aria-invalid={Boolean(error) || undefined}
         aria-describedby={[ariaDescribedBy, errorId ?? hintId].filter(Boolean).join(" ") || undefined}
         required={required}
+        // Without a value, the browser would select the first enabled option and not the placeholder.
+        defaultValue={
+          props.value === undefined ? (defaultValue ?? (placeholder ? "" : undefined)) : undefined
+        }
         {...props}
       >
+        {placeholder ? (
+          <option value="" disabled>
+            {placeholder}
+          </option>
+        ) : null}
+        {options.map((option) => (
+          <option key={option.value} value={option.value} disabled={option.disabled}>
+            {option.label}
+          </option>
+        ))}
         {children}
       </select>
     </span>
   );
   return label ? (
     <Field
+      density={density}
       label={label}
       htmlFor={controlId}
       hint={hint}
@@ -587,169 +989,125 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       {control}
     </Field>
   ) : (
-    control
+    withMessage(control, { hint, error, hintId, errorId })
   );
 });
 
-export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "type"> {
-  label: ReactNode;
-  description?: ReactNode;
-  size?: Size;
+export interface CheckboxProps extends ChoiceProps {
+  error?: ReactNode;
+  /** Shows the mixed state. It does not change the submitted value. */
+  indeterminate?: boolean;
+}
+
+/** Shows the error after the label, so that it is not a part of the accessible name. */
+function withError(control: ReactNode, error: ReactNode, errorId: string) {
+  return (
+    <>
+      {control}
+      {error ? (
+        <div className="cf-field__error" id={errorId} role="alert">
+          {error}
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+function errorAttributes(error: ReactNode, errorId: string, describedBy: string | undefined) {
+  if (!error) return undefined;
+  return {
+    "aria-invalid": true,
+    "aria-describedby": [describedBy, errorId].filter(Boolean).join(" "),
+  };
 }
 
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
-  { label, description, size = "md", className, ...props },
+  { label, children, description, error, size = "md", density, indeterminate, className, ...props },
   ref,
 ) {
-  return (
+  const errorId = useId();
+  const inputProps = { ...props, ...errorAttributes(error, errorId, props["aria-describedby"]) };
+  return withError(
     <label
       className={cx("cf-checkbox", className)}
+      data-density={density}
       data-size={size}
+      data-state={indeterminate ? "indeterminate" : undefined}
       data-disabled={props.disabled || undefined}
     >
-      <input ref={ref} type="checkbox" {...props} />
+      {indeterminate === undefined ? (
+        <input ref={ref} type="checkbox" {...inputProps} />
+      ) : (
+        <MixedInput
+          ref={ref}
+          indeterminate={indeterminate}
+          aria-checked={indeterminate ? "mixed" : undefined}
+          {...inputProps}
+        />
+      )}
       <span className="cf-checkbox__control" aria-hidden="true" />
       <span className="cf-checkbox__content">
-        <span className="cf-checkbox__label">{label}</span>
+        <span className="cf-checkbox__label">{children ?? label}</span>
         {description ? <span className="cf-checkbox__description">{description}</span> : null}
       </span>
-    </label>
+    </label>,
+    error,
+    errorId,
   );
 });
 
-export type SwitchProps = CheckboxProps;
+export interface SwitchProps extends ChoiceProps {
+  error?: ReactNode;
+  onCheckedChange?: (checked: boolean) => void;
+}
 
 export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
-  { label, description, size = "md", className, ...props },
+  {
+    label,
+    children,
+    description,
+    error,
+    size = "md",
+    density,
+    className,
+    onChange,
+    onCheckedChange,
+    ...props
+  },
   ref,
 ) {
-  return (
+  const errorId = useId();
+  return withError(
     <label
       className={cx("cf-switch", className)}
+      data-density={density}
       data-size={size}
       data-disabled={props.disabled || undefined}
     >
-      <input ref={ref} className="cf-switch__control" type="checkbox" role="switch" {...props} />
+      <input
+        ref={ref}
+        className="cf-switch__control"
+        type="checkbox"
+        role="switch"
+        onChange={checkedChange(onChange, onCheckedChange)}
+        {...props}
+        {...errorAttributes(error, errorId, props["aria-describedby"])}
+      />
       <span className="cf-switch__track" aria-hidden="true">
         <span className="cf-switch__thumb" />
       </span>
       <span className="cf-switch__content">
-        <span className="cf-switch__label">{label}</span>
+        <span className="cf-switch__label">{children ?? label}</span>
         {description ? <span className="cf-switch__description">{description}</span> : null}
       </span>
-    </label>
+    </label>,
+    error,
+    errorId,
   );
 });
 
-export interface RadioProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "type"> {
-  label: ReactNode;
-  description?: ReactNode;
-  size?: Size;
-}
-
-export const Radio = forwardRef<HTMLInputElement, RadioProps>(function Radio(
-  { label, description, size = "md", className, disabled, ...props },
-  ref,
-) {
-  return (
-    <label className={cx("cf-radio", className)} data-size={size} data-disabled={disabled || undefined}>
-      <input ref={ref} type="radio" disabled={disabled} {...props} />
-      <span className="cf-radio__control" aria-hidden="true" />
-      <span className="cf-radio__content">
-        <span className="cf-radio__label">{label}</span>
-        {description ? <span className="cf-radio__description">{description}</span> : null}
-      </span>
-    </label>
-  );
-});
-
-export interface RadioOption {
-  value: string;
-  label: ReactNode;
-  description?: ReactNode;
-  disabled?: boolean;
-}
-
-export interface RadioGroupProps extends Omit<FieldsetHTMLAttributes<HTMLFieldSetElement>, "onChange"> {
-  name: string;
-  label: ReactNode;
-  options?: readonly RadioOption[];
-  value?: string;
-  defaultValue?: string;
-  description?: ReactNode;
-  error?: ReactNode;
-  orientation?: "horizontal" | "vertical";
-  onValueChange?: (value: string) => void;
-  onChange?: FormEventHandler<HTMLFieldSetElement>;
-}
-
-export function RadioGroup({
-  name,
-  label,
-  options = [],
-  value,
-  defaultValue,
-  description,
-  error,
-  orientation = "vertical",
-  onValueChange,
-  onChange,
-  className,
-  children,
-  disabled,
-  "aria-describedby": ariaDescribedBy,
-  ...props
-}: RadioGroupProps) {
-  const baseId = `cf-radio-group-${slugId(name) || "options"}`;
-  const descriptionId = description ? `${baseId}-description` : undefined;
-  const errorId = error ? `${baseId}-error` : undefined;
-  return (
-    <fieldset
-      className={cx("cf-radio-group", className)}
-      data-orientation={orientation}
-      data-invalid={Boolean(error) || undefined}
-      disabled={disabled}
-      aria-invalid={Boolean(error) || undefined}
-      aria-describedby={[ariaDescribedBy, errorId ?? descriptionId].filter(Boolean).join(" ") || undefined}
-      onChange={(event) => {
-        onChange?.(event);
-        if (event.defaultPrevented) return;
-        const target = event.target as unknown as HTMLInputElement;
-        if (target.type === "radio" && target.name === name) onValueChange?.(target.value);
-      }}
-      {...props}
-    >
-      <legend className="cf-radio-group__legend">{label}</legend>
-      {description ? (
-        <div className="cf-radio-group__description" id={descriptionId}>
-          {description}
-        </div>
-      ) : null}
-      <div className="cf-radio-group__options">
-        {options.map((option) => (
-          <Radio
-            key={option.value}
-            name={name}
-            value={option.value}
-            label={option.label}
-            description={option.description}
-            disabled={option.disabled}
-            checked={value === undefined ? undefined : value === option.value}
-            defaultChecked={value === undefined ? defaultValue === option.value : undefined}
-          />
-        ))}
-        {children}
-      </div>
-      {error ? (
-        <div className="cf-radio-group__error" id={errorId} role="alert">
-          {error}
-        </div>
-      ) : null}
-    </fieldset>
-  );
-}
-
-export interface ProgressProps extends Omit<ProgressHTMLAttributes<HTMLProgressElement>, "value"> {
+export interface ProgressProps
+  extends Omit<ProgressHTMLAttributes<HTMLProgressElement>, "value">, DensityProps {
   value?: number;
   label?: ReactNode;
   valueLabel?: ReactNode;
@@ -765,6 +1123,7 @@ export const Progress = forwardRef<HTMLProgressElement, ProgressProps>(function 
     valueLabel,
     animated = false,
     showValue = true,
+    density,
     className,
     id: providedId,
     ...props
@@ -773,12 +1132,18 @@ export const Progress = forwardRef<HTMLProgressElement, ProgressProps>(function 
 ) {
   const generatedId = useId();
   const progressId = providedId ?? generatedId;
-  const numericMax = typeof max === "number" && max > 0 ? max : 100;
-  const automaticLabel = value === undefined ? "In progress" : `${Math.round((value / numericMax) * 100)}%`;
+  const resolvedMax = Number.isFinite(Number(max)) && Number(max) > 0 ? Number(max) : 100;
+  const resolvedValue =
+    value === undefined || value === null
+      ? undefined
+      : Math.min(resolvedMax, Math.max(0, Number.isNaN(value) ? 0 : value));
+  const automaticLabel =
+    resolvedValue === undefined ? "In progress" : `${Math.round((resolvedValue / resolvedMax) * 100)}%`;
   return (
     <div
       className={cx("cf-progress", className)}
-      data-state={value === undefined ? "indeterminate" : "determinate"}
+      data-density={density}
+      data-state={resolvedValue === undefined ? "indeterminate" : "determinate"}
       data-animated={animated || undefined}
     >
       {label || showValue ? (
@@ -793,27 +1158,40 @@ export const Progress = forwardRef<HTMLProgressElement, ProgressProps>(function 
           {showValue ? <span className="cf-progress__value">{valueLabel ?? automaticLabel}</span> : null}
         </div>
       ) : null}
-      <progress ref={ref} className="cf-progress__track" id={progressId} value={value} max={max} {...props}>
+      <progress
+        ref={ref}
+        className="cf-progress__track"
+        id={progressId}
+        value={resolvedValue}
+        max={resolvedMax}
+        {...props}
+      >
         {automaticLabel}
       </progress>
     </div>
   );
 });
 
-export interface SpinnerProps extends HTMLAttributes<HTMLSpanElement> {
+export interface SpinnerProps extends HTMLAttributes<HTMLSpanElement>, DensityProps {
   label?: string;
   size?: Size;
 }
 
-export function Spinner({ label = "Loading", size = "md", className, ...props }: SpinnerProps) {
+export function Spinner({ label = "Loading", size = "md", density, className, ...props }: SpinnerProps) {
   return (
-    <span className={cx("cf-spinner", className)} data-size={size} role="status" {...props}>
+    <span
+      className={cx("cf-spinner", className)}
+      data-density={density}
+      data-size={size}
+      role="status"
+      {...props}
+    >
       <span className="cf-visually-hidden">{label}</span>
     </span>
   );
 }
 
-export interface CircularProgressProps extends HTMLAttributes<HTMLSpanElement> {
+export interface CircularProgressProps extends HTMLAttributes<HTMLSpanElement>, DensityProps {
   value: number;
   max?: number;
   label: string;
@@ -823,6 +1201,10 @@ export interface CircularProgressProps extends HTMLAttributes<HTMLSpanElement> {
   formatValue?: (percentage: number, value: number, max: number) => ReactNode;
 }
 
+function formatPercentage(percentage: number): string {
+  return `${percentage}%`;
+}
+
 export function CircularProgress({
   value,
   max = 100,
@@ -830,7 +1212,8 @@ export function CircularProgress({
   size = "md",
   animated = false,
   showValue = true,
-  formatValue = (percentage) => `${percentage}%`,
+  formatValue = formatPercentage,
+  density,
   className,
   "aria-label": ariaLabel,
   ...props
@@ -838,9 +1221,11 @@ export function CircularProgress({
   const resolvedMax = Number.isFinite(max) && max > 0 ? max : 100;
   const resolvedValue = Math.min(resolvedMax, Math.max(0, Number.isFinite(value) ? value : 0));
   const percentage = Math.round((resolvedValue / resolvedMax) * 100);
+  const formattedValue = formatValue(percentage, resolvedValue, resolvedMax);
   return (
     <span
       className={cx("cf-circular-progress", className)}
+      data-density={density}
       data-size={size}
       data-animated={animated || undefined}
       role="progressbar"
@@ -848,6 +1233,9 @@ export function CircularProgress({
       aria-valuemin={0}
       aria-valuemax={resolvedMax}
       aria-valuenow={resolvedValue}
+      aria-valuetext={
+        formatValue !== formatPercentage && typeof formattedValue === "string" ? formattedValue : undefined
+      }
       {...props}
     >
       <svg className="cf-circular-progress__graphic" viewBox="0 0 44 44" aria-hidden="true">
@@ -862,16 +1250,12 @@ export function CircularProgress({
           strokeDashoffset={100 - percentage}
         />
       </svg>
-      {showValue ? (
-        <span className="cf-circular-progress__value">
-          {formatValue(percentage, resolvedValue, resolvedMax)}
-        </span>
-      ) : null}
+      {showValue ? <span className="cf-circular-progress__value">{formattedValue}</span> : null}
     </span>
   );
 }
 
-export interface SkeletonProps extends HTMLAttributes<HTMLSpanElement> {
+export interface SkeletonProps extends HTMLAttributes<HTMLSpanElement>, DensityProps {
   variant?: "text" | "rectangle" | "circle";
   width?: CSSProperties["width"];
   height?: CSSProperties["height"];
@@ -881,6 +1265,7 @@ export function Skeleton({
   variant = "rectangle",
   width,
   height,
+  density,
   className,
   style,
   ...props
@@ -888,6 +1273,7 @@ export function Skeleton({
   return (
     <span
       className={cx("cf-skeleton", className)}
+      data-density={density}
       data-variant={variant}
       aria-hidden="true"
       style={{ width, height, ...style }}
@@ -896,7 +1282,7 @@ export function Skeleton({
   );
 }
 
-export interface SeparatorProps extends HTMLAttributes<HTMLElement> {
+export interface SeparatorProps extends HTMLAttributes<HTMLElement>, DensityProps {
   orientation?: "horizontal" | "vertical";
   decorative?: boolean;
 }
@@ -904,6 +1290,7 @@ export interface SeparatorProps extends HTMLAttributes<HTMLElement> {
 export function Separator({
   orientation = "horizontal",
   decorative = false,
+  density,
   className,
   ...props
 }: SeparatorProps) {
@@ -911,6 +1298,7 @@ export function Separator({
     return (
       <hr
         className={cx("cf-separator", className)}
+        data-density={density}
         aria-hidden={decorative || undefined}
         {...(props as HTMLAttributes<HTMLHRElement>)}
       />
@@ -919,6 +1307,7 @@ export function Separator({
   return (
     <span
       className={cx("cf-separator", className)}
+      data-density={density}
       role={decorative ? "none" : "separator"}
       aria-orientation={decorative ? undefined : "vertical"}
       aria-hidden={decorative || undefined}
@@ -934,14 +1323,18 @@ export interface StepperItem {
   description?: ReactNode;
   href?: string;
   disabled?: boolean;
-  state?: "complete" | "current" | "upcoming";
+  state?: "complete" | "current" | "upcoming" | "error";
 }
 
-export interface StepperProps extends HTMLAttributes<HTMLElement> {
+export interface StepperProps extends HTMLAttributes<HTMLElement>, DensityProps {
   items: readonly StepperItem[];
   currentStep: string;
   label?: string;
   orientation?: "horizontal" | "vertical";
+  /** Visually hidden text that announces complete steps, whose check mark is decorative. */
+  completeLabel?: string;
+  /** Visually hidden text that announces failed steps, whose exclamation mark is decorative. */
+  errorLabel?: string;
   onStepChange?: (id: string) => void;
 }
 
@@ -950,7 +1343,10 @@ export function Stepper({
   currentStep,
   label = "Progress",
   orientation = "horizontal",
+  completeLabel = "Completed",
+  errorLabel = "Failed",
   onStepChange,
+  density,
   className,
   ...props
 }: StepperProps) {
@@ -959,42 +1355,54 @@ export function Stepper({
     items.findIndex((item) => item.id === currentStep),
   );
   return (
-    <nav className={cx("cf-stepper", className)} aria-label={label} data-orientation={orientation} {...props}>
+    <nav
+      className={cx("cf-stepper", className)}
+      data-density={density}
+      aria-label={label}
+      data-orientation={orientation}
+      {...props}
+    >
       <ol className="cf-stepper__list">
         {items.map((item, index) => {
           const state =
             item.state ??
             (index < currentIndex ? "complete" : index === currentIndex ? "current" : "upcoming");
+          const stateLabel = state === "complete" ? completeLabel : state === "error" ? errorLabel : "";
+          // A failed step can also be the current one.
+          const current =
+            state === "current" || (state === "error" && item.id === currentStep) ? "step" : undefined;
           const content = (
             <>
               <span className="cf-stepper__indicator" aria-hidden="true">
-                {state === "complete" ? "✓" : index + 1}
+                {state === "complete" ? "✓" : state === "error" ? "!" : index + 1}
               </span>
               <span className="cf-stepper__label">{item.label}</span>
+              {stateLabel ? <span className="cf-visually-hidden"> {stateLabel}</span> : null}
               {item.description ? <span className="cf-stepper__description">{item.description}</span> : null}
             </>
           );
           return (
             <li className="cf-stepper__item" data-state={state} key={item.id}>
               {item.href && !item.disabled ? (
-                <a
-                  className="cf-stepper__trigger"
-                  href={item.href}
-                  aria-current={state === "current" ? "step" : undefined}
-                >
+                <a className="cf-stepper__trigger" href={item.href} aria-current={current}>
                   {content}
                 </a>
-              ) : onStepChange && !item.disabled ? (
+              ) : item.href ? (
+                <a className="cf-stepper__trigger" role="link" aria-disabled="true" aria-current={current}>
+                  {content}
+                </a>
+              ) : onStepChange ? (
                 <button
                   className="cf-stepper__trigger"
                   type="button"
-                  aria-current={state === "current" ? "step" : undefined}
+                  disabled={item.disabled}
+                  aria-current={current}
                   onClick={() => onStepChange(item.id)}
                 >
                   {content}
                 </button>
               ) : (
-                <div className="cf-stepper__trigger" aria-current={state === "current" ? "step" : undefined}>
+                <div className="cf-stepper__trigger" aria-current={current}>
                   {content}
                 </div>
               )}
@@ -1006,17 +1414,35 @@ export function Stepper({
   );
 }
 
-export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
+export interface BadgeProps extends HTMLAttributes<HTMLSpanElement>, DensityProps {
   tone?: Tone;
   size?: Size;
+  variant?: "soft" | "solid" | "outline";
 }
 
-export function Badge({ tone = "neutral", size = "md", className, ...props }: BadgeProps) {
-  return <span className={cx("cf-badge", className)} data-tone={tone} data-size={size} {...props} />;
+export function Badge({
+  tone = "neutral",
+  size = "md",
+  variant = "soft",
+  density,
+  className,
+  ...props
+}: BadgeProps) {
+  return (
+    <span
+      className={cx("cf-badge", className)}
+      data-density={density}
+      data-tone={tone}
+      data-size={size}
+      data-variant={variant === "soft" ? undefined : variant}
+      {...props}
+    />
+  );
 }
 
-export interface TagProps extends HTMLAttributes<HTMLSpanElement> {
+export interface TagProps extends HTMLAttributes<HTMLSpanElement>, DensityProps {
   tone?: Tone;
+  size?: Size;
   removable?: boolean;
   onRemove?: () => void;
   removeLabel?: string;
@@ -1024,15 +1450,23 @@ export interface TagProps extends HTMLAttributes<HTMLSpanElement> {
 
 export function Tag({
   tone = "neutral",
+  size = "md",
   removable = false,
   onRemove,
   removeLabel = "Remove",
+  density,
   className,
   children,
   ...props
 }: TagProps) {
   return (
-    <span className={cx("cf-tag", className)} data-tone={tone} {...props}>
+    <span
+      className={cx("cf-tag", className)}
+      data-density={density}
+      data-tone={tone}
+      data-size={size}
+      {...props}
+    >
       <span className="cf-tag__label">{children}</span>
       {removable ? (
         <button type="button" className="cf-tag__remove" onClick={onRemove} aria-label={removeLabel}>
@@ -1043,8 +1477,9 @@ export function Tag({
   );
 }
 
-export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
+export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, "title">, DensityProps {
   tone?: Tone;
+  variant?: "default" | "banner";
   title?: ReactNode;
   icon?: LucideIcon;
   dismissLabel?: string;
@@ -1053,10 +1488,12 @@ export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"
 
 export function Alert({
   tone = "info",
+  variant = "default",
   title,
   icon,
   dismissLabel = "Dismiss",
   onDismiss,
+  density,
   className,
   children,
   ...props
@@ -1064,7 +1501,9 @@ export function Alert({
   return (
     <div
       className={cx("cf-alert", className)}
+      data-density={density}
       data-tone={tone}
+      data-variant={variant}
       role={tone === "danger" ? "alert" : "status"}
       {...props}
     >
@@ -1088,7 +1527,7 @@ export function Alert({
 
 export type CardPadding = "none" | "sm" | "md" | "lg";
 
-interface CardPresentationProps {
+interface CardPresentationProps extends DensityProps {
   variant?: SurfaceVariant;
   padding?: CardPadding;
 }
@@ -1116,6 +1555,7 @@ export function Card({
   href,
   variant = "default",
   padding = "md",
+  density,
   className,
   ...props
 }: CardProps) {
@@ -1126,6 +1566,7 @@ export function Card({
         {...(props as AnchorHTMLAttributes<HTMLAnchorElement>)}
         href={href}
         className={cx("cf-card", className)}
+        data-density={density}
         data-variant={normalizedVariant}
         data-padding={padding}
       />
@@ -1136,50 +1577,88 @@ export function Card({
     <Component
       {...(props as HTMLAttributes<HTMLElement>)}
       className={cx("cf-card", className)}
+      data-density={density}
       data-variant={normalizedVariant}
       data-padding={padding}
     />
   );
 }
 
-export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
+export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, "title">, DensityProps {
   title: ReactNode;
   description?: ReactNode;
   icon?: LucideIcon;
   action?: ReactNode;
 }
 
-export function EmptyState({ title, description, icon, action, className, ...props }: EmptyStateProps) {
+export function EmptyState({
+  title,
+  description,
+  icon,
+  action,
+  children,
+  density,
+  className,
+  ...props
+}: EmptyStateProps) {
   return (
-    <div className={cx("cf-empty-state", className)} {...props}>
+    <div className={cx("cf-empty-state", className)} data-density={density} {...props}>
       <Icon icon={icon} />
       <h2 className="cf-empty-state__title">{title}</h2>
       {description ? <p className="cf-empty-state__description">{description}</p> : null}
+      {children}
       {action ? <div className="cf-empty-state__action">{action}</div> : null}
     </div>
   );
 }
 
-export interface PaginationProps extends HTMLAttributes<HTMLElement> {
-  items: readonly PaginationItem[];
-  currentPage: number;
-  previousHref?: string;
-  nextHref?: string;
+export interface PaginationProps extends HTMLAttributes<HTMLElement>, DensityProps {
+  page?: number;
+  totalPages?: number;
+  /** Page links that replace the calculated ones. */
+  items?: readonly PaginationItem[];
+  getHref?: (page: number) => string;
+  siblingCount?: number;
   onPageChange?: (page: number) => void;
   label?: string;
+  previousLabel?: string;
+  nextLabel?: string;
+  /** Word before the number in the accessible name of a page link. */
+  pageLabel?: string;
+  /** @deprecated Use `page`. */
+  currentPage?: number;
+  /** @deprecated Use `getHref` or the `href` of the items. */
+  previousHref?: string;
+  /** @deprecated Use `getHref` or the `href` of the items. */
+  nextHref?: string;
 }
 
 export function Pagination({
-  items,
+  page = 1,
   currentPage,
+  totalPages,
+  items: customItems,
+  getHref,
+  siblingCount,
   previousHref,
   nextHref,
   onPageChange,
   label = "Pagination",
+  previousLabel = "Previous",
+  nextLabel = "Next",
+  pageLabel = "Page",
+  density,
   className,
   ...props
 }: PaginationProps) {
-  const lastPage = Math.max(currentPage, ...items.map((entry) => entry.page));
+  const selectedPage = currentPage ?? page;
+  const { items, previous, next } = getPagination({
+    page: selectedPage,
+    totalPages,
+    items: customItems,
+    siblingCount,
+    getHref,
+  });
   const item = (
     page: number,
     href: string | undefined,
@@ -1194,6 +1673,14 @@ export function Pagination({
         href={href}
         aria-current={current ? "page" : undefined}
         aria-label={accessibleLabel}
+        onClick={
+          onPageChange
+            ? (event) => {
+                const opensElsewhere = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+                if (!current && !opensElsewhere) onPageChange(page);
+              }
+            : undefined
+        }
       >
         {content}
       </a>
@@ -1202,7 +1689,7 @@ export function Pagination({
         className="cf-pagination__link"
         type="button"
         disabled={disabled}
-        onClick={() => onPageChange?.(page)}
+        onClick={onPageChange && !disabled ? () => onPageChange(page) : undefined}
         aria-current={current ? "page" : undefined}
         aria-label={accessibleLabel}
       >
@@ -1210,21 +1697,26 @@ export function Pagination({
       </button>
     );
   return (
-    <nav className={cx("cf-pagination", className)} aria-label={label} {...props}>
-      {item(currentPage - 1, previousHref, "Previous", false, currentPage <= 1)}
-      {items.map((entry) => (
+    <nav className={cx("cf-pagination", className)} data-density={density} aria-label={label} {...props}>
+      {item(previous.page, previousHref ?? previous.href, previousLabel, false, previous.disabled)}
+      {items.map((entry, index) => (
         <Fragment key={entry.page}>
+          {index > 0 && entry.page - items[index - 1]!.page > 1 ? (
+            <span className="cf-pagination__ellipsis" aria-hidden="true">
+              …
+            </span>
+          ) : null}
           {item(
             entry.page,
             entry.href,
             entry.label ?? entry.page,
-            entry.page === currentPage,
+            entry.page === selectedPage,
             false,
-            entry.label ? undefined : `Page ${entry.page}`,
+            entry.label ? undefined : `${pageLabel} ${entry.page}`,
           )}
         </Fragment>
       ))}
-      {item(currentPage + 1, nextHref, "Next", false, currentPage >= lastPage)}
+      {item(next.page, nextHref ?? next.href, nextLabel, false, next.disabled)}
     </nav>
   );
 }
@@ -1248,7 +1740,7 @@ export function BlueLine({ animate = false, rainbow = false, className, ...props
   );
 }
 
-export interface NavbarProps extends HTMLAttributes<HTMLElement> {
+export interface NavbarProps extends HTMLAttributes<HTMLElement>, DensityProps {
   brand?: ReactNode;
   brandLabel?: string;
   homeHref?: string;
@@ -1259,6 +1751,8 @@ export interface NavbarProps extends HTMLAttributes<HTMLElement> {
   collapseAt?: NavbarCollapseAt;
   menuVariant?: NavbarMenuVariant;
   surface?: NavbarSurface;
+  /** Keeps the bar at the top while its parent scrolls. */
+  sticky?: boolean;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -1270,14 +1764,16 @@ export function Navbar({
   homeHref = "/",
   links,
   actions,
-  menuLabel = "Navigation",
+  menuLabel = "Main navigation",
   menuToggleLabel = "Menu",
   collapseAt = "mobile",
   menuVariant = "floating",
   surface = "solid",
+  sticky = false,
   open,
   defaultOpen = false,
   onOpenChange,
+  density,
   className,
   ...props
 }: NavbarProps) {
@@ -1301,10 +1797,12 @@ export function Navbar({
   return (
     <nav
       className={cx("cf-navbar", className)}
+      data-density={density}
       data-cf-navbar
       data-collapse-at={collapseAt}
       data-menu-variant={menuVariant}
       data-surface={surface}
+      data-sticky={sticky || undefined}
       data-state={resolvedOpen ? "open" : "closed"}
       aria-label={menuLabel}
       {...props}
@@ -1320,7 +1818,8 @@ export function Navbar({
         className="cf-navbar__mobile"
         data-cf-navbar-disclosure
         open={resolvedOpen || undefined}
-        onToggle={(event) => onOpenChange?.(event.currentTarget.open)}
+        // A server component cannot have a listener.
+        onToggle={onOpenChange && ((event) => onOpenChange(event.currentTarget.open))}
       >
         <summary className="cf-navbar__menu-trigger" data-cf-navbar-trigger aria-expanded={resolvedOpen}>
           <span className="cf-navbar__menu-icon" aria-hidden="true" />
@@ -1328,14 +1827,15 @@ export function Navbar({
         </summary>
       </details>
       <div className="cf-navbar__navigation" data-cf-navbar-panel>
-        {navigation}
+        {links.length > 0 ? navigation : null}
         {actions ? <div className="cf-navbar__actions">{actions}</div> : null}
       </div>
     </nav>
   );
 }
 
-export interface FooterProps extends HTMLAttributes<HTMLElement> {
+export interface FooterProps extends HTMLAttributes<HTMLElement>, DensityProps {
+  /** Null shows no brand. */
   brand?: ReactNode;
   description?: ReactNode;
   groups?: readonly FooterGroup[];
@@ -1347,37 +1847,45 @@ export function Footer({
   description,
   groups = [],
   legal,
+  children,
+  density,
   className,
   ...props
 }: FooterProps) {
+  const hasBrand = Boolean(brand || description || children);
   return (
-    <footer className={cx("cf-footer", className)} {...props}>
-      <div className="cf-footer__main">
-        <div className="cf-footer__brand">
-          <strong>{brand}</strong>
-          {description ? <p>{description}</p> : null}
+    <footer className={cx("cf-footer", className)} data-density={density} {...props}>
+      {hasBrand || groups.length > 0 ? (
+        <div className="cf-footer__main">
+          {hasBrand ? (
+            <div className="cf-footer__brand">
+              {brand ? <strong>{brand}</strong> : null}
+              {description ? <p>{description}</p> : null}
+              {children}
+            </div>
+          ) : null}
+          {groups.map((group) => (
+            <section
+              className="cf-footer__group"
+              key={group.title}
+              aria-labelledby={`footer-${slugId(group.title)}`}
+            >
+              <h2 id={`footer-${slugId(group.title)}`} className="cf-footer__heading">
+                {group.title}
+              </h2>
+              <ul>
+                {group.links.map((item) => (
+                  <li key={`${item.href}:${item.label}`}>
+                    <a href={item.href} {...externalLinkProps(item.external)}>
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
         </div>
-        {groups.map((group) => (
-          <section
-            className="cf-footer__group"
-            key={group.title}
-            aria-labelledby={`footer-${slugId(group.title)}`}
-          >
-            <h2 id={`footer-${slugId(group.title)}`} className="cf-footer__heading">
-              {group.title}
-            </h2>
-            <ul>
-              {group.links.map((item) => (
-                <li key={`${item.href}:${item.label}`}>
-                  <a href={item.href} {...externalLinkProps(item.external)}>
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+      ) : null}
       {legal ? <div className="cf-footer__legal">{legal}</div> : null}
     </footer>
   );
@@ -1390,24 +1898,20 @@ export interface ResponsiveImageProps extends Omit<ImgHTMLAttributes<HTMLImageEl
   aspectRatio?: string;
 }
 
-export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
+export interface AvatarProps extends HTMLAttributes<HTMLSpanElement>, DensityProps {
   image?: ImageSource;
   name: string;
   alt?: string;
   size?: Size;
   loading?: "eager" | "lazy";
   referrerPolicy?: ImgHTMLAttributes<HTMLImageElement>["referrerPolicy"];
+  /** Count, or true for a dot. Zero shows nothing. */
+  badge?: number | boolean;
+  badgeLabel?: string;
 }
 
 function avatarInitials(name: string) {
-  return (
-    name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part.slice(0, 1).toLocaleUpperCase())
-      .join("") || "?"
-  );
+  return name.trim().split(/\s+/).slice(0, 2).map(firstCharacter).join("") || "?";
 }
 
 export function Avatar({
@@ -1417,22 +1921,28 @@ export function Avatar({
   size = "md",
   loading = "lazy",
   referrerPolicy = "no-referrer",
+  badge,
+  badgeLabel,
+  density,
   className,
   ...props
 }: AvatarProps) {
+  const text = getBadgeName(alt, badge, badgeLabel);
   return (
     <span
       className={cx("cf-avatar", className)}
+      data-density={density}
       data-size={size}
-      role={!image && alt ? "img" : undefined}
-      aria-label={!image && alt ? alt : undefined}
-      aria-hidden={!alt ? true : undefined}
+      data-badge={getBadgeText(badge) ?? undefined}
+      role={!image && text ? "img" : undefined}
+      aria-label={!image && text ? text : undefined}
+      aria-hidden={!text ? true : undefined}
       {...props}
     >
       {image ? (
         <img
           src={image.src}
-          alt={alt}
+          alt={text}
           width={image.width}
           height={image.height}
           srcSet={image.srcSet ?? image.srcset}
@@ -1454,18 +1964,23 @@ export interface InlineEmojiProps extends Omit<
 > {
   image: ImageSource;
   alt?: string;
+  /** Replaces the color of a single-color emoji with the text color. */
+  repaint?: boolean;
 }
 
 export function InlineEmoji({
   image,
   alt = image.alt,
+  repaint = false,
   referrerPolicy = "no-referrer",
   className,
+  style,
   ...props
 }: InlineEmojiProps) {
-  return (
+  const emoji = (
     <img
-      className={cx("cf-inline-emoji", className)}
+      className={repaint ? undefined : cx("cf-inline-emoji", className)}
+      style={repaint ? undefined : style}
       src={image.src}
       alt={alt}
       width={image.width}
@@ -1478,14 +1993,35 @@ export function InlineEmoji({
       {...props}
     />
   );
+  if (!repaint) return emoji;
+  return (
+    <span className={cx("cf-inline-emoji", className)} style={style} data-repaint="true">
+      {emoji}
+    </span>
+  );
 }
 
-export interface MediaGridProps extends HTMLAttributes<HTMLElement> {
+export interface MediaGridProps extends HTMLAttributes<HTMLElement>, DensityProps {
   as?: "ul" | "div";
+  /** `tiles` shows equal squares and cuts the edges of the pictures. */
+  variant?: "fit" | "tiles";
 }
 
-export function MediaGrid({ as: Component = "ul", className, ...props }: MediaGridProps) {
-  return <Component className={cx("cf-media-grid", className)} {...props} />;
+export function MediaGrid({
+  as: Component = "ul",
+  variant = "fit",
+  density,
+  className,
+  ...props
+}: MediaGridProps) {
+  return (
+    <Component
+      className={cx("cf-media-grid", className)}
+      data-density={density}
+      data-variant={variant === "tiles" ? variant : undefined}
+      {...props}
+    />
+  );
 }
 
 export function ResponsiveImage({
@@ -1537,7 +2073,8 @@ export function ResponsiveImage({
   );
 }
 
-export interface PostCardProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "title"> {
+export interface PostCardProps
+  extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "title">, DensityProps {
   post: PostSummary;
   headingLevel?: 2 | 3 | 4;
 }
@@ -1632,8 +2169,8 @@ function PostCardBody({ post, headingLevel = 2 }: Pick<PostCardProps, "post" | "
         ) : null}
         {post.tags?.length ? (
           <div className="cf-post-card__tags" aria-label="Tags">
-            {post.tags.map((tag) => (
-              <span className="cf-tag" key={tag}>
+            {post.tags.map((tag, tagIndex) => (
+              <span className="cf-tag" key={`${tag}:${tagIndex}`}>
                 {tag}
               </span>
             ))}
@@ -1644,15 +2181,22 @@ function PostCardBody({ post, headingLevel = 2 }: Pick<PostCardProps, "post" | "
   );
 }
 
-export function PostCard({ post, headingLevel = 2, className, ...props }: PostCardProps) {
+export function PostCard({ post, headingLevel = 2, density, className, ...props }: PostCardProps) {
   return (
-    <a className={cx("cf-post-card", className)} href={post.href} aria-label={post.title} {...props}>
+    <a
+      className={cx("cf-post-card", className)}
+      data-density={density}
+      href={post.href}
+      aria-label={post.title}
+      {...props}
+    >
       <PostCardBody post={post} headingLevel={headingLevel} />
     </a>
   );
 }
 
-export interface LatestPostCardProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "title"> {
+export interface LatestPostCardProps
+  extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "title">, DensityProps {
   post: PostSummary;
   headingLevel?: 2 | 3 | 4;
   eyebrow?: ReactNode;
@@ -1662,6 +2206,7 @@ export function LatestPostCard({
   post,
   headingLevel = 2,
   eyebrow = "Latest post",
+  density,
   className,
   ...props
 }: LatestPostCardProps) {
@@ -1672,7 +2217,13 @@ export function LatestPostCard({
   const updated = postUpdatedDateLabel(post);
   const description = postDescription(post);
   return (
-    <a className={cx("cf-latest-post-card", className)} href={post.href} aria-label={post.title} {...props}>
+    <a
+      className={cx("cf-latest-post-card", className)}
+      data-density={density}
+      href={post.href}
+      aria-label={post.title}
+      {...props}
+    >
       <div className="cf-latest-post-card__content">
         <p className="cf-latest-post-card__eyebrow">{eyebrow}</p>
         <Heading level={headingLevel} className="cf-latest-post-card__title">
@@ -1713,30 +2264,22 @@ export function LatestPostCard({
   );
 }
 
-export interface SearchResultCardProps extends Omit<PostCardProps, "post"> {
+export interface SearchResultCardProps extends Omit<PostCardProps, "post">, DensityProps {
   result: PostSummary;
   query?: string;
 }
 
 function highlightText(value: string, query: string | undefined): ReactNode {
-  const normalizedQuery = query?.trim();
-  if (!normalizedQuery) return value;
-  const escaped = normalizedQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return value
-    .split(new RegExp(`(${escaped})`, "gi"))
-    .map((part, index) =>
-      part.toLocaleLowerCase() === normalizedQuery.toLocaleLowerCase() ? (
-        <mark key={`${part}:${index}`}>{part}</mark>
-      ) : (
-        part
-      ),
-    );
+  return splitHighlight(value, query).map((part, index) =>
+    part.match ? <mark key={index}>{part.value}</mark> : part.value,
+  );
 }
 
 export function SearchResultCard({
   result,
   query,
   headingLevel = 2,
+  density,
   className,
   ...props
 }: SearchResultCardProps) {
@@ -1748,6 +2291,7 @@ export function SearchResultCard({
   return (
     <a
       className={cx("cf-search-result-card", className)}
+      data-density={density}
       href={result.href}
       aria-label={result.title}
       data-query={query || undefined}
@@ -1786,8 +2330,8 @@ export function SearchResultCard({
       ) : null}
       {result.tags?.length ? (
         <div className="cf-search-result-card__tags" aria-label="Tags">
-          {result.tags.map((tag) => (
-            <span className="cf-tag" key={tag}>
+          {result.tags.map((tag, tagIndex) => (
+            <span className="cf-tag" key={`${tag}:${tagIndex}`}>
               {highlightText(tag, query)}
             </span>
           ))}
@@ -1797,84 +2341,270 @@ export function SearchResultCard({
   );
 }
 
-export interface ChatThreadProps extends HTMLAttributes<HTMLOListElement> {
+export interface ChatThreadProps extends HTMLAttributes<HTMLOListElement>, DensityProps {
   messages: readonly ChatMessage[];
+  /** Messages that show the name and the avatar. Screen readers always get the name. */
+  authors?: "all" | "others" | "none";
+  /** ID of the first new message. A line is above it, and the thread opens there. */
+  unreadFrom?: string;
+  /** IDs of the selected messages. Each message then has a checkbox. */
+  selected?: readonly string[];
+  onSelectedChange?: (selected: string[]) => void;
+  /** Arrow keys move the focus from message to message. The actions show for the message with the pointer or the focus. */
+  focusableMessages?: boolean;
+  /** Runs near the first message. Set it while there are older messages, and add them at the start. */
+  onLoadOlder?: () => void;
+  /** Runs near the last message. Set it while there are later messages, and add them at the end. */
+  onLoadNewer?: () => void;
+  /** Shows a button that goes to the end, and runs before that. Show the last messages here if they are not in the list. */
+  onJumpToEnd?: () => void;
   label?: string;
+  /** Locale of the dates and times. */
+  locale?: string;
+  /** IANA time zone of the dates and times. */
+  timeZone?: string;
+  /** Replaces the text of a date separator. The keys are days, such as `2026-07-19`. */
+  dateLabels?: Readonly<Record<string, string>>;
+  /** Names of the people who type now. Pass an empty list when nobody types. */
+  typing?: readonly string[];
+  /** Adds a retry button to failed messages. */
+  onRetry?: (message: ChatMessage) => void;
+  /** Limits the height, keeps the end of the thread in view, and counts new messages below the view. */
+  scrollable?: boolean;
+  /** Fills a container with a height, such as a Panel, and scrolls as with `scrollable`. */
+  fullHeight?: boolean;
+  /** Content next to each message, such as a button that opens a menu. */
+  actions?: (message: ChatMessage) => ReactNode;
+  labels?: Partial<ChatThreadLabels>;
 }
 
-function isSameChatSender(left: ChatMessage | undefined, right: ChatMessage | undefined) {
-  return Boolean(left && right && left.author === right.author && Boolean(left.own) === Boolean(right.own));
+function MessageText({ message }: { message: ChatMessage }) {
+  // Content can have paragraphs and components, which HTML does not allow in a span. A link stays in the line.
+  const Root = typeof message.body === "object" && !message.link ? "div" : "span";
+  return <Root className="cf-chat__text">{message.body ?? message.text}</Root>;
 }
 
-export function ChatThread({ messages, label = "Conversation", className, ...props }: ChatThreadProps) {
+export const ChatThread = forwardRef<HTMLOListElement, ChatThreadProps>(function ChatThread(
+  {
+    messages,
+    authors = "all",
+    unreadFrom,
+    selected,
+    onSelectedChange,
+    focusableMessages = false,
+    onLoadOlder,
+    onLoadNewer,
+    onJumpToEnd,
+    label = "Conversation",
+    locale = "en",
+    timeZone = "UTC",
+    dateLabels,
+    typing,
+    onRetry,
+    scrollable = false,
+    fullHeight = false,
+    actions,
+    labels,
+    density,
+    className,
+    ...props
+  },
+  ref,
+) {
+  const scrolls = scrollable || fullHeight;
+  const texts = { ...defaultChatThreadLabels, ...labels };
+  const rows = getChatRows(messages, { locale, timeZone, dateLabels });
   return (
-    <ol className={cx("cf-chat-thread", className)} aria-label={label} {...props}>
+    <ol
+      ref={ref}
+      className={cx("cf-chat-thread", className)}
+      data-density={density}
+      aria-label={label}
+      data-focusable-messages={focusableMessages || undefined}
+      data-has-older={onLoadOlder ? true : undefined}
+      data-has-newer={onLoadNewer ? true : undefined}
+      data-scrollable={scrolls || undefined}
+      data-full-height={fullHeight || undefined}
+      tabIndex={scrolls ? 0 : undefined}
+      {...props}
+    >
       {messages.map((message, index) => {
-        const groupStart = !isSameChatSender(messages[index - 1], message);
-        const groupEnd = !isSameChatSender(message, messages[index + 1]);
+        const { groupStart, groupEnd, date, time } = rows[index]!;
+        const timestamp = time ? (
+          <time className="cf-chat__timestamp" dateTime={message.dateTime ?? time}>
+            {time}
+          </time>
+        ) : null;
+        const showAuthor = authors === "all" || (authors === "others" && !message.own);
+        const edited = message.edited ? <span className="cf-chat__edited">{texts.edited}</span> : null;
         return (
-          <li
-            className="cf-chat__row"
-            data-own={message.own || undefined}
-            data-group-start={groupStart || undefined}
-            data-group-end={groupEnd || undefined}
-            key={message.id}
-          >
-            {message.avatar ? (
-              <PostImage image={message.avatar} className="cf-chat__avatar" alt="" />
-            ) : (
-              <span className="cf-chat__avatar" aria-hidden="true">
-                {message.author.slice(0, 1).toLocaleUpperCase()}
-              </span>
-            )}
-            <div className="cf-chat__message">
-              <div className="cf-chat__bubble">
-                {groupStart ? (
-                  <p className="cf-chat__author">
-                    <strong>{message.author}</strong>
-                  </p>
-                ) : null}
-                {!groupStart ? <span className="cf-visually-hidden">{message.author}: </span> : null}
+          <Fragment key={message.id}>
+            {date ? (
+              <li className="cf-chat__date">
+                <time dateTime={date.day}>{date.label}</time>
+              </li>
+            ) : null}
+            {message.id === unreadFrom ? <li className="cf-chat__unread">{texts.newMessages}</li> : null}
+            {message.variant === "event" ? (
+              <li className="cf-chat__event" data-message-id={message.id}>
                 {message.body ?? message.text}
-                {message.link ? (
-                  <>
-                    {message.body !== undefined || message.text ? <br /> : null}
-                    <a
-                      className="cf-link"
-                      href={message.link}
-                      target={message.linkExternal ? "_blank" : undefined}
-                      rel={message.linkExternal ? "noopener noreferrer" : undefined}
-                    >
-                      {message.linkLabel ?? message.link}
-                    </a>
-                  </>
+              </li>
+            ) : (
+              <li
+                className="cf-chat__row"
+                data-message-id={message.id}
+                data-variant={message.variant === "plain" ? "plain" : undefined}
+                data-own={message.own || undefined}
+                data-group-start={groupStart || undefined}
+                data-group-end={groupEnd || undefined}
+                // The row takes the focus when its retry button disappears.
+                tabIndex={focusableMessages || (message.status && onRetry) ? -1 : undefined}
+              >
+                {selected ? (
+                  <label className="cf-chat__select">
+                    <input
+                      type="checkbox"
+                      className="cf-checkbox"
+                      aria-label={[`${texts.select}: ${message.author}`, time].filter(Boolean).join(", ")}
+                      checked={selected.includes(message.id)}
+                      onChange={(event) =>
+                        onSelectedChange?.(
+                          event.currentTarget.checked
+                            ? [...selected, message.id]
+                            : selected.filter((id) => id !== message.id),
+                        )
+                      }
+                    />
+                  </label>
                 ) : null}
-                {message.timestamp ? (
-                  <time className="cf-chat__timestamp" dateTime={message.timestamp}>
-                    {message.timestamp}
-                  </time>
-                ) : null}
-              </div>
-            </div>
-          </li>
+                {!showAuthor ? null : message.avatar ? (
+                  <PostImage image={message.avatar} className="cf-chat__avatar" alt="" />
+                ) : (
+                  <span className="cf-chat__avatar" aria-hidden="true">
+                    {avatarInitials(message.author)}
+                  </span>
+                )}
+                <div className="cf-chat__message">
+                  <div className="cf-chat__bubble">
+                    {groupStart && showAuthor ? (
+                      <p className="cf-chat__author">
+                        <strong>{message.author}</strong>
+                      </p>
+                    ) : null}
+                    {groupStart && showAuthor ? null : (
+                      <span className="cf-visually-hidden">{message.author}: </span>
+                    )}
+                    {(message.body ?? message.text) ? <MessageText message={message} /> : null}
+                    {message.link ? (
+                      <>
+                        {message.body !== undefined || message.text ? <br /> : null}
+                        <a
+                          className="cf-link"
+                          href={message.link}
+                          target={message.linkExternal ? "_blank" : undefined}
+                          rel={message.linkExternal ? "noopener noreferrer" : undefined}
+                        >
+                          {message.linkLabel ?? message.link}
+                        </a>
+                      </>
+                    ) : null}
+                    {message.status || edited ? (
+                      <div className="cf-chat__meta">
+                        {edited}
+                        {timestamp}
+                        {message.status ? (
+                          <span
+                            className="cf-chat__status"
+                            data-status={message.status}
+                            aria-live={
+                              message.status === "sent" || message.status === "read" ? "off" : "polite"
+                            }
+                          >
+                            {texts[message.status]}
+                          </span>
+                        ) : null}
+                        {message.status === "failed" && onRetry ? (
+                          <button
+                            type="button"
+                            className="cf-chat__retry"
+                            onClick={(event) => {
+                              event.currentTarget.closest("li")?.focus({ preventScroll: true });
+                              onRetry(message);
+                            }}
+                          >
+                            {texts.retry}
+                          </button>
+                        ) : null}
+                      </div>
+                    ) : (
+                      timestamp
+                    )}
+                  </div>
+                  {actions ? <div className="cf-chat__actions">{actions(message)}</div> : null}
+                </div>
+              </li>
+            )}
+          </Fragment>
         );
       })}
+      {typing ? (
+        <li className="cf-chat__typing" aria-live="polite" aria-atomic="true">
+          {typing.length > 0 ? (
+            <>
+              <span className="cf-chat__typing-dots" aria-hidden="true">
+                <span />
+              </span>
+              <span>{texts.typing(typing)}</span>
+            </>
+          ) : null}
+        </li>
+      ) : null}
+      {scrolls ? (
+        <ChatScroll
+          label={texts.newMessages}
+          endLabel={texts.latest}
+          onLoadOlder={onLoadOlder}
+          onLoadNewer={onLoadNewer}
+          onJumpToEnd={onJumpToEnd}
+        />
+      ) : null}
     </ol>
   );
-}
+});
 
-export interface StickerProps extends HTMLAttributes<HTMLSpanElement> {
+export interface StickerProps extends HTMLAttributes<HTMLSpanElement>, DensityProps {
   tone?: Tone;
   rotation?: -6 | -3 | 0 | 3 | 6;
 }
 
-export function Sticker({ tone = "accent", rotation = -3, className, style, ...props }: StickerProps) {
+export function Sticker({
+  tone = "accent",
+  rotation = -3,
+  density,
+  className,
+  style,
+  ...props
+}: StickerProps) {
   return (
     <span
       className={cx("cf-sticker", className)}
+      data-density={density}
       data-tone={tone}
       style={{ "--cf-sticker-rotation": `${rotation}deg`, ...style } as CSSProperties}
       {...props}
     />
   );
 }
+
+export { MessageQuote } from "./message-quote.js";
+export type { MessageQuoteProps } from "./message-quote.js";
+export { LinkPreview } from "./link-preview.js";
+export type { LinkPreviewProps } from "./link-preview.js";
+export { AttachmentList } from "./attachment-list.js";
+export type { AttachmentListProps } from "./attachment-list.js";
+export { Swatch } from "./swatch.js";
+export type { SwatchProps } from "./swatch.js";
+export { ActionBar, PageLinks } from "./page-parts.js";
+export type { ActionBarProps, PageLink, PageLinksProps } from "./page-parts.js";
+export { FieldLayout, FieldRow } from "./field-layout.js";
+export type { FieldLayoutProps, FieldRowProps } from "./field-layout.js";

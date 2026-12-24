@@ -1,0 +1,111 @@
+<ul class="cf-reactions" role="list" aria-label="Reactions to the plan" id="plan-reactions" data-cf-reactions>
+  <li>
+    <button
+      type="button"
+      class="cf-icon-button"
+      data-variant="ghost"
+      data-size="xs"
+      aria-label="Add a reaction"
+      title="Add a reaction"
+      data-cf-popover-trigger="plan-emoji"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="lucide lucide-smile-plus"
+        aria-hidden="true"
+      >
+        <path d="M22 11v1a10 10 0 1 1-9-10"></path>
+        <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+        <line x1="9" x2="9.01" y1="9" y2="9"></line>
+        <line x1="15" x2="15.01" y1="9" y2="9"></line>
+        <path d="M16 5h6"></path>
+        <path d="M19 2v6"></path>
+      </svg>
+    </button>
+    <div
+      class="cf-popover"
+      id="plan-emoji"
+      popover="auto"
+      aria-label="Add a reaction"
+      data-placement="bottom"
+      data-cf-popover
+    >
+      <div class="cf-emoji-picker" data-cf-emoji-picker>
+        <input
+          class="cf-input"
+          type="search"
+          data-size="sm"
+          aria-label="Search"
+          placeholder="Search"
+          autocomplete="off"
+          data-cf-emoji-search
+        />
+        <div class="cf-emoji-picker__groups">
+          <div class="cf-emoji-picker__group" role="group" aria-labelledby="plan-emoji-label">
+            <div class="cf-emoji-picker__label"><span id="plan-emoji-label">Emoji</span></div>
+            <div class="cf-emoji-picker__items">
+              <button
+                type="button"
+                class="cf-emoji-picker__item"
+                aria-label="Thumbs up"
+                title="Thumbs up"
+                data-value="thumbs-up"
+              >
+                👍</button
+              ><button
+                type="button"
+                class="cf-emoji-picker__item"
+                aria-label="Eyes"
+                title="Eyes"
+                data-value="eyes"
+              >
+                👀</button
+              ><button
+                type="button"
+                class="cf-emoji-picker__item"
+                aria-label="Party"
+                title="Party"
+                data-value="party"
+              >
+                🎉
+              </button>
+            </div>
+          </div>
+          <p class="cf-emoji-picker__empty" data-cf-emoji-empty hidden>Nothing found</p>
+        </div>
+      </div>
+    </div>
+  </li>
+</ul>
+<template id="plan-reaction"
+  ><li>
+    <button type="button" class="cf-reactions__item" aria-pressed="true">
+      <span class="cf-reactions__icon" aria-hidden="true"></span><span class="cf-visually-hidden"></span>
+      <span class="cf-reactions__count">1</span>
+    </button>
+  </li></template
+>
+<script type="module">
+  const reactions = document.querySelector("#plan-reactions");
+  const popover = document.querySelector("#plan-emoji");
+
+  popover.addEventListener("click", (event) => {
+    const item = event.target.closest(".cf-emoji-picker__item");
+    if (!item) return;
+    popover.hidePopover();
+    if (reactions.querySelector(`[data-value="${item.dataset.value}"].cf-reactions__item`)) return;
+    const reaction = document.querySelector("#plan-reaction").content.cloneNode(true);
+    reaction.querySelector("button").dataset.value = item.dataset.value;
+    reaction.querySelector(".cf-reactions__icon").textContent = item.textContent;
+    reaction.querySelector(".cf-visually-hidden").textContent = item.title;
+    popover.closest("li").before(reaction);
+  });
+</script>

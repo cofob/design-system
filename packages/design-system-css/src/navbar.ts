@@ -1,4 +1,12 @@
-import { addListener, createCleanup, eventElement, focusElement, ownerDocument } from "./internal/dom.js";
+import {
+  addListener,
+  createCleanup,
+  eventElement,
+  eventHits,
+  focusElement,
+  ownerDocument,
+} from "./internal/dom.js";
+import { createLayer } from "./internal/layers.js";
 import type { Controller } from "./types.js";
 
 export type NavbarCollapseAt = "mobile" | "tablet" | "never";
@@ -25,6 +33,8 @@ export function createNavbarController(
   options: NavbarControllerOptions = {},
 ): NavbarController {
   const cleanup = createCleanup();
+  const layer = createLayer(navbar);
+  cleanup.add(() => layer.sync(false));
   const document = ownerDocument(navbar);
   const disclosure = navbar.querySelector<HTMLDetailsElement>(
     "[data-cf-navbar-disclosure], details.cf-navbar__mobile",
@@ -42,6 +52,7 @@ export function createNavbarController(
     if (destroyed) return false;
     const changed = openState !== open || (disclosure ? disclosure.open !== open : false);
     openState = open;
+    layer.sync(open);
     navbar.dataset.state = open ? "open" : "closed";
     if (disclosure && disclosure.open !== open) disclosure.open = open;
     trigger?.setAttribute("aria-expanded", String(open));
@@ -77,7 +88,7 @@ export function createNavbarController(
 
   cleanup.add(
     addListener(document, "keydown", (event) => {
-      if (!isOpen() || !(options.closeOnEscape ?? true) || (event as KeyboardEvent).key !== "Escape") return;
+      if (!isOpen() || !(options.closeOnEscape ?? true) || !layer.ownsEscape(event)) return;
       event.preventDefault();
       close({ returnFocus: true });
     }),
@@ -85,8 +96,7 @@ export function createNavbarController(
   cleanup.add(
     addListener(document, "pointerdown", (event) => {
       if (!isOpen() || !(options.closeOnOutsideClick ?? true)) return;
-      const target = eventElement(event);
-      if (target && !navbar.contains(target)) close();
+      if (!eventHits(event, navbar)) close();
     }),
   );
   cleanup.add(

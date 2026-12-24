@@ -1,0 +1,29 @@
+<div id="markdown-features"></div>
+
+<script type="module">
+  import { createMarkdownController } from "@cofob/design-system-markdown";
+
+  const features = {
+    tables: false,
+    taskLists: false,
+    strikethrough: false,
+    autolinks: false,
+    footnotes: false,
+    images: false,
+  };
+
+  createMarkdownController(document.querySelector("#markdown-features"), {
+    source: `# Not a table
+
+| a | b |
+| - | - |
+
+~~Not removed~~ and www.example.com is not a link.
+
+- [x] Not a task[^1]
+
+![Smiling fox](https://sticks.cfb.wtf/ph-silver/084.647a049ccbc2.webp)`,
+    features,
+    headingOffset: 2,
+  });
+</script>

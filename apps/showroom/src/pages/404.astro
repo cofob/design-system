@@ -1,0 +1,10 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHeader from "../components/PageHeader.astro";
+---
+
+<Layout title="Page not found" description="This page does not exist." index={false}>
+  <PageHeader title="Page not found">
+    <p><a class="cf-link" href="/">Go to the home page</a></p>
+  </PageHeader>
+</Layout>

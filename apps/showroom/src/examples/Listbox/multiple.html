@@ -1,0 +1,26 @@
+<div class="cf-stack" data-gap="sm">
+  <ul class="cf-listbox" role="listbox" id="reviewers" aria-label="Reviewers" aria-multiselectable="true">
+    <li class="cf-listbox__option" role="option" data-value="mira" aria-selected="true">
+      <span class="cf-listbox__content"><span class="cf-listbox__label">Mira</span></span>
+    </li>
+    <li class="cf-listbox__option" role="option" data-value="noor" aria-selected="false">
+      <span class="cf-listbox__content"><span class="cf-listbox__label">Noor</span></span>
+    </li>
+    <li class="cf-listbox__option" role="option" data-value="sam" aria-selected="false" aria-disabled="true">
+      <span class="cf-listbox__content"><span class="cf-listbox__label">Sam</span></span>
+    </li>
+    <li class="cf-listbox__option" role="option" data-value="tariq" aria-selected="false">
+      <span class="cf-listbox__content"><span class="cf-listbox__label">Tariq</span></span>
+    </li>
+  </ul>
+  <p class="cf-text">Selected: <output id="reviewers-selected">mira</output></p>
+</div>
+<script type="module">
+  import { createListboxController } from "@cofob/design-system-css";
+
+  createListboxController(document.querySelector("#reviewers"), {
+    onValueChange(value) {
+      document.querySelector("#reviewers-selected").textContent = value.join(", ") || "none";
+    },
+  });
+</script>

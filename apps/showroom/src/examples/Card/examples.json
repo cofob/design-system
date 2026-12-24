@@ -1,0 +1,8 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "variants", "title": "Variants" },
+  { "id": "padding", "title": "Padding" },
+  { "id": "link", "title": "Link" },
+  { "id": "sections", "title": "Header and footer" },
+  { "id": "element", "title": "Semantic element" }
+]

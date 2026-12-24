@@ -1,20 +1,27 @@
 ---
 import "@cofob/design-system-css/index.css";
 import "@cofob/design-system-asciinema-player/styles.css";
+import "@cofob/design-system-markdown/styles.css";
+import "@cofob/design-system-editor/styles.css";
 import { getThemeScript } from "@cofob/design-system-css";
 import "../styles/showroom.css";
 
 interface Props {
   title?: string;
   description?: string;
+  /** Set to false for internal pages: search engines ignore them and they have no Markdown version. */
+  index?: boolean;
 }
 
 const {
   title = "cofob Design System",
-  description = "A content-first design language and component system for cofob.dev sites.",
+  description = "HTML, React, and Svelte components with one stylesheet.",
+  index = true,
 } = Astro.props;
 const pathname = Astro.url.pathname;
 const pageTitle = title === "cofob Design System" ? title : `${title} — cofob Design System`;
+// Pages serves 404.html for every unknown path, so it has no address and no social image.
+const isErrorPage = /^\/404\/?$/.test(pathname);
 const canonicalUrl = new URL(pathname, Astro.site);
 const socialImagePath = pathname === "/" ? "/og/index.png" : `/og${pathname.replace(/\/$/, "")}.png`;
 const socialImageUrl = new URL(socialImagePath, Astro.site);
@@ -25,13 +32,31 @@ const prehydrateThemeControlsScript = `document.addEventListener("DOMContentLoad
 const themeScript = `(()=>{try{const k="cf-theme",v=localStorage.getItem(k);if(v!=="light"&&v!=="dark"&&v!=="system")localStorage.setItem(k,"dark")}catch{}})();${getThemeScript()};${prehydrateThemeControlsScript}`;
 
 const links = [
-  { href: "/foundations/", label: "Foundations" },
   { href: "/components/", label: "Components" },
-  { href: "/stickers/", label: "Stickers" },
-  { href: "/api/", label: "API" },
-  { href: "/accessibility/", label: "Accessibility" },
+  { href: "/templates/", label: "Templates" },
+  { href: "/examples/", label: "Examples" },
+  { href: "/foundations/", label: "Foundations" },
   { href: "/installation/", label: "Installation" },
-  { href: "/migration/", label: "Migration" },
+];
+const footerGroups = [
+  {
+    title: "Reference",
+    links: [
+      { href: "/api/", label: "API" },
+      { href: "/helpers/", label: "Helpers" },
+      { href: "/stickers/", label: "Stickers" },
+      { href: "/accessibility/", label: "Accessibility" },
+      { href: "/migration/", label: "Migration" },
+    ],
+  },
+  {
+    title: "Project",
+    links: [
+      { href: "https://github.com/cofob/design-system", label: "Source code" },
+      { href: "https://github.com/cofob/design-system/blob/main/LICENSE", label: "License" },
+      { href: "/llms.txt", label: "llms.txt" },
+    ],
+  },
 ];
 ---
 
@@ -42,24 +67,36 @@ const links = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#09090b" />
-    <link rel="canonical" href={canonicalUrl} />
-    <link rel="alternate" type="text/markdown" href={markdownUrl} />
+    {!isErrorPage && <link rel="canonical" href={canonicalUrl} />}
+    {
+      index ? (
+        <link rel="alternate" type="text/markdown" href={markdownUrl} />
+      ) : (
+        <meta name="robots" content="noindex" />
+      )
+    }
     <link rel="describedby" href={llmsUrl} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="cofob Design System" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:image" content={socialImageUrl} />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${pageTitle} social preview`} />
+    {!isErrorPage && <meta property="og:url" content={canonicalUrl} />}
+    {
+      !isErrorPage && (
+        <Fragment>
+          <meta property="og:image" content={socialImageUrl} />
+          <meta property="og:image:type" content="image/png" />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={`${pageTitle} social preview`} />
+        </Fragment>
+      )
+    }
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={socialImageUrl} />
-    <meta name="twitter:image:alt" content={`${pageTitle} social preview`} />
+    {!isErrorPage && <meta name="twitter:image" content={socialImageUrl} />}
+    {!isErrorPage && <meta name="twitter:image:alt" content={`${pageTitle} social preview`} />}
     <title>{pageTitle}</title>
     <script is:inline set:html={themeScript} />
   </head>
@@ -116,7 +153,6 @@ const links = [
                 aria-label="Change color theme"
               >
                 <span class="cf-theme-toggle__icon" aria-hidden="true" data-cf-theme-icon></span>
-                <span class="astro-theme-toggle__prefix" aria-hidden="true">Theme:</span>
                 <span
                   class="cf-theme-toggle__label"
                   aria-hidden="true"
@@ -133,15 +169,35 @@ const links = [
       <main class="astro-main" id="content" tabindex="-1">
         <slot />
       </main>
-      <footer class="astro-footer">
-        <p>
-          © cofob · Built for cofob.dev sites · <a href="https://github.com/cofob/design-system">Source</a>
-        </p>
-        <p>Original work is covered by the cofob.dev License. Manrope is licensed under OFL-1.1.</p>
+      <footer class="cf-footer astro-footer">
+        <div class="cf-footer__main">
+          <div class="cf-footer__brand">
+            <strong>cofob design system</strong>
+            <p>For <a href="https://cofob.dev">cofob.dev</a> sites</p>
+          </div>
+          {
+            footerGroups.map((group) => (
+              <nav class="cf-footer__group" aria-label={group.title}>
+                <h2>{group.title}</h2>
+                <ul>
+                  {group.links.map((link) => (
+                    <li>
+                      <a href={link.href}>{link.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))
+          }
+        </div>
+        <div class="cf-footer__meta">
+          <p>© cofob. Manrope is licensed under OFL-1.1.</p>
+        </div>
       </footer>
     </div>
     <script>
       import { createToastController, initDesignSystem } from "@cofob/design-system-css";
+      import { withoutLivePreviews } from "../live/page-root";
 
       let hasSavedTheme = false;
       try {
@@ -150,7 +206,7 @@ const links = [
       } catch {
         // The dark showroom default still applies when storage is unavailable.
       }
-      const designSystem = initDesignSystem(document);
+      const designSystem = initDesignSystem(withoutLivePreviews(document));
       const theme = designSystem.theme;
       if (!hasSavedTheme) theme.setPreference("dark");
       const toastControllers = new Map<HTMLElement, ReturnType<typeof createToastController>>();
@@ -184,8 +240,11 @@ const links = [
       const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
       const preferences = ["system", "light", "dark"] as const;
       const themeNames = { system: "System", light: "Light", dark: "Dark" } as const;
-      const unsubscribe = theme.subscribe(({ preference, resolvedTheme }) => {
+      // Examples have their own theme controllers, so read the theme from the document.
+      const showTheme = () => {
         if (!button) return;
+        const { theme: resolvedTheme = "dark", themePreference = "dark" } = document.documentElement.dataset;
+        const preference = themePreference as (typeof preferences)[number];
         const next = preferences[(preferences.indexOf(preference) + 1) % preferences.length] ?? "system";
         button.dataset.preference = preference;
         button.dataset.theme = resolvedTheme;
@@ -195,20 +254,21 @@ const links = [
           "aria-label",
           `${themeNames[preference]} theme. Switch to ${themeNames[next].toLowerCase()} theme.`,
         );
+      };
+      const themeObserver = new MutationObserver(showTheme);
+      themeObserver.observe(document.documentElement, {
+        attributeFilter: ["data-theme", "data-theme-preference"],
       });
+      showTheme();
       button?.addEventListener("click", () => {
-        const active = theme.getPreference();
-        theme.setPreference(
-          preferences[
-            (preferences.indexOf(active as (typeof preferences)[number]) + 1) % preferences.length
-          ] ?? "system",
-        );
+        const active = button.dataset.preference as (typeof preferences)[number];
+        theme.setPreference(preferences[(preferences.indexOf(active) + 1) % preferences.length] ?? "system");
       });
 
       window.addEventListener(
         "pagehide",
         () => {
-          unsubscribe();
+          themeObserver.disconnect();
           document.removeEventListener("click", onToastTrigger);
           for (const controller of toastControllers.values()) controller.destroy();
           designSystem.destroy();

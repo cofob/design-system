@@ -1,0 +1,28 @@
+/* Colors for the CSS variables theme of Shiki. Astro uses its own prefix. */
+/* stylelint-disable custom-property-pattern */
+@layer cf.tokens {
+  :root {
+    --shiki-foreground: var(--cf-syntax-text);
+    --shiki-background: var(--cf-color-surface);
+    --shiki-token-comment: var(--cf-syntax-comment);
+    --shiki-token-keyword: var(--cf-syntax-keyword);
+    --shiki-token-function: var(--cf-syntax-function);
+    --shiki-token-string: var(--cf-syntax-string);
+    --shiki-token-string-expression: var(--cf-syntax-string);
+    --shiki-token-constant: var(--cf-syntax-constant);
+    --shiki-token-parameter: var(--cf-syntax-text);
+    --shiki-token-punctuation: var(--cf-syntax-text);
+    --shiki-token-link: var(--cf-syntax-function);
+    --astro-code-foreground: var(--cf-syntax-text);
+    --astro-code-background: var(--cf-color-surface);
+    --astro-code-token-comment: var(--cf-syntax-comment);
+    --astro-code-token-keyword: var(--cf-syntax-keyword);
+    --astro-code-token-function: var(--cf-syntax-function);
+    --astro-code-token-string: var(--cf-syntax-string);
+    --astro-code-token-string-expression: var(--cf-syntax-string);
+    --astro-code-token-constant: var(--cf-syntax-constant);
+    --astro-code-token-parameter: var(--cf-syntax-text);
+    --astro-code-token-punctuation: var(--cf-syntax-text);
+    --astro-code-token-link: var(--cf-syntax-function);
+  }
+}

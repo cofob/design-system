@@ -1,0 +1,12 @@
+<div id="markdown-code"></div>
+
+<script type="module">
+  import { createMarkdownController } from "@cofob/design-system-markdown";
+
+  createMarkdownController(document.querySelector("#markdown-code"), {
+    source: `~~~js
+const theme = "dark";
+applyTheme(theme);
+~~~`,
+  });
+</script>

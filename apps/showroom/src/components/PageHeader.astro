@@ -1,15 +1,26 @@
 ---
 interface Props {
-  eyebrow: string;
   title: string;
-  description: string;
+  description?: string;
+  /** Marks the title with the BlueLine signature. */
+  marked?: boolean;
 }
 
-const { eyebrow, title, description } = Astro.props;
+const { title, description, marked = true } = Astro.props;
 ---
 
 <header class="astro-hero">
-  <p class="astro-eyebrow">{eyebrow}</p>
-  <h1>{title}</h1>
-  <p>{description}</p>
+  <h1 class="cf-heading" data-level="1">
+    {
+      marked ? (
+        <span class="cf-blue-line">
+          <span class="cf-blue-line__content">{title}</span>
+        </span>
+      ) : (
+        title
+      )
+    }
+  </h1>
+  {description && <p>{description}</p>}
+  <slot />
 </header>

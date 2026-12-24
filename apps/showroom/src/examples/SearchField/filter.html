@@ -1,0 +1,24 @@
+<div class="cf-stack" data-gap="sm">
+  <div class="cf-field">
+    <label class="cf-field__label" for="filter">Filter cities</label>
+    <span class="cf-input cf-search-field" data-cf-search-field>
+      <span class="cf-search-field__icon" aria-hidden="true"></span>
+      <input type="search" enterkeyhint="search" placeholder=" " id="filter" name="filter" />
+      <button class="cf-input__action" type="button" aria-label="Clear search" data-cf-search-clear></button>
+    </span>
+  </div>
+  <ul id="cities">
+    <li>Belgrade</li>
+    <li>Berlin</li>
+    <li>Lisbon</li>
+  </ul>
+</div>
+
+<script type="module">
+  document.querySelector("#filter").addEventListener("input", (event) => {
+    const query = event.target.value.toLowerCase();
+    for (const city of document.querySelectorAll("#cities > li")) {
+      city.hidden = !city.textContent.toLowerCase().includes(query);
+    }
+  });
+</script>

@@ -1,0 +1,53 @@
+<div class="cf-stack" data-gap="sm">
+  <form class="cf-message-composer" data-cf-message-composer aria-busy="true">
+    <div class="cf-message-composer__control">
+      <textarea
+        class="cf-message-composer__input"
+        name="message"
+        rows="1"
+        required
+        aria-label="Message to Mira"
+        placeholder="Message to Mira"
+      >
+I will be late.</textarea>
+      <div class="cf-message-composer__actions">
+        <button
+          class="cf-icon-button"
+          type="submit"
+          data-variant="primary"
+          aria-label="Send"
+          title="Send"
+          data-cf-message-send
+        >
+          <span class="cf-message-composer__send-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </form>
+  <form class="cf-message-composer" data-cf-message-composer>
+    <div class="cf-message-composer__control">
+      <textarea
+        class="cf-message-composer__input"
+        name="message"
+        rows="1"
+        required
+        aria-label="Message to a closed chat"
+        placeholder="This chat is closed"
+        disabled
+      ></textarea>
+      <div class="cf-message-composer__actions">
+        <button
+          class="cf-icon-button"
+          type="submit"
+          data-variant="primary"
+          aria-label="Send"
+          title="Send"
+          data-cf-message-send
+          disabled
+        >
+          <span class="cf-message-composer__send-icon" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

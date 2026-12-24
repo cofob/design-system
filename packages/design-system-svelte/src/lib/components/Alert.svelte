@@ -2,11 +2,12 @@
   import type { Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "../internal.js";
-  import type { Tone } from "../types.js";
+  import type { DensityProps, Tone } from "../types.js";
 
-  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "title"> {
+  interface Props extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "title">, DensityProps {
     title?: string;
     tone?: Tone;
+    variant?: "default" | "banner";
     dismissible?: boolean;
     dismissLabel?: string;
     icon?: Snippet;
@@ -17,11 +18,13 @@
   let {
     title,
     tone = "info",
+    variant = "default",
     dismissible = false,
     dismissLabel = "Dismiss",
     icon,
     children,
     onDismiss,
+    density,
     class: className,
     ...rest
   }: Props = $props();
@@ -32,7 +35,9 @@
 {#if visible}
   <div
     class={cx("cf-alert", className)}
+    data-density={density}
     data-tone={tone}
+    data-variant={variant}
     role={tone === "danger" ? "alert" : "status"}
     {...rest}
   >

@@ -1,0 +1,31 @@
+<div class="cf-stack" data-editor-sizes>
+  <div class="cf-field cf-rich-text-editor" data-cf-rich-text-editor data-size="sm">
+    <label class="cf-field__label" for="small">Small</label>
+    <div class="cf-rich-text-editor__control">
+      <textarea class="cf-rich-text-editor__source" id="small" name="small" data-cf-rich-text-editor-source>
+Text</textarea>
+    </div>
+  </div>
+  <div class="cf-field cf-rich-text-editor" data-cf-rich-text-editor>
+    <label class="cf-field__label" for="medium">Medium</label>
+    <div class="cf-rich-text-editor__control">
+      <textarea class="cf-rich-text-editor__source" id="medium" name="medium" data-cf-rich-text-editor-source>
+Text</textarea>
+    </div>
+  </div>
+  <div class="cf-field cf-rich-text-editor" data-cf-rich-text-editor data-size="lg">
+    <label class="cf-field__label" for="large">Large</label>
+    <div class="cf-rich-text-editor__control">
+      <textarea class="cf-rich-text-editor__source" id="large" name="large" data-cf-rich-text-editor-source>
+Text</textarea>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { createRichTextEditorController } from "@cofob/design-system-editor";
+
+  for (const root of document.querySelectorAll("[data-editor-sizes] [data-cf-rich-text-editor]")) {
+    createRichTextEditorController(root, { formats: ["bold", "italic", "link"] });
+  }
+</script>

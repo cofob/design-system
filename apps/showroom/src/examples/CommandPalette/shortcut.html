@@ -1,0 +1,72 @@
+<div class="cf-inline" data-gap="sm">
+  <button
+    class="cf-button"
+    type="button"
+    data-variant="secondary"
+    data-cf-command-palette-trigger="docs-search"
+  >
+    Search
+  </button>
+  <kbd class="cf-kbd" data-combination="true">
+    <span class="cf-visually-hidden">Control K</span>
+    <span class="cf-kbd__keys" aria-hidden="true">
+      <kbd class="cf-kbd__key">Ctrl</kbd> <span class="cf-kbd__separator">+</span>
+      <kbd class="cf-kbd__key">K</kbd>
+    </span>
+  </kbd>
+</div>
+<dialog
+  class="cf-command-palette"
+  id="docs-search"
+  aria-label="Command palette"
+  data-shortcut="mod+k"
+  data-cf-command-palette
+>
+  <div class="cf-command-palette__surface">
+    <div class="cf-command-palette__search">
+      <input
+        class="cf-command-palette__input"
+        type="text"
+        role="combobox"
+        aria-label="Search commands"
+        aria-controls="docs-search-list"
+        aria-expanded="false"
+        placeholder="Search commands"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        data-cf-command-palette-input
+      />
+      <button
+        class="cf-command-palette__close"
+        type="button"
+        aria-label="Close command palette"
+        data-cf-command-palette-close
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+    <div
+      class="cf-command-palette__list"
+      id="docs-search-list"
+      role="listbox"
+      aria-label="Command palette"
+      data-cf-command-palette-list
+    >
+      <div class="cf-command-palette__group" role="group" aria-labelledby="docs-search-docs">
+        <div class="cf-command-palette__group-label" id="docs-search-docs">Docs</div>
+        <a class="cf-command-palette__item" href="/accessibility/" role="option" tabindex="-1">
+          <span class="cf-command-palette__item-content">
+            <span class="cf-command-palette__item-label">Accessibility</span>
+          </span>
+        </a>
+        <a class="cf-command-palette__item" href="/migration/" role="option" tabindex="-1">
+          <span class="cf-command-palette__item-content">
+            <span class="cf-command-palette__item-label">Migration</span>
+          </span>
+        </a>
+      </div>
+    </div>
+    <div class="cf-command-palette__status" role="status" data-cf-command-palette-status></div>
+  </div>
+</dialog>

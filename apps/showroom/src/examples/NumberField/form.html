@@ -1,0 +1,41 @@
+<form class="cf-stack">
+  <div class="cf-field cf-number-field" data-cf-number-field>
+    <label class="cf-field__label" id="amount-label" for="amount"
+      >Amount, €<span class="cf-field__required" aria-hidden="true">*</span></label
+    >
+    <div class="cf-number-field__control">
+      <button
+        class="cf-number-field__step"
+        type="button"
+        id="amount-decrement"
+        tabindex="-1"
+        aria-label="Decrease"
+        aria-labelledby="amount-decrement amount-label"
+        aria-controls="amount"
+        data-cf-number-decrement
+      ></button>
+      <input
+        class="cf-number-field__input"
+        id="amount"
+        name="amount"
+        type="number"
+        inputmode="decimal"
+        min="5"
+        step="5"
+        required
+      />
+      <button
+        class="cf-number-field__step"
+        type="button"
+        id="amount-increment"
+        tabindex="-1"
+        aria-label="Increase"
+        aria-labelledby="amount-increment amount-label"
+        aria-controls="amount"
+        data-cf-number-increment
+      ></button>
+    </div>
+    <span class="cf-visually-hidden" aria-live="polite" data-cf-number-status></span>
+  </div>
+  <button class="cf-button" type="submit">Donate</button>
+</form>

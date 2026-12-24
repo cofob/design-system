@@ -1,0 +1,56 @@
+/* Only the parts that the design system does not have. */
+
+/* The text, sticker, and files of a message */
+.message {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--cf-space-2);
+  white-space: normal;
+}
+
+.message[data-target] {
+  border-radius: var(--cf-radius-sm);
+  outline: 2px solid var(--cf-color-accent);
+  outline-offset: 4px;
+}
+
+.message__sticker {
+  inline-size: 8rem;
+}
+
+.message .attachment {
+  inline-size: min(26rem, 100%);
+}
+
+.attachment img {
+  display: block;
+  inline-size: 100%;
+  border-radius: var(--cf-radius-md);
+}
+
+/* A button in the text that looks like a link */
+.mention {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+/* The picture or the icon of a file */
+.preview {
+  display: grid;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  place-items: center;
+  border: 1px solid var(--cf-color-border);
+  border-radius: var(--cf-radius-lg);
+  background: var(--cf-color-surface);
+  color: var(--cf-color-text-muted);
+}
+
+.preview img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}

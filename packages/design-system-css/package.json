@@ -1,6 +1,6 @@
 {
   "name": "@cofob/design-system-css",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "CSS foundation, design tokens, and framework-agnostic controllers for the cofob design system.",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
@@ -43,11 +43,17 @@
       "import": "./dist/types.js",
       "default": "./dist/types.js"
     },
+    "./index.min.js": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.min.js",
+      "default": "./dist/index.min.js"
+    },
     "./index.css": "./dist/index.css",
     "./tokens.css": "./dist/tokens.css",
     "./fonts.css": "./dist/fonts.css",
     "./base.css": "./dist/base.css",
     "./components.css": "./dist/components.css",
+    "./shiki.css": "./dist/shiki.css",
     "./postcss": "./dist/postcss.css",
     "./postcss.css": "./dist/postcss.css",
     "./font/manrope.woff2": "./dist/fonts/Manrope.woff2",
@@ -57,7 +63,7 @@
     "node": ">=24.11.0"
   },
   "scripts": {
-    "build": "npm run clean && tsc -p tsconfig.build.json && node ./scripts/build-css.mjs",
+    "build": "npm run clean && tsc -p tsconfig.build.json && node ./scripts/build-css.mjs && node ./scripts/build-bundle.mjs",
     "build:css": "node ./scripts/build-css.mjs",
     "clean": "node ./scripts/clean.mjs",
     "test": "vitest run",
@@ -66,6 +72,7 @@
   "devDependencies": {
     "autoprefixer": "^10.4.21",
     "cssnano": "^7.1.1",
+    "esbuild": "^0.28.1",
     "jsdom": "^26.1.0",
     "postcss": "^8.5.6",
     "postcss-custom-media": "^11.0.6",

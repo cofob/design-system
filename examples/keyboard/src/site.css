@@ -1,0 +1,368 @@
+/* The parts that the design system does not have: the stage with its chapters and the drawings. */
+
+:root {
+  --bar-height: calc(var(--cf-control-height-md) + 2 * var(--cf-space-2) + 1px);
+  --stage-height: calc(100svh - var(--bar-height));
+}
+
+/* Stage and chapters. On a wide screen the text is on top of the stage. */
+
+.tour {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tour__stage,
+.tour__chapters {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+
+.tour__stage {
+  position: sticky;
+  align-self: start;
+  block-size: var(--stage-height);
+  inset-block-start: var(--bar-height);
+}
+
+.tour__chapters {
+  z-index: 1;
+
+  /* The mouse reaches the keyboard through the empty space next to the text. */
+  pointer-events: none;
+}
+
+.tour__chapters :is(.intro > *, .chapter__panel, .chapter__bar) {
+  pointer-events: auto;
+}
+
+.stage {
+  --page-gutter: max(var(--cf-space-4), (100% - var(--cf-content-default)) / 2);
+
+  position: relative;
+  overflow: clip;
+  block-size: 100%;
+}
+
+.stage__canvas {
+  position: absolute;
+  inline-size: 100%;
+  block-size: 100%;
+  cursor: grab;
+  inset: 0;
+  opacity: 0;
+  touch-action: pan-y;
+  transition: opacity var(--cf-duration-slow) var(--cf-ease-standard);
+}
+
+.stage__canvas:active {
+  cursor: grabbing;
+}
+
+.stage__plan {
+  position: absolute;
+  inline-size: min(100%, 72rem);
+  block-size: 100%;
+  margin-inline: auto;
+  inset: 0;
+  transition: opacity var(--cf-duration-slow) var(--cf-ease-standard);
+}
+
+.stage[data-state="ready"] .stage__canvas {
+  opacity: 1;
+}
+
+.stage[data-state="ready"] .stage__plan {
+  opacity: 0;
+}
+
+.stage[data-state="unavailable"] .stage__canvas {
+  display: none;
+}
+
+.stage__controls {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: var(--cf-space-4);
+  inset-block-end: var(--cf-space-4);
+  inset-inline-start: var(--page-gutter);
+}
+
+.stage__message {
+  position: absolute;
+  max-inline-size: 28rem;
+  inset-block-end: var(--cf-space-4);
+  inset-inline-start: var(--page-gutter);
+}
+
+.stage__labels {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage__labels > span {
+  position: absolute;
+  color: var(--cf-color-text-muted);
+  font-size: var(--cf-font-size-sm);
+  line-height: 1;
+}
+
+/* The text ends at the start of a short line, and the line ends at the part. */
+.stage__labels > span::before {
+  position: absolute;
+  inline-size: 2.5rem;
+  border-block-start: 1px solid currentcolor;
+  content: "";
+  inset-block-start: 50%;
+  inset-inline-end: 0;
+}
+
+.stage__labels > span {
+  padding-inline-end: 3rem;
+  translate: -100% -50%;
+  white-space: nowrap;
+}
+
+.stage__labels > span[data-active="true"] {
+  color: var(--cf-color-accent);
+  font-weight: var(--cf-font-weight-semibold);
+}
+
+.intro {
+  display: grid;
+  block-size: var(--stage-height);
+  grid-template: auto 1fr auto / minmax(0, 1fr) auto;
+  gap: var(--cf-space-4);
+  inline-size: min(100% - 2 * var(--cf-space-4), var(--cf-content-default));
+  margin-inline: auto;
+  padding-block: var(--cf-space-10) var(--cf-space-4);
+}
+
+.intro__text {
+  max-inline-size: 26rem;
+}
+
+.intro__order {
+  display: grid;
+  align-content: start;
+  justify-items: end;
+  gap: var(--cf-space-3);
+}
+
+.intro__order strong {
+  color: var(--cf-color-text-strong);
+}
+
+.intro__hint {
+  align-self: end;
+  grid-area: 3 / 2;
+}
+
+/* A link to a chapter puts its top at the navigation bar. The page already keeps the bar and a gap free. */
+.chapter {
+  scroll-margin-block-start: calc(-1 * var(--cf-space-4));
+}
+
+.chapter__panel {
+  box-sizing: border-box;
+  inline-size: 27rem;
+  margin-inline-start: auto;
+  background: var(--cf-color-canvas);
+  border-inline-start: 1px solid var(--cf-color-border);
+  padding: var(--cf-space-8) var(--cf-space-6);
+}
+
+.parts__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.parts__list > li {
+  display: grid;
+  align-content: center;
+  gap: var(--cf-space-2);
+  min-block-size: 42svh;
+}
+
+.parts .chapter__panel {
+  /* The keyboard closes while this space scrolls. */
+  padding-block-end: 30svh;
+}
+
+@media (width >= 110rem) {
+  /* The panel fills the side of the screen, but its content ends where the page ends. */
+  .chapter__panel {
+    box-sizing: content-box;
+    inline-size: 30rem;
+    padding-inline-end: calc((100vw - var(--cf-content-default)) / 2);
+  }
+}
+
+/* The chart is as wide as the page, so it is higher on a wide screen. */
+#switches .cf-line-chart {
+  --cf-line-chart-height: clamp(16rem, 16vw, 26rem);
+}
+
+.drawing {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 26rem;
+}
+
+.drawing text {
+  fill: var(--cf-color-text-muted);
+  font-size: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.drawing :is(path, rect, line) {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.drawing__line {
+  stroke: var(--cf-color-text);
+  stroke-width: 1.25;
+}
+
+.drawing .drawing__fill {
+  fill: var(--cf-color-canvas);
+}
+
+.drawing__thin {
+  stroke: var(--cf-color-text-subtle);
+  stroke-width: 0.75;
+}
+
+.drawing .drawing__arrow {
+  fill: var(--cf-color-text-subtle);
+}
+
+.drawing__ground {
+  stroke: var(--cf-color-text-subtle);
+  stroke-width: 1;
+  stroke-dasharray: 6 3;
+}
+
+#pictures img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--cf-radius-lg);
+}
+
+.order-form {
+  max-inline-size: 32rem;
+}
+
+.quantity {
+  inline-size: 8rem;
+}
+
+#order h2 {
+  outline: none;
+}
+
+@media (width < 64rem) {
+  .stage__labels > span {
+    font-size: var(--cf-font-size-xs);
+    padding-inline-end: 2rem;
+  }
+
+  .stage__labels > span::before {
+    inline-size: 1.75rem;
+  }
+
+  :root {
+    --stage-height: 46svh;
+  }
+
+  .tour__stage {
+    z-index: 2;
+    background: var(--cf-color-canvas);
+    grid-area: 1 / 1;
+  }
+
+  .tour__chapters {
+    grid-area: 2 / 1;
+  }
+
+  /* The stage stays while the text below it scrolls. */
+  .tour {
+    display: block;
+  }
+
+  .stage {
+    border-block-end: 1px solid var(--cf-color-border);
+  }
+
+  .intro {
+    display: grid;
+    block-size: auto;
+    grid-template: none / minmax(0, 1fr);
+    padding-block: var(--cf-space-6) var(--cf-space-10);
+  }
+
+  .intro__order {
+    justify-items: start;
+  }
+
+  .intro__hint {
+    grid-area: auto;
+  }
+
+  .chapter {
+    scroll-margin-block-start: calc(var(--stage-height) - var(--cf-space-4));
+  }
+
+  .chapter__panel {
+    inline-size: min(100%, var(--cf-content-narrow));
+    border: 0;
+    margin-inline: auto;
+    padding-inline: var(--cf-space-4);
+  }
+
+  .chapter__bar {
+    padding-inline: var(--cf-space-4);
+  }
+}
+
+/* On a phone in landscape, a fixed stage would leave no space for the controls. */
+@media (width < 64rem) and (height < 30rem) {
+  .tour__stage {
+    position: static;
+  }
+
+  .chapter {
+    scroll-margin-block-start: calc(-1 * var(--cf-space-4));
+  }
+}
+
+/* On paper nothing scrolls, so the stage and the parts need no space for it. */
+@media print {
+  .tour {
+    display: block;
+  }
+
+  .tour__stage {
+    position: static;
+    block-size: 24rem;
+  }
+
+  .intro {
+    block-size: auto;
+  }
+
+  .parts__list > li {
+    min-block-size: 0;
+    padding-block-start: var(--cf-space-4);
+  }
+
+  .parts .chapter__panel {
+    padding-block-end: 0;
+  }
+}

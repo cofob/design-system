@@ -1,7 +1,10 @@
 <script lang="ts">
+  import { restoreFocus } from "@cofob/design-system-css";
+  import { onMount } from "svelte";
   import type { Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
-  import { cx, runComposedEventHandlers } from "../internal.js";
+  import { cx, ownsFocus, runComposedEventHandlers } from "../internal.js";
+  import type { DensityProps } from "../types.js";
 
   interface TriggerControls {
     open: () => void;
@@ -9,7 +12,8 @@
     controls: string;
   }
 
-  interface Props extends Omit<HTMLAttributes<HTMLDialogElement>, "children" | "open" | "title"> {
+  interface Props
+    extends Omit<HTMLAttributes<HTMLDialogElement>, "children" | "open" | "title">, DensityProps {
     open?: boolean;
     defaultOpen?: boolean;
     title: string;
@@ -23,6 +27,7 @@
   }
 
   type CloseEvent = Parameters<NonNullable<Props["onclose"]>>[0];
+  type ClickEvent = Parameters<NonNullable<Props["onclick"]>>[0];
   type CancelEvent = Parameters<NonNullable<Props["oncancel"]>>[0];
 
   const generatedId = $props.id();
@@ -37,10 +42,12 @@
     children,
     footer,
     onOpenChange,
+    density,
     class: className,
     id,
     onclose,
     oncancel,
+    onclick,
     ...rest
   }: Props = $props();
 
@@ -48,7 +55,8 @@
   const titleId = $derived(`${drawerId}-title`);
   const descriptionId = $derived(`${drawerId}-description`);
   let drawer: HTMLDialogElement;
-  let returnFocus: HTMLElement | null = null;
+  let returnFocus: Element | null = null;
+  let pressStartedInside = false;
 
   function setOpen(next: boolean) {
     if (open === next) return;
@@ -57,25 +65,61 @@
   }
 
   function show() {
-    if (typeof document !== "undefined") returnFocus = document.activeElement as HTMLElement | null;
     setOpen(true);
   }
 
-  $effect(() => {
+  function sync() {
     if (!drawer) return;
-    if (open && !drawer.open) drawer.showModal();
+    if (open && !drawer.open) {
+      returnFocus = document.activeElement;
+      drawer.showModal();
+    }
     if (!open && drawer.open) drawer.close();
+  }
+
+  $effect(sync);
+
+  onMount(() => {
+    const element = drawer;
+    return () => {
+      // Unmounting an open dialog fires no close event.
+      if (!element.open) return;
+      queueMicrotask(() => {
+        if (!element.isConnected && document.activeElement === document.body) restoreFocus(returnFocus);
+      });
+    };
   });
 
   function handleClose(event: CloseEvent) {
     runComposedEventHandlers(event, onclose, () => {
+      // The event is late, so the dialog can already be open again, or removed.
+      if (!drawer || drawer.open) return;
       setOpen(false);
-      returnFocus?.focus();
+      if (ownsFocus(drawer)) restoreFocus(returnFocus);
+      // A binding can refuse the change after the platform has already closed the dialog.
+      sync();
     });
   }
 
   function handleCancel(event: CancelEvent) {
-    runComposedEventHandlers(event, oncancel, () => setOpen(false), true);
+    runComposedEventHandlers(
+      event,
+      oncancel,
+      () => {
+        // A file input inside the dialog bubbles its own cancel event.
+        if (event.target !== drawer) return;
+        event.preventDefault();
+        setOpen(false);
+      },
+      true,
+    );
+  }
+
+  function handleClick(event: ClickEvent) {
+    // A drag that starts inside and ends on the backdrop also reports the dialog as the click target.
+    const onBackdrop = event.target === drawer && !pressStartedInside;
+    pressStartedInside = false;
+    runComposedEventHandlers(event, onclick, () => onBackdrop && setOpen(false), true);
   }
 </script>
 
@@ -84,13 +128,15 @@
   bind:this={drawer}
   id={drawerId}
   class={cx("cf-drawer", className)}
+  data-density={density}
   data-state={open ? "open" : "closed"}
   data-side={side}
   aria-labelledby={titleId}
   aria-describedby={description ? descriptionId : undefined}
   onclose={handleClose}
   oncancel={handleCancel}
-  onclick={(event) => event.target === drawer && setOpen(false)}
+  onclick={handleClick}
+  onpointerdowncapture={(event) => (pressStartedInside = event.target !== drawer)}
   {...rest}
 >
   <div class="cf-drawer__surface">

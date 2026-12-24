@@ -1,0 +1,79 @@
+---
+import { groups, href } from "../data/site";
+---
+
+<dialog
+  class="cf-command-palette"
+  id="search"
+  aria-label="Search"
+  data-cf-command-palette
+  data-cf-command-palette-managed="true"
+  data-shortcut="mod+k"
+  data-index={href("/search.json")}
+>
+  <div class="cf-command-palette__surface">
+    <div class="cf-command-palette__search">
+      <input
+        class="cf-command-palette__input"
+        type="text"
+        role="combobox"
+        aria-label="Search in all pages"
+        aria-controls="search-list"
+        aria-expanded="false"
+        placeholder="Search in all pages"
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        data-cf-command-palette-input
+      />
+      <button
+        class="cf-command-palette__close"
+        type="button"
+        aria-label="Close search"
+        data-cf-command-palette-close
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+    <div
+      class="cf-command-palette__list"
+      id="search-list"
+      role="listbox"
+      aria-label="Results"
+      data-cf-command-palette-list
+    >
+      {
+        groups.map(({ id, label, pages }) => (
+          <div class="cf-command-palette__group" role="group" aria-labelledby={`search-${id}`}>
+            <div class="cf-command-palette__group-label" id={`search-${id}`}>
+              {label}
+            </div>
+            {pages.map(({ path, title, description }) => (
+              <a
+                class="cf-command-palette__item"
+                role="option"
+                tabindex="-1"
+                href={href(path)}
+                data-value={path}
+              >
+                <span class="cf-command-palette__item-content">
+                  <span class="cf-command-palette__item-label">{title}</span>
+                  <span class="cf-command-palette__item-description">{description}</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+    <div
+      class="cf-command-palette__status"
+      role="status"
+      data-empty-label="No results"
+      data-loading-label="Loading results"
+      data-error-label="Could not load the search index"
+      data-cf-command-palette-status
+    >
+    </div>
+  </div>
+</dialog>

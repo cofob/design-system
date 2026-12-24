@@ -1,0 +1,15 @@
+<div class="cf-stack" data-align="start">
+  <label class="cf-checkbox">
+    <input type="checkbox" id="codes-confirmed" name="confirmed" />
+    <span class="cf-checkbox__control" aria-hidden="true"></span>
+    <span class="cf-checkbox__content"><span>I saved the recovery codes</span></span>
+  </label>
+  <button class="cf-button" type="button" id="codes-continue" disabled>Continue</button>
+</div>
+
+<script type="module">
+  const checkbox = document.querySelector("#codes-confirmed");
+  checkbox.addEventListener("change", () => {
+    document.querySelector("#codes-continue").disabled = !checkbox.checked;
+  });
+</script>

@@ -1,0 +1,26 @@
+<div class="cf-stack" data-gap="sm">
+  <fieldset class="cf-segmented-control" id="alignment">
+    <legend class="cf-segmented-control__legend">Alignment</legend>
+    <div class="cf-segmented-control__options">
+      <label class="cf-segmented-control__option">
+        <input type="radio" name="alignment" value="left" checked />
+        <span>Left</span>
+      </label>
+      <label class="cf-segmented-control__option">
+        <input type="radio" name="alignment" value="center" />
+        <span>Center</span>
+      </label>
+      <label class="cf-segmented-control__option">
+        <input type="radio" name="alignment" value="right" />
+        <span>Right</span>
+      </label>
+    </div>
+  </fieldset>
+  <p class="cf-text">Alignment: <output id="alignment-value">left</output></p>
+</div>
+
+<script type="module">
+  document.querySelector("#alignment").addEventListener("change", (event) => {
+    document.querySelector("#alignment-value").value = event.target.value;
+  });
+</script>

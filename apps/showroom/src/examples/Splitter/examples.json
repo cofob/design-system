@@ -1,0 +1,8 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "vertical", "title": "Below each other" },
+  { "id": "limits", "title": "Smallest and largest sizes" },
+  { "id": "saved", "title": "Saved sizes" },
+  { "id": "controlled", "title": "Controlled" },
+  { "id": "nested", "title": "Nested" }
+]

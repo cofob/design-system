@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { HTMLAttributes } from "svelte/elements";
   import { cx } from "../internal.js";
+  import type { DensityProps } from "../types.js";
 
   interface BreadcrumbItem {
     label: string;
@@ -8,15 +9,15 @@
     current?: boolean;
   }
 
-  interface Props extends HTMLAttributes<HTMLElement> {
+  interface Props extends HTMLAttributes<HTMLElement>, DensityProps {
     items: readonly BreadcrumbItem[];
     label?: string;
   }
 
-  let { items, label = "Breadcrumb", class: className, ...rest }: Props = $props();
+  let { items, label = "Breadcrumb", density, class: className, ...rest }: Props = $props();
 </script>
 
-<nav class={cx("cf-breadcrumbs", className)} aria-label={label} {...rest}>
+<nav class={cx("cf-breadcrumbs", className)} data-density={density} aria-label={label} {...rest}>
   <ol class="cf-breadcrumbs__list">
     {#each items as item, index (`${index}-${item.href ?? "current"}`)}
       {@const current = item.current ?? index === items.length - 1}

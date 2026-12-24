@@ -1,0 +1,6 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "action", "title": "Button at the end" },
+  { "id": "messages", "title": "Hint and error" },
+  { "id": "layout", "title": "In a field layout" }
+]

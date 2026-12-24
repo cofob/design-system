@@ -1,0 +1,20 @@
+<div class="cf-field cf-rich-text-editor" data-cf-rich-text-editor>
+  <label class="cf-field__label" for="contacts">Contacts</label>
+  <div class="cf-rich-text-editor__control">
+    <textarea
+      class="cf-rich-text-editor__source"
+      id="contacts"
+      name="contacts"
+      data-cf-rich-text-editor-source
+    >
+[Chat](irc://irc.example.com/help)</textarea>
+  </div>
+</div>
+
+<script type="module">
+  import { createRichTextEditorController } from "@cofob/design-system-editor";
+
+  createRichTextEditorController(document.querySelector("#contacts").closest("[data-cf-rich-text-editor]"), {
+    linkProtocols: ["https", "irc"],
+  });
+</script>

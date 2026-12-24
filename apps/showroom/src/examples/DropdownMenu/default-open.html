@@ -1,0 +1,19 @@
+<button
+  class="cf-button"
+  type="button"
+  data-variant="secondary"
+  aria-haspopup="menu"
+  data-cf-menu-trigger="languages"
+>
+  Language
+</button>
+<div class="cf-menu" id="languages" role="menu" aria-label="Language" popover="manual" data-placement="right">
+  <button class="cf-menu__item" type="button" role="menuitem">English</button>
+  <button class="cf-menu__item" type="button" role="menuitem">German</button>
+</div>
+
+<script type="module">
+  import { createMenuController } from "@cofob/design-system-css";
+
+  createMenuController(document.querySelector("#languages"), { initialOpen: true });
+</script>

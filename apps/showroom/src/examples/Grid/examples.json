@@ -1,0 +1,6 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "column-width", "title": "Column width" },
+  { "id": "list", "title": "List" },
+  { "id": "align", "title": "Alignment" }
+]

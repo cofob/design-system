@@ -1,0 +1,33 @@
+{
+  "name": "@cofob/example-astro-docs",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
+    "typecheck": "ASTRO_TELEMETRY_DISABLED=1 astro check"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "0.3.4",
+    "@astrojs/react": "^6.0.1",
+    "@astrojs/svelte": "^9.0.1",
+    "@cofob/design-system-asciinema-player": "0.6.0",
+    "@cofob/design-system-css": "0.6.0",
+    "@cofob/design-system-markdown": "0.6.0",
+    "@cofob/design-system-react": "0.6.0",
+    "@cofob/design-system-svelte": "0.6.0",
+    "astro": "^7.1.1",
+    "lucide-react": "^0.545.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "svelte": "^5.56.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.9",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "^6.0.3"
+  }
+}

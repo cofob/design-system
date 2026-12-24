@@ -1,0 +1,32 @@
+<script lang="ts">
+  import { Lightbox, MediaGrid } from "@cofob/design-system-svelte";
+
+  const photos = [
+    {
+      src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1280' height='720' viewBox='0 0 16 9'><path fill='%237dd3fc' d='M0 0h16v9H0'/><path fill='%23166534' d='m0 9 5-5 4 3 3-3 4 5'/></svg>",
+      alt: "Grüne Hügel",
+    },
+    {
+      src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1280' height='720' viewBox='0 0 16 9'><path fill='%23bbf7d0' d='M0 0h16v9H0'/><path fill='%2315803d' d='m1 9 3-7 3 7 2-5 3 5 2-6 2 6'/></svg>",
+      alt: "Tannen",
+    },
+  ];
+</script>
+
+<Lightbox
+  lang="de"
+  label="Bildansicht"
+  closeLabel="Schließen"
+  previousLabel="Vorheriges Bild"
+  nextLabel="Nächstes Bild"
+>
+  <MediaGrid>
+    {#each photos as photo (photo.alt)}
+      <li>
+        <a href={photo.src}>
+          <img src={photo.src} alt={photo.alt} width="1280" height="720" loading="lazy" />
+        </a>
+      </li>
+    {/each}
+  </MediaGrid>
+</Lightbox>

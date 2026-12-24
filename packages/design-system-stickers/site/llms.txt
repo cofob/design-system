@@ -1,0 +1,205 @@
+# Telegram stickers and emoji
+
+> {{items}} stickers and emoji from {{packs}} Telegram packs, {{animated}} of them animated, as static files with JSON indexes. Base URL: https://sticks.cfb.wtf
+
+There is no API and no server-side search. Read a JSON index, and then load the files that it names. All files are public, and requests use GET. Browser code can read the JSON only on origins that the CORS policy allows. `<img>` and `<video>` work on all sites.
+
+The packs are third-party material and belong to their authors. Show the `sourceUrl` of the pack next to the stickers. Some items are for adults only. They have the tag `nsfw`, and you must not show them without the consent of the reader.
+
+## Which index to use
+
+| Task | File |
+| --- | --- |
+| List the packs | `/catalogs/index.json` |
+| Get all metadata and formats of one pack | `/catalogs/<slug>.json` |
+| Search in all items | `/search/items.json`, `/search/emoji.json`, and `/search/text.<language>.json` |
+| Show items with the components of `@cofob/design-system-react` or `-svelte` | `/design-system/packs/<slug>.json` |
+| Replace a Unicode emoji with an animation | `/design-system/emoji.json` |
+| Show a custom emoji from a Telegram message | `/design-system/custom-emoji.json` |
+| Look at the catalog | `/index.html` |
+
+Each JSON file has `"version": 1`. A change that breaks readers increases the number.
+
+## Terms
+
+- Pack: a Telegram set. `slug` is its identifier here and the directory of its files. `key` is its short name in Telegram.
+- Type: `sticker` or `emoji`. Stickers have 192×192 pixels, and emoji have 100×100. Originals can have other sizes.
+- Item: one sticker or emoji. Its `id` is `<slug>/<position>`.
+- Position: a number with three digits or more, from `001`. In the pack `telegram-emoji`, it is the code points of the emoji in lowercase hexadecimal, joined with `_` and without `fe0f`, for example `2764`. More variants of the same emoji have the suffix `_v2`, `_v3`. Numbers can have gaps, when Telegram did not serve a file.
+
+A position can change when the author changes the pack. To keep a reference to an exact image, store the file path.
+
+## Descriptions and tags
+
+An AI model looked at each image, or at three frames of each animation, and wrote the descriptions and the tags. They can contain errors.
+
+| Field | Content |
+| --- | --- |
+| `alt.short` | Alternative text with up to 80 characters: an object with `en`, `ru`, and `pl` |
+| `alt.long` | One or two sentences with up to 320 characters, with the text that is on the image: an object with `en`, `ru`, and `pl` |
+| `nsfw` | `true` for nudity, sexual content, fetish scenes, and graphic violence. {{nsfw}} items have it. Swearing alone is not NSFW |
+| `meta` | `true` for an item about the pack and not for a conversation: credits, advertising of a channel or shop, a title card, or an empty filler. {{meta}} items have it |
+
+An item can have both tags. The tags are for each item, so one pack can have items with and without them. Hide both by default, as `/index.html` does. An item without a description has no `alt`, and its `nsfw` is `true`, because nobody has looked at it.
+
+Where to find them:
+
+- `/catalogs/<slug>.json`: all fields.
+- `/design-system/packs/<slug>.json`: `description` is `alt.short`. `nsfw` and `meta` are there only if they are `true`.
+- `/design-system/emoji.json` and `/design-system/custom-emoji.json`: only the tags, if they are `true`.
+- `/search/items.json`: the tags as a number. `/search/text.<language>.json`: `alt.short`.
+
+## Files
+
+Media files are at `/<slug>/<name>`. The name contains the first 12 characters of the SHA-256 hash of the content, so a file never changes and its cache does not expire. Do not build the names yourself, except from `/search/items.json`. Get them from an index.
+
+| Field in `files` | Name | Content | Items that have it |
+| --- | --- | --- | --- |
+| `original` | `<position>.original.<hash>.<tgs, webm, or webp>` | The file from Telegram, unchanged | All |
+| `webp` | `<position>.<hash>.webp`, or `<position>.first-frame.<hash>.webp` for an animation | The image, or the first frame. Transparent | All |
+| `jpg` | `<position>.<hash>.jpg` | The same image on white | All except single-color emoji |
+| `webm` | `<position>.<hash>.webm` | The animation. VP9, transparent, no sound | Animated |
+| `animatedWebp` | `<position>.animated.<hash>.webp` | The animation, up to 30 frames per second. Larger than WebM | Animated |
+| `svg` | `<position>.first-frame.<hash>.svg` | The first frame as vectors | Animated, from TGS |
+
+- Show an animation: use `webm` in `<video muted loop playsinline>` with `webp` as the first frame. Use `animatedWebp` in `<img>` where the browser does not show transparent VP9, for example in Safari.
+- Show many animations: use `webp` in the list, and load `webm` only for visible or selected items.
+- TGS is Lottie JSON, compressed with gzip. The content type is `application/x-tgsticker`, and the response has no `Content-Encoding`, so decompress it yourself.
+
+## /catalogs/index.json
+
+`{ "version": 1, "packs": [...] }`. One pack:
+
+```json
+{{pack}}
+```
+
+- `title`: the title in Telegram, in any language.
+- `sourceUrl`: the page of the pack in Telegram.
+- `stickerCount`: the number of items, also for an emoji pack.
+- `catalogPath`: the catalog of the pack, relative to `/catalogs/`.
+- `componentPrefix`: the start of the component names in the npm package `@cofob/design-system-stickers`.
+
+## /catalogs/<slug>.json
+
+`{ "version": 1, "pack": {...}, "stickers": [...] }`. `pack` is the same object as in the index. One item:
+
+```json
+{{catalogItem}}
+```
+
+- `index`: the place in the pack in Telegram, from 1.
+- `emoji`: the emoji that the author gave to the item. Stickers have no other description. It can contain U+FE0F.
+- `pack`, `packTitle`: `key` and `title` of the pack.
+- `kind`: `static` or `animated`.
+- `assetPath`: the main file, which is `files.webm` for an animation and `files.webp` for an image. `mediaType` is its content type, and `sha256` is its full hash.
+- `files`: the paths of all formats, relative to the base URL.
+- `sourceFormat`, `fps`, `frameCount`, `duration`: only for animations. `sourceFormat` is `tgs` or `video`. `duration` is in seconds.
+- `firstFrameAssetPath`: the same path as `files.webp`. Animated stickers from TGS do not have it.
+- `type`: `emoji` for emoji. Stickers do not have it.
+- `customEmojiId`: the identifier of the emoji in Telegram messages, as a string. The pack `telegram-emoji` does not have it.
+- `alt`, `nsfw`, `meta`: see Descriptions and tags.
+- `needsRepainting`: only for emoji. If it is `true`, the image is a single-color shape, and the text color must replace its color.
+- `componentName`: the component in the npm package.
+
+## /search/items.json
+
+All items in one small file: `{ "version": 1, "packs": [slug, ...], "items": [[...], ...] }`. An item is an array:
+
+```json
+{{searchItem}}
+```
+
+| Place | Value |
+| --- | --- |
+| 0 | Index in `packs` of this file |
+| 1 | Position, a string |
+| 2 | Index in `emoji` of `/search/emoji.json` |
+| 3 | Hash of the WebP image or first frame |
+| 4 | Hash of the WebM animation. `0` for an image |
+| 5 | `1` for an emoji that needs the text color. `0` for the rest |
+| 6 | Tags: `1` for NSFW, `2` for meta, `3` for both. `0` for no tags |
+
+Zeros at the end of the array are missing.
+
+Paths, with `id` as `<slug>/<position>`:
+
+- Image: `/<id>.<3>.webp`
+- First frame of an animation: `/<id>.first-frame.<3>.webp`
+- Animation: `/<id>.<4>.webm`
+
+The other formats have other hashes. Get them from `/catalogs/<slug>.json`.
+
+## /search/emoji.json
+
+The {{emoji}} different emoji of the items: `{ "version": 1, "groups": [title, ...], "emoji": [...] }`. One emoji:
+
+```json
+{{searchEmoji}}
+```
+
+- `emoji`: the character without U+FE0F. Remove U+FE0F from your text before you compare.
+- `name`: the Unicode name in English. `keywords`: more words in English and Russian, separated by spaces.
+- `group`: index in `groups`. The list has the order of an emoji picker.
+- `count`: the number of items with this emoji, with all tags.
+
+## /search/text.<language>.json
+
+`{ "version": 1, "language": "en", "items": [text, ...] }` for `en`, `ru`, and `pl`. The text is `alt.short` of the item at the same place in `items` of `/search/items.json`, or `""`.
+
+All search files are from the same upload. Load them together, because they refer to each other by place.
+
+## /design-system/
+
+The items are the props of the design system components, with absolute URLs.
+
+`/design-system/index.json` is `{ "version": 1, "packs": [...] }`. One pack:
+
+```json
+{{componentPack}}
+```
+
+`cover` is a still image of one item. `items` is the URL of the items. `repaint` is `true` if the cover needs the text color. `nsfw`, `meta`, and `nsfwAndMeta` are the numbers of items with these tags and with both. The cover has no tags, if the pack has such an item.
+
+`/design-system/packs/<slug>.json` is `{ "version": 1, "pack": {...}, "items": [...] }`. One item:
+
+```json
+{{componentItem}}
+```
+
+`firstFrameSrc` exists only for animations. `repaint` is `true` for an emoji that needs the text color, and is missing for the rest.
+
+`/design-system/emoji.json` and `/design-system/custom-emoji.json` are `{ "version": 1, "items": { key: item } }`. The first has the standard Telegram emoji by character, without U+FE0F. The second has the emoji of the other packs by `customEmojiId`.
+
+- Animated sticker: `<AnimatedSticker sticker={item} alt={item.description.en} />`
+- Animated emoji: `<AnimatedEmoji emoji={item} alt={item.alt} repaint={item.repaint} />`
+- Static emoji: `<InlineEmoji image={item} repaint={item.repaint} />`
+- Static sticker: `<img src={item.src} width={item.width} height={item.height} alt={item.description.en} />`
+
+## Examples
+
+Find all animated items with a fox that have no tags:
+
+```js
+const base = "https://sticks.cfb.wtf";
+const load = async (path) => (await fetch(`${base}/${path}`)).json();
+const [{ emoji }, { packs, items }] = await Promise.all([
+  load("search/emoji.json"),
+  load("search/items.json"),
+]);
+const fox = emoji.findIndex((entry) => entry.emoji === "🦊");
+const urls = items
+  .filter((item) => item[2] === fox && item[4] && !item[6])
+  .map(([pack, position, , , animation]) => `${base}/${packs[pack]}/${position}.${animation}.webm`);
+```
+
+Download the originals of one pack:
+
+```js
+const { stickers } = await load("catalogs/animated-chris.json");
+const originals = stickers.map(({ files }) => `${base}/${files.original}`);
+```
+
+## Cache
+
+Media files have a cache of one year and never change. JSON files, this file, and `/index.html` have a cache of 5 minutes. Old media files stay in the bucket when a pack changes.

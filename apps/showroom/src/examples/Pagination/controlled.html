@@ -1,0 +1,28 @@
+<div class="cf-stack" data-gap="sm" data-align="center">
+  <p class="cf-text" id="results-status">Page 1 of 3</p>
+  <nav class="cf-pagination" id="results-pages" aria-label="Search results">
+    <button class="cf-pagination__link" type="button" disabled>Previous</button>
+    <button class="cf-pagination__link" type="button" aria-label="Page 1" aria-current="page">1</button>
+    <button class="cf-pagination__link" type="button" aria-label="Page 2">2</button>
+    <button class="cf-pagination__link" type="button" aria-label="Page 3">3</button>
+    <button class="cf-pagination__link" type="button">Next</button>
+  </nav>
+</div>
+
+<script type="module">
+  const [previous, ...pages] = document.querySelectorAll("#results-pages button");
+  const next = pages.pop();
+  let current = 1;
+
+  function show(page) {
+    current = page;
+    pages.forEach((button, index) => (button.ariaCurrent = index + 1 === page ? "page" : null));
+    previous.disabled = page === 1;
+    next.disabled = page === pages.length;
+    document.querySelector("#results-status").textContent = `Page ${page} of ${pages.length}`;
+  }
+
+  pages.forEach((button, index) => button.addEventListener("click", () => show(index + 1)));
+  previous.addEventListener("click", () => show(current - 1));
+  next.addEventListener("click", () => show(current + 1));
+</script>

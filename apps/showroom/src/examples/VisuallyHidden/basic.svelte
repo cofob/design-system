@@ -1,0 +1,7 @@
+<script lang="ts">
+  import { Link, VisuallyHidden } from "@cofob/design-system-svelte";
+</script>
+
+<Link href="/releases/2.1/">
+  Read more <VisuallyHidden>about version 2.1</VisuallyHidden>
+</Link>

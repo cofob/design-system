@@ -1,4 +1,5 @@
 import { addListener, createCleanup } from "./internal/dom.js";
+import { finiteDuration, formatTime } from "./internal/media.js";
 import type { Controller } from "./types.js";
 
 export interface VideoPlayerControllerOptions {
@@ -12,15 +13,6 @@ export interface VideoPlayerController extends Controller {
   setVolume(volume: number): void;
   toggleMute(): void;
   toggleFullscreen(): Promise<void>;
-}
-
-function finiteDuration(value: number): number {
-  return Number.isFinite(value) && value > 0 ? value : 0;
-}
-
-function formatTime(value: number): string {
-  const seconds = Math.max(0, Math.floor(Number.isFinite(value) ? value : 0));
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
 /** Enhances portable video markup with themed playback, timeline, volume, and fullscreen controls. */
@@ -61,6 +53,8 @@ export function createVideoPlayerController(
     timelineStyle: timeline.getAttribute("style"),
     volumeValue: volume.value,
     volumeStyle: volume.getAttribute("style"),
+    timelineText: timeline.getAttribute("aria-valuetext"),
+    volumeText: volume.getAttribute("aria-valuetext"),
     timeText: time.textContent,
   };
   const labels = {
@@ -83,14 +77,16 @@ export function createVideoPlayerController(
     const timelineProgress = duration > 0 ? (current / duration) * 100 : 0;
     const volumeProgress = video.muted ? 0 : video.volume * 100;
     const fullscreen = document.fullscreenElement === root;
+    // Live streams and unloaded media have no duration, but still report elapsed time.
+    const elapsed = formatTime(duration > 0 ? current : video.currentTime);
     timeline.max = String(maximum);
     timeline.value = String(current);
     timeline.style.setProperty("--cf-video-progress", `${timelineProgress}%`);
-    timeline.setAttribute("aria-valuetext", `${formatTime(current)} of ${formatTime(duration)}`);
+    timeline.setAttribute("aria-valuetext", `${elapsed} of ${formatTime(duration)}`);
     volume.value = String(video.muted ? 0 : video.volume);
     volume.style.setProperty("--cf-video-progress", `${volumeProgress}%`);
     volume.setAttribute("aria-valuetext", `${Math.round(volumeProgress)}%`);
-    time.textContent = `${formatTime(current)} / ${formatTime(duration)}`;
+    time.textContent = `${elapsed} / ${formatTime(duration)}`;
     root.dataset.state = video.paused ? "paused" : "playing";
     root.dataset.started = String(started);
     root.dataset.muted = String(video.muted || video.volume === 0);
@@ -114,7 +110,8 @@ export function createVideoPlayerController(
     sync();
   };
   const seek = (nextTime: number) => {
-    video.currentTime = Math.max(0, Math.min(nextTime, Math.max(resolvedDuration(), 0.01)));
+    if (!Number.isFinite(nextTime)) return;
+    video.currentTime = Math.max(0, Math.min(nextTime, resolvedDuration() || Number.POSITIVE_INFINITY));
     sync();
   };
   const setVolume = (nextVolume: number) => {
@@ -127,7 +124,7 @@ export function createVideoPlayerController(
   const toggleMute = () => {
     if (video.muted || video.volume === 0) {
       video.muted = false;
-      video.volume = previousVolume || 1;
+      video.volume = video.volume || previousVolume || 1;
     } else {
       previousVolume = video.volume;
       video.muted = true;
@@ -142,6 +139,8 @@ export function createVideoPlayerController(
     }
     sync();
   };
+  // Browsers may deny fullscreen; the controls stay usable, so there is nothing to report.
+  const requestFullscreenToggle = () => void toggleFullscreen().catch(() => undefined);
   const handleFullscreenChange = () => {
     const isFullscreen = document.fullscreenElement === root;
     if (isFullscreen) root.focus({ preventScroll: true });
@@ -177,7 +176,7 @@ export function createVideoPlayerController(
       toggleMute();
     } else if (key === "f") {
       event.preventDefault();
-      void toggleFullscreen();
+      requestFullscreenToggle();
     }
   };
 
@@ -187,13 +186,23 @@ export function createVideoPlayerController(
   if (startButton) cleanup.add(addListener(startButton, "click", () => void play()));
   cleanup.add(addListener(playButton, "click", () => (video.paused ? void play() : pause())));
   cleanup.add(addListener(video, "click", () => (video.paused ? void play() : pause())));
-  cleanup.add(addListener(timeline, "input", () => seek(timeline.valueAsNumber)));
+  cleanup.add(
+    addListener(timeline, "input", () => (resolvedDuration() > 0 ? seek(timeline.valueAsNumber) : sync())),
+  );
   cleanup.add(addListener(muteButton, "click", toggleMute));
   cleanup.add(addListener(volume, "input", () => setVolume(volume.valueAsNumber)));
-  cleanup.add(addListener(fullscreenButton, "click", () => void toggleFullscreen()));
+  cleanup.add(addListener(fullscreenButton, "click", requestFullscreenToggle));
   cleanup.add(addListener(root, "keydown", (event) => handleKeydown(event as KeyboardEvent)));
   cleanup.add(addListener(document, "fullscreenchange", handleFullscreenChange));
-  for (const eventName of ["durationchange", "loadedmetadata", "pause", "timeupdate", "ended"]) {
+  for (const eventName of [
+    "durationchange",
+    "loadedmetadata",
+    "pause",
+    "timeupdate",
+    "ended",
+    "emptied",
+    "volumechange",
+  ]) {
     cleanup.add(addListener(video, eventName, sync));
   }
   cleanup.add(
@@ -237,6 +246,10 @@ export function createVideoPlayerController(
       else timeline.setAttribute("max", original.timelineMax);
       if (original.tabIndex === null) root.removeAttribute("tabindex");
       else root.setAttribute("tabindex", original.tabIndex);
+      if (original.timelineText === null) timeline.removeAttribute("aria-valuetext");
+      else timeline.setAttribute("aria-valuetext", original.timelineText);
+      if (original.volumeText === null) volume.removeAttribute("aria-valuetext");
+      else volume.setAttribute("aria-valuetext", original.volumeText);
       timeline.value = original.timelineValue;
       volume.value = original.volumeValue;
       if (original.timelineStyle === null) timeline.removeAttribute("style");

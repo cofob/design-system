@@ -25,13 +25,14 @@ function finiteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
-function containsForbiddenLayer(value: unknown): boolean {
-  if (Array.isArray(value)) return value.some(containsForbiddenLayer);
+/** `ty` is a layer type only in `layers`. In effects, 2 is a color and 5 is a group. */
+function containsForbiddenLayer(value: unknown, isLayer = false): boolean {
+  if (Array.isArray(value)) return value.some((item) => containsForbiddenLayer(item, isLayer));
   if (!isRecord(value)) return false;
 
-  if (value.ty === 2 || value.ty === 5 || value.ddd === 1) return true;
+  if ((isLayer && (value.ty === 2 || value.ty === 5)) || value.ddd === 1) return true;
   if (typeof value.u === "string" || typeof value.p === "string" || value.e === 1) return true;
-  return Object.values(value).some(containsForbiddenLayer);
+  return Object.entries(value).some(([key, child]) => containsForbiddenLayer(child, key === "layers"));
 }
 
 export function parseTgs(buffer: Uint8Array, options: { allowLegacyFps?: boolean } = {}): ParsedTgs {

@@ -1,0 +1,66 @@
+<div style="block-size: 14rem">
+  <section class="cf-panel" data-cf-panel aria-label="Pages">
+    <div class="cf-panel__bar">
+      <div class="cf-panel__toolbar">
+        <span class="cf-input cf-search-field" data-size="sm" data-cf-search-field>
+          <span class="cf-search-field__icon" aria-hidden="true"></span>
+          <input
+            id="pages-query"
+            enterkeyhint="search"
+            aria-label="Search pages"
+            type="search"
+            placeholder="Search pages" />
+          <button
+            type="button"
+            class="cf-input__action"
+            aria-label="Clear search"
+            data-cf-search-clear
+          ></button
+        ></span>
+      </div>
+    </div>
+    <div class="cf-panel__body">
+      <ul class="cf-list" role="list" data-variant="plain">
+        <li class="cf-list__item">
+          <div class="cf-list__content"><div class="cf-list__title">about.md</div></div>
+        </li>
+        <li class="cf-list__item">
+          <div class="cf-list__content"><div class="cf-list__title">blog.md</div></div>
+        </li>
+        <li class="cf-list__item">
+          <div class="cf-list__content"><div class="cf-list__title">contact.md</div></div>
+        </li>
+        <li class="cf-list__item">
+          <div class="cf-list__content"><div class="cf-list__title">index.md</div></div>
+        </li>
+        <li class="cf-list__item">
+          <div class="cf-list__content"><div class="cf-list__title">news.md</div></div>
+        </li>
+        <li class="cf-list__item">
+          <div class="cf-list__content"><div class="cf-list__title">photos.md</div></div>
+        </li>
+        <li class="cf-list__item">
+          <div class="cf-list__content"><div class="cf-list__title">projects.md</div></div>
+        </li>
+        <li class="cf-list__item">
+          <div class="cf-list__content"><div class="cf-list__title">uses.md</div></div>
+        </li>
+      </ul>
+    </div>
+    <div class="cf-panel__footer">
+      <div class="cf-status-bar" data-cf-status-bar role="group" aria-label="Status">
+        <div class="cf-status-bar__items">8 pages</div>
+      </div>
+    </div>
+  </section>
+</div>
+<script type="module">
+  const query = document.querySelector("#pages-query");
+  const panel = query.closest(".cf-panel");
+  query.addEventListener("input", () => {
+    const pages = [...panel.querySelectorAll("li")];
+    for (const page of pages) page.hidden = !page.textContent.includes(query.value.toLowerCase());
+    panel.querySelector(".cf-status-bar__items").textContent =
+      pages.filter((page) => !page.hidden).length + " pages";
+  });
+</script>

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "basic",
+    "title": "Basic"
+  },
+  {
+    "id": "default-value",
+    "title": "Default and disabled tabs"
+  },
+  {
+    "id": "controlled",
+    "title": "Controlled"
+  },
+  {
+    "id": "sync",
+    "title": "Same selection in several tabs"
+  },
+  {
+    "id": "manual",
+    "title": "Manual activation"
+  },
+  {
+    "id": "vertical",
+    "title": "Vertical"
+  },
+  {
+    "id": "scrollable",
+    "title": "Fixed height"
+  },
+  {
+    "id": "full-height",
+    "title": "Full height"
+  },
+  {
+    "id": "content",
+    "title": "Rich content"
+  }
+]

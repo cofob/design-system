@@ -1,0 +1,78 @@
+<main>
+  <div class="cf-container" style="max-inline-size: 24rem">
+    <section class="cf-section" data-spacing="lg">
+      <div class="cf-stack" data-gap="lg">
+        <h1 class="cf-heading" data-level="1" data-size="2xl">Sign in</h1>
+        <div class="cf-alert" id="signed-in" data-tone="success" role="status" hidden>
+          <div class="cf-alert__content"><div class="cf-alert__description">You are signed in.</div></div>
+        </div>
+        <!-- novalidate turns off the browser messages, so that all errors show at the same time. -->
+        <form class="cf-form" id="sign-in" data-cf-form novalidate>
+          <div class="cf-field">
+            <label class="cf-field__label" for="email">
+              Email<span class="cf-field__required" aria-hidden="true">*</span>
+            </label>
+            <input class="cf-input" id="email" name="email" type="email" autocomplete="username" required />
+          </div>
+          <div class="cf-field">
+            <label class="cf-field__label" for="password">
+              Password<span class="cf-field__required" aria-hidden="true">*</span>
+            </label>
+            <span class="cf-input cf-password-input" data-cf-password-input>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+              />
+              <button
+                class="cf-input__action"
+                type="button"
+                aria-label="Show password"
+                aria-pressed="false"
+                data-cf-password-toggle
+              ></button>
+            </span>
+          </div>
+          <label class="cf-checkbox">
+            <input type="checkbox" name="remember" />
+            <span class="cf-checkbox__control" aria-hidden="true"></span>
+            <span class="cf-checkbox__content">Stay signed in</span>
+          </label>
+          <button class="cf-button" type="submit" data-full-width="true">Sign in</button>
+        </form>
+        <div class="cf-stack" data-gap="sm">
+          <a class="cf-link" href="/reset-password/">Reset the password</a>
+          <p class="cf-text">No account? <a class="cf-link" href="/sign-up/">Create an account</a></p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script type="module">
+  import { initDesignSystem } from "@cofob/design-system-css";
+
+  initDesignSystem();
+
+  const form = document.querySelector("#sign-in");
+
+  function validate(data) {
+    const errors = {};
+    if (!data.get("email")) errors.email = "Enter your email address.";
+    if (!data.get("password")) errors.password = "Enter your password.";
+    // Check the password on your server here.
+    else if (data.get("password") !== "password") errors.password = "The email or the password is wrong.";
+    return errors;
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const errors = validate(new FormData(form));
+    form.dataset.cfErrors = JSON.stringify(errors);
+    document.querySelector("#signed-in").hidden = Object.keys(errors).length > 0;
+  });
+</script>

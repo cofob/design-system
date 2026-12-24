@@ -1,0 +1,14 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "compact", "title": "Compact" },
+  { "id": "header", "title": "Muted header" },
+  { "id": "caption", "title": "Caption" },
+  { "id": "numeric", "title": "Numbers" },
+  { "id": "width", "title": "Minimum width" },
+  { "id": "height", "title": "Maximum height" },
+  { "id": "actions", "title": "Status and actions" },
+  { "id": "details", "title": "Details and controls" },
+  { "id": "current", "title": "Current row" },
+  { "id": "sort", "title": "Sorting" },
+  { "id": "sort-controlled", "title": "Controlled sorting" }
+]

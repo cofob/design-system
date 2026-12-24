@@ -1,0 +1,32 @@
+[project]
+name = "cf-telegram"
+version = "0.1.0"
+description = "Imports Telegram sticker and emoji packs into the design system."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  # The maintained fork of Pyrogram. It keeps the pyrogram module name.
+  "kurigram[fast]>=2.2.28,<3",
+]
+
+[project.scripts]
+cf-telegram = "cf_telegram.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.14"]
+
+[build-system]
+requires = ["uv_build>=0.9,<1"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "cf_telegram"
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "RUF", "SIM", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

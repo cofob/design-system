@@ -1,0 +1,130 @@
+<main>
+  <div class="cf-container" data-size="narrow">
+    <section class="cf-section">
+      <div class="cf-stack" data-gap="lg">
+        <h1 class="cf-heading" data-level="1" data-size="2xl">Status</h1>
+        <span class="cf-status-indicator" data-tone="warning"
+          >Mail is slow. All other services are operational.</span
+        >
+        <div class="cf-uptime-bar" data-cf-uptime-bar>
+          <div class="cf-uptime-bar__header">
+            <label class="cf-uptime-bar__label" for="api">API</label>
+            <span class="cf-uptime-bar__value">99.61%</span>
+          </div>
+          <div class="cf-uptime-bar__track">
+            <input
+              class="cf-uptime-bar__input"
+              id="api"
+              type="range"
+              min="0"
+              max="29"
+              value="29"
+              aria-describedby="api-summary"
+            />
+            <div class="cf-uptime-bar__periods" aria-hidden="true"></div>
+          </div>
+          <div class="cf-uptime-bar__details">
+            <span class="cf-uptime-bar__summary" id="api-summary">Operational: 29, Down: 1</span>
+            <span class="cf-uptime-bar__detail" data-cf-uptime-detail aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="cf-uptime-bar" data-cf-uptime-bar>
+          <div class="cf-uptime-bar__header">
+            <label class="cf-uptime-bar__label" for="mail">Mail</label>
+            <span class="cf-uptime-bar__value">99.95%</span>
+          </div>
+          <div class="cf-uptime-bar__track">
+            <input
+              class="cf-uptime-bar__input"
+              id="mail"
+              type="range"
+              min="0"
+              max="29"
+              value="29"
+              aria-describedby="mail-summary"
+            />
+            <div class="cf-uptime-bar__periods" aria-hidden="true"></div>
+          </div>
+          <div class="cf-uptime-bar__details">
+            <span class="cf-uptime-bar__summary" id="mail-summary">Operational: 29, Slow: 1</span>
+            <span class="cf-uptime-bar__detail" data-cf-uptime-detail aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="cf-uptime-bar" data-cf-uptime-bar>
+          <div class="cf-uptime-bar__header">
+            <label class="cf-uptime-bar__label" for="website">Website</label>
+            <span class="cf-uptime-bar__value">100%</span>
+          </div>
+          <div class="cf-uptime-bar__track">
+            <input
+              class="cf-uptime-bar__input"
+              id="website"
+              type="range"
+              min="0"
+              max="29"
+              value="29"
+              aria-describedby="website-summary"
+            />
+            <div class="cf-uptime-bar__periods" aria-hidden="true"></div>
+          </div>
+          <div class="cf-uptime-bar__details">
+            <span class="cf-uptime-bar__summary" id="website-summary">Operational: 30</span>
+            <span class="cf-uptime-bar__detail" data-cf-uptime-detail aria-hidden="true"></span>
+          </div>
+        </div>
+        <h2 class="cf-heading" data-level="2" data-size="lg">Incidents</h2>
+        <ol class="cf-timeline" aria-label="Incidents">
+          <li class="cf-timeline__item" data-tone="warning">
+            <span class="cf-timeline__marker" aria-hidden="true">!</span>
+            <div class="cf-timeline__content">
+              <time class="cf-timeline__time" datetime="2026-07-19">19 July 2026</time>
+              <div class="cf-timeline__title">
+                <span class="cf-visually-hidden">Warning: </span>Mail is slow
+              </div>
+              <div class="cf-timeline__body">
+                New messages arrive up to 10 minutes late. We added a second server.
+              </div>
+            </div>
+          </li>
+          <li class="cf-timeline__item" data-tone="danger">
+            <span class="cf-timeline__marker" aria-hidden="true">×</span>
+            <div class="cf-timeline__content">
+              <time class="cf-timeline__time" datetime="2026-07-06">6 July 2026</time>
+              <div class="cf-timeline__title">
+                <span class="cf-visually-hidden">Error: </span>API was down
+              </div>
+              <div class="cf-timeline__body">
+                The disk of the database was full. The API was down for 2 hours and 48 minutes.
+              </div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script type="module">
+  import { initDesignSystem } from "@cofob/design-system-css";
+
+  const dayFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
+
+  /** The 30 days until 19 July 2026. `problems` has the days that were not operational. */
+  function addDays(service, problems = {}) {
+    const days = Array.from({ length: 30 }, (_, index) => {
+      const { status, tone } = problems[index] ?? { status: "Operational", tone: "success" };
+      const day = document.createElement("span");
+      day.className = "cf-uptime-bar__period";
+      day.dataset.tone = tone;
+      day.dataset.cfUptimePeriod = `${dayFormat.format(Date.UTC(2026, 6, index - 10))}: ${status}`;
+      return day;
+    });
+    document.querySelector(`#${service} + .cf-uptime-bar__periods`).append(...days);
+  }
+
+  addDays("api", { 16: { status: "Down", tone: "danger" } });
+  addDays("mail", { 29: { status: "Slow", tone: "warning" } });
+  addDays("website");
+  // The controllers read the days, so they start after this.
+  initDesignSystem();
+</script>

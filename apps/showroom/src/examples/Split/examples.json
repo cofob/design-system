@@ -1,0 +1,8 @@
+[
+  { "id": "basic", "title": "Basic" },
+  { "id": "end", "title": "Details at the end" },
+  { "id": "contents", "title": "Sticky table of contents" },
+  { "id": "narrow-side", "title": "Hidden on a narrow container" },
+  { "id": "gap", "title": "Gap" },
+  { "id": "tool", "title": "Dense tool" }
+]

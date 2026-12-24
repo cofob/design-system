@@ -1,0 +1,121 @@
+<div style="inline-size: 20rem; max-inline-size: 100%">
+  <section class="cf-panel" data-cf-panel data-density="dense" aria-labelledby="box">
+    <div class="cf-panel__bar">
+      <h2 class="cf-panel__title" id="box">Text box</h2>
+    </div>
+    <div class="cf-panel__body">
+      <div class="cf-field-layout">
+        <div class="cf-field cf-field-row" role="group" aria-labelledby="box-size-label">
+          <span class="cf-field__label" id="box-size-label">Size</span>
+          <div class="cf-field-row__controls">
+            <div class="cf-field cf-number-field" data-cf-number-field data-size="sm">
+              <div class="cf-number-field__control">
+                <button
+                  type="button"
+                  class="cf-number-field__step"
+                  id="box-width-decrement"
+                  tabindex="-1"
+                  aria-label="Decrease"
+                  aria-controls="box-width"
+                  data-cf-number-decrement
+                ></button>
+                <input
+                  inputmode="decimal"
+                  aria-label="Width"
+                  id="box-width"
+                  class="cf-number-field__input"
+                  type="number"
+                  value="320"
+                />
+                <button
+                  type="button"
+                  class="cf-number-field__step"
+                  id="box-width-increment"
+                  tabindex="-1"
+                  aria-label="Increase"
+                  aria-controls="box-width"
+                  data-cf-number-increment
+                ></button>
+              </div>
+              <span class="cf-visually-hidden" aria-live="polite" data-cf-number-status></span>
+            </div>
+            <div class="cf-field cf-number-field" data-cf-number-field data-size="sm">
+              <div class="cf-number-field__control">
+                <button
+                  type="button"
+                  class="cf-number-field__step"
+                  id="box-height-decrement"
+                  tabindex="-1"
+                  aria-label="Decrease"
+                  aria-controls="box-height"
+                  data-cf-number-decrement
+                ></button>
+                <input
+                  inputmode="decimal"
+                  aria-label="Height"
+                  id="box-height"
+                  class="cf-number-field__input"
+                  type="number"
+                  value="80"
+                />
+                <button
+                  type="button"
+                  class="cf-number-field__step"
+                  id="box-height-increment"
+                  tabindex="-1"
+                  aria-label="Increase"
+                  aria-controls="box-height"
+                  data-cf-number-increment
+                ></button>
+              </div>
+              <span class="cf-visually-hidden" aria-live="polite" data-cf-number-status></span>
+            </div>
+          </div>
+        </div>
+        <div class="cf-field">
+          <label class="cf-field__label" for="box-align">Align</label>
+          <span class="cf-select" data-size="sm">
+            <select id="box-align">
+              <option value="start">Start</option>
+            </select></span
+          >
+        </div>
+        <div class="cf-slider">
+          <div class="cf-slider__header">
+            <label class="cf-slider__label" for="box-opacity">Opacity</label>
+            <output class="cf-slider__value" for="box-opacity">80</output>
+          </div>
+          <input class="cf-slider__control" id="box-opacity" type="range" value="80" />
+        </div>
+        <div class="cf-slider">
+          <div class="cf-slider__header">
+            <label class="cf-slider__label" for="box-shadow">Shadow</label>
+            <output class="cf-slider__value" for="box-shadow">5</output>
+          </div>
+          <input class="cf-slider__control" id="box-shadow" type="range" value="5" />
+        </div>
+        <div class="cf-field cf-field-row" role="group" aria-labelledby="box-state-label">
+          <span class="cf-field__label" id="box-state-label">State</span>
+          <div class="cf-field-row__controls">
+            <label class="cf-checkbox" data-size="sm">
+              <input type="checkbox" checked />
+              <span class="cf-checkbox__control" aria-hidden="true"></span>
+              <span>Visible</span>
+            </label>
+            <label class="cf-checkbox" data-size="sm">
+              <input type="checkbox" />
+              <span class="cf-checkbox__control" aria-hidden="true"></span>
+              <span>Locked</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<script type="module">
+  for (const slider of document.querySelectorAll("#box-opacity, #box-shadow"))
+    slider.addEventListener("input", () => {
+      document.querySelector("output[for=" + slider.id + "]").value = slider.value;
+    });
+</script>

@@ -1,0 +1,34 @@
+<div class="cf-stack" data-gap="sm">
+  <span class="cf-copy-button" data-cf-copy-scope>
+    <button
+      class="cf-button"
+      id="copy-code"
+      type="button"
+      data-variant="secondary"
+      data-cf-copy-button
+      data-cf-copy-managed="true"
+      data-copy-value="K7QM-42PX"
+    >
+      <span class="cf-copy-button__icon" aria-hidden="true"></span>
+      <span data-cf-copy-label>Copy</span>
+    </button>
+    <span class="cf-visually-hidden" aria-live="polite" data-cf-copy-status></span>
+  </span>
+  <p class="cf-text">State: <output id="copy-code-state">idle</output></p>
+</div>
+
+<script type="module">
+  import { createCopyAction } from "@cofob/design-system-css";
+
+  const labels = { idle: "Copy", copied: "Copied", error: "Try again" };
+  const button = document.querySelector("#copy-code");
+  const action = createCopyAction({
+    copiedDuration: 5000,
+    onStateChange(state) {
+      button.dataset.copyState = state;
+      button.querySelector("[data-cf-copy-label]").textContent = labels[state];
+      document.querySelector("#copy-code-state").value = state;
+    },
+  });
+  button.addEventListener("click", () => action.copy(button.dataset.copyValue));
+</script>

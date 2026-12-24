@@ -1,0 +1,159 @@
+@layer cf.components {
+  .cf-markdown {
+    /* Space for the list markers. It becomes smaller with the text and not with the gaps. */
+    --cf-markdown-indent: calc(1.5rem * var(--cf-density-scale));
+
+    overflow-wrap: anywhere;
+  }
+
+  .cf-markdown > :first-child,
+  .cf-markdown :where(li, blockquote, li > div) > :first-child,
+  .cf-markdown :where(p):first-child {
+    margin-block-start: 0;
+  }
+
+  .cf-markdown > :last-child,
+  .cf-markdown :where(li, blockquote, li > div, .cf-markdown__footnotes) > :last-child,
+  .cf-markdown :where(p):last-child {
+    margin-block-end: 0;
+  }
+
+  .cf-markdown .cf-heading[data-level],
+  .cf-markdown__heading {
+    margin-block: var(--cf-space-8) var(--cf-space-3);
+  }
+
+  .cf-markdown > .cf-heading[data-level]:first-child,
+  .cf-markdown > .cf-markdown__heading:first-child {
+    margin-block-start: 0;
+  }
+
+  .cf-markdown__heading {
+    display: flex;
+    align-items: baseline;
+    gap: var(--cf-space-1);
+  }
+
+  .cf-markdown .cf-markdown__heading > .cf-heading[data-level] {
+    min-inline-size: 0;
+    margin-block: 0;
+  }
+
+  .cf-markdown__heading-link {
+    display: inline-grid;
+    min-inline-size: 1.5rem;
+    min-block-size: 1.5rem;
+    flex: none;
+    place-items: center;
+    border-radius: var(--cf-radius-xs);
+    color: var(--cf-color-text-muted);
+    text-decoration: none;
+    transition: opacity var(--cf-duration-fast) var(--cf-ease-standard);
+  }
+
+  .cf-markdown__heading-link:hover {
+    color: var(--cf-color-accent);
+  }
+
+  @media (hover: hover) {
+    .cf-markdown__heading:not(:hover, :focus-within) > .cf-markdown__heading-link {
+      opacity: 0;
+    }
+  }
+
+  /* Elements with a class belong to a component. */
+  .cf-markdown :where(ul, ol):not([class]) {
+    padding-inline-start: var(--cf-markdown-indent);
+  }
+
+  .cf-markdown :where(li:not([class]) + li, .cf-markdown__task + li, li + .cf-markdown__task) {
+    margin-block-start: var(--cf-space-1);
+  }
+
+  .cf-markdown :where(li:has(> p, > div > p) + li) {
+    margin-block-start: var(--cf-space-3);
+  }
+
+  /* The box replaces the marker. */
+  .cf-markdown__task {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--cf-space-2);
+    margin-inline-start: calc(-1 * var(--cf-markdown-indent));
+    list-style: none;
+  }
+
+  .cf-markdown__task > .cf-checkbox {
+    cursor: inherit;
+  }
+
+  .cf-markdown .cf-separator {
+    margin-block: var(--cf-space-8);
+  }
+
+  .cf-markdown__image {
+    display: inline-block;
+    block-size: auto;
+    border-radius: var(--cf-radius-md);
+    vertical-align: middle;
+  }
+
+  .cf-markdown :where(.cf-code-block, .cf-table-container) {
+    margin-block: var(--cf-space-4);
+  }
+
+  .cf-markdown .cf-table {
+    /* A table is as narrow as its longest words, and wider ones scroll. */
+    min-inline-size: min-content;
+    overflow-wrap: break-word;
+  }
+
+  .cf-markdown .cf-table [data-align="center"] {
+    text-align: center;
+  }
+
+  .cf-markdown .cf-table [data-align="end"] {
+    text-align: end;
+  }
+
+  .cf-markdown :where(sup) {
+    line-height: 0;
+  }
+
+  .cf-markdown__footnote-link {
+    position: relative;
+  }
+
+  /* Makes the target 24px, larger than the digit. */
+  .cf-markdown__footnote-link::after {
+    position: absolute;
+    inset: calc(50% - 0.75rem);
+    content: "";
+  }
+
+  .cf-markdown__footnotes {
+    margin-block-start: var(--cf-space-8);
+    border-block-start: 1px solid var(--cf-color-border);
+    color: var(--cf-color-text-muted);
+    font-size: var(--cf-font-size-sm);
+    padding-block-start: var(--cf-space-4);
+  }
+
+  .cf-markdown[data-inline="true"] :where(code) {
+    border-radius: var(--cf-radius-xs);
+    background: var(--cf-color-surface-muted);
+    font-family: var(--cf-font-mono);
+    font-size: 0.9em;
+    padding: var(--cf-space-0-5) var(--cf-space-1);
+  }
+
+  @media (forced-colors: active) {
+    .cf-markdown__heading-link {
+      color: LinkText;
+    }
+
+    .cf-markdown__footnotes {
+      border-color: CanvasText;
+    }
+  }
+}

@@ -87,6 +87,12 @@ function mockIntersection() {
         {} as IntersectionObserver,
       );
     },
+    pass(target: Element) {
+      callback?.(
+        [true, false].map((isIntersecting) => ({ isIntersecting, target }) as IntersectionObserverEntry),
+        {} as IntersectionObserver,
+      );
+    },
     disconnect,
   };
 }
@@ -104,6 +110,21 @@ function renderSticker() {
 }
 
 describe("animated sticker controller", () => {
+  it("does not start if a fast scroll went past it", () => {
+    mockMotion();
+    const intersection = mockIntersection();
+    const { root, video } = renderSticker();
+    const play = vi.fn(() => Promise.resolve());
+    Object.defineProperties(video, {
+      play: { configurable: true, value: play },
+      pause: { configurable: true, value: vi.fn() },
+    });
+    const controller = createAnimatedStickerController(root);
+    intersection.pass(root);
+    expect(play).not.toHaveBeenCalled();
+    controller.destroy();
+  });
+
   it("reveals video only after playing and responds to dynamic reduced motion", () => {
     const motion = mockMotion();
     const intersection = mockIntersection();
