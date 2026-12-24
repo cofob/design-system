@@ -66,7 +66,8 @@ describe("Svelte Markdown", () => {
     void unmount(component);
   });
 
-  it("streams a document that contains every node", () => {
+  // It renders the document again for every step, which takes more than 5 seconds on a slow CI machine.
+  it("streams a document that contains every node", { timeout: 30_000 }, () => {
     const warn = vi.spyOn(console, "warn");
     const props = reactiveProps({ source: "" });
     const component = mount(SvelteHarness, { target: document.body, props });
