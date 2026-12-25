@@ -10,6 +10,8 @@ import androidx.compose.ui.unit.dp
 
 /** Lucide icons in the components. */
 internal object CfIcons {
+    val ArrowDown = icon("M12 5v14", "m19 12-7 7-7-7")
+    val ArrowUp = icon("m5 12 7-7 7 7", "M12 19V5")
     val Calendar = icon(
         "M8 2v4",
         "M16 2v4",

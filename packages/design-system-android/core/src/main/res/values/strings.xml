@@ -46,4 +46,17 @@
     <string name="cf_upload_remove">Remove</string>
     <string name="cf_upload_retry">Retry</string>
     <string name="cf_uploaded">Uploaded</string>
+    <string name="cf_dismiss">Dismiss</string>
+    <string name="cf_trend_down">Down</string>
+    <string name="cf_trend_flat">No change</string>
+    <string name="cf_trend_up">Up</string>
+    <string name="cf_collapse">Collapse</string>
+    <string name="cf_expand">Expand</string>
+    <string name="cf_meter_bad">Critical</string>
+    <string name="cf_meter_warning">Outside the good range</string>
+    <string name="cf_next">Next</string>
+    <string name="cf_page">Page</string>
+    <string name="cf_previous">Previous</string>
+    <string name="cf_step_complete">Completed</string>
+    <string name="cf_step_error">Failed</string>
 </resources>

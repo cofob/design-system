@@ -117,6 +117,32 @@ object Icons {
     )
     val MoveHorizontal = icon("m18 8 4 4-4 4", "M2 12h20", "m6 8-4 4 4 4")
 
+    val TriangleAlert = icon(
+        "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3",
+        "M12 9v4",
+        "M12 17h.01",
+    )
+    val FileText = icon(
+        "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z",
+        "M14 2v4a2 2 0 0 0 2 2h4",
+        "M10 9H8",
+        "M16 13H8",
+        "M16 17H8",
+    )
+    val Package = icon(
+        "M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z",
+        "M12 22V12",
+        "m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7",
+        "m7.5 4.27 9 5.15",
+    )
+    val Truck = icon(
+        "M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2",
+        "M15 18H9",
+        "M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14",
+        "M15 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+        "M5 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+    )
+
     private fun icon(vararg paths: String): ImageVector =
         ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
             .apply {

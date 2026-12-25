@@ -141,6 +141,56 @@ class AccessibilityTest(private val style: CfStyle, private val colorMode: CfCol
     }
 
     @Test
+    fun status() = check {
+        CfTone.entries.forEach { tone ->
+            // Space for the touch targets of the small buttons.
+            Row(Modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CfBadgeVariant.entries.forEach { CfBadge("$tone $it", tone = tone, variant = it) }
+                CfTag("Tag of $tone", tone = tone, onRemove = {})
+            }
+        }
+    }
+
+    @Test
+    fun alerts() = check {
+        CfTone.entries.forEach { tone ->
+            CfAlert(
+                Modifier.padding(vertical = 10.dp),
+                title = "Alert $tone",
+                tone = tone,
+                onDismiss = {},
+                dismissLabel = "Dismiss $tone",
+            ) { Text("Text of $tone") }
+        }
+    }
+
+    @Test
+    fun values() = check {
+        CfStatusIndicator("Operational", tone = CfTone.Success)
+        CfStat("Visitors", "12,480", trend = CfTrend("6 s", CfTrendDirection.Down, CfTone.Success))
+        CfDescriptionList(listOf(CfDescription("Branch", "main", detail = "Default")))
+    }
+
+    @Test
+    fun content() = check {
+        CfCard(onClick = {}) { Text("Reports") }
+        CfEmptyState("No comments", description = "They appear here.")
+        CfProgress(0.4f, label = "Upload")
+        CfMeter(80f, label = "Disk")
+        CfCircularProgress(0.3f, "Synchronization")
+        CfTimeline(listOf(CfTimelineItem("Deployed", time = "09:04", tone = CfTone.Success)))
+        CfDisclosure("Requirements", initiallyOpen = true) { Text("2 GB of memory") }
+    }
+
+    @Test
+    fun pageNavigation() = check {
+        CfStepper(listOf(CfStep("a", "Address"), CfStep("b", "Payment")), "b", onStepChange = {})
+        CfPagination(2, 3, {})
+        CfPageLinks(previous = CfPageLink("Installation") {}, next = CfPageLink("Backups") {})
+        CfBreadcrumbs(listOf(CfBreadcrumb("Home") {}, CfBreadcrumb("Photos")))
+    }
+
+    @Test
     fun choice() = check {
         fun options(name: String) =
             listOf(CfOption("a", "$name one"), CfOption("b", "$name two", description = "$name text"))

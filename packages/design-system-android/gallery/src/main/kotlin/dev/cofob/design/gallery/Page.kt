@@ -2,18 +2,28 @@ package dev.cofob.design.gallery
 
 import androidx.compose.runtime.Composable
 import dev.cofob.design.CfSize
+import dev.cofob.design.gallery.pages.AccordionPage
+import dev.cofob.design.gallery.pages.AlertPage
 import dev.cofob.design.gallery.pages.AppShellPage
+import dev.cofob.design.gallery.pages.AvatarPage
+import dev.cofob.design.gallery.pages.BadgePage
 import dev.cofob.design.gallery.pages.BlueLinePage
+import dev.cofob.design.gallery.pages.BreadcrumbsPage
 import dev.cofob.design.gallery.pages.ButtonGroupPage
 import dev.cofob.design.gallery.pages.ButtonPage
+import dev.cofob.design.gallery.pages.CardPage
 import dev.cofob.design.gallery.pages.CheckboxGroupPage
 import dev.cofob.design.gallery.pages.CheckboxPage
+import dev.cofob.design.gallery.pages.CircularProgressPage
 import dev.cofob.design.gallery.pages.CodePage
 import dev.cofob.design.gallery.pages.ColorFieldPage
 import dev.cofob.design.gallery.pages.ComboboxPage
 import dev.cofob.design.gallery.pages.ContainerPage
 import dev.cofob.design.gallery.pages.CopyButtonPage
 import dev.cofob.design.gallery.pages.DateFieldPage
+import dev.cofob.design.gallery.pages.DescriptionListPage
+import dev.cofob.design.gallery.pages.DisclosurePage
+import dev.cofob.design.gallery.pages.EmptyStatePage
 import dev.cofob.design.gallery.pages.FieldLayoutPage
 import dev.cofob.design.gallery.pages.FieldListPage
 import dev.cofob.design.gallery.pages.FieldPage
@@ -21,33 +31,49 @@ import dev.cofob.design.gallery.pages.FieldRowPage
 import dev.cofob.design.gallery.pages.FieldsetPage
 import dev.cofob.design.gallery.pages.FileUploadPage
 import dev.cofob.design.gallery.pages.FormPage
+import dev.cofob.design.gallery.pages.FormatBytesPage
+import dev.cofob.design.gallery.pages.FormatNumberPage
 import dev.cofob.design.gallery.pages.GridPage
 import dev.cofob.design.gallery.pages.HeadingPage
 import dev.cofob.design.gallery.pages.HighlightPage
 import dev.cofob.design.gallery.pages.IconButtonPage
 import dev.cofob.design.gallery.pages.InlinePage
+import dev.cofob.design.gallery.pages.KbdPage
 import dev.cofob.design.gallery.pages.LinkPage
 import dev.cofob.design.gallery.pages.ListboxPage
+import dev.cofob.design.gallery.pages.MeterPage
 import dev.cofob.design.gallery.pages.NumberFieldPage
+import dev.cofob.design.gallery.pages.PageLinksPage
+import dev.cofob.design.gallery.pages.PaginationPage
 import dev.cofob.design.gallery.pages.PasswordInputPage
+import dev.cofob.design.gallery.pages.ProgressPage
 import dev.cofob.design.gallery.pages.RadioGroupPage
 import dev.cofob.design.gallery.pages.RadioPage
+import dev.cofob.design.gallery.pages.RelativeTimePage
+import dev.cofob.design.gallery.pages.ResponsiveImagePage
 import dev.cofob.design.gallery.pages.SearchFieldPage
 import dev.cofob.design.gallery.pages.SectionPage
 import dev.cofob.design.gallery.pages.SegmentedControlPage
 import dev.cofob.design.gallery.pages.SelectPage
 import dev.cofob.design.gallery.pages.SeparatorPage
+import dev.cofob.design.gallery.pages.SkeletonPage
 import dev.cofob.design.gallery.pages.SliderPage
 import dev.cofob.design.gallery.pages.SpinnerPage
 import dev.cofob.design.gallery.pages.SplitPage
 import dev.cofob.design.gallery.pages.StackPage
+import dev.cofob.design.gallery.pages.StatPage
+import dev.cofob.design.gallery.pages.StatusIndicatorPage
+import dev.cofob.design.gallery.pages.StepperPage
+import dev.cofob.design.gallery.pages.SwatchPage
 import dev.cofob.design.gallery.pages.SwitchPage
+import dev.cofob.design.gallery.pages.TagPage
 import dev.cofob.design.gallery.pages.TagsInputPage
 import dev.cofob.design.gallery.pages.TextFieldPage
 import dev.cofob.design.gallery.pages.TextPage
 import dev.cofob.design.gallery.pages.TextareaPage
 import dev.cofob.design.gallery.pages.ThemeTogglePage
 import dev.cofob.design.gallery.pages.TimeFieldPage
+import dev.cofob.design.gallery.pages.TimelinePage
 import dev.cofob.design.gallery.pages.ToggleGroupPage
 
 /**
@@ -122,5 +148,31 @@ val pages = listOf(
     ToggleGroupPage,
     ListboxPage,
     BlueLinePage,
+    BadgePage,
+    StatusIndicatorPage,
+    TagPage,
+    AlertPage,
+    CardPage,
+    EmptyStatePage,
+    KbdPage,
+    StatPage,
+    SwatchPage,
+    DescriptionListPage,
+    FormatNumberPage,
+    FormatBytesPage,
+    RelativeTimePage,
+    ProgressPage,
+    MeterPage,
+    CircularProgressPage,
+    SkeletonPage,
+    AvatarPage,
+    ResponsiveImagePage,
+    TimelinePage,
+    AccordionPage,
+    DisclosurePage,
+    StepperPage,
+    PaginationPage,
+    PageLinksPage,
+    BreadcrumbsPage,
     SpinnerPage,
 )

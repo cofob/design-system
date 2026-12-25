@@ -19,13 +19,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -41,9 +39,6 @@ import androidx.compose.ui.unit.dp
 import dev.cofob.design.tokens.CfConstants
 
 public enum class CfIconButtonSize { Xs, Sm, Md, Lg }
-
-/** Meaning of a color. */
-public enum class CfTone { Neutral, Accent, Info, Success, Warning, Danger }
 
 /**
  * Button with an icon and without visible text. Use it where text has no space.
@@ -70,10 +65,7 @@ public fun CfIconButton(
     tooltip: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val count = if (badge > 99) "99+" else "$badge"
-    val shownBadge = if (dot) "" else count.takeIf { badge > 0 }
-    val name = listOfNotNull(label, badgeLabel ?: shownBadge?.ifEmpty { null }.takeIf { shownBadge != null })
-        .joinToString()
+    val shownBadge = badgeText(badge, dot)
     val loadingText = stringResource(R.string.cf_loading)
     val props = IconButtonProps(
         onClick = { if (!loading) onClick() },
@@ -86,7 +78,7 @@ public fun CfIconButton(
         content = content,
     )
     val named = modifier.semantics {
-        contentDescription = name
+        contentDescription = nameWithBadge(label, shownBadge, badgeLabel)
         if (loading) {
             stateDescription = loadingText
             disabled()
@@ -95,6 +87,17 @@ public fun CfIconButton(
     val button: @Composable () -> Unit = { CofobTheme.style.renderers.IconButton(props, named) }
     if (tooltip) TooltipArea(label, content = button) else button()
 }
+
+/** Null shows nothing, and an empty text is a dot. */
+internal fun badgeText(count: Int, dot: Boolean): String? = when {
+    dot -> ""
+    count > 99 -> "99+"
+    count > 0 -> "$count"
+    else -> null
+}
+
+internal fun nameWithBadge(name: String, badge: String?, badgeLabel: String?): String =
+    if (badge == null) name else listOf(name, badgeLabel ?: badge).filter { it.isNotEmpty() }.joinToString()
 
 internal class IconButtonProps(
     val onClick: () -> Unit,
@@ -149,23 +152,9 @@ private fun iconButtonColors(variant: CfButtonVariant, tone: CfTone, highlighted
     return if (solid || tone == CfTone.Neutral) base else CofobButtonColors(base.container, base.border, toneColor(tone))
 }
 
+/** Draws the count or the dot over the corner. */
 @Composable
-@ReadOnlyComposable
-internal fun toneColor(tone: CfTone): Color {
-    val colors = CofobTheme.colors
-    return when (tone) {
-        CfTone.Neutral -> colors.textStrong
-        CfTone.Accent -> colors.accent
-        CfTone.Info -> colors.info
-        CfTone.Success -> colors.success
-        CfTone.Warning -> colors.warning
-        CfTone.Danger -> colors.danger
-    }
-}
-
-/** Draws the count or the dot over the corner of the button. */
-@Composable
-private fun Modifier.cofobBadge(badge: String): Modifier {
+internal fun Modifier.cofobBadge(badge: String): Modifier {
     val colors = CofobTheme.colors
     val metrics = CofobTheme.metrics
     val measurer = rememberTextMeasurer()

@@ -282,22 +282,35 @@
     "reason": "Web check."
   },
   "Badge": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfBadge",
+    "styles": ["cofob", "system"]
   },
   "StatusIndicator": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfStatusIndicator",
+    "styles": ["cofob", "system"]
   },
   "Tag": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTag",
+    "styles": ["cofob", "system"]
   },
   "Alert": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAlert",
+    "styles": ["cofob", "system"],
+    "note": "A live region. Errors interrupt the screen reader."
   },
   "Card": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCard",
+    "styles": ["cofob", "system"]
   },
   "EmptyState": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfEmptyState",
+    "styles": ["cofob", "system"]
   },
   "CodeBlock": {
     "state": "planned"
@@ -333,7 +346,9 @@
     "state": "planned"
   },
   "DescriptionList": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfDescriptionList",
+    "styles": ["cofob", "system"]
   },
   "List": {
     "state": "planned"
@@ -348,7 +363,9 @@
     "state": "planned"
   },
   "Stat": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfStat",
+    "styles": ["cofob", "system"]
   },
   "Sparkline": {
     "state": "planned"
@@ -357,28 +374,47 @@
     "state": "planned"
   },
   "Swatch": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSwatch",
+    "styles": ["cofob", "system"]
   },
   "FormatNumber": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfFormatNumber",
+    "styles": ["cofob", "system"],
+    "note": "A function that returns a text, on NumberFormatter."
   },
   "FormatBytes": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfFormatBytes",
+    "styles": ["cofob", "system"],
+    "note": "A function that returns a text, on NumberFormatter."
   },
   "RelativeTime": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfRelativeTime",
+    "styles": ["cofob", "system"],
+    "note": "On RelativeDateTimeFormatter. A long press shows the date."
   },
   "Timeline": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTimeline",
+    "styles": ["cofob", "system"]
   },
   "Kbd": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfKbd",
+    "styles": ["cofob", "system"]
   },
   "Progress": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfProgress",
+    "styles": ["cofob", "system"]
   },
   "Meter": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMeter",
+    "styles": ["cofob", "system"]
   },
   "UptimeBar": {
     "state": "planned"
@@ -389,10 +425,14 @@
     "styles": ["cofob", "system"]
   },
   "CircularProgress": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCircularProgress",
+    "styles": ["cofob", "system"]
   },
   "Skeleton": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSkeleton",
+    "styles": ["cofob", "system"]
   },
   "AudioPlayer": {
     "state": "planned"
@@ -401,16 +441,24 @@
     "state": "planned"
   },
   "Pagination": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPagination",
+    "styles": ["cofob", "system"]
   },
   "PageLinks": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPageLinks",
+    "styles": ["cofob", "system"]
   },
   "Breadcrumbs": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfBreadcrumbs",
+    "styles": ["cofob", "system"]
   },
   "Stepper": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfStepper",
+    "styles": ["cofob", "system"]
   },
   "TableOfContents": {
     "state": "planned"
@@ -449,10 +497,14 @@
     "state": "planned"
   },
   "Accordion": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAccordion",
+    "styles": ["cofob", "system"]
   },
   "Disclosure": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfDisclosure",
+    "styles": ["cofob", "system"]
   },
   "Tooltip": {
     "state": "planned"
@@ -485,10 +537,15 @@
     "state": "planned"
   },
   "ResponsiveImage": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfResponsiveImage",
+    "styles": ["cofob", "system"],
+    "note": "Takes a Painter. Load images with a library, for example Coil."
   },
   "Avatar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAvatar",
+    "styles": ["cofob", "system"]
   },
   "InlineEmoji": {
     "state": "planned"
