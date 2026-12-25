@@ -24,6 +24,9 @@ public partial class GalleryPage : Page
         Loaded += (_, _) => Ready();
     }
 
+    /// <summary>The page with the examples of a component.</summary>
+    public static GalleryPage CreatePage(string name) => (GalleryPage)Activator.CreateInstance(Type.GetType($"Cofob.Gallery.Pages.{name}Page")!)!;
+
     /// <summary>The values that XAML cannot set.</summary>
     protected virtual void Ready()
     {

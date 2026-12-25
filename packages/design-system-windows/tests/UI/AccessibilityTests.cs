@@ -27,11 +27,11 @@ public class AccessibilityTests
     public void Axe_finds_no_errors(string page, string style)
     {
         if (!galleries.TryGetValue(style, out var gallery)) galleries[style] = gallery = new(page, "--style", style);
-        ScanOutput output;
+        string errors;
         try
         {
             gallery.Open(page);
-            output = Scan(gallery);
+            errors = Errors(gallery, page);
         }
         catch (Exception error)
         {
@@ -42,14 +42,16 @@ public class AccessibilityTests
             if (reason is null) throw;
             throw new InvalidOperationException(reason, error);
         }
-        var errors = output.WindowScanOutputs
+        Assert.AreEqual("", errors);
+    }
+
+    /// <summary>The errors of Axe in the open page.</summary>
+    internal static string Errors(Gallery gallery, string page = "") => string.Join("\n", Scan(gallery).WindowScanOutputs
             .SelectMany(window => window.Errors)
             // XAML gives no rectangle for this link in a text. Axe has a rule of its own for this defect of the framework. The
             // links on the other pages have a rectangle.
             .Where(error => page != "TerminalCodeBlock" || $"{error.Rule.ID}" != "BoundingRectangleNotNullTextBlockXAML")
-            .Select(error => $"{error.Rule.ID}: {error.Element.Properties.GetValueOrDefault("ClassName")} {error.Element.Properties.GetValueOrDefault("Name")}");
-        Assert.AreEqual("", string.Join("\n", errors));
-    }
+            .Select(error => $"{error.Rule.ID}: {error.Element.Properties.GetValueOrDefault("ClassName")} {error.Element.Properties.GetValueOrDefault("Name")}"));
 
     static ScanOutput Scan(Gallery gallery)
     {

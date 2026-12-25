@@ -57,6 +57,28 @@ static class Shots
         }
     }
 
+    /// <summary>Pictures of the whole window with the documentation. The material behind the window is not in them.</summary>
+    public static async Task SaveWindow(MainWindow window, CfTheme theme, string folder)
+    {
+        CfRing.AnimationsEnabled = false;
+        foreach (var name in PageNames.Showroom)
+        {
+            Report.Page(name);
+            var parts = name.Split('.');
+            var isNarrow = parts[3] == "narrow";
+            window.AppWindow.Resize(new(isNarrow ? 800 : 1280, isNarrow ? 600 : 800));
+            window.SetStyle(Enum.Parse<CfStyle>(parts[2], true));
+            theme.ColorMode = parts[3] == "dark" ? CfColorMode.Dark : CfColorMode.Light;
+            window.Go(parts[1]);
+            await Settle();
+            await Task.Delay(1000);
+            var root = (Grid)window.Content;
+            root.Background = new SolidColorBrush(theme.ColorMode == CfColorMode.Dark ? dark : Microsoft.UI.Colors.White);
+            await Task.Delay(50);
+            await Write(Path.Combine(folder, name), [await Render(root)]);
+        }
+    }
+
     /// <summary>
     /// The lists, menus, and dialogs that the page opens, under each other, in light and dark. Dialogs and menus are also
     /// there from right to left.

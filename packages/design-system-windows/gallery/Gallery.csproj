@@ -11,6 +11,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Content Include="Assets\*.png;Assets\*.mp4;Assets\*.wav;Assets\*.vtt" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The texts of the documentation, from "npm run docs:native". Without them, the gallery shows only the examples. -->
+    <Content Include="Assets\docs.json" Condition="Exists('Assets\docs.json')" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />
     <ProjectReference Condition="'$(CfPackageVersion)' == ''" Include="../src/Cofob.DesignSystem.WinUI/Cofob.DesignSystem.WinUI.csproj" />
     <ProjectReference Condition="'$(CfPackageVersion)' == ''" Include="../src/Cofob.DesignSystem.WinUI.Asciinema/Cofob.DesignSystem.WinUI.Asciinema.csproj" />
