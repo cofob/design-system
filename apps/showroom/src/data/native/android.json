@@ -485,10 +485,14 @@
     "styles": ["cofob", "system"]
   },
   "AudioPlayer": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAudioPlayer",
+    "styles": ["cofob", "system"]
   },
   "VideoPlayer": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfVideoPlayer",
+    "styles": ["cofob", "system"]
   },
   "Pagination": {
     "state": "done",
@@ -702,7 +706,9 @@
     "styles": ["cofob", "system"]
   },
   "VoiceRecorder": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfVoiceRecorder",
+    "styles": ["cofob", "system"]
   },
   "Sticker": {
     "state": "planned"

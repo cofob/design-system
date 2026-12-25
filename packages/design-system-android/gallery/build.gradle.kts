@@ -14,6 +14,7 @@ roborazzi {
 dependencies {
     implementation(project(":core"))
     implementation(project(":markdown"))
+    implementation(project(":media"))
     implementation(libs.activity.compose)
     implementation(libs.compose.material3)
     testImplementation(libs.compose.ui.test)

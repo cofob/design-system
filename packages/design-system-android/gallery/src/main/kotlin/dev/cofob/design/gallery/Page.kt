@@ -7,6 +7,7 @@ import dev.cofob.design.gallery.pages.ActionBarPage
 import dev.cofob.design.gallery.pages.AlertPage
 import dev.cofob.design.gallery.pages.AppShellPage
 import dev.cofob.design.gallery.pages.AttachmentListPage
+import dev.cofob.design.gallery.pages.AudioPlayerPage
 import dev.cofob.design.gallery.pages.AvatarPage
 import dev.cofob.design.gallery.pages.BadgePage
 import dev.cofob.design.gallery.pages.BlueLinePage
@@ -125,6 +126,8 @@ import dev.cofob.design.gallery.pages.ToggleGroupPage
 import dev.cofob.design.gallery.pages.TooltipPage
 import dev.cofob.design.gallery.pages.TreePage
 import dev.cofob.design.gallery.pages.UptimeBarPage
+import dev.cofob.design.gallery.pages.VideoPlayerPage
+import dev.cofob.design.gallery.pages.VoiceRecorderPage
 
 /**
  * The examples of one component.
@@ -239,6 +242,9 @@ val pages = listOf(
     EmojiPickerPage,
     ChatThreadPage,
     MessageComposerPage,
+    AudioPlayerPage,
+    VideoPlayerPage,
+    VoiceRecorderPage,
     TableOfContentsPage,
     FigurePage,
     FormatNumberPage,

@@ -144,4 +144,20 @@
         <item quantity="one">%1$d suggestion</item>
         <item quantity="other">%1$d suggestions</item>
     </plurals>
+    <string name="cf_play_audio">Play audio</string>
+    <string name="cf_pause_audio">Pause audio</string>
+    <string name="cf_mute_audio">Mute audio</string>
+    <string name="cf_unmute_audio">Unmute audio</string>
+    <string name="cf_play_video">Play video</string>
+    <string name="cf_pause_video">Pause video</string>
+    <string name="cf_mute_video">Mute video</string>
+    <string name="cf_unmute_video">Unmute video</string>
+    <string name="cf_playback_position">Playback position</string>
+    <string name="cf_volume">Volume</string>
+    <string name="cf_time_of">%1$s of %2$s</string>
+    <string name="cf_fullscreen">Enter fullscreen</string>
+    <string name="cf_exit_fullscreen">Exit fullscreen</string>
+    <string name="cf_voice_message">Voice message</string>
+    <string name="cf_microphone_waiting">Waiting for the microphone</string>
+    <string name="cf_microphone_unavailable">The microphone is not available.</string>
 </resources>

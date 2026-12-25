@@ -52,6 +52,22 @@ public final class dev/cofob/design/CfAttachmentListKt {
 	public static final fun cfAttachmentLabels (Landroidx/compose/runtime/Composer;I)Ldev/cofob/design/CfAttachmentLabels;
 }
 
+public final class dev/cofob/design/CfAudioPlayerKt {
+	public static final fun CfAudioPlayer-SBKQj6I (Ldev/cofob/design/CfMediaPlayer;Landroidx/compose/ui/Modifier;ZJLjava/util/List;Ldev/cofob/design/CfAudioPlayerLabels;Landroidx/compose/runtime/Composer;II)V
+	public static final fun cfAudioPlayerLabels (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)Ldev/cofob/design/CfAudioPlayerLabels;
+}
+
+public final class dev/cofob/design/CfAudioPlayerLabels {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getMute ()Ljava/lang/String;
+	public final fun getPause ()Ljava/lang/String;
+	public final fun getPlay ()Ljava/lang/String;
+	public final fun getTimeline ()Ljava/lang/String;
+	public final fun getUnmute ()Ljava/lang/String;
+	public final fun getVolume ()Ljava/lang/String;
+}
+
 public final class dev/cofob/design/CfAvatarKt {
 	public static final fun CfAvatar (Ljava/lang/String;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/painter/Painter;Ljava/lang/String;Ldev/cofob/design/CfSize;IZLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
@@ -815,6 +831,24 @@ public final class dev/cofob/design/CfMediaGridVariant : java/lang/Enum {
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Ldev/cofob/design/CfMediaGridVariant;
 	public static fun values ()[Ldev/cofob/design/CfMediaGridVariant;
+}
+
+public abstract interface class dev/cofob/design/CfMediaPlayer {
+	public fun Picture (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)V
+	public abstract fun changeVolume (F)V
+	public abstract fun getDuration-UwyO8pc ()J
+	public abstract fun getPlaying ()Z
+	public abstract fun getPosition-UwyO8pc ()J
+	public fun getSubtitles ()Ljava/lang/String;
+	public abstract fun getVolume ()F
+	public abstract fun pause ()V
+	public abstract fun play ()V
+	public abstract fun seekTo-LRDsOJo (J)V
+}
+
+public final class dev/cofob/design/CfMediaPlayer$DefaultImpls {
+	public static fun Picture (Ldev/cofob/design/CfMediaPlayer;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)V
+	public static fun getSubtitles (Ldev/cofob/design/CfMediaPlayer;)Ljava/lang/String;
 }
 
 public abstract interface class dev/cofob/design/CfMenuEntry {
@@ -1641,6 +1675,48 @@ public final class dev/cofob/design/CfUptimePeriod {
 	public final fun getLabel ()Ljava/lang/String;
 	public final fun getStatus ()Ljava/lang/String;
 	public final fun getTone ()Ldev/cofob/design/CfTone;
+}
+
+public final class dev/cofob/design/CfVideoPlayerKt {
+	public static final fun CfVideoPlayer-j-K6F28 (Ldev/cofob/design/CfMediaPlayer;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;FZJLandroidx/compose/ui/graphics/painter/Painter;Ldev/cofob/design/CfVideoPlayerLabels;Landroidx/compose/runtime/Composer;II)V
+	public static final fun cfVideoPlayerLabels (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)Ldev/cofob/design/CfVideoPlayerLabels;
+}
+
+public final class dev/cofob/design/CfVideoPlayerLabels {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getExitFullscreen ()Ljava/lang/String;
+	public final fun getFullscreen ()Ljava/lang/String;
+	public final fun getMute ()Ljava/lang/String;
+	public final fun getPause ()Ljava/lang/String;
+	public final fun getPlay ()Ljava/lang/String;
+	public final fun getTimeline ()Ljava/lang/String;
+	public final fun getUnmute ()Ljava/lang/String;
+	public final fun getVolume ()Ljava/lang/String;
+}
+
+public final class dev/cofob/design/CfVoiceRecorderKt {
+	public static final fun CfVoiceRecorder-k5Tw5DY (Ldev/cofob/design/CfVoiceRecorderStatus;JLjava/util/List;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ldev/cofob/design/CfVoiceRecorderLabels;Landroidx/compose/runtime/Composer;II)V
+	public static final fun cfVoiceRecorderLabels (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)Ldev/cofob/design/CfVoiceRecorderLabels;
+}
+
+public final class dev/cofob/design/CfVoiceRecorderLabels {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getCancel ()Ljava/lang/String;
+	public final fun getRecorder ()Ljava/lang/String;
+	public final fun getSend ()Ljava/lang/String;
+	public final fun getUnavailable ()Ljava/lang/String;
+	public final fun getWaiting ()Ljava/lang/String;
+}
+
+public final class dev/cofob/design/CfVoiceRecorderStatus : java/lang/Enum {
+	public static final field Recording Ldev/cofob/design/CfVoiceRecorderStatus;
+	public static final field Unavailable Ldev/cofob/design/CfVoiceRecorderStatus;
+	public static final field Waiting Ldev/cofob/design/CfVoiceRecorderStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/cofob/design/CfVoiceRecorderStatus;
+	public static fun values ()[Ldev/cofob/design/CfVoiceRecorderStatus;
 }
 
 public final class dev/cofob/design/CofobTheme {

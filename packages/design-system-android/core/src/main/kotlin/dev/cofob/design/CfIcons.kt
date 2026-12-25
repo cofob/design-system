@@ -44,6 +44,18 @@ internal object CfIcons {
         "M8 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0", "M8 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0", "M8 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
         "M14 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0", "M14 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0", "M14 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0",
     )
+    val Maximize = icon(
+        "M8 3H5a2 2 0 0 0-2 2v3",
+        "M21 8V5a2 2 0 0 0-2-2h-3",
+        "M3 16v3a2 2 0 0 0 2 2h3",
+        "M16 21h3a2 2 0 0 0 2-2v-3",
+    )
+    val Minimize = icon(
+        "M8 3v3a2 2 0 0 1-2 2H3",
+        "M21 8h-3a2 2 0 0 1-2-2V3",
+        "M3 16h3a2 2 0 0 1 2 2v3",
+        "M16 21v-3a2 2 0 0 1 2-2h3",
+    )
     val Minus = icon("M5 12h14")
     val Monitor = icon(
         "M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z",
@@ -51,6 +63,8 @@ internal object CfIcons {
         "M12 17L12 21",
     )
     val Moon = icon("M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z")
+    val Pause = filled("M5 4h5v16H5zM14 4h5v16h-5z")
+    val Play = filled("M7 3v18l14-9z")
     val Plus = icon("M5 12h14", "M12 5v14")
     val RotateCw = icon("M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8", "M21 3v5h-5")
     val Search = icon("M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0", "m21 21-4.3-4.3")
@@ -66,10 +80,25 @@ internal object CfIcons {
         "m19.07 4.93-1.41 1.41",
     )
     val Upload = icon("M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", "M17 8 12 3 7 8", "M12 3L12 15")
+    val Volume2 = icon(
+        "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z",
+        "M16 9a5 5 0 0 1 0 6",
+        "M19.364 18.364a9 9 0 0 0 0-12.728",
+    )
+    val VolumeX = icon(
+        "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z",
+        "M22 9L16 15",
+        "M16 9L22 15",
+    )
     val X = icon("M18 6 6 18", "m6 6 12 12")
 
     /** Points to the other side in a right-to-left layout. */
     private fun mirrored(vararg paths: String) = icon(*paths, autoMirror = true)
+
+    private fun filled(path: String) =
+        ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+            .addPath(addPathNodes(path), fill = SolidColor(Color.Black))
+            .build()
 
     private fun icon(vararg paths: String, autoMirror: Boolean = false): ImageVector =
         ImageVector.Builder(

@@ -18,6 +18,7 @@ import androidx.compose.ui.text.Paragraph
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import java.time.LocalTime
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.drop
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -378,5 +379,23 @@ class AccessibilityTest(style: CfStyle, colorMode: CfColorMode, density: CfDensi
         CfChatThread(messages, unreadFrom = "1", typing = listOf("Ada"), onRetry = {})
         CfChatThread(messages.drop(1), selected = setOf("1"))
         CfMessageComposer({ true }, state = rememberTextFieldState("Hello"), error = "There is no connection.")
+    }
+
+    @Test
+    fun players() = check {
+        CfAudioPlayer(SilentPlayer())
+        CfAudioPlayer(SilentPlayer(), waveform = listOf(0.2f, 1f), labels = cfAudioPlayerLabels(play = "Play the message"))
+        CfVideoPlayer(SilentPlayer(), "Walk", caption = "A walk")
+        val labels = cfVideoPlayerLabels(play = "Play the walk", mute = "Mute the walk", fullscreen = "Show the walk")
+        CfVideoPlayer(SilentPlayer().apply { position = 5.seconds }, "Walk", labels = labels)
+        CfVoiceRecorder(CfVoiceRecorderStatus.Recording, 5.seconds, listOf(0.5f), {}, {})
+        CfVoiceRecorder(
+            CfVoiceRecorderStatus.Unavailable,
+            0.seconds,
+            emptyList(),
+            {},
+            {},
+            labels = cfVoiceRecorderLabels(cancel = "Close", send = "Send it"),
+        )
     }
 }
