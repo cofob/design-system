@@ -83,17 +83,17 @@ private struct CfAudioControls: View {
 
   var body: some View {
     let shape = RoundedRectangle(cornerRadius: metrics.radiusLg)
-    Grid(horizontalSpacing: metrics.space2, verticalSpacing: metrics.space2) {
-      GridRow {
+    VStack(alignment: .leading, spacing: metrics.space2) {
+      HStack(spacing: metrics.space2) {
         button(playback.player.isPlaying ? labels.pause : labels.play, playback.playSymbol, playback.toggle)
-        playback.timeline(labels.timeline).gridCellColumns(2)
+        playback.timeline(labels.timeline)
       }
-      GridRow {
+      HStack(spacing: metrics.space2) {
         button(playback.isMuted ? labels.unmute : labels.mute, playback.volumeSymbol, playback.toggleMute)
         playback.volume(labels.volume)
         CfMediaTime(text: playback.times)
       }
-      if playback.player.hasFailed { CfMediaError(text: labels.error).gridCellColumns(3) }
+      if playback.player.hasFailed { CfMediaError(text: labels.error) }
     }
     .padding(metrics.space2)
     .background(.cf(\.surfaceMuted), in: shape)
@@ -102,8 +102,14 @@ private struct CfAudioControls: View {
   }
 
   private func button(_ label: Text, _ symbol: String, _ action: @escaping () -> Void) -> some View {
-    Button(action: action) { Label { label } icon: { Image(systemName: symbol) } }
-      .buttonStyle(.cfIcon(.ghost, size: .sm))
+    Button(action: action) {
+      Label {
+        label
+      } icon: {
+        Image(systemName: symbol)
+      }
+    }
+    .buttonStyle(.cfIcon(.ghost, size: .sm))
   }
 }
 

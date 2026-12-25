@@ -131,7 +131,8 @@ extension CfPlayback {
 
 /// A player that the app has, or one for a file.
 enum CfPlayerSource {
-  case player(any CfMediaPlayer), url(URL)
+  case player(any CfMediaPlayer)
+  case url(URL)
 
   @MainActor var player: any CfMediaPlayer {
     switch self {

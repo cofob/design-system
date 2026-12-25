@@ -15,7 +15,8 @@ import WebKit
   @Test func givesOnlyItsOwnFiles() throws {
     let files = CfAsciinemaFiles(recording: "text")
     #expect(files.file(CfAsciinemaFiles.page)?.type == "text/html")
-    #expect(files.file(try #require(URL(string: "cofob-asciinema://player/recording")))?.data == Data("text".utf8))
+    #expect(
+      files.file(try #require(URL(string: "cofob-asciinema://player/recording")))?.data == Data("text".utf8))
     for address in [
       "cofob-asciinema://player/other.js", "cofob-asciinema://player/../Info.plist",
       "cofob-asciinema://other/player.js", "https://player/player.js",
@@ -39,7 +40,7 @@ import WebKit
     let state = CfAsciinemaPlayerState(recording: Self.recording)
     let page = CfAsciinemaPage(
       state: state, recording: Self.recording, label: "Tests", options: CfAsciinemaOptions(),
-      style: CfAsciinemaStyle(isDark: false, density: .default))
+      style: CfAsciinemaStyle(isDark: false, density: .compact))
     page.frame = CGRect(x: 0, y: 0, width: 480, height: 1)
     try await wait { state.status != .loading && state.height > 0 }
     #expect(state.status == .ready)

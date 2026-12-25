@@ -40,7 +40,10 @@ public struct CfAsciinemaMarker: Hashable, Sendable {
 
 /// How a recording plays.
 public struct CfAsciinemaOptions: Hashable, Sendable {
-  public enum Loop: Hashable, Sendable { case times(Int), forever }
+  public enum Loop: Hashable, Sendable {
+    case times(Int)
+    case forever
+  }
 
   public var autoPlay: Bool
   public var loop: Loop

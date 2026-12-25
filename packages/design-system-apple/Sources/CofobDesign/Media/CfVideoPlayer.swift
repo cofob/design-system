@@ -274,7 +274,11 @@ private struct CfVideoSurface: View {
       uses += 1
       action()
     } label: {
-      Label { label } icon: { Image(systemName: symbol) }
+      Label {
+        label
+      } icon: {
+        Image(systemName: symbol)
+      }
     }
     .buttonStyle(.cfIcon(.ghost, size: .sm))
     .focused($focus, equals: part)

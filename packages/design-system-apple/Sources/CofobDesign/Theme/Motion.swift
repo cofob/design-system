@@ -29,7 +29,7 @@ private struct CfAnimation<Value: Equatable>: ViewModifier {
 
 extension EnvironmentValues {
   /// False in a test that takes images.
-  @Entry var cfRepeats = true
+  @Entry package var cfRepeats = true
 }
 
 /// Repeats the change between two states of its content. Reduce Motion shows the first state.

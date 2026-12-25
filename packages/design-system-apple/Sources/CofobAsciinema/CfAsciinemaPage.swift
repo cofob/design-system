@@ -62,7 +62,9 @@ final class CfAsciinemaPage: WKWebView, WKNavigationDelegate, WKScriptMessageHan
       """, start)
   }
 
-  func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation?, withError: any Error) {
+  func webView(
+    _ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation?, withError: any Error
+  ) {
     state.fail()
   }
 

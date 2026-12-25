@@ -30,7 +30,8 @@ struct AsciinemaPlayerPage: View {
       Example("Control from code") {
         VStack(alignment: .leading, spacing: 12) {
           CfAsciinemaPlayer(
-            player, label: "Controlled checks", options: CfAsciinemaOptions(poster: "npt:0.5", controls: false))
+            player, label: "Controlled checks",
+            options: CfAsciinemaOptions(poster: "npt:0.5", controls: false))
           HStack {
             Button("Play") { player.play() }.buttonStyle(.cf(size: .sm))
             Button("Pause") { player.pause() }.buttonStyle(.cf(.secondary, size: .sm))

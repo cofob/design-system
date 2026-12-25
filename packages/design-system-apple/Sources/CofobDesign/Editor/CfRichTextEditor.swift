@@ -105,15 +105,16 @@ public struct CfRichTextEditor: View {
   }
 
   private func text(_ look: CfRichTextLook) -> some View {
-    let font = Text(verbatim: "")
     // The hidden text gives the height, because a TextEditor takes all the space that it gets.
-    return Text(look.styled(state.attributed.cfWithoutEmptyEnd))
+    Text(look.styled(state.attributed.cfWithoutEmptyEnd))
       .frame(maxWidth: .infinity, alignment: .topLeading)
       .textSelection(.enabled)
       .allowsHitTesting(readOnly)
       .opacity(readOnly ? 1 : 0)
       .accessibilityHidden(!readOnly)
-      .accessibilityLabel(readOnly ? Text(label) + Text(verbatim: ", ") + Text(verbatim: state.text) : font)
+      .accessibilityLabel(
+        Text(verbatim: readOnly ? "\(String(localized: label)), \(state.text)" : "")
+      )
       .padding(.horizontal, metrics.space3)
       .padding(.vertical, size == .sm ? metrics.space2 : metrics.space3)
       .frame(minHeight: height, maxHeight: maxHeight.map { max($0, height) }, alignment: .topLeading)

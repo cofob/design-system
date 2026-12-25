@@ -36,7 +36,9 @@ let package = Package(
       resources: [.copy("Page"), .process("Resources/Localizable.xcstrings")]
     ),
     // The pages of the gallery for the snapshot tests. The gallery app compiles the same files.
-    .target(name: "GalleryPages", dependencies: ["CofobAsciinema", "CofobDesign", "CofobMarkdown"], path: "Gallery/Pages"),
+    .target(
+      name: "GalleryPages", dependencies: ["CofobAsciinema", "CofobDesign", "CofobMarkdown"],
+      path: "Gallery/Pages"),
     .testTarget(
       name: "CofobDesignTests",
       dependencies: ["CofobAsciinema", "CofobDesign", "CofobMarkdown", "GalleryPages"],

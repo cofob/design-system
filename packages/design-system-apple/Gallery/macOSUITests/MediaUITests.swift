@@ -23,14 +23,16 @@ final class MediaUITests: GalleryTestCase {
     XCTAssertTrue(contains("## Release plan").waitForExistence(timeout: 5))
   }
 
+  /// The value of a stock slider is its number: the volume from 0 to 1, and the seconds.
   func testAudio() {
     open("AudioPlayer", style: "cofob")
     app.buttons["Mute audio"].firstMatch.click()
-    XCTAssertTrue(hasValue("0%", app.sliders["Volume"].firstMatch))
+    XCTAssertTrue(hasValue("0", app.sliders["Volume"].firstMatch))
     app.buttons["Play audio"].firstMatch.click()
     XCTAssertTrue(app.buttons["Pause audio"].firstMatch.waitForExistence(timeout: 5))
     XCTAssertTrue(app.buttons["Pause audio"].firstMatch.waitForNonExistence(timeout: 10))
-    XCTAssertTrue(hasValue("0:02 of 0:02", app.sliders["Playback position"].firstMatch))
+    let position = Double("\(app.sliders["Playback position"].firstMatch.value ?? "")") ?? 0
+    XCTAssertEqual(position, 2, accuracy: 0.1)
   }
 
   func testVideo() {

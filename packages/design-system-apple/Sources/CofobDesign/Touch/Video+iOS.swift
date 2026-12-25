@@ -24,7 +24,9 @@
 
   extension View {
     /// Shows content on the whole screen. Escape on a keyboard closes it.
-    func cfFullScreen(isPresented: Binding<Bool>, @ViewBuilder content: @escaping () -> some View) -> some View {
+    func cfFullScreen(isPresented: Binding<Bool>, @ViewBuilder content: @escaping () -> some View)
+      -> some View
+    {
       fullScreenCover(isPresented: isPresented) {
         content().persistentSystemOverlays(.hidden).statusBarHidden()
           .cfOnEscape { isPresented.wrappedValue = false }

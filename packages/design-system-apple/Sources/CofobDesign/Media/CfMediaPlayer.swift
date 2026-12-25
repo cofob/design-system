@@ -124,7 +124,9 @@ extension CfMediaPlayer {
       }
     }
     end = Task { [weak self] in
-      for await _ in NotificationCenter.default.notifications(named: AVPlayerItem.didPlayToEndTimeNotification, object: item).map({ _ in () }) {
+      for await _ in NotificationCenter.default.notifications(
+        named: AVPlayerItem.didPlayToEndTimeNotification, object: item
+      ).map({ _ in () }) {
         self?.finish()
       }
     }
