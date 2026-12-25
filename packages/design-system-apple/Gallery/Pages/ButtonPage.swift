@@ -11,7 +11,7 @@ struct ButtonPage: View {
         Button("Save changes") { print("Saved") }.buttonStyle(.cf())
       }
       Example("Variants") {
-        HStack {
+        CfInline(gap: .sm) {
           Button("Publish") {}.buttonStyle(.cf(.primary))
           Button("Preview") {}.buttonStyle(.cf(.secondary))
           Button("Cancel") {}.buttonStyle(.cf(.ghost))
@@ -19,14 +19,14 @@ struct ButtonPage: View {
         }
       }
       Example("Sizes") {
-        HStack {
+        CfInline(gap: .sm) {
           Button("Small") {}.buttonStyle(.cf(size: .sm))
           Button("Medium") {}.buttonStyle(.cf(size: .md))
           Button("Large") {}.buttonStyle(.cf(size: .lg))
         }
       }
       Example("Icons") {
-        HStack {
+        CfInline(gap: .sm) {
           Button("Save", systemImage: "square.and.arrow.down") {}.buttonStyle(.cf())
           Button {
           } label: {
@@ -36,14 +36,14 @@ struct ButtonPage: View {
         }
       }
       Example("Disabled") {
-        HStack {
+        CfInline(gap: .sm) {
           Button("Publish") {}.buttonStyle(.cf(.primary))
           Button("Archive") {}.buttonStyle(.cf(.secondary))
         }
         .disabled(true)
       }
       Example("Loading") {
-        HStack {
+        CfInline(gap: .sm) {
           Button("Publish") {
             isPublishing = true
             Task {

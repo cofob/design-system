@@ -153,7 +153,8 @@ public struct CfTextField<Leading: View, Trailing: View>: View {
   }
 
   private func charactersLeft(_ maxLength: Int) -> String {
-    let label = countLabel.map { String(localized: $0) } ?? String(localized: "Characters left", bundle: .module)
+    let label =
+      countLabel.map { String(localized: $0) } ?? String(localized: "Characters left", bundle: .module)
     return "\(label): \(maxLength - text.count)"
   }
 }

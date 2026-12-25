@@ -51,7 +51,7 @@ private struct CfButton: View {
     .environment(\.cfLoading, style.loading)
     .compositingGroup()
     .opacity(style.loading ? 0.55 : 1)
-    .accessibilityValue(style.loading ? Text("Loading", bundle: .module) : Text(verbatim: ""))
+    .modifier(LoadingAccessibility(isActive: style.loading, configuration: configuration))
   }
 
   private var button: some View {
@@ -74,6 +74,27 @@ private struct CfButton: View {
     case .secondary: button.buttonStyle(.bordered).tint(nil)
     case .ghost: button.buttonStyle(.borderless).tint(Color(palette.accent))
     case .danger: button.buttonStyle(.borderedProminent).tint(Color(palette.dangerSolid))
+    }
+  }
+}
+
+/// The button of the app keeps its action, so a loading button needs a disabled element for assistive apps.
+private struct LoadingAccessibility: ViewModifier {
+  let isActive: Bool
+  let configuration: PrimitiveButtonStyleConfiguration
+
+  func body(content: Content) -> some View {
+    content.accessibilityRepresentation {
+      if isActive {
+        Button(role: configuration.role) {
+        } label: {
+          configuration.label
+        }
+        .disabled(true)
+        .accessibilityValue(Text("Loading", bundle: .module))
+      } else {
+        content
+      }
     }
   }
 }

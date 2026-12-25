@@ -8,7 +8,7 @@
 
   /// Compares each page of the gallery with an image in `Snapshots/macOS`.
   ///
-  /// `TEST_RUNNER_RECORD_SNAPSHOTS=1 xcodebuild test …` writes the images. A page that differs is written to the
+  /// `RECORD_SNAPSHOTS=1 swift test --filter SnapshotTests` writes the images. A page that differs is written to the
   /// temporary folder.
   @MainActor
   struct SnapshotTests {
@@ -43,7 +43,8 @@
       host.layoutSubtreeIfNeeded()
       let image = try #require(
         NSBitmapImageRep(
-          bitmapDataPlanes: nil, pixelsWide: Int(host.frame.width) * 2, pixelsHigh: Int(host.frame.height) * 2,
+          bitmapDataPlanes: nil, pixelsWide: Int(host.frame.width) * 2,
+          pixelsHigh: Int(host.frame.height) * 2,
           bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
           bytesPerRow: 0, bitsPerPixel: 0))
       image.size = host.frame.size
@@ -78,9 +79,13 @@
       let samples = first.samplesPerPixel
       var count = 0
       for row in 0..<first.pixelsHigh {
+        let start = row * first.bytesPerRow
+        if memcmp(a + start, b + start, first.bytesPerRow) == 0 { continue }
         for column in 0..<first.pixelsWide {
-          let offset = row * first.bytesPerRow + column * samples
-          if (0..<samples).contains(where: { abs(Int(a[offset + $0]) - Int(b[offset + $0])) > 12 }) { count += 1 }
+          let offset = start + column * samples
+          if (0..<samples).contains(where: { abs(Int(a[offset + $0]) - Int(b[offset + $0])) > 12 }) {
+            count += 1
+          }
         }
       }
       return Double(count) / Double(first.pixelsWide * first.pixelsHigh)

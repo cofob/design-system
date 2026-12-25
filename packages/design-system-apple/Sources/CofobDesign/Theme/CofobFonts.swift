@@ -58,7 +58,8 @@ private struct CfFontModifier: ViewModifier {
 extension Font {
   /// The only place that makes a font. In the `system` style the size is the one of the OS text style.
   static func cf(
-    _ token: KeyPath<CfMetrics, CfFontSize> & Sendable, weight: CfFontWeight, in environment: EnvironmentValues
+    _ token: KeyPath<CfMetrics, CfFontSize> & Sendable, weight: CfFontWeight,
+    in environment: EnvironmentValues
   ) -> Font {
     let textStyle = textStyle(for: token)
     let size =
