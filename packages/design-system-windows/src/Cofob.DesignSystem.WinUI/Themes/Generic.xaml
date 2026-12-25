@@ -43,6 +43,7 @@
                         <Viewbox x:Name="StartIcon" Height="{ThemeResource CfIcon4_5}" VerticalAlignment="Center" />
                         <ContentPresenter x:Name="StartText" VerticalAlignment="Center" />
                         <ContentPresenter
+                            x:Name="Label"
                             VerticalAlignment="Center"
                             Content="{TemplateBinding Content}" />
                         <Viewbox x:Name="EndIcon" Height="{ThemeResource CfIcon4_5}" VerticalAlignment="Center" />

@@ -38,11 +38,18 @@ public sealed partial class CfButtonContent : ContentControl
             ((Shape)GetTemplateChild("SpinnerRing")).SetBinding(
                 Shape.StrokeProperty, new Binding { Source = presenter, Path = new(nameof(ContentPresenter.Foreground)) });
             button = parent as Button;
-            foreach (var property in (DependencyProperty[])[Cf.IsLoadingProperty, Cf.StartIconProperty, Cf.EndIconProperty])
+            foreach (var property in (DependencyProperty[])[Cf.VariantProperty, Cf.IsLoadingProperty, Cf.StartIconProperty, Cf.EndIconProperty])
             {
                 button?.RegisterPropertyChangedCallback(property, (_, _) => Update());
             }
         }
+        Update();
+    }
+
+    /// <inheritdoc/>
+    protected override void OnContentChanged(object oldContent, object newContent)
+    {
+        base.OnContentChanged(oldContent, newContent);
         Update();
     }
 
@@ -52,6 +59,10 @@ public sealed partial class CfButtonContent : ContentControl
         var loading = Cf.GetIsLoading(button);
         SetIcon("Start", loading ? null : Cf.GetStartIcon(button));
         SetIcon("End", loading ? null : Cf.GetEndIcon(button));
+        ((ContentPresenter)GetTemplateChild("Label")).ContentTemplate =
+            Cf.GetVariant(button) == CfVariant.Link && Content is string
+                ? (DataTemplate)Application.Current.Resources["CfUnderlinedTextTemplate"]
+                : null;
         VisualStateManager.GoToState(this, loading ? "Loading" : "Ready", false);
         if (GetTemplateChild("Spin") is Storyboard spin)
         {

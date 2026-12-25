@@ -15,6 +15,7 @@
             <Button cf:Cf.Variant="Secondary" Content="Preview" />
             <Button cf:Cf.Variant="Ghost" Content="Cancel" />
             <Button cf:Cf.Variant="Danger" Content="Delete" />
+            <Button cf:Cf.Variant="Link" Content="Show details" />
         </StackPanel>
     </local:Example>
 
@@ -48,6 +49,7 @@
             <Button cf:Cf.Variant="Secondary" Content="Archive" IsEnabled="False" />
             <Button cf:Cf.Variant="Ghost" Content="Cancel" IsEnabled="False" />
             <Button cf:Cf.Variant="Danger" Content="Delete" IsEnabled="False" />
+            <Button cf:Cf.Variant="Link" Content="Show details" IsEnabled="False" />
         </StackPanel>
     </local:Example>
 

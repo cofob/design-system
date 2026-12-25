@@ -19,6 +19,9 @@ public enum CfVariant
 
     /// <summary>An action that deletes data.</summary>
     Danger,
+
+    /// <summary>An action that looks like a link in a text.</summary>
+    Link,
 }
 
 /// <summary>The size of a control.</summary>

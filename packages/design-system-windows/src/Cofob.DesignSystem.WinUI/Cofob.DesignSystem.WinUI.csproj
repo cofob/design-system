@@ -21,6 +21,7 @@
     <Content Include="Assets/Fonts/Manrope-Variable.ttf" />
     <None Include="../../../../LICENSE" Pack="true" PackagePath="/" Visible="false" />
     <InternalsVisibleTo Include="Gallery" />
+    <InternalsVisibleTo Include="Unit" />
     <None Include="../../LICENSES/*" Pack="true" PackagePath="/LICENSES" Visible="false" />
   </ItemGroup>
 </Project>

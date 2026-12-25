@@ -192,6 +192,22 @@ export const buttons = {
     tokens: { background: "accent-soft 0", hover: "accent-soft", foreground: "accent", border: "accent 0" },
     contrast: { ...contrastButton, background: "ButtonFace", hover: "ButtonFace", foreground: "ButtonText" },
   },
+  // The hover color of a link is the color of its text.
+  link: {
+    tokens: {
+      background: "accent-soft 0",
+      hover: "accent-hover",
+      foreground: "accent",
+      border: "accent 0",
+    },
+    contrast: {
+      border: "Window",
+      disabled: "GrayText",
+      background: "Window",
+      hover: "Hotlight",
+      foreground: "Hotlight",
+    },
+  },
   danger: {
     tokens: {
       background: "danger-solid",

@@ -15,6 +15,66 @@
         <cf:CfButtonContent Content="{Binding}" />
     </DataTemplate>
 
+    <!-- Both styles of the library use the link variant of Button. -->
+    <ControlTemplate x:Key="CfButtonLinkTemplate" TargetType="Button">
+        <ContentPresenter
+            x:Name="ContentPresenter"
+            AutomationProperties.AccessibilityView="Raw"
+            Background="{TemplateBinding Background}"
+            Content="{TemplateBinding Content}"
+            ContentTemplate="{TemplateBinding ContentTemplate}"
+            CornerRadius="{TemplateBinding CornerRadius}"
+            Foreground="{TemplateBinding Foreground}">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+                            <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource CfButtonLinkHoverBrush}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource CfButtonLinkHoverBrush}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource CfButtonLinkDisabledBrush}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+        </ContentPresenter>
+    </ControlTemplate>
+    <DataTemplate x:Key="CfUnderlinedTextTemplate">
+        <TextBlock Text="{Binding}" TextDecorations="Underline" />
+    </DataTemplate>
+
+    <!--
+        No control uses these styles. The XAML compiler lists only the attached properties that it finds in a setter
+        or on an element. Without them, a TemplateBinding to such a property stops the application.
+    -->
+    <Style x:Key="CfButtonProperties" TargetType="Button">
+        <Setter Property="cf:Cf.Variant" Value="Primary" />
+        <Setter Property="cf:Cf.Size" Value="Md" />
+        <Setter Property="cf:Cf.IsLoading" Value="False" />
+        <Setter Property="cf:Cf.StartIcon" Value="{x:Null}" />
+        <Setter Property="cf:Cf.EndIcon" Value="{x:Null}" />
+        <Setter Property="cf:Cf.Density" Value="{x:Null}" />
+    </Style>
+    <Style x:Key="CfTextFieldProperties" TargetType="TextBox">
+        <Setter Property="cf:Cf.Leading" Value="{x:Null}" />
+        <Setter Property="cf:Cf.Trailing" Value="{x:Null}" />
+        <Setter Property="cf:Cf.Error" Value="" />
+        <Setter Property="cf:Cf.IsRequired" Value="False" />
+        <Setter Property="cf:CfTemplate.ErrorVisibility" Value="Collapsed" />
+        <Setter Property="cf:CfTemplate.RequiredVisibility" Value="Collapsed" />
+    </Style>
+    <Style x:Key="CfSwitchProperties" TargetType="ToggleSwitch">
+        <Setter Property="cf:Cf.Description" Value="" />
+    </Style>
+
     <cf:CfVisibleIfSet x:Key="CfVisibleIfSet" />
 
     <!-- The button that clears a TextBox -->

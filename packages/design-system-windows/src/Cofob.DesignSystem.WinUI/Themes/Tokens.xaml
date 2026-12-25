@@ -230,6 +230,12 @@
             <SolidColorBrush x:Key="CfButtonGhostBorderBrush" Color="#000369A1" />
             <SolidColorBrush x:Key="CfButtonGhostDisabledBrush" Color="#FF74ADCB" />
             <SolidColorBrush x:Key="CfButtonGhostDisabledBackgroundBrush" Color="#00E0F2FE" />
+            <SolidColorBrush x:Key="CfButtonLinkBackgroundBrush" Color="#00E0F2FE" />
+            <SolidColorBrush x:Key="CfButtonLinkHoverBrush" Color="#FF075985" />
+            <SolidColorBrush x:Key="CfButtonLinkForegroundBrush" Color="#FF0369A1" />
+            <SolidColorBrush x:Key="CfButtonLinkBorderBrush" Color="#000369A1" />
+            <SolidColorBrush x:Key="CfButtonLinkDisabledBrush" Color="#FF74ADCB" />
+            <SolidColorBrush x:Key="CfButtonLinkDisabledBackgroundBrush" Color="#00E0F2FE" />
             <SolidColorBrush x:Key="CfButtonDangerBackgroundBrush" Color="#FFB91C1C" />
             <SolidColorBrush x:Key="CfButtonDangerHoverBrush" Color="#FF991B1B" />
             <SolidColorBrush x:Key="CfButtonDangerForegroundBrush" Color="#FFFFFFFF" />
@@ -467,6 +473,12 @@
             <SolidColorBrush x:Key="CfButtonGhostBorderBrush" Color="#0038BDF8" />
             <SolidColorBrush x:Key="CfButtonGhostDisabledBrush" Color="#FF236C8D" />
             <SolidColorBrush x:Key="CfButtonGhostDisabledBackgroundBrush" Color="#00082F49" />
+            <SolidColorBrush x:Key="CfButtonLinkBackgroundBrush" Color="#00082F49" />
+            <SolidColorBrush x:Key="CfButtonLinkHoverBrush" Color="#FF7DD3FC" />
+            <SolidColorBrush x:Key="CfButtonLinkForegroundBrush" Color="#FF38BDF8" />
+            <SolidColorBrush x:Key="CfButtonLinkBorderBrush" Color="#0038BDF8" />
+            <SolidColorBrush x:Key="CfButtonLinkDisabledBrush" Color="#FF236C8D" />
+            <SolidColorBrush x:Key="CfButtonLinkDisabledBackgroundBrush" Color="#00082F49" />
             <SolidColorBrush x:Key="CfButtonDangerBackgroundBrush" Color="#FFB91C1C" />
             <SolidColorBrush x:Key="CfButtonDangerHoverBrush" Color="#FF991B1B" />
             <SolidColorBrush x:Key="CfButtonDangerForegroundBrush" Color="#FFFFFFFF" />
@@ -704,6 +716,12 @@
             <SolidColorBrush x:Key="CfButtonGhostHoverBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
             <SolidColorBrush x:Key="CfButtonGhostForegroundBrush" Color="{ThemeResource SystemColorButtonTextColor}" />
             <SolidColorBrush x:Key="CfButtonGhostDisabledBackgroundBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <SolidColorBrush x:Key="CfButtonLinkBorderBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CfButtonLinkDisabledBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="CfButtonLinkBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CfButtonLinkHoverBrush" Color="{ThemeResource SystemColorHotlightColor}" />
+            <SolidColorBrush x:Key="CfButtonLinkForegroundBrush" Color="{ThemeResource SystemColorHotlightColor}" />
+            <SolidColorBrush x:Key="CfButtonLinkDisabledBackgroundBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
             <SolidColorBrush x:Key="CfButtonDangerBorderBrush" Color="{ThemeResource SystemColorButtonTextColor}" />
             <SolidColorBrush x:Key="CfButtonDangerDisabledBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
             <SolidColorBrush x:Key="CfButtonDangerBackgroundBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />

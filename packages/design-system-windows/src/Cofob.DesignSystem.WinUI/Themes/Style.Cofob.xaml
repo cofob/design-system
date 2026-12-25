@@ -153,6 +153,19 @@
         <Setter Property="Padding" Value="{ThemeResource CfButtonPaddingLg}" />
         <Setter Property="FontSize" Value="{ThemeResource CfFontLg}" />
     </Style>
+    <Style x:Key="CfButtonLinkMdStyle" BasedOn="{StaticResource CfButtonPrimaryMdStyle}" TargetType="Button">
+        <Setter Property="Background" Value="{ThemeResource CfButtonLinkBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfButtonLinkForegroundBrush}" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Template" Value="{StaticResource CfButtonLinkTemplate}" />
+    </Style>
+    <Style x:Key="CfButtonLinkSmStyle" BasedOn="{StaticResource CfButtonLinkMdStyle}" TargetType="Button">
+        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
+    </Style>
+    <Style x:Key="CfButtonLinkLgStyle" BasedOn="{StaticResource CfButtonLinkMdStyle}" TargetType="Button">
+        <Setter Property="FontSize" Value="{ThemeResource CfFontLg}" />
+    </Style>
     <Style BasedOn="{StaticResource CfButtonPrimaryMdStyle}" TargetType="Button" />
 
     <!-- TextField -->
