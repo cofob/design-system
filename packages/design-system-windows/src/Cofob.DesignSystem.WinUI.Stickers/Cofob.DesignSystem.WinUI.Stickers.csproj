@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Cofob.DesignSystem</RootNamespace>
+    <PackageId>Cofob.DesignSystem.WinUI.Stickers</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>cofob</Authors>
+    <Description>Animated stickers and emoji for the WinUI 3 components of the cofob design system</Description>
+    <PackageProjectUrl>https://design.cofob.dev</PackageProjectUrl>
+    <PackageTags>winui;winui3;xaml;stickers;design-system</PackageTags>
+    <RepositoryUrl>https://github.com/cofob/design-system</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <CsWinRTAotWarningLevel>2</CsWinRTAotWarningLevel>
+    <!-- The code that CsWinRT generates for AOT needs it. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp.Skottie" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
+    <ProjectReference Include="../Cofob.DesignSystem.WinUI/Cofob.DesignSystem.WinUI.csproj" />
+    <InternalsVisibleTo Include="Gallery" />
+    <InternalsVisibleTo Include="Unit" />
+    <None Include="../../../../LICENSE" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="../../LICENSES/MIT-skiasharp.txt" Pack="true" PackagePath="/LICENSES" Visible="false" />
+    <None Include="../../LICENSES/NOTICES-skiasharp.txt" Pack="true" PackagePath="/LICENSES" Visible="false" />
+  </ItemGroup>
+</Project>

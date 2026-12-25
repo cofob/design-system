@@ -1,0 +1,34 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.MessageQuotePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfMessageQuote Author="Ada" Text="Can you bring the map?" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Link">
+        <cf:CfMessageQuote
+            Author="Pinned message"
+            Click="Open"
+            Text="The meeting point is the north gate." />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Buttons">
+        <StackPanel cf:Cf.Gap="Sm">
+            <cf:CfMessageQuote
+                Author="Ada"
+                Click="Open"
+                RemoveLabel="Cancel the answer"
+                RemoveRequested="Remove"
+                Text="Photo">
+                <cf:CfMessageQuote.Leading>
+                    <Image Source="ms-appx:///Assets/heart.png" />
+                </cf:CfMessageQuote.Leading>
+            </cf:CfMessageQuote>
+            <TextBlock x:Name="Status" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

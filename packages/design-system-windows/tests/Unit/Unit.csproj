@@ -8,8 +8,10 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../gallery/LocalStickers.cs" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />
     <ProjectReference Include="../../src/Cofob.DesignSystem.WinUI/Cofob.DesignSystem.WinUI.csproj" />
     <ProjectReference Include="../../src/Cofob.DesignSystem.WinUI.Markdown/Cofob.DesignSystem.WinUI.Markdown.csproj" />
+    <ProjectReference Include="../../src/Cofob.DesignSystem.WinUI.Stickers/Cofob.DesignSystem.WinUI.Stickers.csproj" />
   </ItemGroup>
 </Project>

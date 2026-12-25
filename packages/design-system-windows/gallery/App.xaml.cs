@@ -54,6 +54,7 @@ public partial class App : Application
         var size = (Read("--size") ?? "1400x1000").Split('x').Select(int.Parse).ToArray();
         window.ShowInBackground(size[0], size[1], arguments.Contains("--on-screen"));
         CfClipboard.Write = _ => { };
+        LocalStickers.Use();
         if (shots is null && colors is null)
         {
             await Task.Delay(TimeSpan.FromSeconds(int.Parse(seconds!)));

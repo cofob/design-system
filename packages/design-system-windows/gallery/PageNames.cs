@@ -134,6 +134,16 @@ public record PageNames(
         new("Lightbox", Popup: true),
         new("LinkPreview", Dark: true),
         new("AttachmentList", Dark: true, Rtl: true, Dense: true),
+        new("MessageQuote", Dark: true, Rtl: true),
+        new("ChatThread", Dark: true, Rtl: true, Dense: true),
+        new("MessageComposer", Dark: true, Rtl: true, Dense: true),
+        new("Reactions", Dark: true),
+        new("Poll", Dark: true, Rtl: true),
+        new("EmojiPicker", Sizes: false),
+        new("Sticker", Dark: true),
+        new("AnimatedSticker", Sizes: false),
+        new("AnimatedEmoji", Sizes: false),
+        new("AnimatedStickerToggle", Sizes: false),
     ];
 
     /// <summary>The names of the pictures, such as text-field.cofob.light.dense.png.</summary>

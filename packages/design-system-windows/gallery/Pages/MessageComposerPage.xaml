@@ -1,0 +1,124 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.MessageComposerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <StackPanel cf:Cf.Gap="Sm">
+            <cf:CfMessageComposer Send="{x:Bind ShowSent}" />
+            <TextBlock x:Name="Sent" Text="Sent: nothing" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Pending and error">
+        <cf:CfMessageComposer
+            x:Name="Reply"
+            Label="Reply"
+            Send="{x:Bind SendSlowly}"
+            Value="I will be late." />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Controlled">
+        <StackPanel cf:Cf.Gap="Sm">
+            <cf:CfMessageComposer
+                x:Name="Answer"
+                Label="Answer"
+                MaxLength="200"
+                Value="Thank you!" />
+            <cf:CfInline Gap="Sm">
+                <Button
+                    cf:Cf.Size="Sm"
+                    cf:Cf.Variant="Secondary"
+                    Click="UseTemplate"
+                    Content="Use a template" />
+                <TextBlock Text="{x:Bind Count(Answer.Value), Mode=OneWay}" />
+            </cf:CfInline>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="More buttons">
+        <cf:CfMessageComposer x:Name="Comment" Label="Comment">
+            <cf:CfMessageComposer.Actions>
+                <Button
+                    cf:Cf.IsIconOnly="True"
+                    cf:Cf.Variant="Ghost"
+                    AutomationProperties.Name="Add a smile"
+                    Click="AddSmile">
+                    <FontIcon Glyph="&#xE76E;" />
+                </Button>
+            </cf:CfMessageComposer.Actions>
+        </cf:CfMessageComposer>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Suggestions">
+        <cf:CfMessageComposer
+            x:Name="Names"
+            PlaceholderText="Write @ to name a person"
+            ResultsLabel="{x:Bind CountPeople}"
+            Suggestions="{x:Bind People}">
+            <cf:CfMessageComposer.Actions>
+                <Button
+                    cf:Cf.IsIconOnly="True"
+                    cf:Cf.Variant="Ghost"
+                    AutomationProperties.Name="Name a person"
+                    Click="AddPerson">
+                    <FontIcon FontFamily="Segoe UI" Glyph="&#x40;" />
+                </Button>
+            </cf:CfMessageComposer.Actions>
+        </cf:CfMessageComposer>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Attachments">
+        <StackPanel cf:Cf.Gap="Sm">
+            <cf:CfInline x:Name="Photos" Gap="Sm" />
+            <cf:CfMessageComposer x:Name="PhotoMessage" Label="Message with files" Send="{x:Bind SendPhotos}">
+                <cf:CfMessageComposer.Actions>
+                    <Button
+                        cf:Cf.IsIconOnly="True"
+                        cf:Cf.Variant="Ghost"
+                        AutomationProperties.Name="Attach a photo"
+                        Click="AddPhoto">
+                        <FontIcon Glyph="&#xE723;" />
+                    </Button>
+                </cf:CfMessageComposer.Actions>
+            </cf:CfMessageComposer>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="States">
+        <StackPanel cf:Cf.Gap="Sm">
+            <cf:CfMessageComposer IsPending="True" Label="Message to Mira" Value="I will be late." />
+            <cf:CfMessageComposer IsEnabled="False" Label="Message to a closed chat" PlaceholderText="This chat is closed" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Translated">
+        <cf:CfMessageComposer Label="Nachricht" PlaceholderText="Nachricht schreiben" SendLabel="Senden" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Answer to a message">
+        <cf:CfMessageComposer x:Name="Quoted" Label="Answer" Send="{x:Bind SendAnswer}">
+            <cf:CfMessageComposer.Header>
+                <cf:CfMessageQuote Author="Ada" RemoveRequested="RemoveQuote" Text="Can you bring the map?" />
+            </cf:CfMessageComposer.Header>
+        </cf:CfMessageComposer>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Pasted and dropped files">
+        <cf:CfMessageComposer
+            x:Name="FileMessage"
+            FilesReceived="AddFiles"
+            Label="Message with files"
+            Send="{x:Bind SendFiles}">
+            <cf:CfMessageComposer.Header>
+                <cf:CfAttachmentList x:Name="Files" RemoveRequested="RemoveFile" />
+            </cf:CfMessageComposer.Header>
+        </cf:CfMessageComposer>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Formatting">
+        <cf:CfMessageComposer HasFormatting="True" Label="Formatted message" Value="We start at **eleven**." />
+    </local:Example>
+</local:GalleryPage>
