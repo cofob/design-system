@@ -288,6 +288,15 @@ public class FieldTests
         Assert.AreEqual(first.Children[0].ActualOffset.Y, first.Children[1].ActualOffset.Y);
         Assert.IsGreaterThan(300, first.Children[1].ActualOffset.X);
 
+        var other = new TextBox { Header = "Other address" };
+        first.Children.Add(other);
+        first.Children[1].Visibility = Visibility.Collapsed;
+        await Ui.Settle();
+        Assert.IsGreaterThan(300, other.ActualOffset.X, "It takes the column of the collapsed field");
+        first.Children.Remove(other);
+        first.Children[1].Visibility = Visibility.Visible;
+        await Ui.Settle();
+
         Ui.Click(Named("Add"));
         await Ui.Settle();
         Assert.HasCount(3, Rows());

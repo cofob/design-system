@@ -201,7 +201,9 @@ public sealed partial class CfFieldList : CfGroup
     }
 }
 
-/// <summary>The fields of a row of a <see cref="CfFieldList"/>. They are in columns if the list is wide.</summary>
+/// <summary>
+/// The fields of a row of a <see cref="CfFieldList"/>. They are in columns if the list is wide. A collapsed field has no column.
+/// </summary>
 public sealed partial class CfFieldListRow : Panel
 {
     /// <summary>The widths of the columns, such as <c>2*,3*,Auto</c>. Without it all columns have the same width.</summary>
@@ -217,22 +219,24 @@ public sealed partial class CfFieldListRow : Panel
 
     double Space => CfResources.Number(this, "CfSpace3");
 
+    UIElement[] Shown => [.. Children.Where(child => child.Visibility == Visibility.Visible)];
+
     static bool IsChoice(UIElement child) => child is ToggleButton or ToggleSwitch;
 
     /// <summary>The widths of the columns. Auto has the width of the child.</summary>
-    double[] Widths(double width)
+    double[] Widths(UIElement[] fields, double width)
     {
         var parts = Columns.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-        var lengths = Children.Select((_, index) => index < parts.Length ? parts[index] : "*").ToArray();
-        var free = width - Space * (Children.Count - 1);
+        var lengths = fields.Select((_, index) => index < parts.Length ? parts[index] : "*").ToArray();
+        var free = width - Space * (fields.Length - 1);
         var result = new double[lengths.Length];
         for (var index = 0; index < lengths.Length; index++)
         {
             if (lengths[index].Contains('*')) continue;
             if (lengths[index] is "Auto")
             {
-                Children[index].Measure(new(Math.Max(0, free), double.PositiveInfinity));
-                result[index] = Children[index].DesiredSize.Width;
+                fields[index].Measure(new(Math.Max(0, free), double.PositiveInfinity));
+                result[index] = fields[index].DesiredSize.Width;
             }
             else result[index] = double.Parse(lengths[index], System.Globalization.CultureInfo.InvariantCulture);
             free -= result[index];
@@ -249,19 +253,21 @@ public sealed partial class CfFieldListRow : Panel
     /// <inheritdoc/>
     protected override Size MeasureOverride(Size available)
     {
-        foreach (var child in Children)
+        var fields = Shown;
+        foreach (var child in Children.Except(fields)) child.Measure(default);
+        foreach (var child in fields)
         {
             // A negative width hides the label. Assistive technology still reads the Header.
             if (!IsChoice(child)) CfTemplate.SetLabelWidth(child, IsWide && !HasLabels ? -1 : double.NaN);
         }
         if (!IsWide)
         {
-            foreach (var child in Children) child.Measure(new(available.Width, double.PositiveInfinity));
-            return new(available.Width, Children.Sum(child => child.DesiredSize.Height) + Space * Math.Max(0, Children.Count - 1));
+            foreach (var child in fields) child.Measure(new(available.Width, double.PositiveInfinity));
+            return new(available.Width, fields.Sum(child => child.DesiredSize.Height) + Space * Math.Max(0, fields.Length - 1));
         }
-        var widths = Widths(available.Width);
-        for (var index = 0; index < widths.Length; index++) Children[index].Measure(new(widths[index], double.PositiveInfinity));
-        return new(available.Width, Children.Count == 0 ? 0 : Children.Max(child => child.DesiredSize.Height + Top(child)));
+        var widths = Widths(fields, available.Width);
+        for (var index = 0; index < widths.Length; index++) fields[index].Measure(new(widths[index], double.PositiveInfinity));
+        return new(available.Width, fields.Length == 0 ? 0 : fields.Max(child => child.DesiredSize.Height + Top(child)));
     }
 
     /// <summary>A choice has no label on top, so it is in the middle of the box of the other fields.</summary>
@@ -275,11 +281,12 @@ public sealed partial class CfFieldListRow : Panel
     /// <inheritdoc/>
     protected override Size ArrangeOverride(Size size)
     {
-        var widths = IsWide ? Widths(size.Width) : null;
+        var fields = Shown;
+        var widths = IsWide ? Widths(fields, size.Width) : null;
         double position = 0;
-        for (var index = 0; index < Children.Count; index++)
+        for (var index = 0; index < fields.Length; index++)
         {
-            var child = Children[index];
+            var child = fields[index];
             if (widths is null) child.Arrange(new(0, position, size.Width, child.DesiredSize.Height));
             else child.Arrange(new(position, Top(child), widths[index], child.DesiredSize.Height));
             position += Space + (widths is null ? child.DesiredSize.Height : widths[index]);
