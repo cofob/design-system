@@ -247,11 +247,11 @@ jobs:
           workspaces: packages/design-system-gpui
       - run: cargo build --release --locked -p cofob-design-system-gallery
         working-directory: packages/design-system-gpui
-      - run: mkdir apps && strip -o apps/showroom packages/design-system-gpui/target/release/cofob-design-system-gallery
+      - run: mkdir gpui-apps && strip -o gpui-apps/showroom packages/design-system-gpui/target/release/cofob-design-system-gallery
       - uses: actions/upload-artifact@v4
         with:
           name: gpui-apps-linux
-          path: apps
+          path: gpui-apps
           if-no-files-found: error
           retention-days: 7
 
