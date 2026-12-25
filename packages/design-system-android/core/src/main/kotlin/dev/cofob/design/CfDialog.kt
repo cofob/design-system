@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -180,11 +182,12 @@ internal fun SurfaceHeader(
 internal fun Modifier.outsideTarget(height: Dp, square: Boolean = true): Modifier {
     val target = LocalMinimumInteractiveComponentSize.current
     if (target.isUnspecified || target <= height) return this
+    // The size is fixed, because the layout below has a too small intrinsic size.
+    if (square) return size(height).wrapContentSize(unbounded = true)
     return layout { measurable, constraints ->
         val placeable = measurable.measure(constraints)
         val extra = ((target - height) / 2).roundToPx()
-        val side = if (square) extra else 0
-        layout(placeable.width - 2 * side, placeable.height - 2 * extra) { placeable.place(-side, -extra) }
+        layout(placeable.width, placeable.height - 2 * extra) { placeable.place(0, -extra) }
     }
 }
 

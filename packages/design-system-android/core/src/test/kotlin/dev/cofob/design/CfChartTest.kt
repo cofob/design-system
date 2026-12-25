@@ -1,5 +1,6 @@
 package dev.cofob.design
 
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -187,6 +188,16 @@ class CfChartTest(style: CfStyle) : StyleTest(style) {
         assertEquals(listOf("To Done"), actions.map { it.label })
         assertTrue(rule.runOnIdle { actions.single().action() })
         assertEquals("a, b21", shape(columns))
+    }
+
+    @Test
+    fun boardCardsBesideEachOtherHaveTheirFullHeight() {
+        setContent { CfBoard(board, Modifier.requiredWidth(800.dp), onMove = {}) }
+        for (card in listOf("Tent", "Map")) {
+            val text = rule.onNodeWithText(card).getUnclippedBoundsInRoot()
+            val handle = rule.onNodeWithContentDescription("Move $card").getUnclippedBoundsInRoot()
+            assertEquals((text.top + text.bottom).value / 2, (handle.top + handle.bottom).value / 2, 1.5f)
+        }
     }
 
     @Test

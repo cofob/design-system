@@ -7,6 +7,11 @@ android {
     namespace = "dev.cofob.design.gallery"
 }
 
+tasks.withType<Test>().configureEach {
+    // The comparison of a long page needs more than the default of 512 MB.
+    maxHeapSize = "1g"
+}
+
 roborazzi {
     outputDir = layout.projectDirectory.dir("src/test/screenshots")
 }
