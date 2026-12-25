@@ -60,6 +60,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -69,7 +70,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import dev.cofob.design.tokens.CfConstants
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -127,7 +130,7 @@ public fun CfSidebar(
             }
         }
         Column(
-            Modifier.verticalScroll(scroll).onPlaced { list = it },
+            Modifier.withFocusSpace(metrics.focusWidth + metrics.focusOffset) { verticalScroll(scroll).onPlaced { list = it } },
             Arrangement.spacedBy(metrics.space5),
         ) {
             val position = Modifier.onPlaced { link ->
@@ -156,7 +159,7 @@ public fun CfSidebarScaffold(
     val currentContent by rememberUpdatedState(content)
     // Keeps its state when the window gets a different width.
     val page = remember { movableContentOf { openMenu: (() -> Unit)? -> currentContent(openMenu) } }
-    BoxWithConstraints(modifier) {
+    BoxWithConstraints(modifier.background(colors.canvas)) {
         if (maxWidth >= 768.dp) {
             val side = WindowInsets.safeDrawing.only(WindowInsetsSides.Start)
             Row {
@@ -193,6 +196,13 @@ public fun CfSidebarScaffold(
         }
     }
 }
+
+/** Makes [area], which clips its content, larger by [space] above and below, so that the focus rings in it stay whole. */
+private fun Modifier.withFocusSpace(space: Dp, area: Modifier.() -> Modifier) = layout { measurable, constraints ->
+    val extra = space.roundToPx()
+    val placeable = measurable.measure(constraints.offset(vertical = 2 * extra))
+    layout(placeable.width, placeable.height - 2 * extra) { placeable.place(0, -extra) }
+}.area().padding(vertical = space)
 
 private fun CfSidebarGroup.onEachClick(action: () -> Unit) = CfSidebarGroup(
     id,

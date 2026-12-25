@@ -2,6 +2,7 @@ package dev.cofob.design
 
 import android.view.KeyEvent
 import android.view.View
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.requiredHeight
@@ -66,14 +67,16 @@ class CfSurfaceTest(style: CfStyle) : StyleTest(style) {
     private var open by mutableStateOf(false)
     private val close = { open = false }
 
-    private fun pressBack() {
+    private fun pressBack() = press(KeyEvent.KEYCODE_BACK)
+
+    private fun press(key: Int) {
         lateinit var view: View
         rule.onNode(isRoot() and hasAnyDescendant(hasText("Inside"))).fetchSemanticsNode().let {
             view = (it.root as ViewRootForTest).view
         }
         rule.runOnUiThread {
-            view.rootView.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK))
-            view.rootView.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK))
+            view.rootView.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, key))
+            view.rootView.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, key))
         }
     }
 
@@ -106,6 +109,14 @@ class CfSurfaceTest(style: CfStyle) : StyleTest(style) {
     @Test
     fun drawerClosesWithBack() = opensAndReturns(::pressBack) {
         if (open) CfDrawer(close, title = "Title", side = CfDrawerSide.End) { Text("Inside") }
+    }
+
+    @Test
+    fun drawerAtTheBottomClosesWithEscape() = opensAndReturns({
+        rule.onNodeWithText("Inside").requestFocus()
+        press(KeyEvent.KEYCODE_ESCAPE)
+    }) {
+        if (open) CfDrawer(close, title = "Title") { Text("Inside", Modifier.focusable()) }
     }
 
     @Test

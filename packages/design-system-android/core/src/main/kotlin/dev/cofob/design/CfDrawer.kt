@@ -26,8 +26,8 @@ import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
 import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Surface
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,6 +36,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -101,9 +106,17 @@ private fun BottomSheet(
     val radius = CofobTheme.metrics.radiusXl
     val scope = rememberCoroutineScope()
     val state = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
+    val hide: () -> Unit = {
+        scope.launch { state.hide() }.invokeOnCompletion { onDismissRequest() }
+    }
     ModalBottomSheet(
         onDismissRequest,
-        modifier.semantics { paneTitle = title },
+        modifier.semantics { paneTitle = title }.onKeyEvent {
+            // The sheet of Material closes only with the back key.
+            val closes = it.key == Key.Escape && it.type == KeyEventType.KeyDown
+            if (closes) hide()
+            closes
+        },
         state,
         shape = if (cofob) RoundedCornerShape(topStart = radius, topEnd = radius) else BottomSheetDefaults.ExpandedShape,
         containerColor = colors.surfaceRaised,
@@ -111,7 +124,7 @@ private fun BottomSheet(
         scrimColor = colors.overlay,
         dragHandle = { BottomSheetDefaults.DragHandle(color = colors.borderStrong) },
     ) {
-        content { scope.launch { state.hide() }.invokeOnCompletion { onDismissRequest() } }
+        content { hide() }
     }
 }
 
