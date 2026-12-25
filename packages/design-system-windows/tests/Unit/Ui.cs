@@ -81,6 +81,15 @@ public static partial class Ui
 
     public static Task Settle() => Task.Delay(150);
 
+    /// <summary>Waits for a condition. A busy computer can need much longer than another one.</summary>
+    public static async Task Until(Func<bool> condition, [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(condition))] string text = "")
+    {
+        for (var time = System.Diagnostics.Stopwatch.StartNew(); !condition(); await Task.Delay(20))
+        {
+            if (time.Elapsed > TimeSpan.FromSeconds(8)) Assert.Fail($"This did not happen: {text}");
+        }
+    }
+
     public static IEnumerable<DependencyObject> Descendants(this DependencyObject root)
     {
         for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)

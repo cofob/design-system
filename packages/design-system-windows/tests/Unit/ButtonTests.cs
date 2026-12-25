@@ -47,6 +47,19 @@ public class ButtonTests
     [TestMethod]
     [DataRow(CfStyle.Cofob)]
     [DataRow(CfStyle.System)]
+    public Task Disabled_icon_is_visible(CfStyle style) => Ui.Run(async app =>
+    {
+        foreach (var variant in (CfVariant[])[CfVariant.Primary, CfVariant.Secondary])
+        {
+            var icon = new FontIcon { Glyph = "\uE74A" };
+            var button = await app.Show(new Button { Content = icon, Variant = variant, IsIconOnly = true, IsEnabled = false });
+            Assert.IsNotNull(button.Part<ContentPresenter>("ContentPresenter").Foreground, $"{variant}");
+        }
+    }, style);
+
+    [TestMethod]
+    [DataRow(CfStyle.Cofob)]
+    [DataRow(CfStyle.System)]
     public Task Variants(CfStyle style) => Ui.Run(async app =>
     {
         await Check(CfVariant.Primary, "Accent", "AccentContrast");

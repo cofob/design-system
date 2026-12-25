@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.Diagnostics;
 using System.Globalization;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
@@ -203,7 +204,7 @@ public sealed partial class CfChatThread : Control
     internal void Retry(CfChatMessage message)
     {
         // The button disappears, so the message gets the focus.
-        if (entries.FirstOrDefault(entry => entry.Id == message.Id) is { } entry) Container(entry)?.Focus(FocusState.Programmatic);
+        RowOf(message.Id)?.Focus(FocusState.Programmatic);
         retry?.Invoke(this, message);
     }
 
@@ -220,7 +221,11 @@ public sealed partial class CfChatThread : Control
             if (args.InRecycleQueue) row.Clear();
             else ShowRow(args.ItemContainer, row, (CfChatEntry)args.Item);
         };
-        list.Loaded += (_, _) => FindScroller();
+        list.Loaded += (_, _) =>
+        {
+            FindScroller();
+            if (isOpening) Queue();
+        };
         typing.SizeChanged += (_, _) => FollowEnd();
         ((Button)GetTemplateChild("NewButton")).Click += (_, _) =>
         {
@@ -249,6 +254,7 @@ public sealed partial class CfChatThread : Control
             Settle();
             if (isFollowing && !IsAtEnd && !args.IsIntermediate) FollowEnd();
         };
+        scroller.SizeChanged += (_, _) => FollowEnd();
         Panel?.SizeChanged += (_, _) => FollowEnd();
 
         static ScrollViewer? Find(DependencyObject root)
@@ -384,7 +390,7 @@ public sealed partial class CfChatThread : Control
     void Open()
     {
         FindScroller();
-        if (!IsLoaded || scroller is not { ViewportHeight: > 0 } || entries.Count == 0) return;
+        if (!list!.IsLoaded || scroller is not { ViewportHeight: > 0 } || entries.Count == 0) return;
         isOpening = false;
         if (entries.FirstOrDefault(entry => entry.State.IsUnread) is { } unread) Place(unread, _ => scroller.ViewportHeight / 4);
         else FollowEnd();
@@ -410,20 +416,27 @@ public sealed partial class CfChatThread : Control
         ]).Where(part => part.Length > 0)));
     }
 
+    /// <summary>The thread is at its place, and no change waits.</summary>
+    internal bool IsSettled => !isQueued && !isOpening && !isPlacing && !isFollowQueued;
+
+    /// <summary>The row of a message, if it exists. The content of the row is not set, because the row draws the message itself.</summary>
+    internal ListViewItem? RowOf(string id) => entries.FirstOrDefault(entry => entry.Id == id) is { } entry ? Container(entry) : null;
+
     ListViewItem? Container(CfChatEntry entry) => list?.ContainerFromItem(entry) as ListViewItem;
 
     double TopOf(UIElement element) => element.TransformToVisual(scroller).TransformPoint(default).Y;
 
     /// <summary>
     /// Moves a row to a place in the visible part. The list knows the height of a row only when the row exists, so it can need
-    /// some steps.
+    /// some steps. On a slow computer, each of them can take long, so the end is the place and not a number of steps.
     /// </summary>
     async void Place(CfChatEntry entry, Func<double, double> top, bool isFocused = false)
     {
         if (scroller is null) return;
         var turn = ++placing;
         (isPlacing, isFollowing) = (true, false);
-        for (var step = 0; step < 8; step++)
+        var time = Stopwatch.StartNew();
+        for (var stays = 0; stays < 2 && time.Elapsed < TimeSpan.FromSeconds(5);)
         {
             var isThere = false;
             if (Container(entry) is { } container)
@@ -439,7 +452,7 @@ public sealed partial class CfChatThread : Control
             // The offset of the view is correct only after the next frame.
             await Task.Delay(20);
             if (turn != placing) return;
-            if (isThere) break;
+            stays = isThere ? stays + 1 : 0;
         }
         isPlacing = false;
         isFollowing = IsAtEnd;

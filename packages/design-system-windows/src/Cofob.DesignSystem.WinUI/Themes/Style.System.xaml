@@ -75,7 +75,7 @@
                         <VisualState.Setters>
                             <Setter Target="ContentPresenter.Background" Value="{ThemeResource AccentButtonBackgroundDisabled}" />
                             <Setter Target="ContentPresenter.BorderBrush" Value="{ThemeResource AccentButtonBorderBrushDisabled}" />
-                            <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource AccentButtonForegroundDisabled}" />
+                            <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource TextOnAccentFillColorDisabledBrush}" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
@@ -749,6 +749,10 @@
     <!-- Link -->
     <Style x:Key="CfLinkStyle" BasedOn="{StaticResource DefaultHyperlinkButtonStyle}" TargetType="HyperlinkButton">
         <Setter Property="ContentTemplate" Value="{StaticResource CfButtonContentTemplate}" />
+        <!-- A link is a text, so it starts at the same place as the text around it. -->
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="MinHeight" Value="{ThemeResource CfTargetSize}" />
     </Style>
     <Style BasedOn="{StaticResource CfLinkStyle}" TargetType="HyperlinkButton" />
 

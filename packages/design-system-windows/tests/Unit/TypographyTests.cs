@@ -114,6 +114,7 @@ public class TypographyTests
     {
         var link = await app.Show(new HyperlinkButton { Content = "Blog", Underline = CfUnderline.Always });
         Assert.AreEqual(Windows.UI.Text.TextDecorations.Underline, Text(link).TextDecorations);
+        Assert.AreEqual(0, Text(link).TransformToVisual(link).TransformPoint(default).X, 0.6);
         link.Underline = CfUnderline.None;
         await Ui.Settle();
         Assert.AreEqual(Windows.UI.Text.TextDecorations.None, Text(link).TextDecorations);

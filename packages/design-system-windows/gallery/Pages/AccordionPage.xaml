@@ -47,11 +47,15 @@
     <local:Example HorizontalContentAlignment="Stretch" Title="Rich content">
         <cf:CfAccordion>
             <Expander IsExpanded="True" Header="Search">
-                <StackPanel cf:Cf.Gap="Xs" Orientation="Horizontal">
-                    <TextBlock Text="Press" />
-                    <cf:CfKbd Keys="/" />
-                    <TextBlock Text="to search." />
-                </StackPanel>
+                <RichTextBlock>
+                    <Paragraph>
+                        <Run Text="Press" />
+                        <InlineUIContainer>
+                            <cf:CfKbd Keys="/" />
+                        </InlineUIContainer>
+                        <Run Text="to search." />
+                    </Paragraph>
+                </RichTextBlock>
             </Expander>
             <Expander Header="Contact">
                 <HyperlinkButton Content="Send a message" NavigateUri="https://design.cofob.dev/" />

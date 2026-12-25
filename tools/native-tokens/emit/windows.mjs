@@ -486,7 +486,13 @@ function buttonStyles(system, tokens) {
         setter("cf:CfTemplate.HoverBackground", own("BackgroundPointerOver")),
         setter("cf:CfTemplate.PressedBackground", own("BackgroundPressed")),
         setter("cf:CfTemplate.DisabledBackground", own("BackgroundDisabled")),
-        setter("cf:CfTemplate.DisabledForeground", own("ForegroundDisabled")),
+        // The resource AccentButtonForegroundDisabled is a color, which only the properties of WinUI take as a brush.
+        setter(
+          "cf:CfTemplate.DisabledForeground",
+          winuiName === "AccentButton"
+            ? theme("TextOnAccentFillColorDisabledBrush")
+            : own("ForegroundDisabled"),
+        ),
       ];
     }
     return [

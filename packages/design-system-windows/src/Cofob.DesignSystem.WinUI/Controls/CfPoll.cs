@@ -174,7 +174,7 @@ public sealed partial class CfPoll : Control
         mark.IsEnabled = false;
         mark.VerticalAlignment = VerticalAlignment.Center;
         AutomationProperties.SetName(mark, $"{option.Label} {percent}");
-        var label = new TextBlock { Text = option.Label, TextWrapping = TextWrapping.Wrap };
+        var label = new TextBlock { Text = option.Label, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
         label.SetResource(TextBlock.LineHeightProperty, "CfLineMd");
         var part = new TextBlock { Text = percent, VerticalAlignment = VerticalAlignment.Center };
         part.SetResource(TextBlock.FontSizeProperty, "CfFontSm").SetBrush(TextBlock.ForegroundProperty, CfColor.TextMuted);

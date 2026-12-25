@@ -76,6 +76,7 @@ public sealed partial class CfMessageComposer : Control
     bool isSending, isComposing, isDragging;
     CancellationTokenSource? request;
     CfSuggestion[] found = [];
+    bool hadFocus;
     (string Key, int Start, string Sign)? word;
 
     /// <summary>Creates the field.</summary>
@@ -163,6 +164,8 @@ public sealed partial class CfMessageComposer : Control
             Value += text;
             return;
         }
+        // Before the first focus, the cursor of a TextBox is at the start.
+        if (!hadFocus) input.Select(input.Text.Length, 0);
         FocusInput();
         Replace(input.SelectionStart, input.SelectionLength, text, text.Length, 0);
         // The list opens for a sign that a button writes.
@@ -192,6 +195,8 @@ public sealed partial class CfMessageComposer : Control
         list = (ListView)GetTemplateChild("List");
         popup = (Popup)GetTemplateChild("Popup");
         input.Text = Value;
+        input.Select(input.Text.Length, 0);
+        input.GotFocus += (_, _) => hadFocus = true;
         input.TextChanging += (_, _) =>
         {
             var text = CfTextMarks.Lines(input.Text);

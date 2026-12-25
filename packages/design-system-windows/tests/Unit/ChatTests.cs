@@ -163,6 +163,12 @@ public class ChatTests
         Assert.AreEqual(6, ((Microsoft.UI.Xaml.Media.RotateTransform)sticker.Part<Border>("Root").RenderTransform).Angle);
         Cf.SetTone(sticker, CfTone.Muted);
         Assert.AreEqual(app.Brush("CfTextBrush"), sticker.Foreground.Color());
+        app.Theme.ColorMode = CfColorMode.Dark;
+        await Ui.Settle();
+        Assert.AreEqual(app.Token("SurfaceMuted", "Default"), sticker.Part<Border>("Root").Background.Color());
+        app.Theme.ColorMode = CfColorMode.Light;
+        await Ui.Settle();
+        Assert.AreEqual(app.Token("SurfaceMuted"), sticker.Part<Border>("Root").Background.Color());
         sticker.Source = new Microsoft.UI.Xaml.Media.Imaging.WriteableBitmap(10, 10);
         AutomationProperties.SetName(sticker, "A smiling fox");
         await Ui.Settle();
@@ -308,12 +314,26 @@ public class ChatTests
 
     static ScrollViewer Scroller(CfChatThread thread) => thread.List!.Descendants().OfType<ScrollViewer>().First();
 
-    static ListViewItem? Row(CfChatThread thread, string id) =>
-        thread.List!.Descendants().OfType<ListViewItem>().FirstOrDefault(item => (item.Content as CfChatEntry)?.Id == id);
+    /// <summary>The row must exist: null in a method of WinUI ends the process and not only the test.</summary>
+    static ListViewItem Row(CfChatThread thread, string id)
+    {
+        var row = thread.RowOf(id);
+        Assert.IsNotNull(row, $"There is no row for the message {id}.");
+        return row;
+    }
+
+    /// <summary>The thread is at its place, and the row exists.</summary>
+    static async Task Arrive(CfChatThread thread, string id)
+    {
+        await Ui.Until(() => thread.IsSettled && thread.RowOf(id) is not null);
+        await Ui.Settle();
+    }
+
+    static Task ArriveAtEnd(CfChatThread thread) => Ui.Until(() => thread.IsSettled && Scroller(thread).ViewportHeight > 0 && IsAtEnd(thread));
 
     static double Bottom(CfChatThread thread, string id)
     {
-        var row = Row(thread, id)!;
+        var row = Row(thread, id);
         return row.TransformToVisual(thread).TransformPoint(default).Y + row.ActualHeight;
     }
 
@@ -380,22 +400,19 @@ public class ChatTests
     {
         var messages = Enumerable.Range(0, 10_000).Select(number => Text(number)).ToArray();
         var thread = await app.Show(new CfChatThread { Width = 500, Messages = messages });
-        await Ui.Settle();
-        Assert.IsTrue(IsAtEnd(thread), $"{Scroller(thread).VerticalOffset} of {Scroller(thread).ScrollableHeight}");
-        Assert.IsNotNull(Row(thread, "9999"));
-        Assert.IsNull(Row(thread, "0"));
+        await Arrive(thread, "9999");
+        await ArriveAtEnd(thread);
+        Assert.IsNull(thread.RowOf("0"));
         Assert.IsLessThan(100, thread.List!.Descendants().OfType<CfChatRow>().Count());
 
         Assert.IsTrue(thread.ShowMessage("5000"));
-        await Task.Delay(500);
-        Assert.IsNotNull(Row(thread, "5000"));
-        Assert.AreEqual(thread.ActualHeight / 2, Bottom(thread, "5000") - Row(thread, "5000")!.ActualHeight / 2, 40);
+        await Arrive(thread, "5000");
+        Assert.AreEqual(thread.ActualHeight / 2, Bottom(thread, "5000") - Row(thread, "5000").ActualHeight / 2, 40);
         Assert.IsLessThan(100, thread.List!.Descendants().OfType<CfChatRow>().Count());
         Assert.IsFalse(thread.ShowMessage("none"));
 
         thread.ScrollToEnd();
-        await Task.Delay(500);
-        Assert.IsTrue(IsAtEnd(thread), $"{Scroller(thread).VerticalOffset} of {Scroller(thread).ScrollableHeight}");
+        await ArriveAtEnd(thread);
     });
 
     [TestMethod]
@@ -404,18 +421,19 @@ public class ChatTests
         var messages = new ObservableCollection<CfChatMessage>(Enumerable.Range(1000, 10_000).Select(number => Text(number)));
         var thread = await app.Show(new CfChatThread { Width = 500, Messages = messages });
         thread.ShowMessage("1010");
-        await Task.Delay(500);
+        await Arrive(thread, "1010");
         var bottom = Bottom(thread, "1010");
         for (var number = 999; number >= 960; number--) messages.Insert(0, Text(number));
-        await Task.Delay(500);
+        await Arrive(thread, "1010");
         Assert.AreEqual(bottom, Bottom(thread, "1010"), 2);
 
         // The same at the start of the list.
         Scroller(thread).ChangeView(null, 0, null, true);
-        await Task.Delay(300);
+        await Ui.Until(() => Scroller(thread).VerticalOffset < 1);
+        await Arrive(thread, "960");
         bottom = Bottom(thread, "960");
         for (var number = 959; number >= 920; number--) messages.Insert(0, Text(number));
-        await Task.Delay(500);
+        await Arrive(thread, "960");
         Assert.AreEqual(bottom, Bottom(thread, "960"), 2);
         Assert.IsLessThan(100, thread.List!.Descendants().OfType<CfChatRow>().Count());
     });
@@ -425,36 +443,37 @@ public class ChatTests
     {
         var messages = new ObservableCollection<CfChatMessage>(Enumerable.Range(0, 60).Select(number => Text(number)));
         var thread = await app.Show(new CfChatThread { Width = 500, Height = 300, Messages = messages });
-        await Ui.Settle();
+        await ArriveAtEnd(thread);
         messages.Add(Text(60));
-        await Task.Delay(300);
-        Assert.IsTrue(IsAtEnd(thread), $"{Scroller(thread).VerticalOffset} of {Scroller(thread).ScrollableHeight}");
+        await Arrive(thread, "60");
+        await ArriveAtEnd(thread);
         thread.Typing = new[] { "Ada" };
-        await Task.Delay(300);
-        Assert.IsTrue(IsAtEnd(thread), "typing");
+        await Ui.Settle();
+        await ArriveAtEnd(thread);
 
         thread.ShowMessage("20");
-        await Task.Delay(500);
+        await Arrive(thread, "20");
         var offset = Scroller(thread).VerticalOffset;
         messages.Add(Text(61));
         messages.Add(Text(62));
-        await Task.Delay(300);
+        await Ui.Until(() => thread.UnseenCount == 2);
+        await Arrive(thread, "20");
         Assert.AreEqual(offset, Scroller(thread).VerticalOffset, 2);
         Assert.AreEqual(2, thread.UnseenCount);
         var button = thread.Part<Button>("NewButton");
         Assert.AreEqual(Visibility.Visible, button.Visibility);
         Ui.Click(button);
-        await Task.Delay(500);
+        await Arrive(thread, "61");
         Assert.AreEqual(0, thread.UnseenCount);
         Assert.AreEqual(Visibility.Collapsed, button.Visibility);
 
         thread.ShowMessage("20");
-        await Task.Delay(500);
+        await Arrive(thread, "20");
         Assert.AreEqual(Visibility.Visible, thread.Part<Button>("EndButton").Visibility);
         // A message of the person goes to the end.
         messages.Add(Text(63) with { IsOwn = true });
-        await Task.Delay(500);
-        Assert.IsTrue(IsAtEnd(thread), "own");
+        await Arrive(thread, "63");
+        await ArriveAtEnd(thread);
         Assert.AreEqual(Visibility.Collapsed, thread.Part<Button>("EndButton").Visibility);
     });
 
@@ -466,18 +485,17 @@ public class ChatTests
         thread.Messages = Enumerable.Range(0, 60).Select(number => Text(number)).ToArray();
         thread.OlderRequested += (_, _) => requests++;
         await app.Show(thread);
-        await Task.Delay(500);
-        var row = Row(thread, "30");
-        Assert.IsNotNull(row);
-        Assert.AreEqual(75, row.TransformToVisual(thread).TransformPoint(default).Y, 4);
+        await Arrive(thread, "30");
+        Assert.AreEqual(75, Row(thread, "30").TransformToVisual(thread).TransformPoint(default).Y, 4);
         Assert.AreEqual(0, requests);
         Scroller(thread).ChangeView(null, 100, null, true);
-        await Task.Delay(300);
+        await Ui.Until(() => requests > 0);
         Scroller(thread).ChangeView(null, 50, null, true);
-        await Task.Delay(300);
+        await Ui.Until(() => Math.Abs(Scroller(thread).VerticalOffset - 50) < 2);
         Assert.AreEqual(1, requests);
         thread.Messages = Enumerable.Range(-40, 100).Select(number => Text(number)).ToArray();
-        await Task.Delay(500);
+        await Ui.Settle();
+        await Ui.Until(() => thread.IsSettled && Scroller(thread).VerticalOffset > 300);
         Assert.AreEqual(1, requests);
     });
 
@@ -498,13 +516,15 @@ public class ChatTests
             },
         };
         await app.Show(thread);
+        await Arrive(thread, "2");
         Assert.AreEqual("Conversation", AutomationProperties.GetName(thread.List));
-        Assert.AreEqual("Ada: Hello, Edited, 9:41 AM", AutomationProperties.GetName(Row(thread, "1")!));
-        Assert.AreEqual("Jonas: Hi, Not sent", AutomationProperties.GetName(Row(thread, "2")!));
-        Button[] Buttons() => [.. Row(thread, "2")!.Descendants().OfType<Button>()];
+        Assert.AreEqual("Ada: Hello, Edited, 9:41 AM", AutomationProperties.GetName(Row(thread, "1")));
+        Assert.AreEqual("Jonas: Hi, Not sent", AutomationProperties.GetName(Row(thread, "2")));
+        Button[] Buttons() => [.. Row(thread, "2").Descendants().OfType<Button>()];
         Assert.IsEmpty(Buttons());
         thread.RetryRequested += (_, message) => retried = message.Id;
         await Ui.Settle();
+        await Ui.Until(() => Buttons().Length > 0);
         Ui.Click(Buttons().Single());
         Assert.AreEqual("2", retried);
 
@@ -512,14 +532,15 @@ public class ChatTests
         thread.SelectedIds = selected;
         thread.SelectedIdsChanged += (_, next) => selected = next;
         await Ui.Settle();
-        var boxes = thread.List!.Descendants().OfType<CheckBox>().ToArray();
-        Assert.AreEqual("Select message: Ada, 9:41 AM", AutomationProperties.GetName(boxes[0]));
-        Assert.IsTrue(boxes[0].IsChecked);
-        Toggle(boxes[1]);
+        CheckBox Box(string id) => Row(thread, id).Descendants().OfType<CheckBox>().Single();
+        await Ui.Until(() => thread.List!.Descendants().OfType<CheckBox>().Count() == 2);
+        Assert.AreEqual("Select message: Ada, 9:41 AM", AutomationProperties.GetName(Box("1")));
+        Assert.IsTrue(Box("1").IsChecked);
+        Toggle(Box("2"));
         Assert.AreEqual("1 2", string.Join(" ", selected));
 
         // Own messages are at the end, and the other ones at the start.
-        var bubbles = thread.List!.Descendants().OfType<CfChatRow>().Select(row => row.Bubble!.TransformToVisual(thread).TransformPoint(default).X).ToArray();
-        Assert.IsLessThan(bubbles[1], bubbles[0]);
+        double Start(string id) => ((CfChatRow)Row(thread, id).ContentTemplateRoot).Bubble!.TransformToVisual(thread).TransformPoint(default).X;
+        Assert.IsLessThan(Start("2"), Start("1"));
     });
 }
