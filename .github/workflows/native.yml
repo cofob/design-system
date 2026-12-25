@@ -1,0 +1,47 @@
+name: Native
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/native.yml
+      - packages/design-system-apple/**
+      - tools/native-tokens/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    defaults:
+      run:
+        working-directory: packages/design-system-apple
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift format lint --strict --recursive Package.swift Sources Tests Gallery
+      # Snapshots that differ go to TMPDIR.
+      - run: mkdir -p "$TMPDIR" && swift test
+        env:
+          TMPDIR: ${{ runner.temp }}/snapshots
+      # Tab stops at buttons only with this setting. Without it the keyboard tests of buttons and switches are skipped.
+      - run: defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
+        if: success() || failure()
+      - run: >-
+          xcodebuild test -project Gallery/Gallery.xcodeproj -scheme Gallery -destination platform=macOS
+          -derivedDataPath "$RUNNER_TEMP/DerivedData" -resultBundlePath "$RUNNER_TEMP/macos.xcresult"
+        if: success() || failure()
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: macos-results
+          path: |
+            ${{ runner.temp }}/snapshots/*.png
+            ${{ runner.temp }}/macos.xcresult
