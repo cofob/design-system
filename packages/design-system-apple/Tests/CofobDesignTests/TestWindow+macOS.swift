@@ -32,7 +32,7 @@
     }
 
     private func elements(below element: Any) -> [AnyObject] {
-      let children = (element as? NSAccessibilityProtocol)?.accessibilityChildren() ?? []
+      let children = (element as AnyObject).accessibilityChildren?() ?? []
       return [element as AnyObject] + children.flatMap(elements)
     }
   }

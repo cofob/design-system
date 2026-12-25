@@ -1,0 +1,165 @@
+import SwiftUI
+
+/// The drawing behind a part of a text. `cfText` and `cfHeading` draw it.
+struct CfTextMark: TextAttribute, Equatable {
+  enum Kind { case code, highlight, blueLine, rainbow }
+
+  let kind: Kind
+}
+
+extension Text {
+  /// Code in a text: `Text("Run \(Text("npm ci").cfCode()) before the build.").cfText()`.
+  public func cfCode() -> Text { monospaced().customAttribute(CfTextMark(kind: .code)) }
+
+  /// The blue line behind a part of a heading: `Text("Notes on \(Text("web design").cfBlueLine())").cfHeading()`.
+  public func cfBlueLine(rainbow: Bool = false) -> Text {
+    customAttribute(CfTextMark(kind: rainbow ? .rainbow : .blueLine))
+  }
+
+  /// A text with marks at each match of the query. Use it with `cfText()`.
+  public init(_ text: String, highlighting query: String, caseSensitive: Bool = false) {
+    self = Self.parts(of: text, matching: query, caseSensitive: caseSensitive)
+      .reduce(Text(verbatim: "")) { result, part in
+        let text = Text(verbatim: part.value)
+        return Text("\(result)\(part.isMatch ? text.customAttribute(CfTextMark(kind: .highlight)) : text)")
+      }
+  }
+
+  static func parts(
+    of text: String, matching query: String, caseSensitive: Bool
+  ) -> [(value: String, isMatch: Bool)] {
+    let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !query.isEmpty else { return [(text, false)] }
+    var parts: [(String, Bool)] = []
+    var start = text.startIndex
+    while let match = text.range(
+      of: query, options: caseSensitive ? [] : .caseInsensitive, range: start..<text.endIndex)
+    {
+      parts.append((String(text[start..<match.lowerBound]), false))
+      parts.append((String(text[match]), true))
+      start = match.upperBound
+    }
+    parts.append((String(text[start...]), false))
+    return parts.filter { !$0.0.isEmpty }
+  }
+}
+
+extension EnvironmentValues {
+  @Entry var cfAnimatesBlueLine = false
+}
+
+extension View {
+  /// Draws the blue lines of the headings inside when they appear. Reduce Motion turns this off.
+  public func cfAnimatesBlueLine(_ enabled: Bool = true) -> some View {
+    environment(\.cfAnimatesBlueLine, enabled)
+  }
+}
+
+struct CfTextMarks: ViewModifier {
+  @Environment(\.self) private var environment
+  @State private var progress: Double?
+
+  func body(content: Content) -> some View {
+    let animates = environment.cfAnimatesBlueLine && !environment.accessibilityReduceMotion
+    content
+      .textRenderer(
+        CfMarkRenderer(
+          palette: environment.cfPalette, radius: environment.cfMetrics.radiusXs,
+          isRightToLeft: environment.layoutDirection == .rightToLeft,
+          progress: animates ? progress ?? 0 : 1)
+      )
+      .onAppear {
+        guard animates else { return }
+        withAnimation(.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.75)) { progress = 1 }
+      }
+  }
+}
+
+private struct CfMarkRenderer: TextRenderer {
+  let palette: CfPalette
+  let radius: Double
+  let isRightToLeft: Bool
+  var progress: Double
+
+  var animatableData: Double {
+    get { progress }
+    set { progress = newValue }
+  }
+
+  var displayPadding: EdgeInsets { EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8) }
+
+  func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+    for line in layout {
+      for (mark, rect) in marks(in: line) { draw(mark, in: rect, context: context) }
+      context.draw(line)
+    }
+  }
+
+  /// The marks of a line. Runs next to each other with the same mark are one.
+  private func marks(in line: Text.Layout.Line) -> [(CfTextMark, CGRect)] {
+    var marks: [(mark: CfTextMark, rect: CGRect)] = []
+    var isOpen = false
+    for run in line {
+      let rect = run.typographicBounds.rect
+      if let mark = run[CfTextMark.self] {
+        if isOpen, let last = marks.last, last.mark == mark {
+          marks[marks.count - 1].rect = last.rect.union(rect)
+        } else {
+          marks.append((mark, rect))
+        }
+        isOpen = true
+      } else {
+        isOpen = false
+      }
+    }
+    return marks
+  }
+
+  private func draw(_ mark: CfTextMark, in rect: CGRect, context: GraphicsContext) {
+    switch mark.kind {
+    case .code:
+      let shape = Path(roundedRect: rect.insetBy(dx: -2, dy: -1), cornerRadius: radius)
+      context.fill(shape, with: .color(Color(palette.surfaceMuted)))
+    case .highlight:
+      context.fill(Path(roundedRect: rect, cornerRadius: radius), with: .color(Color(palette.marker)))
+    case .blueLine, .rainbow:
+      guard progress > 0 else { return }
+      let width = min(rect.width * 0.75, 288) * progress
+      let height = rect.height * 0.5
+      let x = isRightToLeft ? rect.minX - 4 : rect.maxX + 4 - width
+      let bar = CGRect(x: x, y: rect.maxY - max(2, rect.height * 0.07) - height, width: width, height: height)
+      // A skew of 6 degrees around the middle.
+      let transform = CGAffineTransform(translationX: bar.midX, y: bar.midY)
+        .concatenating(.identity)
+        .shearedVertically(by: -tan(.pi / 30))
+        .translatedBy(x: -bar.midX, y: -bar.midY)
+      let shape = Path(roundedRect: bar, cornerRadius: height / 2).applying(transform)
+      if mark.kind == .blueLine {
+        context.fill(shape, with: .color(Color(palette.marker)))
+      } else {
+        context.fill(
+          shape,
+          with: .linearGradient(
+            Self.rainbow, startPoint: CGPoint(x: bar.minX, y: bar.midY),
+            endPoint: CGPoint(x: bar.maxX, y: bar.midY)))
+      }
+    }
+  }
+
+  private static let rainbow = Gradient(
+    stops: [
+      (0xFF00_0090, 0, 0.14), (0xFFA5_0090, 0.18, 0.30), (0xFFFF_0090, 0.34, 0.46), (0x0080_0090, 0.50, 0.62),
+      (0x0000_FF90, 0.66, 0.78), (0x4C00_8290, 0.82, 1),
+    ].flatMap { (color: CfRGBA, start: Double, end: Double) in
+      [
+        Gradient.Stop(color: Color(color), location: start),
+        Gradient.Stop(color: Color(color), location: end),
+      ]
+    })
+}
+
+extension CGAffineTransform {
+  fileprivate func shearedVertically(by shear: Double) -> CGAffineTransform {
+    CGAffineTransform(a: 1, b: shear, c: 0, d: 1, tx: 0, ty: 0).concatenating(self)
+  }
+}

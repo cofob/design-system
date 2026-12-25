@@ -30,7 +30,7 @@
 
     @Test(arguments: variants) func page(_ variant: Variant) throws {
       let page = try #require(GalleryPage.all.first { $0.name == variant.page })
-      let view = page.content
+      let view = page.content()
         // The height that the page has in a scroll view.
         .fixedSize(horizontal: false, vertical: true)
         .cofobTheme(CofobTheme(style: variant.style))

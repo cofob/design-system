@@ -35,16 +35,16 @@
       }
     }
 
-    nonisolated static let pages = ["Button", "Switch", "TextField"]
-
-    nonisolated static let variants = pages.flatMap { page in
-      CfStyle.allCases.flatMap { style in
-        ColorScheme.allCases.map { Variant(page: page, style: style, scheme: $0) }
-      }
+    nonisolated static let variants = GalleryPage.all.flatMap { page in
+      [
+        Variant(page: page.name), Variant(page: page.name, scheme: .dark),
+        Variant(page: page.name, style: .system),
+      ]
     }
 
-    /// The settings that change the shared parts of all controls.
-    nonisolated static let settings = pages.flatMap { page in
+    /// Pages with controls that the package draws, in the settings that change the drawing.
+    nonisolated static let settings = ["Button", "Switch", "TextField", "IconButton", "ButtonGroup"].flatMap {
+      page in
       [
         Variant(page: page, density: .comfortable),
         Variant(page: page, density: .dense),
@@ -56,14 +56,21 @@
 
     @Test(arguments: variants + settings) func page(_ variant: Variant) throws {
       let page = try #require(GalleryPage.all.first { $0.name == variant.page })
-      let view = page.content
-        .frame(width: 688)
+      let view = page.content()
+        .frame(width: Self.width(variant.page))
         .cofobTheme(CofobTheme(style: variant.style, density: variant.density))
         .environment(\.colorScheme, variant.scheme)
         .environment(\._colorSchemeContrast, variant.contrast)
         .environment(\.layoutDirection, variant.direction)
         .environment(\.locale, Locale(identifier: "en_US"))
+        // An image must not show the middle of an animation.
+        .transaction { $0.animation = nil }
       try check(view, appearance: variant.appearance, name: variant.description)
+    }
+
+    /// The layouts that change in a wide window need more width than the controls.
+    private static func width(_ page: String) -> Double {
+      ["Container", "Section", "Grid", "Split"].contains(page) ? 816 : 688
     }
 
     @Test func focusRing() throws {

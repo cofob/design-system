@@ -35,8 +35,8 @@ private struct CfButton: View {
   let configuration: PrimitiveButtonStyleConfiguration
 
   @Environment(\.cofobTheme) private var theme
-  @Environment(\.cfPalette) private var palette
   @Environment(\.cfMetrics) private var metrics
+  @Environment(\.cfButtonTone) private var tone
 
   var body: some View {
     Group {
@@ -44,7 +44,8 @@ private struct CfButton: View {
       case .cofob:
         button.buttonStyle(CofobButtonStyle(style: style)).focusEffectDisabled()
       case .system:
-        systemButton
+        button
+          .modifier(CfSystemButtonStyle(variant: style.variant))
           .controlSize(CfPlatform.controlSize(style.size, density: theme.density))
           .cfTarget()
       }
@@ -52,7 +53,7 @@ private struct CfButton: View {
     .environment(\.cfLoading, style.loading)
     .compositingGroup()
     .opacity(style.loading ? 0.55 : 1)
-    .modifier(LoadingAccessibility(isActive: style.loading, configuration: configuration))
+    .modifier(CfLoadingAccessibility(isActive: style.loading, configuration: configuration))
   }
 
   private var button: some View {
@@ -65,31 +66,14 @@ private struct CfButton: View {
       }
       // On the label, because a stock button of the Mac ignores the font around it.
       .cfFont(style.size.font, weight: theme.style == .cofob ? .semibold : .medium)
+      .modifier(CfSystemTone(tone: theme.style == .system && style.variant.hasTone ? tone : nil))
       .frame(maxWidth: style.fullWidth ? .infinity : nil)
     }
-  }
-
-  @ViewBuilder private var systemButton: some View {
-    switch style.variant {
-    case .primary: button.buttonStyle(.borderedProminent).tint(Color(palette.accentSolid))
-    case .secondary: button.buttonStyle(.bordered).tint(secondaryTint)
-    case .ghost: button.buttonStyle(.borderless).tint(Color(palette.accent))
-    case .danger: button.buttonStyle(.borderedProminent).tint(Color(palette.dangerSolid))
-    }
-  }
-
-  /// The Mac draws a neutral button without a tint. iOS colors the text with the tint around the button.
-  private var secondaryTint: Color? {
-    #if os(macOS)
-      nil
-    #else
-      Color(palette.accent)
-    #endif
   }
 }
 
 /// The button of the app keeps its action, so a loading button needs a disabled element for assistive apps.
-private struct LoadingAccessibility: ViewModifier {
+struct CfLoadingAccessibility: ViewModifier {
   let isActive: Bool
   let configuration: PrimitiveButtonStyleConfiguration
 
@@ -110,7 +94,7 @@ private struct LoadingAccessibility: ViewModifier {
 }
 
 /// The drawing of the `cofob` style. The stock button keeps the role, the actions, and the keys.
-private struct CofobButtonStyle: ButtonStyle {
+struct CofobButtonStyle: ButtonStyle {
   let style: CfButtonStyle
 
   func makeBody(configuration: Configuration) -> some View {
@@ -123,55 +107,80 @@ private struct CofobButtonBody: View {
   let size: CfControlSize
   let configuration: ButtonStyleConfiguration
 
+  @Environment(\.cfButtonTone) private var tone
   @Environment(\.cfMetrics) private var metrics
-  @Environment(\.isEnabled) private var isEnabled
-  @Environment(\.isFocused) private var isFocused
-  @Environment(\.cfLoading) private var loading
-  @State private var isHovered = false
 
   var body: some View {
-    let shape = RoundedRectangle(cornerRadius: metrics.radiusMd)
-    let isHighlighted = isHovered && isEnabled && !loading
-    configuration.label
-      .foregroundStyle(.cf(colors.text))
-      .padding(.horizontal, inlinePadding)
-      .frame(minHeight: size.height(metrics))
-      .background(.cf(isHighlighted ? colors.hover : colors.background), in: shape)
-      .overlay { if variant == .secondary { shape.strokeBorder(.cf(\.border)) } }
-      .overlay {
-        if configuration.isPressed && !loading { shape.strokeBorder(.cf(colors.text)).opacity(0.28) }
-      }
-      .cfFocusRing(isFocused, cornerRadius: metrics.radiusMd)
-      .cfAnimation(.cfFast, value: isHighlighted)
-      .compositingGroup()
-      .opacity(isEnabled ? 1 : 0.55)
-      .cfTarget()
-      .contentShape(.rect)
-      .onHover { isHovered = $0 }
+    CfButtonFace(
+      colors: variant.colors(tone: tone), height: size.height(metrics), padding: padding,
+      isPressed: configuration.isPressed, label: configuration.label)
   }
 
-  private var inlinePadding: Double {
+  private var padding: Double {
     switch size {
     case .sm: metrics.space3
     case .md: metrics.space4
     case .lg: metrics.space5
     }
   }
+}
 
-  private var colors: (text: CfColor.Token, background: CfColor.Token, hover: CfColor.Token) {
-    switch variant {
-    case .primary: (\.accentContrast, \.accent, \.accentHover)
-    case .secondary: (\.textStrong, \.surfaceRaised, \.surfaceMuted)
-    case .ghost: (\.accent, \.transparent, \.accentSoft)
-    case .danger: (\.dangerContrast, \.dangerSolid, \.dangerSolidHover)
+extension CfButtonVariant {
+  func colors(tone: CfTone?) -> CfButtonColors {
+    switch self {
+    case .primary: CfButtonColors(text: \.accentContrast, background: \.accent, hover: \.accentHover)
+    case .secondary:
+      CfButtonColors(
+        text: tone?.text ?? \.textStrong, background: \.surfaceRaised, hover: \.surfaceMuted,
+        border: tone?.border ?? \.border)
+    case .ghost:
+      CfButtonColors(
+        text: tone?.text ?? \.accent, background: \.transparent, hover: \.accentSoft, border: tone?.border)
+    case .danger:
+      CfButtonColors(text: \.dangerContrast, background: \.dangerSolid, hover: \.dangerSolidHover)
     }
   }
 }
 
-extension CfPalette {
-  var transparent: CfRGBA { 0x0000_0000 }
+/// The stock look of a button in the colors of the design system.
+struct CfSystemButtonStyle: ViewModifier {
+  let variant: CfButtonVariant
+
+  @Environment(\.cfPalette) private var palette
+  @Environment(\.cfInControlGroup) private var inControlGroup
+
+  func body(content: Content) -> some View {
+    if inControlGroup {
+      content
+    } else {
+      switch variant {
+      case .primary: content.buttonStyle(.borderedProminent).tint(Color(palette.accentSolid))
+      case .secondary: content.buttonStyle(.bordered).tint(secondaryTint)
+      case .ghost: content.buttonStyle(.borderless).tint(Color(palette.accent))
+      case .danger: content.buttonStyle(.borderedProminent).tint(Color(palette.dangerSolid))
+      }
+    }
+  }
+
+  /// The Mac draws a neutral button without a tint. iOS colors the text with the tint around the button.
+  private var secondaryTint: Color? {
+    #if os(macOS)
+      nil
+    #else
+      Color(palette.accent)
+    #endif
+  }
 }
 
-extension EnvironmentValues {
-  @Entry var cfLoading = false
+/// Colors the label of a stock button.
+struct CfSystemTone: ViewModifier {
+  let tone: CfTone?
+
+  func body(content: Content) -> some View {
+    if let tone { content.foregroundStyle(.cf(tone.text)) } else { content }
+  }
+}
+
+extension CfButtonVariant {
+  var hasTone: Bool { self == .secondary || self == .ghost }
 }
