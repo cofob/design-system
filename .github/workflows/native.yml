@@ -175,8 +175,8 @@ jobs:
       # Two runs, because the tests and R8 at the same time need more memory.
       - run: ./gradlew testDebugUnitTest verifyRoborazziDebug checkAbi
       - run: ./gradlew lintDebug assembleRelease :cofob-only:checkUnusedStyle
-      # Into ~/.m2 of the container. It uploads nothing.
-      - run: ./gradlew publishToMavenLocal
+      # Into ~/.m2 of the container. It uploads nothing. The first daemon has no memory left for the documentation.
+      - run: ./gradlew --stop && ./gradlew publishToMavenLocal
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
