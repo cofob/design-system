@@ -119,7 +119,9 @@ private struct CofobSwitchBody: View {
   }
 
   private var scale: Double {
-    switch size {
+    // A larger track leaves too little width for the label.
+    let textScale = min(textScale, 1.5)
+    return switch size {
     case .sm: 0.875 * textScale
     case .md: textScale
     case .lg: 1.25 * textScale

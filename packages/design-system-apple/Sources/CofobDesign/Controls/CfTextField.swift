@@ -59,35 +59,22 @@ public struct CfTextField<Leading: View, Trailing: View>: View {
   @FocusState private var isFocused: Bool
 
   public var body: some View {
-    VStack(alignment: .leading, spacing: metrics.space1_5) {
-      Text(required ? "\(Text(label)) *" : "\(Text(label))")
-        .cfFont(\.fontMd, weight: .semibold)
-        .foregroundStyle(.cf(\.textStrong))
-        .accessibilityHidden(true)
-        .onTapGesture { isFocused = true }
+    CfFieldScaffold(hint: hint, error: error, showsFooter: showsCount) {
       switch theme.style {
       case .cofob: cofobField
       case .system: systemField
       }
-      if message != nil || showsCount {
-        HStack(alignment: .firstTextBaseline, spacing: metrics.space2) {
-          if let message { CfFieldMessage(message, isError: error != nil).accessibilityHidden(true) }
-          if showsCount {
-            Spacer(minLength: 0)
-            counter
-          }
-        }
-      }
+    } label: {
+      CfFieldLabel(text: label, required: required).onTapGesture { isFocused = true }
+    } footer: {
+      Spacer(minLength: 0)
+      counter
     }
     .onChange(of: text, initial: true) {
       if let maxLength, text.count > maxLength { text = String(text.prefix(maxLength)) }
     }
-    .onChange(of: error) {
-      if let error { AccessibilityNotification.Announcement(String(localized: error)).post() }
-    }
   }
 
-  private var message: LocalizedStringResource? { error ?? hint }
   private var showsCount: Bool { showCount && maxLength != nil }
 
   /// The stock field. All drawing is around it.
@@ -101,8 +88,7 @@ public struct CfTextField<Leading: View, Trailing: View>: View {
     }
     .labelsHidden()
     .focused($isFocused)
-    .accessibilityLabel(required ? Text("\(Text(label)), required", bundle: .module) : Text(label))
-    .accessibilityHint(message.map { Text($0) } ?? Text(verbatim: ""))
+    .cfFieldAccessibility(label, required: required, message: error ?? hint)
     .cfFieldTarget()
   }
 

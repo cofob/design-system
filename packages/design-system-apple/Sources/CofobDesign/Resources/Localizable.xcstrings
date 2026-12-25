@@ -1,15 +1,19 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "%@, required" : {
-
-    },
-    "Characters left" : {
-
-    },
-    "Loading" : {
-
-    }
+  "sourceLanguage": "en",
+  "strings": {
+    "%@, required": {},
+    "Characters left": {},
+    "Copied": {},
+    "Copied to clipboard.": {},
+    "Copy": {},
+    "Could not copy to clipboard.": {},
+    "Dark": {},
+    "Light": {},
+    "Loading": {},
+    "New": {},
+    "System": {},
+    "Theme": {},
+    "Try again": {}
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

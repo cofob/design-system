@@ -15,7 +15,7 @@ struct GalleryView: View {
       List(GalleryPage.all, selection: Binding($page)) { Text($0.name) }
     } detail: {
       if let selected = GalleryPage.all.first(where: { $0.name == page }) {
-        ScrollView { selected.content }
+        ScrollView { selected.content() }
           .background(.cf(\.canvas))
           .navigationTitle(selected.name)
           .toolbar { themeMenu }

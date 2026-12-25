@@ -4,6 +4,12 @@
   /// The decisions that differ between the Mac and touch devices.
   enum CfPlatform {
     static let defaultDensity = CfDensity.comfortable
+    static let hasPointer = false
+
+    @MainActor static func writeClipboard(_ text: String) -> Bool {
+      UIPasteboard.general.string = text
+      return true
+    }
 
     /// The only place that reads the sizes of a density step.
     static func metrics(in environment: EnvironmentValues) -> CfMetrics {
@@ -52,6 +58,14 @@
         }
       let traits = UITraitCollection(preferredContentSizeCategory: .large)
       return UIFont.preferredFont(forTextStyle: native, compatibleWith: traits).pointSize
+    }
+
+    static func spinnerSize(_ size: CfControlSize) -> ControlSize {
+      switch size {
+      case .sm: .small
+      case .md: .regular
+      case .lg: .large
+      }
     }
 
     /// The size of a stock control.

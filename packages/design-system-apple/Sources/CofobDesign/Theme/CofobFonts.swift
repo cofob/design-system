@@ -44,6 +44,29 @@ extension View {
   }
 }
 
+extension View {
+  /// The monospaced font of the OS in the size of a token.
+  func cfMonoFont(
+    _ token: KeyPath<CfMetrics, CfFontSize> & Sendable, weight: Font.Weight = .regular, scale: Double = 1
+  ) -> some View {
+    modifier(CfMonoFont(token: token, weight: weight, scale: scale))
+  }
+}
+
+private struct CfMonoFont: ViewModifier {
+  let token: KeyPath<CfMetrics, CfFontSize> & Sendable
+  let weight: Font.Weight
+  let scale: Double
+
+  @Environment(\.self) private var environment
+  @ScaledMetric(relativeTo: .body) private var textScale = 1.0
+
+  func body(content: Content) -> some View {
+    let size = CfPlatform.size(environment.cfMetrics[keyPath: token], in: environment)
+    content.font(.system(size: size * scale * textScale, weight: weight, design: .monospaced))
+  }
+}
+
 private struct CfFontModifier: ViewModifier {
   let token: KeyPath<CfMetrics, CfFontSize> & Sendable
   let weight: CfFontWeight
