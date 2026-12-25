@@ -73,7 +73,8 @@
       }
       let expected = try pixels(Data(contentsOf: reference))
       let actual = try pixels(png)
-      try #require(expected.width == actual.width && expected.bytes.count == actual.bytes.count, "\(name): size")
+      try #require(
+        expected.width == actual.width && expected.bytes.count == actual.bytes.count, "\(name): size")
       // A pixel differs if a channel differs by more than 5%.
       let count = stride(from: 0, to: actual.bytes.count, by: 4).count { offset in
         (0..<4).contains { abs(Int(expected.bytes[offset + $0]) - Int(actual.bytes[offset + $0])) > 12 }
