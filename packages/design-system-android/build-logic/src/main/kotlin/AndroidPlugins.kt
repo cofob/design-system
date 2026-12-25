@@ -25,6 +25,8 @@ class AndroidApplicationPlugin : Plugin<Project> {
         pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
         extensions.configure<ApplicationExtension> {
             common()
+            // The apps are only for tests.
+            lint.disable += "MissingApplicationIcon"
             defaultConfig {
                 targetSdk = 37
                 versionCode = 1
