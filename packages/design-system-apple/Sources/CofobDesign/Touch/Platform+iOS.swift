@@ -10,9 +10,22 @@
       switch environment.cofobTheme.density {
       case .comfortable: .comfortable
       case .compact: .compact
-      case .dense: .dense
+      case .dense: denseForTouch
       }
     }
+
+    /// The heights that tokens.css has for a coarse pointer.
+    private static let denseForTouch: CfMetrics = {
+      var metrics = CfMetrics.dense
+      metrics.controlHeightXs = 24
+      metrics.controlHeightSm = 28
+      metrics.controlHeightMd = 32
+      metrics.controlHeightLg = 36
+      metrics.rowHeightSm = 24
+      metrics.rowHeightMd = 28
+      metrics.rowHeightLg = 36
+      return metrics
+    }()
 
     /// The smallest side of the area that a finger can press.
     static func targetSize(in environment: EnvironmentValues) -> Double {
