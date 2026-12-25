@@ -3,7 +3,8 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:cf="using:Cofob.DesignSystem"
-    xmlns:local="using:Cofob.Gallery">
+    xmlns:local="using:Cofob.Gallery"
+    xmlns:pages="using:Cofob.Gallery.Pages">
 
     <local:Example Title="Basic">
         <DropDownButton cf:Cf.Variant="Secondary" Content="Note actions">
@@ -196,5 +197,27 @@
                 </MenuFlyout>
             </DropDownButton.Flyout>
         </DropDownButton>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="In a table row">
+        <cf:CfTable AutomationProperties.Name="Files" ItemsSource="{x:Bind Files}">
+            <cf:CfTableColumn Header="File" Path="Name" />
+            <cf:CfTableColumn Header="Actions">
+                <DataTemplate x:DataType="pages:Entry">
+                    <Button
+                        cf:Cf.IsIconOnly="True"
+                        cf:Cf.Variant="Ghost"
+                        AutomationProperties.Name="{x:Bind Value}">
+                        <FontIcon Glyph="&#xE712;" />
+                        <Button.Flyout>
+                            <MenuFlyout Placement="Left">
+                                <MenuFlyoutItem Text="Download" />
+                                <MenuFlyoutItem Text="Rename" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                </DataTemplate>
+            </cf:CfTableColumn>
+        </cf:CfTable>
     </local:Example>
 </local:GalleryPage>

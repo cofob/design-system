@@ -28,6 +28,10 @@ public static partial class CfTemplate
     /// <summary>The width of the label at the side of a field. Without a number the label is on top. CfFieldLayout sets it.</summary>
     public static readonly DependencyProperty LabelWidthProperty = Register("LabelWidth", typeof(double), double.NaN);
 
+    /// <summary>The font size of a heading in a wide window. Without it the size does not change.</summary>
+    public static readonly DependencyProperty HeadingWideProperty = DependencyProperty.RegisterAttached(
+        "HeadingWide", typeof(double), typeof(CfTemplate), new(0d, (target, _) => CfFluidHeading.Follow((Microsoft.UI.Xaml.Controls.TextBlock)target)));
+
     /// <summary>The largest height of the text in a TextBox.</summary>
     public static readonly DependencyProperty TextMaxHeightProperty = Register("TextMaxHeight", typeof(double), double.PositiveInfinity);
 
@@ -70,6 +74,8 @@ public static partial class CfTemplate
     public static void SetPressedBackground(DependencyObject element, Brush? value) => element.SetValue(PressedBackgroundProperty, value);
     public static double GetTrackHeight(DependencyObject element) => (double)element.GetValue(TrackHeightProperty);
     public static void SetTrackHeight(DependencyObject element, double value) => element.SetValue(TrackHeightProperty, value);
+    public static double GetHeadingWide(DependencyObject element) => (double)element.GetValue(HeadingWideProperty);
+    public static void SetHeadingWide(DependencyObject element, double value) => element.SetValue(HeadingWideProperty, value);
     public static double GetLabelWidth(DependencyObject element) => (double)element.GetValue(LabelWidthProperty);
     public static void SetLabelWidth(DependencyObject element, double value) => element.SetValue(LabelWidthProperty, value);
     public static double GetTextMaxHeight(DependencyObject element) => (double)element.GetValue(TextMaxHeightProperty);

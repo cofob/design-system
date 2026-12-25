@@ -144,6 +144,15 @@ the last column come from the class `Cf`. In C# they are also properties of the 
 | `CommandPalette`   | `CfCommandPalette`                | `Groups`, `Search`, `CommandChosen`, `Label`, `Placeholder`, `EmptyLabel`. Open it with `ShowAsync(owner)`                                              | `CloseLabel`                                                                  |
 | `Accordion`        | `CfAccordion` with `Expander`     | `IsMultiple`                                                                                                                                            |                                                                               |
 | `Disclosure`       | `Expander`                        | `Header`, `Content`, `IsExpanded`                                                                                                                       |                                                                               |
+| `Table`            | `CfTable`                         | `ItemsSource`, `Columns` with `CfTableColumn`, `IsStriped`, `IsHeaderMuted`, `MinTableWidth`, `CurrentItem`, `CanResizeColumns`, `ItemClick`            |                                                                               |
+| `TableSortHeader`  | `CfTableColumn`                   | `CanSort`, `SortBy`. On the table: `Sort`, `SortChanged`                                                                                                |                                                                               |
+| `TableSelection`   | `CfTable`                         | `SelectionMode`, `SelectedItems`, `CanSelect`, `SelectionChanged`                                                                                       |                                                                               |
+| `TableCheckbox`    | `CfTable`                         | `SelectionMode="Multiple"` adds the column with the checkboxes                                                                                          |                                                                               |
+| `TableSkeleton`    | `CfTable`                         | `IsLoading`, `LoadingRows`                                                                                                                              |                                                                               |
+| `TableEmpty`       | `CfTable`                         | `Empty`                                                                                                                                                 |                                                                               |
+| `List`             | `ListView` with `CfListItem`      | `Label`, `Description`, `Meta`, `Leading`, `Trailing`                                                                                                   | `ListVariant`                                                                 |
+| `Tree`             | `TreeView` with `CfListItem`      | `HidesTrailing`, `IsMuted`, `IsRenaming`, `Renamed`. `MoveSelected` moves the selected item                                                             |                                                                               |
+| `Log`              | `CfLog`                           | `Lines` with `CfLogLine`, `Query`, `TimeZone`, `IsAnnounced`, `ScrollToEnd`                                                                             |                                                                               |
 
 While `IsLoading` is true, do not set `IsEnabled`. In the style `System`, `Size` changes only the text of a switch.
 
@@ -152,6 +161,9 @@ While `IsLoading` is true, do not set `IsEnabled`. In the style `System`, `Size`
 Open dialogs with `Cf.ShowAsync(dialog, owner)`, in C# `dialog.ShowAsync(button)`, and not with the `ShowAsync` of WinUI. It
 sets the window, the color mode, the density, and the direction, and returns the focus. A window shows one dialog at a time.
 Put `CfToastViewport` over the other content of the window. An open dialog covers it.
+
+A table, a log, and a tree create only the rows on the screen. Give a long table a `Height` or a `MaxHeight`, and do not put
+it in a `StackPanel` or a `ScrollViewer`. `Cf.ListVariant` sets the lines of a `ListView`.
 
 XAML reads `2.35` as `2.3499999`. Set `Cf.MaxFractionDigits` on a `NumberBox` with decimals.
 
@@ -170,6 +182,10 @@ The tests open the gallery outside the screen. They use no mouse and no keyboard
 the screenshot test compares with `tests/UI/Baselines`. On another computer it only looks for empty pictures, because the
 text is a little different there. Take new baselines only from the folder `baselines` in the artifact of the GitHub job, and run
 `oxipng -o 4 --strip safe` on them. `PageNames.Baselines` selects the pictures, because Git keeps each one forever.
+
+Open point: once, in the style `System`, the gallery stopped answering from the page of `Dialog` on. UI Automation timed out
+while the gallery used the CPU. The cause is not known. If this happens again, the UI tests save `gallery-<id>.dmp` next to
+the pictures.
 
 To test the package without the project:
 

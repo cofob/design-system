@@ -3,7 +3,8 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:cf="using:Cofob.DesignSystem"
-    xmlns:local="using:Cofob.Gallery">
+    xmlns:local="using:Cofob.Gallery"
+    xmlns:pages="using:Cofob.Gallery.Pages">
 
     <local:Example Title="Basic">
         <cf:CfColorField x:Name="Accent" Width="400" Header="Accent" Value="#0ea5e9" />
@@ -40,18 +41,20 @@
     </local:Example>
 
     <local:Example Title="In a table row">
-        <Grid Width="400" ColumnSpacing="{ThemeResource CfSpace4}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="160" />
-            </Grid.ColumnDefinitions>
-            <TextBlock cf:Cf.Size="Md" VerticalAlignment="Center" Text="Visitors" />
-            <cf:CfColorField
-                Grid.Column="1"
-                cf:Cf.Size="Sm"
-                AutomationProperties.Name="Visitors"
-                PickerLabel="Choose a color"
-                Value="#0284c7" />
-        </Grid>
+        <cf:CfTable
+            Width="400"
+            AutomationProperties.Name="Series"
+            ItemsSource="{x:Bind Series}">
+            <cf:CfTableColumn Header="Series" IsRowHeader="True" Path="Name" />
+            <cf:CfTableColumn Header="Color" Width="160">
+                <DataTemplate x:DataType="pages:Entry">
+                    <cf:CfColorField
+                        cf:Cf.Size="Sm"
+                        AutomationProperties.Name="{x:Bind Name}"
+                        PickerLabel="Choose a color"
+                        Value="{x:Bind Value}" />
+                </DataTemplate>
+            </cf:CfTableColumn>
+        </cf:CfTable>
     </local:Example>
 </local:GalleryPage>

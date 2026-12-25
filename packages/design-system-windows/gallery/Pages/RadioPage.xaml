@@ -27,4 +27,16 @@
             <RadioButton cf:Cf.Size="Lg" Content="Large" />
         </cf:CfInline>
     </local:Example>
+
+    <local:Example Title="Badge in the label">
+        <StackPanel cf:Cf.Gap="Sm" AutomationProperties.Name="Billing">
+            <RadioButton Content="Monthly" IsChecked="True" />
+            <RadioButton AutomationProperties.Name="Yearly Save 20%">
+                <StackPanel Orientation="Horizontal" Spacing="{ThemeResource CfSpace1}">
+                    <TextBlock Text="Yearly" />
+                    <cf:CfBadge cf:Cf.Size="Sm" cf:Cf.Tone="Success" Content="Save 20%" />
+                </StackPanel>
+            </RadioButton>
+        </StackPanel>
+    </local:Example>
 </local:GalleryPage>

@@ -7,6 +7,8 @@ public sealed partial class ColorFieldPage : GalleryPage
 {
     public ColorFieldPage() => InitializeComponent();
 
+    Entry[] Series { get; } = [new("Visitors", "#0284c7")];
+
     string saved = "#7c3aed";
 
     public override IEnumerable<Func<Control>> States()

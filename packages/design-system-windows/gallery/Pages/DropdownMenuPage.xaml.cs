@@ -8,6 +8,8 @@ public sealed partial class DropdownMenuPage : GalleryPage
 {
     public DropdownMenuPage() => InitializeComponent();
 
+    Entry[] Files { get; } = [new("report.pdf", "Actions for report.pdf"), new("budget.csv", "Actions for budget.csv")];
+
     string order = "Newest";
     bool isOpen;
 

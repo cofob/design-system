@@ -170,7 +170,7 @@ function density(values) {
       ...Object.entries(fontSize).map(([name, { small }]) =>
         double(`line-${name}`, round(small * lineHeight.normal)),
       ),
-      // The web has a larger size on wide pages. A window has the sizes of a narrow page.
+      // The size in a narrow window. In a wider window CfFluidHeading makes the heading larger, up to the size "wide".
       ...["lg", "xl", "2xl", "3xl", "4xl", "5xl"].flatMap((name) => {
         const heading = fontSize[name].small;
         return [

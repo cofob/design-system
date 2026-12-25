@@ -83,7 +83,7 @@ static class Shots
                     await NextFrame();
                     if (Surface(popup.Child) is { } surface && (kind != "rtl" || popup.Child is MenuFlyoutPresenter || surface is FrameworkElement { Name: "BackgroundElement" }))
                     {
-                        rows.Add(await Render(surface));
+                        rows.Add(await RenderStable((FrameworkElement)surface));
                         // The picture does not have the material of Windows behind a menu.
                         if (popup.Child is MenuFlyoutPresenter or FlyoutPresenter) backgrounds[rows.Count - 1] = kind == "dark" ? (byte)0x2C : (byte)0xF9;
                     }
@@ -225,6 +225,29 @@ static class Shots
         var bitmap = new RenderTargetBitmap();
         await bitmap.RenderAsync(element);
         return bitmap;
+    }
+
+    /// <summary>
+    /// While a popup opens, WinUI draws its text without sharp edges, and later it can keep that text until the text changes.
+    /// So this draws all text again with the other color mode and back, and then waits for two equal pictures.
+    /// </summary>
+    static async Task<RenderTargetBitmap> RenderStable(FrameworkElement element)
+    {
+        var (own, actual) = (element.RequestedTheme, element.ActualTheme);
+        element.RequestedTheme = actual == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
+        await NextFrame();
+        element.RequestedTheme = own;
+        await NextFrame();
+        byte[] last = [];
+        for (var attempt = 0; attempt < 25; attempt++)
+        {
+            var bitmap = await Render(element);
+            var pixels = (await bitmap.GetPixelsAsync()).ToArray();
+            if (pixels.AsSpan().SequenceEqual(last)) return bitmap;
+            last = pixels;
+            await Task.Delay(200);
+        }
+        throw new TimeoutException($"The popup of {element} does not stop to change.");
     }
 
     /// <summary>Writes pictures under each other. A narrow one has transparent pixels at its end.</summary>

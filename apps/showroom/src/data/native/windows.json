@@ -333,28 +333,43 @@
     "state": "planned"
   },
   "Log": {
-    "state": "planned"
+    "state": "done",
+    "api": "Lines",
+    "styles": ["cofob", "system"]
   },
   "AsciinemaPlayer": {
     "state": "planned"
   },
   "Table": {
-    "state": "planned"
+    "state": "done",
+    "api": "ItemsSource",
+    "system": "ListView",
+    "styles": ["cofob", "system"]
   },
   "TableSortHeader": {
-    "state": "planned"
+    "state": "done",
+    "api": "CanSort",
+    "styles": ["cofob", "system"]
   },
   "TableSelection": {
-    "state": "planned"
+    "state": "done",
+    "api": "SelectionMode",
+    "styles": ["cofob", "system"]
   },
   "TableCheckbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "SelectionMode",
+    "styles": ["cofob", "system"]
   },
   "TableSkeleton": {
-    "state": "planned"
+    "state": "done",
+    "api": "IsLoading",
+    "styles": ["cofob", "system"]
   },
   "TableEmpty": {
-    "state": "planned"
+    "state": "done",
+    "api": "Empty",
+    "styles": ["cofob", "system"]
   },
   "DescriptionList": {
     "state": "done",
@@ -362,10 +377,16 @@
     "styles": ["cofob", "system"]
   },
   "List": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfListItem",
+    "system": "ListView",
+    "styles": ["cofob", "system"]
   },
   "Tree": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfListItem",
+    "system": "TreeView",
+    "styles": ["cofob", "system"]
   },
   "Board": {
     "state": "planned"

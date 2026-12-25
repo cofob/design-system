@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Tools;
 using FlaUI.UIA3;
@@ -45,9 +46,31 @@ sealed class Gallery : IDisposable
     /// <summary>Opens another page.</summary>
     public void Open(string page)
     {
-        Find<AutomationElement>(page, FlaUI.Core.Definitions.ControlType.ListItem).Patterns.SelectionItem.Pattern.Select();
-        Find<AutomationElement>(page, FlaUI.Core.Definitions.ControlType.Pane);
+        try
+        {
+            Find<AutomationElement>(page, FlaUI.Core.Definitions.ControlType.ListItem).Patterns.SelectionItem.Pattern.Select();
+            Find<AutomationElement>(page, FlaUI.Core.Definitions.ControlType.Pane);
+        }
+        catch (Exception error) when (error is COMException or TimeoutException)
+        {
+            SaveDump();
+            throw;
+        }
     }
+
+    /// <summary>The stacks of a gallery that does not answer, next to the pictures.</summary>
+    void SaveDump()
+    {
+        var folder = Directory.CreateDirectory(Environment.GetEnvironmentVariable("CF_SHOTS") ?? AppContext.BaseDirectory).FullName;
+        var path = Path.Combine(folder, $"gallery-{process.Id}.dmp");
+        if (process.HasExited || File.Exists(path)) return;
+        using var file = File.Create(path);
+        const int withThreadInfo = 0x1000;
+        MiniDumpWriteDump(process.Handle, process.Id, file.SafeFileHandle, withThreadInfo, 0, 0, 0);
+    }
+
+    [DllImport("dbghelp.dll")]
+    static extern bool MiniDumpWriteDump(nint process, int id, SafeHandle file, int type, nint exception, nint user, nint callback);
 
     /// <summary>Finds a control by its accessible name.</summary>
     public AutomationElement Find(string name) => Retry.WhileNull(

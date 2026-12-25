@@ -127,4 +127,34 @@
             </Grid>
         </Border>
     </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Application that fills the window">
+        <Border
+            Height="220"
+            BorderBrush="{ThemeResource CfBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource CfRadiusMd}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <cf:CfSplitter>
+                    <cf:CfSplitterPane Label="Files" Size="200">
+                        <cf:CfPane Title="Files">
+                            <TextBlock cf:Cf.Size="Md" Text="notes.md" />
+                        </cf:CfPane>
+                    </cf:CfSplitterPane>
+                    <cf:CfSplitterPane>
+                        <cf:CfPane Title="notes.md">
+                            <TextBlock cf:Cf.Size="Md" Text="Buy a new belt for the printer." />
+                        </cf:CfPane>
+                    </cf:CfSplitterPane>
+                </cf:CfSplitter>
+                <cf:CfStatusBar Grid.Row="1" AutomationProperties.Name="Folder">
+                    <TextBlock Text="1 file" />
+                </cf:CfStatusBar>
+            </Grid>
+        </Border>
+    </local:Example>
 </local:GalleryPage>

@@ -42,4 +42,15 @@
             <ToggleSwitch Header="On" IsEnabled="False" IsOn="True" />
         </StackPanel>
     </local:Example>
+
+    <local:Example Title="Badge in the label">
+        <ToggleSwitch AutomationProperties.Name="New editor Beta">
+            <ToggleSwitch.Header>
+                <StackPanel Orientation="Horizontal" Spacing="{ThemeResource CfSpace1}">
+                    <TextBlock Text="New editor" />
+                    <cf:CfBadge cf:Cf.Size="Sm" Content="Beta" />
+                </StackPanel>
+            </ToggleSwitch.Header>
+        </ToggleSwitch>
+    </local:Example>
 </local:GalleryPage>
