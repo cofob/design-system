@@ -37,13 +37,17 @@ public sealed partial class CfForm : ContentControl
     public static readonly DependencyProperty RequiredMessageProperty =
         DependencyProperty.Register(nameof(RequiredMessage), typeof(string), typeof(CfForm), new("Fill in this field."));
 
-    /// <summary>The button submits its form.</summary>
+    /// <summary>
+    /// The button submits its form. Set it on a ContentDialog for the primary button and a form in the content. The dialog then
+    /// closes only if each required field has a value.
+    /// </summary>
     public static readonly DependencyProperty IsSubmitProperty = DependencyProperty.RegisterAttached(
         "IsSubmit", typeof(bool), typeof(CfForm), new(false, OnSubmitChanged));
 
     readonly CfFormSummary list = new() { Visibility = Visibility.Collapsed };
     readonly StackPanel fields = new() { Gap = CfGap.Md };
     readonly HashSet<Control> marked = [];
+    bool isInDialog;
 
     /// <summary>Creates the form.</summary>
     public CfForm()
@@ -53,7 +57,8 @@ public sealed partial class CfForm : ContentControl
         Content = new StackPanel { Gap = CfGap.Md, Children = { list, fields } };
         KeyDown += (_, args) =>
         {
-            var submits = args.OriginalSource is TextBox { AcceptsReturn: false } or PasswordBox;
+            // In a dialog, Enter presses the primary button.
+            var submits = !isInDialog && args.OriginalSource is TextBox { AcceptsReturn: false } or PasswordBox;
             if (args.Handled || args.Key != VirtualKey.Enter || !submits) return;
             args.Handled = true;
             Submit();
@@ -77,26 +82,29 @@ public sealed partial class CfForm : ContentControl
     public string RequiredMessage { get => (string)GetValue(RequiredMessageProperty); set => SetValue(RequiredMessageProperty, value); }
 
 #pragma warning disable CS1591 // The property has the documentation.
-    public static bool GetIsSubmit(ButtonBase element) => (bool)element.GetValue(IsSubmitProperty);
-    public static void SetIsSubmit(ButtonBase element, bool value) => element.SetValue(IsSubmitProperty, value);
+    public static bool GetIsSubmit(Control element) => (bool)element.GetValue(IsSubmitProperty);
+    public static void SetIsSubmit(Control element, bool value) => element.SetValue(IsSubmitProperty, value);
 #pragma warning restore CS1591
 
-    /// <summary>A person submitted the form, and each required field has a value.</summary>
+    /// <summary>A person submitted the form, and each required field has a value. A text of spaces is no value.</summary>
     public event EventHandler? Submitted;
 
     /// <summary>Checks the required fields and raises <see cref="Submitted"/>.</summary>
-    public void Submit()
+    public void Submit() => TrySubmit();
+
+    bool TrySubmit()
     {
-        if (IsPending) return;
+        if (IsPending) return false;
         var missing = Fields().Where(field => AutomationProperties.GetIsRequiredForForm(field) && field.IsEnabled && IsEmpty(field)).ToArray();
         if (missing.Length == 0)
         {
             Errors = null;
             Show([]);
             Submitted?.Invoke(this, EventArgs.Empty);
-            return;
+            return true;
         }
         Show([.. missing.Select(field => (field, RequiredMessage))]);
+        return false;
     }
 
     /// <summary>The fields in the order of the form. A field in another field, such as the text of a NumberBox, is not one.</summary>
@@ -121,7 +129,7 @@ public sealed partial class CfForm : ContentControl
 
     static bool IsEmpty(Control field) => field switch
     {
-        TextBox text => text.Text.Length == 0,
+        TextBox text => string.IsNullOrWhiteSpace(text.Text),
         PasswordBox password => password.Password.Length == 0,
         AutoSuggestBox search => search.Text.Length == 0,
         NumberBox number => double.IsNaN(number.Value),
@@ -176,6 +184,16 @@ public sealed partial class CfForm : ContentControl
 
     static void OnSubmitChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
     {
+        if (target is ContentDialog dialog)
+        {
+            dialog.Loaded -= Find;
+            dialog.PrimaryButtonClick -= Press;
+            if (!(bool)args.NewValue) return;
+            dialog.DefaultButton = ContentDialogButton.Primary;
+            dialog.Loaded += Find;
+            dialog.PrimaryButtonClick += Press;
+            return;
+        }
         if (target is not ButtonBase button) return;
         button.Click -= Click;
         if ((bool)args.NewValue) button.Click += Click;
@@ -186,6 +204,12 @@ public sealed partial class CfForm : ContentControl
             while (parent is not null and not CfForm) parent = VisualTreeHelper.GetParent(parent);
             (parent as CfForm)?.Submit();
         }
+
+        static void Find(object sender, RoutedEventArgs args) => FormOf(sender)?.isInDialog = true;
+
+        static void Press(ContentDialog dialog, ContentDialogButtonClickEventArgs args) => args.Cancel = FormOf(dialog)?.TrySubmit() == false;
+
+        static CfForm? FormOf(object dialog) => ((ContentDialog)dialog).Content as CfForm;
     }
 }
 
