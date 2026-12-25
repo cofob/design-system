@@ -1,6 +1,6 @@
 {
   "name": "@cofob/example-cofob-dev",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,14 +10,14 @@
     "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
-    "@cofob/design-system-asciinema-player": "0.6.0",
-    "@cofob/design-system-css": "0.6.0",
-    "@cofob/design-system-svelte": "0.6.0",
+    "@cofob/design-system-asciinema-player": "0.6.1",
+    "@cofob/design-system-css": "0.6.1",
+    "@cofob/design-system-svelte": "0.6.1",
     "@lucide/svelte": "^1.25.0",
     "svelte": "^5.56.4"
   },
   "devDependencies": {
-    "@cofob/design-system-markdown": "0.6.0",
+    "@cofob/design-system-markdown": "0.6.1",
     "@sveltejs/adapter-static": "^3.0.10",
     "@sveltejs/kit": "^2.69.2",
     "@sveltejs/vite-plugin-svelte": "^7.2.0",

@@ -1,5 +1,11 @@
 # @cofob/design-system-editor
 
+## 0.6.1
+
+### Patch Changes
+
+- 789ea1f: Keep the colors of buttons and other components if the Markdown or editor styles load before `index.css`.
+
 ## 0.6.0
 
 ### Minor Changes
