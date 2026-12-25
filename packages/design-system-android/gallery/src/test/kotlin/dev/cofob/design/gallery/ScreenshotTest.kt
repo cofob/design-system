@@ -41,6 +41,7 @@ class ScreenshotTest(private val page: Page, private val look: Look) {
                 Box(Modifier.testTag("page").background(CofobTheme.colors.canvas).padding(16.dp)) { PageContent(page) }
             }
         }
+        rule.mainClock.advanceTimeBy(500)
         rule.onNodeWithTag("page").captureRoboImage("src/test/screenshots/${page.title}.$look.png")
     }
 

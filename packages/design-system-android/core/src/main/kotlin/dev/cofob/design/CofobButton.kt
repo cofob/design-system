@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -40,9 +41,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import dev.cofob.design.tokens.CfConstants
 
@@ -150,11 +153,13 @@ internal fun iconLimit(): TextUnit = when (CofobTheme.density) {
     CfDensity.Dense -> 14.sp
 }
 
-/** The limit follows the font scale, so that text fits too. */
+/** The limit follows the font scale and the line is as high as the font, so that text fits too. */
 @Composable
 internal fun IconSlot(limit: TextUnit = iconLimit(), content: @Composable () -> Unit) {
     val height = with(LocalDensity.current) { limit.toDp() }
-    Box(Modifier.heightIn(max = height), contentAlignment = Alignment.Center) { content() }
+    Box(Modifier.heightIn(max = height), contentAlignment = Alignment.Center) {
+        ProvideTextStyle(TextStyle(lineHeight = 1.em), content)
+    }
 }
 
 /** An arc as high as the text. */

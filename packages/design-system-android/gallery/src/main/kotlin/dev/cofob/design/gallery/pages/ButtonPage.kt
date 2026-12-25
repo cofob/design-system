@@ -33,7 +33,10 @@ fun ButtonExample() {
 
 @Composable
 fun ButtonVariantsExample() {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         CfButton(onClick = {}) { Text("Publish") }
         CfButton(onClick = {}, variant = CfButtonVariant.Secondary) { Text("Preview") }
         CfButton(onClick = {}, variant = CfButtonVariant.Ghost) { Text("Cancel") }
@@ -45,6 +48,7 @@ fun ButtonVariantsExample() {
 fun ButtonSizesExample() {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         CfButton(onClick = {}, size = CfSize.Sm) { Text("Small") }
@@ -57,6 +61,7 @@ fun ButtonSizesExample() {
 fun ButtonIconsExample() {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         CfButton(onClick = {}, leading = { Icon(Icons.Save, contentDescription = null) }) { Text("Save") }
@@ -80,7 +85,10 @@ fun ButtonIconsExample() {
 
 @Composable
 fun ButtonDisabledExample() {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         CfButton(onClick = {}, enabled = false) { Text("Publish") }
         CfButton(onClick = {}, enabled = false, variant = CfButtonVariant.Secondary) { Text("Archive") }
     }

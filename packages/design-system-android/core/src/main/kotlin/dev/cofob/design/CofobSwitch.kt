@@ -60,7 +60,7 @@ internal fun CofobSwitch(props: SwitchProps, modifier: Modifier) {
             val alpha = Modifier.alpha(if (props.enabled) 1f else 0.52f)
             val scale = choiceScale(props.size)
             val trackHeight = scale * (metrics.icon4_5 + 4.dp)
-            val lineHeight = with(LocalDensity.current) { (textStyle.fontSize * textStyle.lineHeight.value).toDp() }
+            val lineHeight = with(LocalDensity.current) { textStyle.fontSize.toDp() } * textStyle.lineHeight.value
             // The track is in the middle of the first line.
             SwitchTrack(
                 props.checked,

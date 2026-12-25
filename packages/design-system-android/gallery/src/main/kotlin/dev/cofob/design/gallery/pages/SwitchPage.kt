@@ -85,6 +85,7 @@ fun SwitchDisabledExample() {
 fun SwitchSizesExample() {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         CfSize.entries.zip(listOf("Small", "Medium", "Large")).forEach { (size, label) ->
