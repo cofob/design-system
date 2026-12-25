@@ -13,7 +13,19 @@ struct GalleryPage: Identifiable, Sendable {
     self.content = { AnyView(content()) }
   }
 
-  static let all = foundations + layout + actions + forms + status + content + data + navigation + overlays
+  static let all =
+    foundations + layout + actions + forms + status + content + data + records + navigation + overlays
+
+  static let records = [
+    GalleryPage("Sparkline") { SparklinePage() },
+    GalleryPage("LineChart") { LineChartPage() },
+    GalleryPage("UptimeBar") { UptimeBarPage() },
+    GalleryPage("Calendar") { CalendarPage() },
+    GalleryPage("Board") { BoardPage() },
+    GalleryPage("PostCard") { PostCardPage() },
+    GalleryPage("LatestPostCard") { LatestPostCardPage() },
+    GalleryPage("SearchResultCard") { SearchResultCardPage() },
+  ]
 
   static let foundations = [
     GalleryPage("ThemeProvider") { ThemeProviderPage() },
@@ -136,6 +148,7 @@ struct GalleryPage: Identifiable, Sendable {
     GalleryPage("CommandPalette") { CommandPalettePage() },
   ]
   static let navigation = [
+    GalleryPage("TableOfContents") { TableOfContentsPage() },
     GalleryPage("Navbar") { NavbarPage() },
     GalleryPage("Breadcrumbs") { BreadcrumbsPage() },
     GalleryPage("Tabs") { TabsPage() },

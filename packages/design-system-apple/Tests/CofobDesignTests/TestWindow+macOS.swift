@@ -62,7 +62,10 @@
     /// The rows and cells of a stock table have only the old attributes.
     fileprivate static func tableChildren(of element: Any) -> [Any] {
       let selector = NSSelectorFromString("accessibilityAttributeValue:")
-      guard let element = element as? NSObject, element.responds(to: selector) else { return [] }
+      let type = "\(type(of: element))"
+      guard let element = element as? NSObject, element.responds(to: selector),
+        type.hasPrefix("NSTable") || type.hasPrefix("NSOutline")
+      else { return [] }
       let children = element.perform(selector, with: NSAccessibility.Attribute.children.rawValue)
       return children?.takeUnretainedValue() as? [Any] ?? []
     }
@@ -119,8 +122,10 @@
         timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: windowNumber, context: nil,
         characters: key.characters, charactersIgnoringModifiers: key.characters, isARepeat: false,
         keyCode: key.rawValue)
+      guard let event else { return }
       // The app asks for shortcuts first.
-      if let event, !performKeyEquivalent(with: event) { sendEvent(event) }
+      if key == .escape || key == .enter, performKeyEquivalent(with: event) { return }
+      sendEvent(event)
     }
 
     /// The scroll views of the content, from the outside.

@@ -25,7 +25,8 @@ extension Text {
     self = Self.parts(of: text, matching: query, caseSensitive: caseSensitive)
       .reduce(Text(verbatim: "")) { result, part in
         let text = Text(verbatim: part.value)
-        return Text("\(result)\(part.isMatch ? text.customAttribute(CfTextMark(kind: .highlight)) : text)")
+        let match = text.foregroundStyle(.cf(\.markerContrast)).customAttribute(CfTextMark(kind: .highlight))
+        return Text("\(result)\(part.isMatch ? match : text)")
       }
   }
 

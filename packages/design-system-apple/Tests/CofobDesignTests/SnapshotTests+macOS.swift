@@ -138,10 +138,8 @@
 
       /// The rows of a stock list and the lines of a log exist only in a window.
       private static let stockLists: Set = [
-        "ContextMenu", "Log", "Panel", "Splitter", "StatusIndicator", "Table", "TableCheckbox", "TableEmpty",
-        "TableSelection",
-        "TableSkeleton",
-        "TableSortHeader", "Tree",
+        "ContextMenu", "Log", "Panel", "Sparkline", "Splitter", "StatusIndicator", "Table", "TableCheckbox",
+        "TableEmpty", "TableSelection", "TableSkeleton", "TableSortHeader", "Tree",
       ]
       private static var needsWindow = false
 

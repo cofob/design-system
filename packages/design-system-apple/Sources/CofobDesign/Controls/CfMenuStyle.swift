@@ -7,6 +7,7 @@ public struct CfMenuStyle: MenuStyle {
 
   /// Only an icon. The title is the name for assistive apps.
   var iconSize: CfIconSize?
+  var tone: CfTone?
 
   @Environment(\.cofobTheme) private var theme
   /// Large text needs more than one line.
@@ -24,11 +25,13 @@ public struct CfMenuStyle: MenuStyle {
     let menu = Menu(configuration).menuStyle(.button).menuIndicator(.hidden).labelStyle(.iconOnly)
     switch theme.style {
     case .cofob:
-      menu.buttonStyle(CofobIconButtonStyle(style: .cfIcon(variant, size: size))).focusEffectDisabled()
+      menu.buttonStyle(CofobIconButtonStyle(style: .cfIcon(variant, size: size, tone: tone)))
+        .focusEffectDisabled()
         .fixedSize()
     case .system:
       menu
         .modifier(CfSystemButtonStyle(variant: variant))
+        .modifier(CfSystemTone(tone: tone))
         .controlSize(size.controlSize(density: theme.density))
         .fixedSize()
         .cfTarget()
@@ -62,7 +65,10 @@ extension MenuStyle where Self == CfMenuStyle {
     CfMenuStyle(variant: variant, size: size)
   }
 
-  public static func cfIcon(_ variant: CfButtonVariant = .secondary, size: CfIconSize = .md) -> CfMenuStyle {
-    CfMenuStyle(variant: variant, size: .md, iconSize: size)
+  /// - Parameter tone: The color of the icon of a secondary or a ghost button.
+  public static func cfIcon(
+    _ variant: CfButtonVariant = .secondary, size: CfIconSize = .md, tone: CfTone? = nil
+  ) -> CfMenuStyle {
+    CfMenuStyle(variant: variant, size: .md, iconSize: size, tone: tone)
   }
 }

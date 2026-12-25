@@ -90,6 +90,11 @@
   }
 
   extension View {
+    /// Follows a press and a drag. The last call has no point.
+    func cfScrub(_ action: @escaping (CGPoint?) -> Void) -> some View {
+      simultaneousGesture(
+        DragGesture(minimumDistance: 0).onChanged { action($0.location) }.onEnded { _ in action(nil) })
+    }
     func cfResizePointer() -> some View { pointerStyle(.columnResize) }
     /// The Mac draws the selection in its accent color.
     func cfListRowBackground(isSelected: Bool) -> some View { self }
