@@ -34,6 +34,7 @@ static class Shots
                 window.Page.Panel.Width = window.Page.PanelWidth;
                 ((ScrollViewer)window.Page.Content).HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
                 window.Page.Panel.FlowDirection = parts[2] == "rtl" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+                await Loaded(window);
                 var path = Path.Combine(folder, picture);
                 if (parts[2] == "states")
                 {
@@ -46,7 +47,6 @@ static class Shots
                 else
                 {
                     var panel = window.Page.Panel;
-                    await Loaded(window.Page);
                     await Settle();
                     // The items of a list come in with a longer transition.
                     if (HasList(panel)) await Task.Delay(1000);
@@ -72,7 +72,7 @@ static class Shots
             window.SetStyle(Enum.Parse<CfStyle>(parts[2], true), null);
             theme.ColorMode = parts[3] == "dark" ? CfColorMode.Dark : CfColorMode.Light;
             window.Go(parts[1]);
-            await Loaded(window.Page);
+            await Loaded(window);
             await Settle();
             await Task.Delay(1000);
             var root = (Grid)window.Content;
@@ -96,6 +96,7 @@ static class Shots
             theme.ColorMode = kind == "dark" ? CfColorMode.Dark : CfColorMode.Light;
             window.Open(page);
             if (kind == "rtl") window.Page.FlowDirection = FlowDirection.RightToLeft;
+            await Loaded(window);
             await Settle();
             foreach (var open in window.Page.Popups())
             {
@@ -128,8 +129,11 @@ static class Shots
             // The ColorPicker has its own tooltip with the name of the color.
             foreach (var popup in popups.Where(popup => popups.Count == 1 || popup.Child is not ToolTip))
             {
-                // An inactive window has no focus, so the pictures do not show it.
+                // Windows decides by the last input if a control shows the focus that the popup gave it, and if a menu has lines for
+                // a finger or for a mouse. The pictures never show the focus, and they have the lines for a finger.
                 foreach (var control in Descendants(popup.Child).OfType<Control>()) control.UseSystemFocusVisuals = false;
+                if (FocusManager.GetFocusedElement(popup.XamlRoot) is Control focused) focused.Focus(FocusState.Pointer);
+                foreach (var item in Descendants(popup.Child).OfType<MenuFlyoutItemBase>()) VisualStateManager.GoToState(item, "DefaultPadding", false);
                 foreach (var item in Descendants(popup.Child).OfType<ComboBoxItem>().Where(item => item.IsSelected)) Hold(item, "SelectedUnfocused");
                 await NextFrame();
                 if (Surface(popup.Child) is not { } surface) continue;
@@ -203,10 +207,23 @@ static class Shots
         await NextFrame();
     }
 
-    /// <summary>The first page of a run can need more time than <see cref="Settle"/>, and its transitions start after that.</summary>
-    static async Task Loaded(FrameworkElement page)
+    /// <summary>
+    /// The first page of a run can need more time than <see cref="Settle"/>, and its transitions start after that. The focus
+    /// goes to an element that nobody sees. When the element with the focus goes away, Windows gives the focus to the first
+    /// control of the next page, and shows it if the last input of the computer was a key.
+    /// </summary>
+    internal static async Task Loaded(MainWindow window)
     {
-        while (!page.IsLoaded) await Task.Delay(20);
+        while (!window.Page.IsLoaded) await Task.Delay(20);
+        var root = (Grid)window.Content;
+        var holder = root.Children.OfType<ContentControl>().FirstOrDefault(element => element.Name == "FocusHolder");
+        if (holder is null)
+        {
+            root.Children.Add(holder = new() { Name = "FocusHolder", Width = 1, Height = 1, Opacity = 0, IsTabStop = true, UseSystemFocusVisuals = false });
+            root.UpdateLayout();
+        }
+        await NextFrame();
+        holder.Focus(FocusState.Programmatic);
         await NextFrame();
     }
 
@@ -362,7 +379,7 @@ static class Shots
             // The focus comes to a field at any time, and then the field has a ring and a caret.
             if (FocusManager.GetFocusedElement(element.XamlRoot) is TextBox)
             {
-                Descendants(element).OfType<ButtonBase>().FirstOrDefault(button => button.IsEnabled && button.ActualWidth > 0)?.Focus(FocusState.Programmatic);
+                Descendants(element).OfType<ButtonBase>().FirstOrDefault(button => button.IsEnabled && button.ActualWidth > 0)?.Focus(FocusState.Pointer);
                 await NextFrame();
             }
             var bitmap = await Render(element);

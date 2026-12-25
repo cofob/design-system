@@ -39,8 +39,8 @@ static class ColorCheck
                         await Task.Delay(50);
                     }
                     theme.ColorMode = second;
-                    await Task.Delay(300);
-                    var actual = Read(window.Page.Panel);
+                    // A busy computer needs some time for a page that draws a lot, such as the charts.
+                    var actual = await Settled(expected);
                     if (actual.Count != expected.Count) differences.Add($"{name} {style} {second}: {actual.Count} brushes and not {expected.Count}");
                     differences.AddRange(expected.Where(brush => actual.TryGetValue(brush.Key, out var other) && other != brush.Value)
                         .Select(brush => $"{name} {style} {second}: {brush.Key} is {actual[brush.Key]} and not {brush.Value}"));
@@ -50,10 +50,21 @@ static class ColorCheck
             File.WriteAllLines(file, differences);
         }
 
+        async Task<Dictionary<string, string>> Settled(Dictionary<string, string> expected)
+        {
+            for (var wait = 0; ; wait++)
+            {
+                await Task.Delay(300);
+                var colors = Read(window.Page.Panel);
+                if (wait == 10 || colors.Count == expected.Count && !colors.Except(expected).Any()) return colors;
+            }
+        }
+
         async Task<Dictionary<string, string>> Open(string name)
         {
             window.ClosePage();
             window.Open(name);
+            await Shots.Loaded(window);
             await Task.Delay(300);
             // The items of a list come in later.
             if (Shots.HasList(window.Page.Panel)) await Task.Delay(1000);

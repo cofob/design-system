@@ -407,7 +407,7 @@ public class ChatTests
         var thread = await app.Show(new CfChatThread { Width = 500, Messages = messages });
         await Arrive(thread, "9999");
         await ArriveAtEnd(thread);
-        // The list gives the first rows back a moment after it moved to the end.
+        // The list gives the first rows back a moment after it moved to the end. A row with the focus would stay.
         await Ui.Until(() => thread.RowOf("0") is null);
         Assert.IsLessThan(100, thread.List!.Descendants().OfType<CfChatRow>().Count());
 
@@ -459,12 +459,13 @@ public class ChatTests
 
         thread.ShowMessage("20");
         await Arrive(thread, "20");
-        var offset = Scroller(thread).VerticalOffset;
+        // The offset is an estimate of the list for the rows above, so it can change while the visible rows stay.
+        var bottom = Bottom(thread, "20");
         messages.Add(Text(61));
         messages.Add(Text(62));
         await Ui.Until(() => thread.UnseenCount == 2);
         await Arrive(thread, "20");
-        Assert.AreEqual(offset, Scroller(thread).VerticalOffset, 2);
+        Assert.AreEqual(bottom, Bottom(thread, "20"), 2);
         Assert.AreEqual(2, thread.UnseenCount);
         var button = thread.Part<Button>("NewButton");
         Assert.AreEqual(Visibility.Visible, button.Visibility);
