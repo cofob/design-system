@@ -254,6 +254,18 @@ public class FieldTests
         form.IsPending = true;
         Ui.Click(submit);
         Assert.AreEqual(1, submitted);
+        form.IsPending = false;
+
+        var answer = new TaskCompletionSource<bool>();
+        form.Action = () => answer.Task;
+        Ui.Click(submit);
+        Assert.IsTrue(submit.IsLoading);
+        Ui.Click(submit);
+        Assert.AreEqual(2, submitted);
+        answer.SetResult(true);
+        await Ui.Settle();
+        Assert.IsFalse(submit.IsLoading);
+        Assert.IsFalse(form.IsPending);
     });
 
     [TestMethod]
@@ -275,6 +287,15 @@ public class FieldTests
         Assert.HasCount(2, Rows());
         Assert.AreEqual(first.Children[0].ActualOffset.Y, first.Children[1].ActualOffset.Y);
         Assert.IsGreaterThan(300, first.Children[1].ActualOffset.X);
+
+        var other = new TextBox { Header = "Other address" };
+        first.Children.Add(other);
+        first.Children[1].Visibility = Visibility.Collapsed;
+        await Ui.Settle();
+        Assert.IsGreaterThan(300, other.ActualOffset.X, "It takes the column of the collapsed field");
+        first.Children.Remove(other);
+        first.Children[1].Visibility = Visibility.Visible;
+        await Ui.Settle();
 
         Ui.Click(Named("Add"));
         await Ui.Settle();

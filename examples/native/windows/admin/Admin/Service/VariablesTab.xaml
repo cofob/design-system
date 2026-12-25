@@ -1,0 +1,66 @@
+<local:ServiceTab
+    x:Class="Cofob.Admin.UI.VariablesTab"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Admin.UI">
+    <Grid>
+        <local:LoadView x:Name="Load" />
+        <cf:CfForm x:Name="Form" Visibility="Collapsed">
+            <cf:CfEmptyState x:Name="None" Title="No variables" />
+            <cf:CfFieldList
+                x:Name="List"
+                AddLabel="Add variable"
+                AutomationProperties.Name="Variables">
+                <cf:CfFieldList.ItemTemplate>
+                    <DataTemplate x:DataType="local:VariableRow">
+                        <cf:CfFieldListRow Columns="2*,3*,Auto">
+                            <TextBox
+                                cf:Cf.Error="{x:Bind Error, Mode=OneWay}"
+                                Header="Name"
+                                IsSpellCheckEnabled="False"
+                                Text="{x:Bind Key, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBox
+                                Header="Value"
+                                IsSpellCheckEnabled="False"
+                                Text="{x:Bind Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                Visibility="{x:Bind TextVisibility, Mode=OneWay}" />
+                            <PasswordBox
+                                cf:Cf.RevealLabel="Show the value"
+                                Header="Value"
+                                Password="{x:Bind Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                Visibility="{x:Bind SecretVisibility, Mode=OneWay}" />
+                            <CheckBox Content="Secret" IsChecked="{x:Bind IsSecret, Mode=TwoWay}" />
+                        </cf:CfFieldListRow>
+                    </DataTemplate>
+                </cf:CfFieldList.ItemTemplate>
+            </cf:CfFieldList>
+            <InfoBar
+                x:Name="Failure"
+                Title="The variables were not saved"
+                IsClosable="False"
+                Severity="Error"
+                Visibility="Collapsed" />
+            <cf:CfActionBar>
+                <TextBlock
+                    x:Name="Changes"
+                    cf:Cf.Size="Sm"
+                    cf:Cf.Tone="Muted"
+                    AutomationProperties.LiveSetting="Polite" />
+                <cf:CfActionBar.Actions>
+                    <StackPanel cf:Cf.Gap="Sm" Orientation="Horizontal">
+                        <Button
+                            x:Name="Discard"
+                            cf:Cf.Variant="Secondary"
+                            Click="DiscardChanges"
+                            Content="Discard" />
+                        <Button
+                            x:Name="Save"
+                            cf:CfForm.IsSubmit="True"
+                            Content="Save" />
+                    </StackPanel>
+                </cf:CfActionBar.Actions>
+            </cf:CfActionBar>
+        </cf:CfForm>
+    </Grid>
+</local:ServiceTab>

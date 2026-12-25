@@ -1,5 +1,8 @@
 package dev.cofob.design
 
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +32,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
@@ -38,6 +42,7 @@ import androidx.compose.ui.test.assertTopPositionInRootIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -91,6 +96,46 @@ class CfNavigationTest(style: CfStyle) : StyleTest(style) {
         rule.onNodeWithText("Inbox").assertIsDisplayed().performClick()
         assertEquals("Inbox", current)
         rule.onNodeWithText("Inbox").assertIsNotDisplayed()
+    }
+
+    @Test
+    fun backClosesTheDrawerBeforeThePage() {
+        var pageBacks = 0
+        lateinit var dispatcher: OnBackPressedDispatcher
+        setContent {
+            dispatcher = checkNotNull(LocalOnBackPressedDispatcherOwner.current).onBackPressedDispatcher
+            CfSidebarScaffold(listOf(CfSidebarGroup("a", items())), Modifier.requiredSize(400.dp)) { openMenu ->
+                BackHandler { pageBacks++ }
+                CfButton(onClick = { openMenu?.invoke() }) { Text("Menu") }
+            }
+        }
+        rule.onNodeWithText("Menu").performClick()
+        rule.onNodeWithText("Inbox").assertIsDisplayed()
+        rule.runOnIdle { dispatcher.onBackPressed() }
+        rule.onNodeWithText("Inbox").assertIsNotDisplayed()
+        assertEquals(0, pageBacks)
+        rule.runOnIdle { dispatcher.onBackPressed() }
+        assertEquals(1, pageBacks)
+    }
+
+    @Test
+    fun drawerReturnsTheFocus() {
+        setContent {
+            CfSidebarScaffold(listOf(CfSidebarGroup("a", items())), Modifier.requiredSize(400.dp)) { openMenu ->
+                Column {
+                    CfButton(onClick = {}) { Text("Other") }
+                    CfButton(onClick = { openMenu?.invoke() }) { Text("Menu") }
+                }
+            }
+        }
+        val menu = rule.onNodeWithText("Menu").requestFocus().performKeyInput { pressKey(Key.Enter) }
+        rule.onNodeWithText("Inbox").assertIsDisplayed()
+        rule.onNode(isRoot()).performKeyInput { pressKey(Key.Escape) }
+        rule.onNodeWithText("Inbox").assertIsNotDisplayed()
+        menu.assertIsFocused().performKeyInput { pressKey(Key.Enter) }
+        rule.onNodeWithText("Inbox").requestFocus().performKeyInput { pressKey(Key.Enter) }
+        rule.onNodeWithText("Inbox").assertIsNotDisplayed()
+        menu.assertIsFocused()
     }
 
     @Test

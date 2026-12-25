@@ -22,8 +22,8 @@ struct GalleryPage: Identifiable, Sendable {
   }
 
   static let all =
-    foundations + layout + actions + forms + status + content + data + records + articles + navigation
-    + overlays
+    foundations + layout + actions + forms + status + content + media + chat + data + records + articles
+    + navigation + overlays
 
   static let articles = [
     GalleryPage("Prose") { ProsePage() },
@@ -131,6 +131,29 @@ struct GalleryPage: Identifiable, Sendable {
     GalleryPage("FormatNumber") { FormatNumberPage() },
     GalleryPage("FormatBytes") { FormatBytesPage() },
     GalleryPage("RelativeTime") { RelativeTimePage() },
+  ]
+
+  static let media = [
+    GalleryPage("Figure") { FigurePage() },
+    GalleryPage("MediaGrid") { MediaGridPage() },
+    GalleryPage("Lightbox") { LightboxPage() },
+    GalleryPage("Sticker") { StickerPage() },
+    GalleryPage("AnimatedSticker") { AnimatedStickerPage() },
+    GalleryPage("AnimatedEmoji") { AnimatedEmojiPage() },
+    GalleryPage("AnimatedStickerToggle") { AnimatedStickerTogglePage() },
+    GalleryPage("InlineEmoji") { InlineEmojiPage() },
+  ]
+
+  static let chat = [
+    GalleryPage("ChatThread") { ChatThreadPage() },
+    GalleryPage("MessageComposer") { MessageComposerPage() },
+    GalleryPage("MessageQuote") { MessageQuotePage() },
+    GalleryPage("Reactions") { ReactionsPage() },
+    GalleryPage("Poll") { PollPage() },
+    GalleryPage("LinkPreview") { LinkPreviewPage() },
+    GalleryPage("AttachmentList") { AttachmentListPage() },
+    GalleryPage("EmojiPicker") { EmojiPickerPage() },
+    GalleryPage("VoiceRecorder") { VoiceRecorderPage() },
   ]
 
   static let data = [

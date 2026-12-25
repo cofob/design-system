@@ -26,7 +26,7 @@ internal interface CfRenderers {
 
     @Composable fun MenuOption(props: MenuOptionProps, modifier: Modifier)
 
-    @Composable fun MenuItems(groups: List<CfMenuGroup>, size: CfSize, onClick: (CfMenuItem) -> Unit)
+    @Composable fun MenuItems(groups: List<CfMenuGroup>, size: CfSize, entry: (CfMenuItem) -> Modifier, onClick: (CfMenuItem) -> Unit)
 
     @Composable fun Chips(chips: List<FieldChip>, enabled: Boolean)
 }

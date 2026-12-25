@@ -35,19 +35,29 @@ import dev.cofob.design.tokens.CfConstants
 /**
  * An event of a [CfTimeline].
  *
- * @param time when it happened, as a text.
+ * @param title a text or a [CfLink].
+ * @param time when it happened, for example a [CfRelativeTime].
  * @param toneLabel says to screen readers what [tone] means.
  * @param marker an icon or a number instead of the dot.
  */
 @Immutable
 public class CfTimelineItem(
-    public val title: String,
-    public val time: String? = null,
+    public val title: @Composable () -> Unit,
+    public val time: (@Composable () -> Unit)? = null,
     public val tone: CfTone = CfTone.Neutral,
     public val toneLabel: String? = null,
     public val marker: (@Composable () -> Unit)? = null,
     public val content: (@Composable () -> Unit)? = null,
-)
+) {
+    public constructor(
+        title: String,
+        time: String? = null,
+        tone: CfTone = CfTone.Neutral,
+        toneLabel: String? = null,
+        marker: (@Composable () -> Unit)? = null,
+        content: (@Composable () -> Unit)? = null,
+    ) : this({ Text(title) }, time?.let { { Text(it) } }, tone, toneLabel, marker, content)
+}
 
 /** Events in the order of time. For steps that people do, use [CfStepper]. */
 @Composable
@@ -86,14 +96,19 @@ private fun TimelineRow(item: CfTimelineItem, last: Boolean, modifier: Modifier,
     ) {
         TimelineMarker(item, markerSize)
         Column(Modifier.weight(1f).padding(bottom = if (last) 0.dp else metrics.space6)) {
-            val small = cfTextStyle(metrics.fontSm.small)
-            item.time?.let { Text(it, color = colors.textMuted, style = small) }
-            Text(
-                item.title,
-                Modifier.semantics { item.toneLabel?.let { stateDescription = it } },
-                color = colors.textStrong,
-                fontWeight = CfConstants.fontWeightSemibold,
-            )
+            item.time?.let { time ->
+                CompositionLocalProvider(
+                    LocalContentColor provides colors.textMuted,
+                    LocalTextStyle provides cfTextStyle(metrics.fontSm.small),
+                    content = time,
+                )
+            }
+            CompositionLocalProvider(
+                LocalContentColor provides colors.textStrong,
+                LocalTextStyle provides LocalTextStyle.current.copy(fontWeight = CfConstants.fontWeightSemibold),
+            ) {
+                Box(Modifier.semantics(mergeDescendants = true) { item.toneLabel?.let { stateDescription = it } }) { item.title() }
+            }
             item.content?.let {
                 CompositionLocalProvider(LocalContentColor provides colors.textMuted) {
                     Box(Modifier.padding(top = metrics.space1)) { it() }

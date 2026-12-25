@@ -1,10 +1,11 @@
 ## Keyboard
 
 - Tab goes through the controls in the order of the layout.
-- Dialog and Drawer keep the focus inside. When a Dialog, Drawer, Popover, or DropdownMenu closes, the focus returns to the control that opened it.
+- Dialog and Drawer keep the focus inside. When a Dialog, Drawer, Popover, or DropdownMenu closes, the focus returns to the control that opened it. The drawer of a Sidebar does the same.
 - Escape closes them, as the back gesture does.
-- The arrow keys move through the entries of a DropdownMenu and through a Tree.
-- A context menu also opens with the menu key.
+- In a DropdownMenu, a ContextMenu, and a Select, the up and down keys, Home, End, and the first letters of an entry move the focus. In the menus, the right key opens a submenu, and the left key closes it.
+- A ContextMenu opens with a long press, a right click, or the menu key.
+- The arrow keys move through a Tree.
 
 ## Touch
 

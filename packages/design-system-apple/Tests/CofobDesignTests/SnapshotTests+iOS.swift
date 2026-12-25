@@ -35,12 +35,13 @@
         "Button", "ButtonGroup", "SegmentedControl", "Slider", "TextField", "NumberField", "Checkbox",
         "Radio",
         "Switch", "Select", "TagsInput", "ColorField", "Meter", "Tabs", "Pagination", "Card",
+        "MessageComposer",
       ].map { Variant(page: $0, style: .system, setting: .light) }
       // Colors that the control draws itself.
       + [
         "Button", "SegmentedControl", "Slider", "TextField", "Checkbox", "Radio", "Switch", "Listbox",
         "Badge", "Alert", "Tabs",
-        "Stepper", "Table", "ToastContent",
+        "Stepper", "Table", "ToastContent", "ChatThread", "Reactions",
       ]
       .map { Variant(page: $0, style: .cofob, setting: .dark) }
       // Another layout.
@@ -50,7 +51,7 @@
         "FieldList",
         "FileUpload", "Listbox", "CircularProgress", "ToastViewport", "Timeline", "Alert", "Card", "Stat",
         "Log", "Tabs", "Stepper", "Pagination", "Table",
-        "ToastContent",
+        "ToastContent", "MessageComposer", "Poll", "AttachmentList",
       ].map { Variant(page: $0, style: .cofob, setting: .largeText) }
       // The environment of the OS.
       + ["Button", "TextField", "Switch"].map { Variant(page: $0, style: .cofob, setting: .highContrast) }

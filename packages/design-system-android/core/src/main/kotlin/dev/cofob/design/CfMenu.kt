@@ -48,6 +48,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -57,6 +63,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import dev.cofob.design.tokens.CfConstants
@@ -137,34 +144,60 @@ internal fun MenuPopup(
     val metrics = CofobTheme.metrics
     // The ids of the open submenus. The menu starts at the first level each time.
     var path by remember { mutableStateOf(emptyList<String>()) }
-    LaunchedEffect(open) { if (open) path = emptyList() }
     // As on the web, 12 entries. They are higher here.
     val entry = LocalMinimumInteractiveComponentSize.current.let { if (it.isSpecified) maxOf(it, 32.dp) else 32.dp }
+    val parent = path.fold(null as CfMenuItem?) { parent, id -> menuItems(parent?.submenu ?: items).find { it.id == id } }
+    val back = parent?.let {
+        CfMenuItem(BACK, it.label, { Icon(CfIcons.ArrowLeft, stringResource(R.string.cf_back)) })
+    }
+    val groups = listOfNotNull(back?.let { CfMenuGroup(BACK, items = listOf(it)) }) + menuGroups(parent?.submenu ?: items)
+    val entries = groups.flatMap { it.items }
+    val keys = rememberMenuKeys(entries.map { it.label }, entries.map { it.enabled })
+    // The entry that gets the focus when the level of the menu changes.
+    var next by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(open) {
+        if (open) {
+            next = null
+            path = emptyList()
+        }
+    }
+    LaunchedEffect(path) { next?.let { id -> keys.focus(entries.indexOfFirst { it.id == id }) } }
+    val goBack = {
+        next = path.last()
+        path = path.dropLast(1)
+    }
+    val enter = { item: CfMenuItem ->
+        next = menuItems(item.submenu).find { it.enabled }?.id
+        path = path + item.id
+    }
+    val (forward, backward) = when (LocalLayoutDirection.current) {
+        LayoutDirection.Ltr -> Key.DirectionRight to Key.DirectionLeft
+        LayoutDirection.Rtl -> Key.DirectionLeft to Key.DirectionRight
+    }
+    val levels = Modifier.onPreviewKeyEvent { event ->
+        val opens = entries.getOrNull(keys.focused)?.takeIf { it.submenu.isNotEmpty() && event.key == forward }
+        val closes = path.isNotEmpty() && event.key == backward
+        if (event.type == KeyEventType.KeyDown) {
+            opens?.let(enter)
+            if (closes) goBack()
+        }
+        opens != null || closes
+    }
     DropdownMenuPopup(
         open,
         onDismissRequest,
         modifier
             .widthIn(min = 192.dp * metrics.densityScale, max = 384.dp)
             .heightIn(max = minOf(entry * 12, LocalWindowInfo.current.containerDpSize.height - 32.dp))
-            .semantics { paneTitle = label },
+            .semantics { paneTitle = label }
+            .then(levels)
+            .then(keys.menu),
         position,
     ) {
-        val parents = path.runningFold(null as CfMenuItem?) { parent, id ->
-            (parent?.submenu ?: items).flatMap { if (it is CfMenuGroup) it.items else listOf(it as CfMenuItem) }
-                .firstOrNull { it.id == id }
-        }
-        val parent = parents.last()
-        val groups = menuGroups(parent?.submenu ?: items)
-        val back = parent?.let {
-            CfMenuGroup(
-                BACK,
-                items = listOf(CfMenuItem(BACK, it.label, { Icon(CfIcons.ArrowLeft, stringResource(R.string.cf_back)) })),
-            )
-        }
-        CofobTheme.style.renderers.MenuItems(listOfNotNull(back) + groups, size) { item ->
+        CofobTheme.style.renderers.MenuItems(groups, size, { with(keys) { Modifier.entry(entries.indexOf(it)) } }) { item ->
             when {
-                item.id == BACK -> path = path.dropLast(1)
-                item.submenu.isNotEmpty() -> path = path + item.id
+                item.id == BACK -> goBack()
+                item.submenu.isNotEmpty() -> enter(item)
                 else -> {
                     onSelect(item)
                     if (!item.keepOpen) onDismissRequest()
@@ -174,10 +207,17 @@ internal fun MenuPopup(
     }
 }
 
+private fun menuItems(entries: List<CfMenuEntry>): List<CfMenuItem> = menuGroups(entries).flatMap { it.items }
+
 private const val BACK = "cf-back"
 
 @Composable
-internal fun CofobMenuItems(groups: List<CfMenuGroup>, size: CfSize, onClick: (CfMenuItem) -> Unit) {
+internal fun CofobMenuItems(
+    groups: List<CfMenuGroup>,
+    size: CfSize,
+    entry: (CfMenuItem) -> Modifier,
+    onClick: (CfMenuItem) -> Unit,
+) {
     val colors = CofobTheme.colors
     val metrics = CofobTheme.metrics
     Surface(
@@ -191,7 +231,7 @@ internal fun CofobMenuItems(groups: List<CfMenuGroup>, size: CfSize, onClick: (C
             groups.forEachIndexed { index, group ->
                 if (index > 0) HorizontalDivider(Modifier.padding(vertical = metrics.space1), color = colors.border)
                 group.label?.let { MenuLabel(it, Modifier.padding(horizontal = menuPadding(size))) }
-                group.items.forEach { key(it.id) { CofobMenuItem(it, size) { onClick(it) } } }
+                group.items.forEach { key(it.id) { CofobMenuItem(it, size, entry(it)) { onClick(it) } } }
             }
         }
     }
@@ -216,7 +256,7 @@ private fun menuPadding(size: CfSize): Dp = when (size) {
 }
 
 @Composable
-private fun CofobMenuItem(item: CfMenuItem, size: CfSize, onClick: () -> Unit) {
+private fun CofobMenuItem(item: CfMenuItem, size: CfSize, modifier: Modifier, onClick: () -> Unit) {
     val colors = CofobTheme.colors
     val metrics = CofobTheme.metrics
     val interactionSource = remember { MutableInteractionSource() }
@@ -229,7 +269,7 @@ private fun CofobMenuItem(item: CfMenuItem, size: CfSize, onClick: () -> Unit) {
         else -> colors.text
     }
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .alpha(if (item.enabled) 1f else 0.55f)
             .background(if (highlighted) container else Color.Transparent, RoundedCornerShape(metrics.radiusSm))
@@ -289,7 +329,12 @@ private fun MenuItemEnd(item: CfMenuItem, color: Color) {
 }
 
 @Composable
-internal fun SystemMenuItems(groups: List<CfMenuGroup>, size: CfSize, onClick: (CfMenuItem) -> Unit) {
+internal fun SystemMenuItems(
+    groups: List<CfMenuGroup>,
+    size: CfSize,
+    entry: (CfMenuItem) -> Modifier,
+    onClick: (CfMenuItem) -> Unit,
+) {
     val colors = CofobTheme.colors
     Column(
         Modifier.verticalScroll(rememberScrollState()),
@@ -299,7 +344,9 @@ internal fun SystemMenuItems(groups: List<CfMenuGroup>, size: CfSize, onClick: (
             DropdownMenuGroup(MenuDefaults.groupShape(groupIndex, groups.size), containerColor = colors.surfaceRaised) {
                 group.label?.let { MenuDefaults.DropdownMenuGroupLabel { Text(it, Modifier.semantics { heading() }) } }
                 group.items.forEachIndexed { index, item ->
-                    key(item.id) { SystemMenuItem(item, MenuDefaults.itemShape(index, group.items.size), size, onClick) }
+                    key(item.id) {
+                        SystemMenuItem(item, MenuDefaults.itemShape(index, group.items.size), size, entry(item), onClick)
+                    }
                 }
             }
         }
@@ -307,7 +354,13 @@ internal fun SystemMenuItems(groups: List<CfMenuGroup>, size: CfSize, onClick: (
 }
 
 @Composable
-private fun SystemMenuItem(item: CfMenuItem, shapes: MenuItemShapes, size: CfSize, onClick: (CfMenuItem) -> Unit) {
+private fun SystemMenuItem(
+    item: CfMenuItem,
+    shapes: MenuItemShapes,
+    size: CfSize,
+    modifier: Modifier,
+    onClick: (CfMenuItem) -> Unit,
+) {
     val colors = CofobTheme.colors
     val text: @Composable () -> Unit = { Text(item.label, style = cfTextStyle(controlFontSize(size))) }
     val end: (@Composable () -> Unit)? =
@@ -318,6 +371,7 @@ private fun SystemMenuItem(item: CfMenuItem, shapes: MenuItemShapes, size: CfSiz
             onClick = { onClick(item) },
             text = text,
             shape = shapes.shape,
+            modifier = modifier,
             leadingIcon = item.icon?.let { icon -> { IconBox(20.dp, icon) } },
             trailingContent = end,
             enabled = item.enabled,
@@ -332,7 +386,7 @@ private fun SystemMenuItem(item: CfMenuItem, shapes: MenuItemShapes, size: CfSiz
             onCheckedChange = { onClick(item) },
             text = text,
             shapes = shapes,
-            modifier = Modifier.semantics { toggleableState = ToggleableState(item.checked) },
+            modifier = modifier.semantics { toggleableState = ToggleableState(item.checked) },
             checkedLeadingIcon = check,
             trailingContent = end,
             enabled = item.enabled,
@@ -342,6 +396,7 @@ private fun SystemMenuItem(item: CfMenuItem, shapes: MenuItemShapes, size: CfSiz
             onClick = { onClick(item) },
             text = text,
             shapes = shapes,
+            modifier = modifier,
             selectedLeadingIcon = check,
             trailingContent = end,
             enabled = item.enabled,

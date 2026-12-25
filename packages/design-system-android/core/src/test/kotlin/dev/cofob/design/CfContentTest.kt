@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +29,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -41,6 +43,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import java.time.Instant
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -147,6 +150,24 @@ class CfContentTest(style: CfStyle) : StyleTest(style) {
         heading.assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
         heading.requestFocus().performKeyInput { pressKey(Key.Spacebar) }
         rule.onNodeWithText("2 GB of memory").assertDoesNotExist()
+    }
+
+    @Test
+    fun disclosureHasABadge() {
+        setContent { CfDisclosure("Search is slow", trailing = { CfBadge("open") }) {} }
+        rule.onNodeWithText("Search is slow").assertTextEquals("Search is slow", "open")
+    }
+
+    @Test
+    fun timelineTakesLinks() {
+        var clicks = 0
+        val now = Instant.parse("2026-12-23T15:04:00Z")
+        val time = @Composable { CfRelativeTime(now.minusSeconds(300), now = now, locale = Locale.ENGLISH) }
+        setContent { CfTimeline(listOf(CfTimelineItem({ CfLink("Version 4", { clicks++ }) }, time, toneLabel = "failed"))) }
+        rule.onNodeWithText("5 minutes ago").assertIsDisplayed()
+        rule.onNode(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "failed")).assertExists()
+        rule.onNodeWithText("Version 4").performClick()
+        assertEquals(1, clicks)
     }
 
     @Test

@@ -1,0 +1,179 @@
+<Window
+    x:Class="Cofob.Admin.UI.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    Title="Berth">
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+    <Grid
+        x:Name="Root"
+        KeyboardAcceleratorPlacementMode="Hidden"
+        SizeChanged="OnSizeChanged">
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Key="K" Invoked="OnKey" Modifiers="Control" />
+            <KeyboardAccelerator Key="F" Invoked="OnKey" Modifiers="Control" />
+            <KeyboardAccelerator Key="F1" Invoked="OnKey" />
+            <KeyboardAccelerator Key="F5" Invoked="OnKey" />
+            <KeyboardAccelerator Key="Left" Invoked="OnKey" Modifiers="Menu" />
+            <KeyboardAccelerator Key="Right" Invoked="OnKey" Modifiers="Menu" />
+            <KeyboardAccelerator Key="Number1" Invoked="OnKey" Modifiers="Control" />
+            <KeyboardAccelerator Key="Number2" Invoked="OnKey" Modifiers="Control" />
+            <KeyboardAccelerator Key="Number3" Invoked="OnKey" Modifiers="Control" />
+            <KeyboardAccelerator Key="Number4" Invoked="OnKey" Modifiers="Control" />
+            <KeyboardAccelerator Key="Number5" Invoked="OnKey" Modifiers="Control" />
+        </Grid.KeyboardAccelerators>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TitleBar
+            x:Name="Bar"
+            Title="Berth"
+            BackRequested="OnBack"
+            IsBackButtonVisible="True"
+            PaneToggleRequested="OnPaneToggle">
+            <TitleBar.Content>
+                <Button
+                    x:Name="Search"
+                    MinWidth="224"
+                    HorizontalContentAlignment="Stretch"
+                    cf:Cf.Size="Sm"
+                    cf:Cf.Variant="Secondary"
+                    AutomationProperties.Name="Search"
+                    Click="OpenPalette">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <FontIcon FontSize="14" Glyph="&#xE721;" />
+                        <TextBlock Grid.Column="1" Text="Search" />
+                        <cf:CfKbd Grid.Column="2" Keys="Ctrl+K" />
+                    </Grid>
+                </Button>
+            </TitleBar.Content>
+            <TitleBar.RightHeader>
+                <StackPanel cf:Cf.Gap="Xs" Orientation="Horizontal">
+                    <Button
+                        x:Name="SearchIcon"
+                        cf:Cf.IsIconOnly="True"
+                        cf:Cf.Size="Sm"
+                        cf:Cf.Variant="Ghost"
+                        AutomationProperties.Name="Search"
+                        Click="OpenPalette"
+                        ToolTipService.ToolTip="Search"
+                        Visibility="Collapsed">
+                        <FontIcon Glyph="&#xE721;" />
+                    </Button>
+                    <Button
+                        x:Name="Bell"
+                        cf:Cf.IsIconOnly="True"
+                        cf:Cf.Size="Sm"
+                        cf:Cf.Variant="Ghost"
+                        AutomationProperties.Name="Notifications"
+                        ToolTipService.ToolTip="Notifications">
+                        <FontIcon Glyph="&#xEA8F;" />
+                    </Button>
+                    <Button
+                        x:Name="Person"
+                        cf:Cf.IsIconOnly="True"
+                        cf:Cf.Size="Sm"
+                        cf:Cf.Variant="Ghost"
+                        AutomationProperties.Name="Account menu"
+                        ToolTipService.ToolTip="Account menu">
+                        <PersonPicture
+                            x:Name="Picture"
+                            cf:Cf.Size="Sm"
+                            AutomationProperties.AccessibilityView="Raw" />
+                    </Button>
+                </StackPanel>
+            </TitleBar.RightHeader>
+        </TitleBar>
+        <InfoBar
+            x:Name="Failing"
+            Title="All requests fail"
+            Grid.Row="1"
+            IsClosable="False"
+            Severity="Warning"
+            Style="{ThemeResource CfInfoBarBannerStyle}">
+            <InfoBar.ActionButton>
+                <Button
+                    cf:Cf.Size="Sm"
+                    cf:Cf.Variant="Secondary"
+                    Click="TurnOffFailures"
+                    Content="Turn off" />
+            </InfoBar.ActionButton>
+        </InfoBar>
+        <NavigationView
+            x:Name="Navigation"
+            Grid.Row="2"
+            AutomationProperties.Name="Pages"
+            CompactModeThresholdWidth="720"
+            DisplayModeChanged="OnDisplayModeChanged"
+            ExpandedModeThresholdWidth="1000"
+            IsBackButtonVisible="Collapsed"
+            IsPaneToggleButtonVisible="False"
+            IsSettingsVisible="False"
+            ItemInvoked="OnItemInvoked"
+            OpenPaneLength="224">
+            <NavigationView.MenuItems>
+                <NavigationViewItemHeader Content="Platform" />
+                <NavigationViewItem Content="Overview" Tag="/">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE9D9;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Services" Tag="/services">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE968;" />
+                    </NavigationViewItem.Icon>
+                    <NavigationViewItem.InfoBadge>
+                        <InfoBadge x:Name="ServiceCount" />
+                    </NavigationViewItem.InfoBadge>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Backups" Tag="/backups">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE96A;" />
+                    </NavigationViewItem.Icon>
+                    <NavigationViewItem.InfoBadge>
+                        <InfoBadge x:Name="BackupCount" />
+                    </NavigationViewItem.InfoBadge>
+                </NavigationViewItem>
+                <NavigationViewItem
+                    x:Name="Failed"
+                    Content="Failed services"
+                    IsExpanded="True"
+                    SelectsOnInvoked="False"
+                    Visibility="Collapsed">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE7BA;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItemHeader Content="Team" />
+                <NavigationViewItem Content="Members" Tag="/members">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE716;" />
+                    </NavigationViewItem.Icon>
+                    <NavigationViewItem.InfoBadge>
+                        <InfoBadge x:Name="MemberCount" />
+                    </NavigationViewItem.InfoBadge>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Access" Tag="/members/access">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8D7;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Account" Tag="/account">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE77B;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+        </NavigationView>
+        <cf:CfToastViewport x:Name="Toasts" Grid.RowSpan="3" />
+    </Grid>
+</Window>

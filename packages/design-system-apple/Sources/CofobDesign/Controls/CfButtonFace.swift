@@ -8,7 +8,7 @@ struct CfButtonColors {
 }
 
 /// The place of a control in a group of attached controls.
-struct CfAttachment: Equatable {
+struct CfButtonAttachment: Equatable {
   let axis: Axis
   let isFirst: Bool
   let isLast: Bool
@@ -43,7 +43,8 @@ struct CfButtonFace<Label: View>: View {
   var body: some View {
     let radius = radius ?? metrics.radiusMd
     let shape = UnevenRoundedRectangle(
-      cornerRadii: (attachment ?? CfAttachment(axis: .horizontal, isFirst: true, isLast: true)).radii(radius))
+      cornerRadii: (attachment ?? CfButtonAttachment(axis: .horizontal, isFirst: true, isLast: true)).radii(
+        radius))
     let isHighlighted = isHovered && isEnabled && !loading
     label
       .foregroundStyle(.cf(colors.text))
@@ -97,7 +98,7 @@ extension CfPalette {
 
 extension EnvironmentValues {
   @Entry var cfLoading = false
-  @Entry var cfAttachment: CfAttachment?
+  @Entry var cfAttachment: CfButtonAttachment?
   /// The color of the text and the border of a secondary or a ghost button.
   @Entry var cfButtonTone: CfTone?
   /// A `ControlGroup` draws the buttons inside.

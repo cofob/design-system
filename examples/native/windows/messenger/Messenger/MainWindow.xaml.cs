@@ -36,6 +36,10 @@ sealed partial class MainWindow : Window
         informationPane = new() { Title = "Information", Actions = Parts.IconButton(Icons.Close, "Close information", ToggleInformation) };
         infoPane.Content = informationPane;
         Toasts.Toasts = session.Toasts;
+        if (store.Storage.ReadError is { } error)
+        {
+            session.Toasts.Show(new CfToast { Title = "Could not read the saved messages", Description = error, Tone = CfTone.Danger, Duration = TimeSpan.Zero });
+        }
         ExtendsContentIntoTitleBar = true;
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Standard;
         SetTitleBar(Bar);

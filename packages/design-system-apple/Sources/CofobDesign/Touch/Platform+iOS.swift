@@ -147,6 +147,11 @@
     /// The OS does it.
     func cfReturnsFocus() -> some View { self }
     func cfDialogFrame(width: Double) -> some View { frame(maxHeight: .infinity, alignment: .top) }
+    func cfCover(isPresented: Binding<Bool>, @ViewBuilder content: @escaping () -> some View) -> some View {
+      fullScreenCover(isPresented: isPresented, content: content)
+    }
+    /// The part of a view that the OS lifts above the page with a context menu.
+    func cfMenuPreview(_ shape: some Shape) -> some View { contentShape(.contextMenuPreview, shape) }
     func cfPaletteFrame() -> some View { frame(maxHeight: .infinity, alignment: .top) }
     func cfNarrowTable() -> some View { modifier(CfNarrowTable()) }
     func cfProminentText(_ isProminent: Bool) -> some View {

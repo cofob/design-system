@@ -1,0 +1,141 @@
+<local:PageView
+    x:Class="Cofob.Admin.UI.MembersPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Admin.UI">
+    <local:PageLayout x:Name="Layout" Title="Members">
+        <local:PageLayout.Actions>
+            <Button Click="Invite" Content="Invite" />
+        </local:PageLayout.Actions>
+        <StackPanel cf:Cf.Gap="Md">
+            <cf:CfGrid
+                Columns="4"
+                Gap="Sm"
+                MinColumnWidth="152">
+                <AutoSuggestBox
+                    x:Name="Search"
+                    Header="Search"
+                    QueryIcon="Find"
+                    TextChanged="Filter" />
+                <ComboBox
+                    x:Name="RoleBox"
+                    HorizontalAlignment="Stretch"
+                    Header="Role"
+                    SelectionChanged="Filter" />
+            </cf:CfGrid>
+            <local:FailureBar x:Name="Failure" />
+            <cf:CfTable
+                x:Name="Table"
+                VerticalContentAlignment="Center"
+                AutomationProperties.Name="Members"
+                LoadingLabel="Loading members"
+                LoadingRows="8"
+                MinTableWidth="896">
+                <cf:CfTableColumn
+                    Width="2.4*"
+                    Header="Name"
+                    IsRowHeader="True">
+                    <DataTemplate x:DataType="local:MemberRow">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <PersonPicture
+                                cf:Cf.Badge="{x:Bind Online, Mode=OneWay}"
+                                cf:Cf.Size="Sm"
+                                AutomationProperties.AccessibilityView="Raw"
+                                DisplayName="{x:Bind Name, Mode=OneWay}" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource CfTableRowHeaderStyle}" Text="{x:Bind Name, Mode=OneWay}" />
+                                <TextBlock
+                                    cf:Cf.Size="Sm"
+                                    cf:Cf.Tone="Muted"
+                                    Text="{x:Bind Email, Mode=OneWay}"
+                                    TextTrimming="CharacterEllipsis"
+                                    Visibility="{x:Bind EmailVisibility, Mode=OneWay}" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </cf:CfTableColumn>
+                <cf:CfTableColumn Width="152" Header="Role">
+                    <DataTemplate x:DataType="local:MemberRow">
+                        <ComboBox
+                            HorizontalAlignment="Stretch"
+                            cf:Cf.Size="Sm"
+                            AutomationProperties.Name="{x:Bind RoleLabel, Mode=OneWay}"
+                            SelectedIndex="{x:Bind Role, Mode=OneWay}"
+                            SelectionChanged="ChangeRole">
+                            <x:String>Owner</x:String>
+                            <x:String>Admin</x:String>
+                            <x:String>Developer</x:String>
+                            <x:String>Viewer</x:String>
+                        </ComboBox>
+                    </DataTemplate>
+                </cf:CfTableColumn>
+                <cf:CfTableColumn Width="112" Header="Services">
+                    <DataTemplate x:DataType="local:MemberRow">
+                        <Grid>
+                            <TextBlock Style="{StaticResource CfTableTextStyle}" Text="{x:Bind AllServices, Mode=OneWay}" />
+                            <Button
+                                cf:Cf.Size="Sm"
+                                cf:Cf.Variant="Ghost"
+                                AutomationProperties.Name="{x:Bind ServicesLabel, Mode=OneWay}"
+                                Content="{x:Bind ServiceCount, Mode=OneWay}"
+                                Visibility="{x:Bind ServicesVisibility, Mode=OneWay}">
+                                <Button.Flyout>
+                                    <Flyout>
+                                        <TextBlock
+                                            MaxWidth="256"
+                                            cf:Cf.Size="Md"
+                                            Text="{x:Bind Services, Mode=OneWay}"
+                                            TextWrapping="Wrap" />
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                        </Grid>
+                    </DataTemplate>
+                </cf:CfTableColumn>
+                <cf:CfTableColumn Width="112" Header="Two-factor">
+                    <DataTemplate x:DataType="local:MemberRow">
+                        <Grid>
+                            <TextBlock Style="{StaticResource CfTableTextStyle}" Text="{x:Bind TwoFactor, Mode=OneWay}" />
+                            <cf:CfBadge
+                                HorizontalAlignment="Left"
+                                cf:Cf.Tone="Warning"
+                                Content="Off"
+                                Visibility="{x:Bind NoTwoFactor, Mode=OneWay}" />
+                        </Grid>
+                    </DataTemplate>
+                </cf:CfTableColumn>
+                <cf:CfTableColumn Width="1.2*" Header="Last active">
+                    <DataTemplate x:DataType="local:MemberRow">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <TextBlock Style="{StaticResource CfTableTextStyle}" Text="{x:Bind State, Mode=OneWay}" />
+                            <TextBlock
+                                cf:Cf.RelativeTime="{x:Bind ActiveAt, Mode=OneWay}"
+                                Language="{x:Bind Language}"
+                                Style="{StaticResource CfTableTextStyle}"
+                                Visibility="{x:Bind TimeVisibility, Mode=OneWay}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </cf:CfTableColumn>
+                <cf:CfTableColumn Width="80" Header="Actions">
+                    <DataTemplate x:DataType="local:MemberRow">
+                        <Button
+                            cf:Cf.IsIconOnly="True"
+                            cf:Cf.Size="Sm"
+                            cf:Cf.Variant="Ghost"
+                            AutomationProperties.Name="{x:Bind RemoveLabel, Mode=OneWay}"
+                            Click="Remove"
+                            Tag="{x:Bind Id}"
+                            ToolTipService.ToolTip="{x:Bind RemoveLabel, Mode=OneWay}">
+                            <FontIcon Glyph="&#xE711;" />
+                        </Button>
+                    </DataTemplate>
+                </cf:CfTableColumn>
+            </cf:CfTable>
+        </StackPanel>
+    </local:PageLayout>
+</local:PageView>

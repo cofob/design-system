@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,6 +58,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -73,7 +77,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import dev.cofob.design.tokens.CfConstants
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -177,6 +185,14 @@ public fun CfSidebarScaffold(
         } else {
             val drawer = rememberDrawerState(DrawerValue.Closed)
             val scope = rememberCoroutineScope()
+            val focus = remember { FocusRequester() }
+            var pageFocused by remember { mutableStateOf(false) }
+            // The drawer of Material does not return the focus.
+            LaunchedEffect(drawer) {
+                snapshotFlow { drawer.currentValue }.drop(1).filter { it == DrawerValue.Closed }.collect {
+                    if (!pageFocused) focus.restoreFocusedChild()
+                }
+            }
             ModalNavigationDrawer(
                 drawerContent = {
                     ModalDrawerSheet(
@@ -192,7 +208,19 @@ public fun CfSidebarScaffold(
                 drawerState = drawer,
                 scrimColor = colors.overlay,
             ) {
-                page { scope.launch { drawer.open() } }
+                // While the drawer is open, the back gesture closes it and does nothing on the page.
+                val back = rememberNavigationEventDispatcherOwner(
+                    enabled = drawer.isClosed,
+                    parent = LocalNavigationEventDispatcherOwner.current,
+                )
+                CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides back) {
+                    Box(Modifier.onFocusChanged { pageFocused = it.hasFocus }.focusRequester(focus).focusGroup()) {
+                        page {
+                            focus.saveFocusedChild()
+                            scope.launch { drawer.open() }
+                        }
+                    }
+                }
             }
         }
     }

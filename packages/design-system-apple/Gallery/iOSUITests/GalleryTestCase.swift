@@ -7,6 +7,7 @@ class GalleryTestCase: XCTestCase {
   private static let show = StateChannel(PageState.show)
   private static let shown = StateChannel(PageState.shown)
   private static var number = 0
+  var arguments: [String] { [] }
   private static var state = PageState(page: "")
 
   var app: XCUIApplication { Self.app }
@@ -38,7 +39,7 @@ class GalleryTestCase: XCTestCase {
   @discardableResult
   private func send() -> Int {
     if app.state != .runningForeground {
-      app.launchArguments = ["-remote", "YES"]
+      app.launchArguments = ["-remote", "YES"] + arguments
       app.launch()
     }
     Self.number = (Self.number + 1) % 2048

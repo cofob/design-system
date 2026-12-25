@@ -84,3 +84,17 @@ struct CfPickedFile: Transferable {
     return copy
   }
 }
+
+/// A file from the clipboard. A text is not a file.
+struct CfPastedFile: Transferable {
+  let url: URL
+
+  static var transferRepresentation: some TransferRepresentation {
+    FileRepresentation(importedContentType: .image) { CfPastedFile(url: try CfPickedFile.copy($0.file)) }
+    FileRepresentation(importedContentType: .audiovisualContent) {
+      CfPastedFile(url: try CfPickedFile.copy($0.file))
+    }
+    FileRepresentation(importedContentType: .pdf) { CfPastedFile(url: try CfPickedFile.copy($0.file)) }
+    FileRepresentation(importedContentType: .archive) { CfPastedFile(url: try CfPickedFile.copy($0.file)) }
+  }
+}

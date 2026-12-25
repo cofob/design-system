@@ -580,12 +580,22 @@
                                 Foreground="{ThemeResource CfTextMutedBrush}"
                                 LineHeight="{ThemeResource CfIcon6}"
                                 TextWrapping="Wrap" />
+                            <ContentPresenter
+                                x:Name="TimeHost"
+                                FontSize="{ThemeResource CfFontSm}"
+                                Foreground="{ThemeResource CfTextMutedBrush}"
+                                LineHeight="{ThemeResource CfIcon6}" />
                             <TextBlock
                                 x:Name="TitleText"
                                 FontWeight="SemiBold"
                                 Foreground="{ThemeResource CfTextStrongBrush}"
                                 LineHeight="{ThemeResource CfLineMd}"
                                 TextWrapping="Wrap" />
+                            <ContentPresenter
+                                x:Name="TitleHost"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource CfTextStrongBrush}"
+                                LineHeight="{ThemeResource CfLineMd}" />
                             <ContentPresenter
                                 x:Name="Body"
                                 Margin="{ThemeResource CfUploadProgressMargin}"

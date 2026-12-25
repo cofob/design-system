@@ -48,6 +48,7 @@ dotnet build -c Release Messenger -p:SelfContained=true -o out
 - `Messenger.Core` has no reference to WinUI, so its tests need no window.
 - The state is in one object. After a change it raises one event, and the views compare the new values with the ones that they show.
 - The computer saves only the differences from the first data, not the 4000 messages of the long conversation.
+- A saved file that the app cannot read stays in the folder under another name, and the window says it. Without access to the file, the app does not save.
 - A window shows one column, two from 720 px, and three from 1200 px. In one column, Back goes to the list. In the others, it goes to the chat before.
 - A second start shows the window of the first one, because two windows would save over each other.
 - A message without a connection gets the status `Failed` and a button to send it again.

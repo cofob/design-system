@@ -46,6 +46,8 @@ private final class Remote {
 
   func start() {
     UIView.setAnimationsEnabled(false)
+    // The tests do not depend on the network. `-network YES` is for pictures of the pages.
+    SampleImage.usesNetwork = UserDefaults.standard.bool(forKey: "network")
     let channel = StateChannel(PageState.show)
     var token: Int32 = 0
     notify_register_dispatch(PageState.show, &token, .main) { [weak self] _ in
