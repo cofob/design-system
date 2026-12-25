@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Media;
 
 namespace Cofob.DesignSystem;
 
@@ -152,6 +153,18 @@ public static partial class Cf
         };
     }
 
+    /// <summary>A group gives its choices a style. A choice with a style from the application keeps it.</summary>
+    internal static void UseStyle(FrameworkElement element, string key)
+    {
+        var own = element.ReadLocalValue(FrameworkElement.StyleProperty);
+        if (own != DependencyProperty.UnsetValue && own != element.GetValue(GroupStyleProperty)) return;
+        if (!Application.Current.Resources.TryGetValue(key, out var style)) return;
+        element.SetValue(GroupStyleProperty, style);
+        element.Style = (Style)style;
+    }
+
+    static readonly DependencyProperty GroupStyleProperty = Register("GroupStyle", typeof(Style), null);
+
     static void ApplyStyle(DependencyObject target)
     {
         var keys = StyleKeys(target);
@@ -189,6 +202,31 @@ public static partial class Cf
         var valid = string.IsNullOrEmpty((string)args.NewValue);
         AutomationProperties.SetIsDataValidForForm(target, valid);
         CfTemplate.SetErrorVisibility(target, valid ? Visibility.Collapsed : Visibility.Visible);
+        if (target is RadioButtons) UpdateRadios(target);
+    }
+
+    /// <summary>The RadioButtons of a group with an error have the border of an error.</summary>
+    static void UpdateRadios(DependencyObject root)
+    {
+        if (root is RadioButtons { IsLoaded: false } group)
+        {
+            group.Loaded -= OnRadiosLoaded;
+            group.Loaded += OnRadiosLoaded;
+            return;
+        }
+        Walk(root, CfTemplate.GetErrorVisibility(root));
+
+        static void OnRadiosLoaded(object sender, RoutedEventArgs args) => UpdateRadios((DependencyObject)sender);
+
+        static void Walk(DependencyObject parent, Visibility visibility)
+        {
+            for (var index = 0; index < VisualTreeHelper.GetChildrenCount(parent); index++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, index);
+                if (child is RadioButton) CfTemplate.SetGroupErrorVisibility(child, visibility);
+                else Walk(child, visibility);
+            }
+        }
     }
 
     static void OnRequiredChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)

@@ -27,7 +27,7 @@ sealed partial class MainWindow : Window
         var titleBar = new TitleBar { Title = Title };
         SetTitleBar(titleBar);
 
-        foreach (var (name, _, _) in PageNames.All) navigation.MenuItems.Add(new NavigationViewItem { Content = name, Tag = name });
+        foreach (var (name, _, _, _) in PageNames.All) navigation.MenuItems.Add(new NavigationViewItem { Content = name, Tag = name });
         navigation.SelectionChanged += (_, args) => Open((string)((FrameworkElement)args.SelectedItem).Tag);
         navigation.PaneFooter = new StackPanel
         {

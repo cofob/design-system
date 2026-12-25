@@ -465,14 +465,14 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="cf:CfGroup">
-                    <StackPanel x:Name="Parts" Spacing="{ThemeResource CfSpace2}">
+                    <cf:CfGroupPanel x:Name="Parts" LabelWidth="{TemplateBinding cf:CfTemplate.LabelWidth}">
                         <cf:CfGroupLabel
                             Description="{TemplateBinding Description}"
                             Header="{TemplateBinding Header}"
                             RequiredVisibility="{TemplateBinding cf:CfTemplate.RequiredVisibility}" />
                         <ContentPresenter HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" Content="{TemplateBinding Content}" />
-                        <cf:CfFieldMessage x:Name="Error" Error="{TemplateBinding cf:Cf.Error}" />
-                    </StackPanel>
+                        <cf:CfFieldMessage Error="{TemplateBinding cf:Cf.Error}" />
+                    </cf:CfGroupPanel>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -637,6 +637,182 @@
                         <cf:CfFieldMessage x:Name="Description" />
                         <cf:CfFieldMessage x:Name="Error" />
                     </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfToggleItemContent">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfToggleItemContent">
+                    <StackPanel x:Name="Parts" HorizontalAlignment="Center" Orientation="Horizontal" Spacing="{ThemeResource CfSpace2}">
+                        <Viewbox x:Name="Icon" Height="{ThemeResource CfIcon5}" VerticalAlignment="Center">
+                            <ContentPresenter x:Name="IconPresenter" />
+                        </Viewbox>
+                        <ContentPresenter x:Name="Label" VerticalAlignment="Center" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfListItem">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfListItem">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Viewbox
+                            x:Name="LeadingIcon"
+                            Grid.RowSpan="2"
+                            Height="{ThemeResource CfIcon4}"
+                            Margin="{ThemeResource CfListItemLeadingMargin}"
+                            VerticalAlignment="Center" />
+                        <ContentPresenter
+                            x:Name="Leading"
+                            Grid.RowSpan="2"
+                            Margin="{ThemeResource CfListItemPictureMargin}"
+                            VerticalAlignment="Center" />
+                        <TextBlock
+                            x:Name="Label"
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            LineHeight="{ThemeResource CfLineMd}"
+                            Text="{TemplateBinding Label}" />
+                        <TextBlock
+                            x:Name="Description"
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            FontSize="{ThemeResource CfFontSm}"
+                            FontWeight="Normal"
+                            Foreground="{ThemeResource CfTextMutedBrush}"
+                            LineHeight="{ThemeResource CfLineSm}"
+                            Text="{TemplateBinding Description}" />
+                        <TextBlock
+                            x:Name="Meta"
+                            Grid.Column="2"
+                            Margin="{ThemeResource CfListItemEndMargin}"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            FontSize="{ThemeResource CfFontXs}"
+                            FontWeight="Normal"
+                            Text="{TemplateBinding Meta}"
+                            Typography.NumeralAlignment="Tabular" />
+                        <ContentPresenter
+                            x:Name="Trailing"
+                            Grid.Column="2"
+                            Margin="{ThemeResource CfListItemEndMargin}"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            FontSize="{ThemeResource CfFontSm}"
+                            FontWeight="Normal"
+                            LineHeight="{ThemeResource CfLineSm}"
+                            Typography.NumeralAlignment="Tabular" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="CfChipButtonStyle" TargetType="Button">
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="4" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Root" Background="Transparent">
+                        <Ellipse
+                            x:Name="Hover"
+                            Width="16"
+                            Height="16"
+                            Fill="{TemplateBinding Foreground}"
+                            Opacity="0" />
+                        <FontIcon
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="8"
+                            Foreground="{TemplateBinding Foreground}"
+                            Glyph="&#xE711;" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Hover.Opacity" Value="0.12" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Hover.Opacity" Value="0.2" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Opacity" Value="0.5" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfChip">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Background" Value="{ThemeResource CfSurfaceMutedBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CfBorderBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="{ThemeResource CfChipPadding}" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfChip">
+                    <Border
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <Grid Padding="{TemplateBinding Padding}" ColumnSpacing="{ThemeResource CfSpace1}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontWeight="{ThemeResource CfLabelWeight}"
+                                LineHeight="{ThemeResource CfLineChip}"
+                                Text="{TemplateBinding Text}"
+                                TextTrimming="CharacterEllipsis" />
+                            <!-- The target is larger than the visible button. -->
+                            <Button
+                                x:Name="Remove"
+                                Grid.Column="1"
+                                Width="24"
+                                Height="24"
+                                Margin="-4,-8,-10,-8"
+                                Style="{StaticResource CfChipButtonStyle}" />
+                        </Grid>
+                    </Border>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

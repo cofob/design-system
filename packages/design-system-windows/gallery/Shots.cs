@@ -2,6 +2,7 @@ using System.Runtime.InteropServices.WindowsRuntime;
 using Cofob.DesignSystem;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.Graphics.Imaging;
@@ -32,6 +33,10 @@ static class Shots
                 {
                     await SaveStates(window, path);
                 }
+                else if (parts[2] == "popup")
+                {
+                    await SavePopups(window, theme, names.Name, path);
+                }
                 else
                 {
                     await Settle();
@@ -42,6 +47,27 @@ static class Shots
                 }
             }
         }
+    }
+
+    /// <summary>The lists that the page opens, under each other, in light and dark.</summary>
+    static async Task SavePopups(MainWindow window, CfTheme theme, string page, string path)
+    {
+        var rows = new List<RenderTargetBitmap>();
+        foreach (var mode in (CfColorMode[])[CfColorMode.Light, CfColorMode.Dark])
+        {
+            window.ClosePage();
+            theme.ColorMode = mode;
+            window.Open(page);
+            await Settle();
+            window.Page.ShowPopup();
+            await Settle();
+            foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(window.Page.XamlRoot))
+            {
+                rows.Add(await Render(Border(popup.Child) ?? popup.Child));
+                popup.IsOpen = false;
+            }
+        }
+        await Write(path, rows);
     }
 
     /// <summary>Waits until the fonts are loaded and the short transitions are over.</summary>
@@ -77,11 +103,11 @@ static class Shots
             await Settle();
             foreach (var first in (int[])[0, 4])
             {
-                VisualStateManager.GoToState(controls[first + 1], "PointerOver", false);
-                VisualStateManager.GoToState(controls[first + 2], "Pressed", false);
-                VisualStateManager.GoToState(controls[first + 3], "Focused", false);
+                Show(controls[first + 1], "PointerOver");
+                Show(controls[first + 2], "Pressed");
+                Show(controls[first + 3], "Focused");
                 // The frame of a field shows its focus itself.
-                if (!HasFrame(controls[first + 3])) FocusRing.Show(controls[first + 3]);
+                if (Frame(controls[first + 3]) is null) FocusRing.Show(controls[first + 3]);
             }
             await Settle();
             rows.Add(await Render(row));
@@ -89,8 +115,30 @@ static class Shots
         await Write(path, rows);
     }
 
-    static bool HasFrame(DependencyObject element) => element is CfFieldFrame
-        || Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(element)).Any(index => HasFrame(VisualTreeHelper.GetChild(element, index)));
+    /// <summary>Some controls have one state for the pointer and the selection.</summary>
+    static void Show(Control control, string state)
+    {
+        if (Frame(control) is { IsComposite: true } frame)
+        {
+            if (state == "Focused") frame.IsFocusShown = true;
+            else frame.State = state;
+            return;
+        }
+        VisualStateManager.GoToState(control, state == "Focused" ? state : control switch
+        {
+            CheckBox check => $"{(check.IsChecked == true ? "Checked" : "Unchecked")}{state}",
+            ToggleButton { IsChecked: true } and not RadioButton => $"Checked{state}",
+            ListViewItem { IsSelected: true } => $"{state}Selected",
+            _ => state,
+        }, false);
+    }
+
+    /// <summary>The popup of a ComboBox has the size of the window. The picture shows only the list.</summary>
+    static UIElement? Border(DependencyObject element) => element is FrameworkElement { Name: "PopupBorder" } border ? border
+        : Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(element)).Select(index => Border(VisualTreeHelper.GetChild(element, index))).FirstOrDefault(found => found is not null);
+
+    static CfFieldFrame? Frame(DependencyObject element) => element as CfFieldFrame
+        ?? Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(element)).Select(index => Frame(VisualTreeHelper.GetChild(element, index))).FirstOrDefault(found => found is not null);
 
     static async Task<RenderTargetBitmap> Render(UIElement element)
     {

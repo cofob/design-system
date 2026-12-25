@@ -352,12 +352,12 @@ public sealed partial class CfButtonGroup : CfPanel
 }
 
 /// <summary>A group for assistive technology.</summary>
-sealed partial class CfGroupPeer(FrameworkElement owner, Func<string?>? name = null)
+sealed partial class CfGroupPeer(
+    FrameworkElement owner, Func<string?>? name = null, AutomationControlType type = AutomationControlType.Group)
     : FrameworkElementAutomationPeer(owner)
 {
     /// <inheritdoc/>
-    protected override AutomationControlType GetAutomationControlTypeCore() =>
-        AutomationControlType.Group;
+    protected override AutomationControlType GetAutomationControlTypeCore() => type;
 
     /// <inheritdoc/>
     protected override string GetNameCore() => name is null ? base.GetNameCore() : AutomationProperties.GetName(Owner) is { Length: > 0 } own ? own : name() ?? "";

@@ -1,0 +1,83 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.CheckboxGroupPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <cf:CfCheckboxGroup Header="Notifications">
+            <CheckBox Content="Email" IsChecked="True" />
+            <CheckBox Content="Push" />
+            <CheckBox Content="SMS" />
+        </cf:CfCheckboxGroup>
+    </local:Example>
+
+    <local:Example Title="Descriptions">
+        <cf:CfCheckboxGroup Description="You can change this later." Header="Token access">
+            <CheckBox cf:Cf.Description="List and download files." Content="Read" />
+            <CheckBox cf:Cf.Description="Upload and delete files." Content="Write" />
+        </cf:CfCheckboxGroup>
+    </local:Example>
+
+    <local:Example Title="Horizontal">
+        <cf:CfCheckboxGroup Header="Days" Orientation="Horizontal">
+            <CheckBox Content="Mon" />
+            <CheckBox Content="Wed" />
+            <CheckBox Content="Fri" />
+        </cf:CfCheckboxGroup>
+    </local:Example>
+
+    <local:Example Title="Columns">
+        <cf:CfCheckboxGroup Width="400" Header="Regions" MinColumnWidth="128">
+            <CheckBox Content="Amsterdam" />
+            <CheckBox Content="Frankfurt" />
+            <CheckBox Content="Helsinki" />
+            <CheckBox Content="Singapore" />
+            <CheckBox Content="Sydney" />
+            <CheckBox Content="Tokyo" />
+        </cf:CfCheckboxGroup>
+    </local:Example>
+
+    <local:Example Title="Disabled">
+        <StackPanel Spacing="{ThemeResource CfSpace4}">
+            <cf:CfCheckboxGroup Header="Export" IsEnabled="False">
+                <CheckBox Content="CSV" IsChecked="True" />
+                <CheckBox Content="JSON" />
+            </cf:CfCheckboxGroup>
+            <cf:CfCheckboxGroup Header="Add-ons">
+                <CheckBox Content="Backups" />
+                <CheckBox Content="Support" IsEnabled="False" />
+            </cf:CfCheckboxGroup>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Controlled">
+        <StackPanel Spacing="{ThemeResource CfSpace2}">
+            <cf:CfCheckboxGroup x:Name="Columns" Header="Columns" SelectionChanged="ShowColumns">
+                <CheckBox Content="Author" IsChecked="True" Tag="author" />
+                <CheckBox Content="Date" IsChecked="True" Tag="date" />
+                <CheckBox Content="Size" Tag="size" />
+            </cf:CfCheckboxGroup>
+            <TextBlock x:Name="Visible" cf:Cf.Size="Md" Text="Visible: author, date" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Validation on submit">
+        <cf:CfForm x:Name="Pizza" Submitted="Order">
+            <cf:CfCheckboxGroup x:Name="Toppings" Header="Toppings">
+                <CheckBox Content="Cheese" />
+                <CheckBox Content="Olives" />
+            </cf:CfCheckboxGroup>
+            <Button cf:CfForm.IsSubmit="True" Content="Order" />
+        </cf:CfForm>
+    </local:Example>
+
+    <local:Example Title="Custom options">
+        <cf:CfCheckboxGroup Header="Allergies">
+            <CheckBox Content="Nuts" />
+            <CheckBox Content="Milk" />
+            <TextBox Width="200" AutomationProperties.Name="Other allergies" PlaceholderText="Other" />
+        </cf:CfCheckboxGroup>
+    </local:Example>
+</local:GalleryPage>

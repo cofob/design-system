@@ -222,8 +222,7 @@ public partial class CfGroup : ContentControl
     protected override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
-        if (!IsErrorOnTop || GetTemplateChild("Parts") is not StackPanel parts) return;
-        parts.Children.Move((uint)parts.Children.Count - 1, 1);
+        if (GetTemplateChild("Parts") is CfGroupPanel parts) parts.IsErrorOnTop = IsErrorOnTop;
     }
 
     /// <inheritdoc cref="HeaderProperty"/>

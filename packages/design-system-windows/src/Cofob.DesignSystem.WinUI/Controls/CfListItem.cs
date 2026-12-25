@@ -1,0 +1,119 @@
+using Microsoft.UI.Text;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Media;
+
+namespace Cofob.DesignSystem;
+
+/// <summary>The content of an item in a ListView: a label, a description, and content at both ends.</summary>
+public sealed partial class CfListItem : Control
+{
+    static DependencyProperty Register(string name, Type type, object? defaultValue) =>
+        DependencyProperty.Register(name, type, typeof(CfListItem), new(defaultValue, (target, _) => ((CfListItem)target).Update()));
+
+    /// <summary>The text.</summary>
+    public static readonly DependencyProperty LabelProperty = Register(nameof(Label), typeof(string), "");
+
+    /// <summary>The text under the label.</summary>
+    public static readonly DependencyProperty DescriptionProperty = Register(nameof(Description), typeof(string), "");
+
+    /// <summary>An icon or a picture before the label.</summary>
+    public static readonly DependencyProperty LeadingProperty = Register(nameof(Leading), typeof(object), null);
+
+    /// <summary>A short text or a badge at the end.</summary>
+    public static readonly DependencyProperty TrailingProperty = Register(nameof(Trailing), typeof(object), null);
+
+    /// <summary>A short text at the end of the first line, such as a time. The item then has two lines that do not wrap.</summary>
+    public static readonly DependencyProperty MetaProperty = Register(nameof(Meta), typeof(string), "");
+
+    /// <summary>Shows the item in a weak color.</summary>
+    public static readonly DependencyProperty IsMutedProperty = Register(nameof(IsMuted), typeof(bool), false);
+
+    SelectorItem? item;
+
+    /// <summary>Creates the content.</summary>
+    public CfListItem() => DefaultStyleKey = typeof(CfListItem);
+
+#pragma warning disable CS1591 // The properties have the documentation.
+    public string Label { get => (string)GetValue(LabelProperty); set => SetValue(LabelProperty, value); }
+    public string Description { get => (string)GetValue(DescriptionProperty); set => SetValue(DescriptionProperty, value); }
+    public object? Leading { get => GetValue(LeadingProperty); set => SetValue(LeadingProperty, value); }
+    public object? Trailing { get => GetValue(TrailingProperty); set => SetValue(TrailingProperty, value); }
+    public string Meta { get => (string)GetValue(MetaProperty); set => SetValue(MetaProperty, value); }
+    public bool IsMuted { get => (bool)GetValue(IsMutedProperty); set => SetValue(IsMutedProperty, value); }
+#pragma warning restore CS1591
+
+    /// <inheritdoc/>
+    protected override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        if (item is null)
+        {
+            DependencyObject? parent = this;
+            while (parent is not null and not SelectorItem) parent = VisualTreeHelper.GetParent(parent);
+            item = parent as SelectorItem;
+            item?.RegisterPropertyChangedCallback(SelectorItem.IsSelectedProperty, (_, _) => Update());
+        }
+        Update();
+    }
+
+    /// <inheritdoc/>
+    protected override AutomationPeer OnCreateAutomationPeer() => new Peer(this);
+
+    void Update()
+    {
+        if (GetTemplateChild("Label") is not TextBlock label) return;
+        var description = (TextBlock)GetTemplateChild("Description");
+        var meta = (TextBlock)GetTemplateChild("Meta");
+        var trailing = (ContentPresenter)GetTemplateChild("Trailing");
+        var selected = item is { IsSelected: true };
+        var hasMeta = Meta.Length > 0;
+        // The label has the weight of the item, which changes with the selection.
+        if (hasMeta) label.FontWeight = FontWeights.SemiBold;
+        else label.ClearValue(TextBlock.FontWeightProperty);
+        description.Visibility = Show(Description.Length > 0);
+        meta.Visibility = Show(hasMeta);
+        foreach (var text in (TextBlock[])[label, description])
+        {
+            text.TextWrapping = hasMeta ? TextWrapping.NoWrap : TextWrapping.Wrap;
+            text.TextTrimming = hasMeta ? TextTrimming.CharacterEllipsis : TextTrimming.None;
+        }
+        trailing.Content = Trailing;
+        trailing.Visibility = Show(Trailing is not null and not "");
+        Grid.SetRow(trailing, hasMeta ? 1 : 0);
+        // A part in two rows makes both of them higher, also the empty one.
+        var rows = Description.Length > 0 || hasMeta ? 2 : 1;
+        Grid.SetRowSpan(trailing, hasMeta ? 1 : rows);
+        foreach (var name in (string[])["LeadingIcon", "Leading"]) Grid.SetRowSpan((FrameworkElement)GetTemplateChild(name), rows);
+        var icon = Leading as IconElement;
+        var box = (Viewbox)GetTemplateChild("LeadingIcon");
+        var leading = (ContentPresenter)GetTemplateChild("Leading");
+        if (box.Child != icon) box.Child = icon;
+        leading.Content = icon is null ? Leading : null;
+        box.Visibility = Show(icon is not null);
+        leading.Visibility = Show(icon is null && Leading is not null);
+
+        // The item gives its color to the label. The other parts have their own color while the item is not selected.
+        if (IsMuted) label.SetBrush(TextBlock.ForegroundProperty, CfColor.TextSubtle);
+        else label.ClearResource(TextBlock.ForegroundProperty);
+        if (selected || IsMuted) trailing.ClearResource(ContentPresenter.ForegroundProperty);
+        else trailing.SetBrush(ContentPresenter.ForegroundProperty, CfColor.TextMuted);
+        if (selected) meta.ClearResource(TextBlock.ForegroundProperty);
+        else meta.SetBrush(TextBlock.ForegroundProperty, CfColor.TextMuted);
+        if (IsMuted) trailing.SetBrush(ContentPresenter.ForegroundProperty, CfColor.TextSubtle);
+
+        static Visibility Show(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>The item in the list reads the texts, so its name is all of them.</summary>
+    public override string ToString() => string.Join(", ", ((string?[])[Label, Description, Meta, Trailing as string]).Where(text => !string.IsNullOrEmpty(text)));
+
+    sealed partial class Peer(CfListItem owner) : FrameworkElementAutomationPeer(owner)
+    {
+        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Text;
+        protected override string GetNameCore() => owner.ToString();
+        protected override IList<AutomationPeer> GetChildrenCore() => [];
+    }
+}

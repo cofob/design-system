@@ -28,7 +28,7 @@ static class FocusRing
                     BorderBrush = control.FocusVisualPrimaryBrush
                         ?? (Brush)CfResources.Find(control, "CfFocusBrush"),
                     BorderThickness = control.FocusVisualPrimaryThickness,
-                    CornerRadius = new(radius),
+                    CornerRadius = new(Math.Max(0, radius)),
                     IsHitTestVisible = false,
                 },
             },

@@ -4,7 +4,8 @@ namespace Cofob.Gallery;
 /// <param name="Name">The name of the component in the manifest.</param>
 /// <param name="Sizes">The sizes follow the density.</param>
 /// <param name="States">There is a picture of the states of a control with its own template.</param>
-public record PageNames(string Name, bool Sizes = true, bool States = false)
+/// <param name="Popup">There is a picture of the lists that the page opens.</param>
+public record PageNames(string Name, bool Sizes = true, bool States = false, bool Popup = false)
 {
     public static readonly PageNames[] All =
     [
@@ -39,7 +40,17 @@ public record PageNames(string Name, bool Sizes = true, bool States = false)
         new("Textarea", States: true),
         new("PasswordInput", States: true),
         new("SearchField"),
+        new("Select", States: true, Popup: true),
+        new("Checkbox", States: true),
         new("Switch", States: true),
+        new("Radio", States: true),
+        new("RadioGroup"),
+        new("CheckboxGroup"),
+        new("Combobox", States: true, Popup: true),
+        new("Listbox", States: true),
+        new("TagsInput", States: true),
+        new("SegmentedControl", States: true),
+        new("ToggleGroup", States: true),
     ];
 
     /// <summary>The names of the pictures, such as text-field.cofob.light.dense.png.</summary>
@@ -50,6 +61,7 @@ public record PageNames(string Name, bool Sizes = true, bool States = false)
             "light", "dark",
             .. Sizes ? (string[])["light.comfortable", "light.dense"] : [],
             .. States ? (string[])["states", "rtl"] : [],
+            .. Popup ? (string[])["popup"] : [],
         ]
         select $"{FileName}.{style}.{kind}.png";
 

@@ -1,0 +1,86 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.ToggleGroupPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <cf:CfToggleGroup Header="Period">
+            <ToggleButton Content="Today" />
+            <ToggleButton Content="This week" IsChecked="True" />
+            <ToggleButton Content="This month" />
+        </cf:CfToggleGroup>
+    </local:Example>
+
+    <local:Example Title="Icon toolbar">
+        <cf:CfToggleGroup Header="Text format" IsMultiple="True">
+            <ToggleButton AutomationProperties.Name="Bold" IsChecked="True">
+                <FontIcon Glyph="&#xE8DD;" />
+            </ToggleButton>
+            <ToggleButton AutomationProperties.Name="Italic">
+                <FontIcon Glyph="&#xE8DB;" />
+            </ToggleButton>
+            <ToggleButton AutomationProperties.Name="Underline">
+                <FontIcon Glyph="&#xE8DC;" />
+            </ToggleButton>
+        </cf:CfToggleGroup>
+    </local:Example>
+
+    <local:Example Title="Tooltips and shortcuts">
+        <cf:CfToggleGroup Header="Tool">
+            <ToggleButton AccessKey="W" AutomationProperties.Name="Move" IsChecked="True" ToolTipService.Placement="Bottom" ToolTipService.ToolTip="Move (W)">
+                <FontIcon Glyph="&#xE7C2;" />
+            </ToggleButton>
+            <ToggleButton AccessKey="E" AutomationProperties.Name="Rotate" ToolTipService.Placement="Bottom" ToolTipService.ToolTip="Rotate (E)">
+                <FontIcon Glyph="&#xE7AD;" />
+            </ToggleButton>
+        </cf:CfToggleGroup>
+    </local:Example>
+
+    <local:Example Title="Filter">
+        <StackPanel Spacing="{ThemeResource CfSpace2}">
+            <cf:CfToggleGroup x:Name="Tags" Header="Tags" IsMultiple="True" SelectionChanged="ShowIssues">
+                <ToggleButton Content="Bugs" IsChecked="True" Tag="bug" />
+                <ToggleButton Content="Features" Tag="feature" />
+                <ToggleButton Content="Docs" IsChecked="True" Tag="docs" />
+            </cf:CfToggleGroup>
+            <TextBlock x:Name="Issues" cf:Cf.Size="Md" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Sizes">
+        <StackPanel Spacing="{ThemeResource CfSpace2}">
+            <cf:CfToggleGroup cf:Cf.Size="Xs" Header="Extra small columns">
+                <ToggleButton Content="Size" IsChecked="True" />
+                <ToggleButton Content="Date" />
+            </cf:CfToggleGroup>
+            <cf:CfToggleGroup cf:Cf.Size="Sm" Header="Small columns">
+                <ToggleButton Content="Size" IsChecked="True" />
+                <ToggleButton Content="Date" />
+            </cf:CfToggleGroup>
+            <cf:CfToggleGroup Header="Medium columns">
+                <ToggleButton Content="Size" IsChecked="True" />
+                <ToggleButton Content="Date" />
+            </cf:CfToggleGroup>
+            <cf:CfToggleGroup cf:Cf.Size="Lg" Header="Large columns">
+                <ToggleButton Content="Size" IsChecked="True" />
+                <ToggleButton Content="Date" />
+            </cf:CfToggleGroup>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Disabled">
+        <StackPanel Spacing="{ThemeResource CfSpace2}">
+            <cf:CfToggleGroup Header="Channels">
+                <ToggleButton Content="Email" IsChecked="True" />
+                <ToggleButton Content="SMS" IsEnabled="False" />
+                <ToggleButton Content="Push" />
+            </cf:CfToggleGroup>
+            <cf:CfToggleGroup Header="Locked channels" IsEnabled="False">
+                <ToggleButton Content="Email" IsChecked="True" />
+                <ToggleButton Content="Push" />
+            </cf:CfToggleGroup>
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

@@ -28,6 +28,11 @@ public partial class GalleryPage : Page
     /// <summary>Pages with a layout for a wide window need more than the default of 720.</summary>
     public double PanelWidth { get => Panel.MaxWidth; set => Panel.MaxWidth = value; }
 
+    /// <summary>Opens the lists for their picture.</summary>
+    public virtual void ShowPopup()
+    {
+    }
+
     /// <summary>The controls in the picture of the states.</summary>
     public virtual IEnumerable<Func<Control>> States() => [];
 

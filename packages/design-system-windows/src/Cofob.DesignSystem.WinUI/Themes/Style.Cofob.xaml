@@ -537,7 +537,8 @@
                                 Width="18"
                                 Height="18"
                                 Control.IsTemplateFocusTarget="True"
-                                CornerRadius="{TemplateBinding CornerRadius}">
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                FlowDirection="LeftToRight">
                                 <Border
                                     Background="{ThemeResource CfSurfaceRaisedBrush}"
                                     BorderBrush="{ThemeResource CfBorderStrongBrush}"
@@ -574,10 +575,12 @@
                             x:Name="ContentPresenter"
                             Grid.Column="1"
                             Margin="{ThemeResource CfChoiceContentMargin}"
+                            MinHeight="{ThemeResource CfChoiceContentHeight}"
                             AutomationProperties.AccessibilityView="Raw"
                             Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}"
                             Foreground="{TemplateBinding Foreground}"
+                            VerticalContentAlignment="Center"
                             TextWrapping="Wrap" />
                         <cf:CfFieldMessage
                             Grid.Row="1"
@@ -750,10 +753,12 @@
                             x:Name="ContentPresenter"
                             Grid.Column="1"
                             Margin="{ThemeResource CfChoiceContentMargin}"
+                            MinHeight="{ThemeResource CfChoiceContentHeight}"
                             AutomationProperties.AccessibilityView="Raw"
                             Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}"
                             Foreground="{TemplateBinding Foreground}"
+                            VerticalContentAlignment="Center"
                             TextWrapping="Wrap" />
                         <cf:CfFieldMessage
                             Grid.Row="1"
@@ -800,6 +805,304 @@
         <Setter Property="cf:CfTemplate.MarkMargin" Value="{ThemeResource CfChoiceMarginLg}" />
     </Style>
     <Style BasedOn="{StaticResource CfRadioMdStyle}" TargetType="RadioButton" />
+
+    <!-- The choices of a CfSegmentedControl -->
+    <Style x:Key="CfSegmentMdStyle" TargetType="RadioButton">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="{ThemeResource CfSegmentHeightMd}" />
+        <Setter Property="Padding" Value="{ThemeResource CfSegmentPaddingMd}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusSm}" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="FontWeight" Value="{ThemeResource CfLabelWeight}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid x:Name="RootGrid" Background="Transparent">
+                        <Border
+                            x:Name="Selected"
+                            Background="{ThemeResource CfSurfaceRaisedBrush}"
+                            BackgroundSizing="OuterBorderEdge"
+                            BorderBrush="{ThemeResource CfAccentBrush}"
+                            BorderThickness="1"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Opacity="0" />
+                        <ContentPresenter
+                            x:Name="Presenter"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            AutomationProperties.AccessibilityView="Raw"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Foreground="{TemplateBinding Foreground}"
+                            TextWrapping="Wrap" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="RootGrid.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="CheckStates">
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Target="Selected.Opacity" Value="1" />
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Unchecked" />
+                                <VisualState x:Name="Indeterminate" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="CfSegmentSmStyle" BasedOn="{StaticResource CfSegmentMdStyle}" TargetType="RadioButton">
+        <Setter Property="MinHeight" Value="{ThemeResource CfSegmentHeightSm}" />
+        <Setter Property="Padding" Value="{ThemeResource CfSegmentPaddingSm}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
+    </Style>
+    <Style x:Key="CfSegmentLgStyle" BasedOn="{StaticResource CfSegmentMdStyle}" TargetType="RadioButton">
+        <Setter Property="MinHeight" Value="{ThemeResource CfSegmentHeightLg}" />
+        <Setter Property="Padding" Value="{ThemeResource CfSegmentPaddingLg}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontLg}" />
+    </Style>
+
+    <!-- The buttons of a CfToggleGroup -->
+    <Style x:Key="CfToggleItemMdStyle" TargetType="ToggleButton">
+        <Setter Property="Background" Value="{ThemeResource CfSurfaceRaisedBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CfBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="MinWidth" Value="{ThemeResource CfControlHeightMd}" />
+        <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightMd}" />
+        <Setter Property="Padding" Value="{ThemeResource CfTogglePadding}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusMd}" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="FontWeight" Value="{ThemeResource CfLabelWeight}" />
+        <Setter Property="ContentTemplate" Value="{StaticResource CfToggleItemTemplate}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border
+                        x:Name="Surface"
+                        Background="{TemplateBinding Background}"
+                        BackgroundSizing="OuterBorderEdge"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <ContentPresenter
+                            x:Name="Presenter"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            AutomationProperties.AccessibilityView="Raw"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Foreground="{TemplateBinding Foreground}" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Surface.Background" Value="{ThemeResource CfSurfaceMutedBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Surface.Background" Value="{ThemeResource CfSurfaceMutedBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Surface.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Target="Surface.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="Surface.BorderBrush" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedPointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Surface.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="Surface.BorderBrush" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedPressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Surface.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="Surface.BorderBrush" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedDisabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Surface.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="Surface.BorderBrush" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="Surface.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Indeterminate" />
+                                <VisualState x:Name="IndeterminatePointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Surface.Background" Value="{ThemeResource CfSurfaceMutedBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="IndeterminatePressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Surface.Background" Value="{ThemeResource CfSurfaceMutedBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="IndeterminateDisabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Surface.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="CfToggleItemXsStyle" BasedOn="{StaticResource CfToggleItemMdStyle}" TargetType="ToggleButton">
+        <Setter Property="MinWidth" Value="{ThemeResource CfControlHeightXs}" />
+        <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightXs}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontXs}" />
+        <Setter Property="Padding" Value="{ThemeResource CfTogglePaddingXs}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusSm}" />
+    </Style>
+    <Style x:Key="CfToggleItemSmStyle" BasedOn="{StaticResource CfToggleItemMdStyle}" TargetType="ToggleButton">
+        <Setter Property="MinWidth" Value="{ThemeResource CfControlHeightSm}" />
+        <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightSm}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
+    </Style>
+    <Style x:Key="CfToggleItemLgStyle" BasedOn="{StaticResource CfToggleItemMdStyle}" TargetType="ToggleButton">
+        <Setter Property="MinWidth" Value="{ThemeResource CfControlHeightLg}" />
+        <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightLg}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontLg}" />
+    </Style>
+
+    <!-- The items of a ListView -->
+    <Style x:Key="CfListItemStyle" TargetType="ListViewItem">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="TabNavigation" Value="Local" />
+        <Setter Property="IsHoldingEnabled" Value="True" />
+        <Setter Property="Padding" Value="{ThemeResource CfListItemPadding}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="{ThemeResource CfRowHeightMd}" />
+        <Setter Property="AllowDrop" Value="False" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusSm}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListViewItem">
+                    <Border
+                        x:Name="Root"
+                        Background="{TemplateBinding Background}"
+                        Control.IsTemplateFocusTarget="True"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <ContentPresenter
+                            x:Name="Presenter"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            ContentTransitions="{TemplateBinding ContentTransitions}"
+                            Foreground="{TemplateBinding Foreground}" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Background" Value="{ThemeResource CfSurfaceMutedBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Background" Value="{ThemeResource CfSurfaceMutedBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Selected">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="Presenter.FontWeight" Value="{ThemeResource CfLabelWeight}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PointerOverSelected">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="Presenter.FontWeight" Value="{ThemeResource CfLabelWeight}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PressedSelected">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="Presenter.FontWeight" Value="{ThemeResource CfLabelWeight}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="DisabledStates">
+                                <VisualState x:Name="Enabled" />
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style BasedOn="{StaticResource CfListItemStyle}" TargetType="ListViewItem" />
 
     <!-- Switch -->
     <Style x:Key="CfSwitchMdStyle" TargetType="ToggleSwitch">

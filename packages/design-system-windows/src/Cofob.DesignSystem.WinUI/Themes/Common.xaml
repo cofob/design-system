@@ -335,4 +335,12 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- The content of a button in a CfToggleGroup -->
+    <DataTemplate x:Key="CfToggleItemTemplate">
+        <cf:CfToggleItemContent />
+    </DataTemplate>
+    <Style x:Key="CfCheckboxGroupType" TargetType="cf:CfCheckboxGroup" />
+    <Style x:Key="CfSegmentedControlType" TargetType="cf:CfSegmentedControl" />
+    <Style x:Key="CfToggleGroupType" TargetType="cf:CfToggleGroup" />
 </ResourceDictionary>
