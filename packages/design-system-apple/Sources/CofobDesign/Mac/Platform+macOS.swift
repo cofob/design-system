@@ -96,6 +96,8 @@
         DragGesture(minimumDistance: 0).onChanged { action($0.location) }.onEnded { _ in action(nil) })
     }
     func cfResizePointer() -> some View { pointerStyle(.columnResize) }
+    /// A text field takes Escape before a button with the shortcut, and a sheet then closes.
+    func cfOnExit(_ action: @escaping () -> Void) -> some View { onExitCommand(perform: action) }
     /// The Mac draws the selection in its accent color.
     func cfListRowBackground(isSelected: Bool) -> some View { self }
     /// The Mac has no accessibility text sizes.
@@ -110,12 +112,38 @@
     /// A merged element would hide the focus of the switch from assistive apps.
     func cfMergesToggle() -> some View { self }
 
+    /// A click on a row selects it, but the focus and the arrow keys stay in another list that has the focus.
+    func cfFocusOnClick() -> some View { modifier(CfFocusOnClick()) }
+
+    /// The Mac has no role for a stock `Gauge`, so VoiceOver would not say what it is.
+    func cfMeterElement(_ label: Text, fraction: Double) -> some View {
+      accessibilityRepresentation { ProgressView(value: fraction) { label } }
+    }
+
     @ViewBuilder func cfStockRadioGroup(isHorizontal: Bool) -> some View {
       if isHorizontal {
         pickerStyle(.radioGroup).horizontalRadioGroupLayout()
       } else {
         pickerStyle(.radioGroup)
       }
+    }
+  }
+
+  private struct CfFocusOnClick: ViewModifier {
+    @FocusState private var isFocused: Bool
+
+    func body(content: Content) -> some View {
+      content
+        .focused($isFocused)
+        .simultaneousGesture(TapGesture().onEnded { if !isInTextField { isFocused = true } })
+    }
+
+    /// A text field in a cell already has the focus.
+    private var isInTextField: Bool {
+      guard let event = NSApp.currentEvent, let editor = event.window?.firstResponder as? NSText else {
+        return false
+      }
+      return editor.convert(editor.bounds, to: nil).contains(event.locationInWindow)
     }
   }
 #endif

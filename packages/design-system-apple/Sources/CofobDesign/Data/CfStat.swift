@@ -136,7 +136,7 @@ private struct CfTrendView: View {
     .padding(.vertical, metrics.space0_5)
     .background(.cf(tone.surface), in: .capsule)
     .overlay { if trend.tone == .neutral { Capsule().strokeBorder(.cf(\.border)) } }
-    .accessibilityElement(children: .ignore)
+    .cfTextElement()
     .accessibilityLabel(trend.spokenDirection)
     .accessibilityValue(Text(trend.value))
   }

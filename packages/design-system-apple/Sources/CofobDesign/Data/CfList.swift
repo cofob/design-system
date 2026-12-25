@@ -45,8 +45,7 @@ public struct CfList<Content: View>: View {
         RoundedRectangle(cornerRadius: metrics.radiusLg).strokeBorder(.cf(\.border)).allowsHitTesting(false)
       }
     }
-    // A lazy stack is an element of the Mac also without a name.
-    .cfArea(label.map { Text($0) } ?? Text("List", bundle: .module))
+    .cfArea(label.map { Text($0) })
   }
 }
 
@@ -157,6 +156,7 @@ private struct CfStockList: ViewModifier {
   func body(content: Content) -> some View {
     content
       .listStyle(.plain)
+      .cfFocusOnClick()
       .scrollContentBackground(.hidden)
       .environment(\.defaultMinListRowHeight, max(metrics.rowHeightMd, metrics.targetSize))
   }

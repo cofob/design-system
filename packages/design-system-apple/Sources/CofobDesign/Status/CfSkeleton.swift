@@ -6,8 +6,9 @@ public enum CfSkeletonVariant: String, Sendable, CaseIterable {
 
 /// A gray area in place of content that loads: `CfSkeleton(.circle).frame(width: 48, height: 48)`.
 ///
-/// Assistive apps skip it, so give the area around it a label, such as "Loading the profile". For a view that you
-/// already have, use the stock `redacted(reason: .placeholder)`.
+/// Assistive apps skip it, so say what loads for the area around it:
+/// `accessibilityRepresentation { ProgressView("Loading the profile") }`. For a view that you already have, use the stock
+/// `redacted(reason: .placeholder)`.
 public struct CfSkeleton: View {
   let variant: CfSkeletonVariant
 

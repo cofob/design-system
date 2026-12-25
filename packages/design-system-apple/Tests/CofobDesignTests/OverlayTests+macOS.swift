@@ -265,6 +265,33 @@
         press(.enter, in: sheet)
         #expect(await window.wait { model.events == ["C"] && window.attachedSheet == nil })
       }
+
+      /// A key of a person goes first to the field and not to the buttons. The field must not close the sheet.
+      @Test func leavesANestedPageWithEscape() async throws {
+        let window = try await open {
+          Text("Page").cfCommandPalette(isPresented: Bindable(model).isOpen, groups: groups)
+        }
+        defer { window.close() }
+        #expect(await sheetFieldHasFocus(window))
+        let sheet = try #require(window.attachedSheet)
+        func escape() {
+          sheet.sendEvent(
+            NSEvent.keyEvent(
+              with: .keyDown, location: .zero, modifierFlags: [],
+              timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: sheet.windowNumber,
+              context: nil, characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}", isARepeat: false,
+              keyCode: 53)!)
+        }
+        press(.down, in: sheet)
+        try await Task.sleep(for: .milliseconds(100))
+        press(.enter, in: sheet)
+        try await Task.sleep(for: .milliseconds(300))
+        escape()
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(model.isOpen)
+        escape()
+        #expect(await window.wait { !model.isOpen && window.attachedSheet == nil })
+      }
     }
   }
 

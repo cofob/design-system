@@ -119,6 +119,15 @@ extension View {
   }
 }
 
+extension View {
+  /// One element that VoiceOver reads as a text. The Mac says nothing about an element without a role, and the audit
+  /// of iOS would look for a visible text with the same label.
+  func cfTextElement() -> some View {
+    accessibilityElement(children: .ignore)
+      .accessibilityAddTraits(CfPlatform.hasPointer ? .isStaticText : [])
+  }
+}
+
 /// The line between two parts of a window.
 struct CfHairline: View {
   var vertical = false
