@@ -3,6 +3,7 @@ using Cofob.DesignSystem;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Media.Imaging;
 
 namespace Cofob.Gallery.Pages;
@@ -43,10 +44,15 @@ public sealed partial class ChatThreadPage : GalleryPage
     {
         new("1", "Jonas", "Press / to search.")
         {
-            Content = () => new CfInline
+            Content = () => new RichTextBlock
             {
-                Gap = CfGap.Xs,
-                Children = { new TextBlock { Text = "Press" }, new CfKbd { Keys = "/" }, new TextBlock { Text = "to search." } },
+                Blocks =
+                {
+                    new Paragraph
+                    {
+                        Inlines = { new Run { Text = "Press " }, new InlineUIContainer { Child = new CfKbd { Keys = "/" } }, new Run { Text = " to search." } },
+                    },
+                },
             },
         },
     };

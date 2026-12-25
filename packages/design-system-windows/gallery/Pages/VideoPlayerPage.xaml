@@ -1,0 +1,65 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.VideoPlayerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfVideoPlayer AutomationProperties.Name="Evening in the mountains" Source="ms-appx:///Assets/lake.mp4" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Caption">
+        <cf:CfVideoPlayer
+            AutomationProperties.Name="Evening in the mountains"
+            Caption="Two mountains in the evening."
+            DurationHint="0:0:4"
+            Source="ms-appx:///Assets/lake.mp4" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Poster and subtitles">
+        <cf:CfVideoPlayer
+            AutomationProperties.Name="Greeting"
+            Poster="ms-appx:///Assets/lake.png"
+            Source="ms-appx:///Assets/lake.mp4"
+            Subtitles="ms-appx:///Assets/hello.vtt" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Aspect ratio">
+        <cf:CfVideoPlayer
+            AspectRatio="2.3333"
+            AutomationProperties.Name="Wide video"
+            Source="ms-appx:///Assets/lake.mp4" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Muted loop">
+        <cf:CfVideoPlayer
+            AutomationProperties.Name="Silent loop"
+            IsLooping="True"
+            IsMuted="True"
+            Source="ms-appx:///Assets/lake.mp4" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Translated labels">
+        <cf:CfVideoPlayer AutomationProperties.Name="Abend in den Bergen" Source="ms-appx:///Assets/lake.mp4">
+            <cf:CfVideoPlayer.Labels>
+                <cf:CfMediaLabels
+                    ExitFullScreen="Vollbild beenden"
+                    FullScreen="Vollbild"
+                    Mute="Stummschalten"
+                    Pause="Pause"
+                    Play="Abspielen"
+                    Timeline="Position"
+                    Unmute="Ton einschalten"
+                    Volume="Lautstärke" />
+            </cf:CfVideoPlayer.Labels>
+        </cf:CfVideoPlayer>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Disabled">
+        <cf:CfVideoPlayer
+            AutomationProperties.Name="Unavailable video"
+            IsEnabled="False"
+            Source="ms-appx:///Assets/lake.mp4" />
+    </local:Example>
+</local:GalleryPage>

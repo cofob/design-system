@@ -21,7 +21,12 @@ public sealed partial class CfSticker : ContentControl, ICfLook
         nameof(Source), typeof(ImageSource), typeof(CfSticker), new(null, (target, _) => ((CfSticker)target).UpdateLook()));
 
     /// <summary>Creates the sticker.</summary>
-    public CfSticker() => DefaultStyleKey = typeof(CfSticker);
+    public CfSticker()
+    {
+        DefaultStyleKey = typeof(CfSticker);
+        // The padding of the style changes with the density.
+        RegisterPropertyChangedCallback(PaddingProperty, (_, _) => UpdateLook());
+    }
 
     /// <inheritdoc cref="AngleProperty"/>
     public double Angle { get => (double)GetValue(AngleProperty); set => SetValue(AngleProperty, value); }
@@ -48,24 +53,25 @@ public sealed partial class CfSticker : ContentControl, ICfLook
             CfTone.Default or CfTone.Accent or CfTone.Info => (CfColor.Accent, CfColor.AccentSoft, CfColor.InfoBorder),
             var tone => CfTones.Colors(tone),
         };
-        this.SetBrush(ForegroundProperty, text).SetBrush(BackgroundProperty, surface).SetBrush(BorderBrushProperty, border);
+        this.SetBrush(ForegroundProperty, text).SetBrush(BorderBrushProperty, border);
         var picture = (Image)GetTemplateChild("Picture");
         picture.Source = Source;
         picture.Visibility = Source is null ? Visibility.Collapsed : Visibility.Visible;
         ((UIElement)GetTemplateChild("Presenter")).Visibility = Source is null ? Visibility.Visible : Visibility.Collapsed;
         if (Source is null)
         {
+            this.SetBrush(BackgroundProperty, surface);
             root.ClearResource(WidthProperty);
             root.ClearResource(HeightProperty);
         }
         else
         {
+            this.ClearResource(BackgroundProperty);
             root.SetResource(WidthProperty, "CfDensityScale", scale => 160 * (double)scale);
             root.SetResource(HeightProperty, "CfDensityScale", scale => 160 * (double)scale);
         }
         root.Padding = Source is null ? Padding : new(0);
         root.BorderThickness = Source is null ? BorderThickness : new(0);
-        root.Background = Source is null ? Background : null;
     }
 
     /// <inheritdoc/>

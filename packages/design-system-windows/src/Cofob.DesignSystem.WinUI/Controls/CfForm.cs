@@ -11,7 +11,7 @@ using Windows.System;
 namespace Cofob.DesignSystem;
 
 /// <summary>A control of the design system that can be a required field of a <see cref="CfForm"/>.</summary>
-interface ICfField
+public interface ICfField
 {
     /// <summary>There is no value.</summary>
     bool IsEmpty { get; }
@@ -207,7 +207,7 @@ public sealed partial class CfFormSummary : ContentControl
             .SetBrush(TextBlock.ForegroundProperty, CfColor.TextStrong));
         foreach (var (field, message) in errors)
         {
-            var link = new HyperlinkButton { Content = message, Underline = CfUnderline.Always, Padding = new(0), MinHeight = 0 };
+            var link = new HyperlinkButton { Content = message, Underline = CfUnderline.Always, MinHeight = 0 };
             link.SetBrush(ForegroundProperty, CfColor.Text);
             link.Click += (_, _) => CfForm.Focus(field);
             lines.Children.Add(link);

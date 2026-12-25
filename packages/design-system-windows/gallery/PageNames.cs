@@ -144,6 +144,11 @@ public record PageNames(
         new("AnimatedSticker", Sizes: false),
         new("AnimatedEmoji", Sizes: false),
         new("AnimatedStickerToggle", Sizes: false),
+        new("AudioPlayer", Dark: true, Dense: true),
+        new("VideoPlayer", Dark: true),
+        new("AsciinemaPlayer", Sizes: false),
+        new("RichTextEditor", Dark: true, Rtl: true, Dense: true),
+        new("VoiceRecorder", Dark: true, Rtl: true),
     ];
 
     /// <summary>The names of the pictures, such as text-field.cofob.light.dense.png.</summary>

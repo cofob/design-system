@@ -10,7 +10,7 @@
         <Setter Property="cf:CfTemplate.HoverBackground" Value="{ThemeResource AccentButtonBackgroundPointerOver}" />
         <Setter Property="cf:CfTemplate.PressedBackground" Value="{ThemeResource AccentButtonBackgroundPressed}" />
         <Setter Property="cf:CfTemplate.DisabledBackground" Value="{ThemeResource AccentButtonBackgroundDisabled}" />
-        <Setter Property="cf:CfTemplate.DisabledForeground" Value="{ThemeResource AccentButtonForegroundDisabled}" />
+        <Setter Property="cf:CfTemplate.DisabledForeground" Value="{ThemeResource TextOnAccentFillColorDisabledBrush}" />
     </Style>
     <Style x:Key="CfAnyButtonPrimarySmStyle" BasedOn="{StaticResource CfAnyButtonPrimaryMdStyle}" TargetType="ButtonBase">
         <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightSm}" />
@@ -47,7 +47,7 @@
         <Setter Property="cf:CfTemplate.HoverBackground" Value="{ThemeResource AccentButtonBackgroundPointerOver}" />
         <Setter Property="cf:CfTemplate.PressedBackground" Value="{ThemeResource AccentButtonBackgroundPressed}" />
         <Setter Property="cf:CfTemplate.DisabledBackground" Value="{ThemeResource AccentButtonBackgroundDisabled}" />
-        <Setter Property="cf:CfTemplate.DisabledForeground" Value="{ThemeResource AccentButtonForegroundDisabled}" />
+        <Setter Property="cf:CfTemplate.DisabledForeground" Value="{ThemeResource TextOnAccentFillColorDisabledBrush}" />
         <Setter Property="Width" Value="{ThemeResource CfControlHeightMd}" />
         <Setter Property="MinWidth" Value="{ThemeResource CfControlHeightMd}" />
         <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightMd}" />

@@ -1,0 +1,34 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.VoiceRecorderPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <StackPanel>
+            <Button x:Name="Record" Click="StartRecording" Content="Record" />
+            <cf:CfVoiceRecorder
+                x:Name="Recorder"
+                Cancel="StopRecording"
+                Send="StopRecording"
+                Visibility="Collapsed" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Translated">
+        <StackPanel>
+            <Button x:Name="Aufnehmen" Click="ShowTranslated" Content="Aufnehmen" />
+            <cf:CfVoiceRecorder
+                x:Name="Translated"
+                Cancel="HideTranslated"
+                CancelLabel="Abbrechen"
+                Label="Sprachnachricht"
+                SendLabel="Senden"
+                Status="Unavailable"
+                UnavailableText="Das Mikrofon ist nicht verfügbar."
+                Visibility="Collapsed"
+                WaitingText="Warten auf das Mikrofon" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

@@ -51,7 +51,7 @@ static class Shots
                     await ImagesLoaded(panel);
                     panel.Background = new SolidColorBrush(theme.ColorMode == CfColorMode.Dark ? dark : Microsoft.UI.Colors.White);
                     await Task.Delay(50);
-                    await Write(path, [await Render(panel)]);
+                    await Write(path, await RenderParts(panel));
                 }
             }
         }
@@ -260,8 +260,46 @@ static class Shots
     static CfFieldFrame? Frame(DependencyObject element) => element as CfFieldFrame
         ?? Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(element)).Select(index => Frame(VisualTreeHelper.GetChild(element, index))).FirstOrDefault(found => found is not null);
 
+    /// <summary>
+    /// A picture of WinUI has at most 4096 pixels in a direction. The examples of a longer page come in groups, each with the
+    /// space at the edges of the page.
+    /// </summary>
+    static async Task<List<RenderTargetBitmap>> RenderParts(StackPanel panel)
+    {
+        const double limit = 4000;
+        if (panel.ActualHeight <= limit) return [await Render(panel)];
+        var groups = new List<List<FrameworkElement>>();
+        var height = double.PositiveInfinity;
+        foreach (var example in panel.Children.OfType<FrameworkElement>().Where(example => example.Visibility == Visibility.Visible))
+        {
+            var next = height + panel.Spacing + example.ActualHeight;
+            if (next > limit)
+            {
+                groups.Add([]);
+                next = panel.Padding.Top + panel.Padding.Bottom + example.ActualHeight;
+            }
+            groups[^1].Add(example);
+            height = next;
+        }
+        var parts = new List<RenderTargetBitmap>();
+        var examples = groups.SelectMany(group => group).ToList();
+        foreach (var group in groups)
+        {
+            foreach (var example in examples) example.Visibility = group.Contains(example) ? Visibility.Visible : Visibility.Collapsed;
+            await Settle();
+            parts.Add(await Render(panel));
+        }
+        foreach (var example in examples) example.Visibility = Visibility.Visible;
+        return parts;
+    }
+
     static async Task<RenderTargetBitmap> Render(UIElement element)
     {
+        // WinUI makes a larger picture smaller, and the test would compare the wrong size.
+        if (Math.Max(element.ActualSize.X, element.ActualSize.Y) * element.XamlRoot.RasterizationScale > 4096)
+        {
+            throw new InvalidOperationException($"{element} is too large for a picture: {element.ActualSize}.");
+        }
         var bitmap = new RenderTargetBitmap();
         await bitmap.RenderAsync(element);
         return bitmap;

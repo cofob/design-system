@@ -260,6 +260,16 @@
     <Thickness x:Key="CfChatPillPadding">12,4</Thickness>
     <CornerRadius x:Key="CfChatPillRadius">12.1</CornerRadius>
     <Thickness x:Key="CfChatButtonMargin">12</Thickness>
+    <Thickness x:Key="CfAudioPlayerPadding">8</Thickness>
+    <x:Double x:Key="CfWaveformHeight">28</x:Double>
+    <x:Double x:Key="CfVoiceDot">8.4</x:Double>
+    <Thickness x:Key="CfVideoBarMargin">8,0,8,8</Thickness>
+    <Thickness x:Key="CfVideoBarPadding">8,3</Thickness>
+    <Thickness x:Key="CfVideoTextMargin">16,12</Thickness>
+    <Thickness x:Key="CfVideoTextPadding">8,4</Thickness>
+    <x:Double x:Key="CfVideoVolumeWidth">96</x:Double>
+    <x:Double x:Key="CfVideoStartWidth">52</x:Double>
+    <x:Double x:Key="CfVideoStartHeight">60</x:Double>
     <CornerRadius x:Key="CfChatEndRadius">20</CornerRadius>
     <CornerRadius x:Key="CfComposerFocusRadius">22</CornerRadius>
     <x:Double x:Key="CfTreeToggle">24</x:Double>

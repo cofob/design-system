@@ -938,6 +938,67 @@
         </Setter>
     </Style>
 
+    <!-- The button over a CfVideoPlayer that has not started -->
+    <Style x:Key="CfVideoStartStyle" TargetType="Button">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="0" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusLg}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid
+                        x:Name="Root"
+                        Background="Transparent"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <Grid
+                            Width="{ThemeResource CfVideoStartWidth}"
+                            Height="{ThemeResource CfVideoStartHeight}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                            <!-- The shadow makes the triangle visible on a light picture -->
+                            <Path
+                                Margin="0,2,0,-2"
+                                Data="M 0,0 L 92,50 0,100 Z"
+                                Fill="#66000000"
+                                Stretch="Fill" />
+                            <Path
+                                x:Name="Triangle"
+                                Data="M 0,0 L 92,50 0,100 Z"
+                                Fill="{TemplateBinding Foreground}"
+                                Stretch="Fill" />
+                        </Grid>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Triangle.Fill" Value="{ThemeResource CfAccentBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Triangle.Fill" Value="{ThemeResource CfAccentBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Opacity" Value="0.55" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- The button that sends a message of a CfChatThread again -->
     <Style x:Key="CfChatRetryStyle" TargetType="Button">
         <Setter Property="MinWidth" Value="24" />

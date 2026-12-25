@@ -162,6 +162,13 @@
           "Microsoft.WindowsAppSDK.WinUI": "[2.7.2, )"
         }
       },
+      "cofob.designsystem.winui.asciinema": {
+        "type": "Project",
+        "dependencies": {
+          "Cofob.DesignSystem.WinUI": "[0.1.0, )",
+          "Microsoft.WindowsAppSDK.WinUI": "[2.7.2, )"
+        }
+      },
       "cofob.designsystem.winui.markdown": {
         "type": "Project",
         "dependencies": {

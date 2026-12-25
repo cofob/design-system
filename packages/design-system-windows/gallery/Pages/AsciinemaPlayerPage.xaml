@@ -1,0 +1,56 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.AsciinemaPlayerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfAsciinemaPlayer Label="Checks" Options="{x:Bind Result}" Recording="{x:Bind Checks}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Playback options">
+        <cf:CfAsciinemaPlayer Label="Slow checks" Options="{x:Bind Slow}" Recording="{x:Bind Checks}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Inline recording">
+        <cf:CfAsciinemaPlayer Label="Tests" Options="{x:Bind Result}" Recording="{x:Bind Tests}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Control from code">
+        <StackPanel Spacing="12">
+            <cf:CfAsciinemaPlayer
+                x:Name="Player"
+                Label="Controlled checks"
+                Options="{x:Bind Bare}"
+                Recording="{x:Bind Checks}" />
+            <cf:CfInline>
+                <Button Click="{x:Bind Player.Play}" cf:Cf.Size="Sm" Content="Play" />
+                <Button
+                    cf:Cf.Size="Sm"
+                    cf:Cf.Variant="Secondary"
+                    Click="{x:Bind Player.Pause}"
+                    Content="Pause" />
+                <Button
+                    cf:Cf.Size="Sm"
+                    cf:Cf.Variant="Secondary"
+                    Click="{x:Bind Player.SeekToEnd}"
+                    Content="Skip to the end" />
+            </cf:CfInline>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Loading and errors">
+        <StackPanel Spacing="12">
+            <cf:CfAsciinemaPlayer
+                x:Name="Broken"
+                ErrorTitle="Recording unavailable"
+                FallbackClick="{x:Bind OpenRecording}"
+                FallbackLabel="Download the recording"
+                Label="Checks with a fallback"
+                LoadingTitle="Loading the recording"
+                StatusChanged="{x:Bind ShowStatus}" />
+            <TextBlock x:Name="Status" Text="Player: Loading" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

@@ -183,6 +183,11 @@ the last column come from the class `Cf`. In C# they are also properties of the 
 | `AnimatedSticker`       | `CfAnimatedSticker`                  | `Source`, `FirstFrameSource`, `Playback`, `Placeholder`                                                                                                 |                                                                               |
 | `AnimatedEmoji`         | `CfAnimatedEmoji`                    | `Source`, `FirstFrameSource`, `Playback`, `IsRepainted`, `FontSize`                                                                                     |                                                                               |
 | `AnimatedStickerToggle` | `ToggleSwitch`                       | `Header`, `IsOn`                                                                                                                                        | `CfAnimatedStickers.IsSwitch`                                                 |
+| `AudioPlayer`           | `CfAudioPlayer`                      | `Source`, `Waveform`, `DurationHint`, `Position`, `IsPlaying`, `Play`, `Pause`, `Seek`, `Ended`, `Labels`, `Player`                                     |                                                                               |
+| `VideoPlayer`           | `CfVideoPlayer`                      | `Source`, `Caption`, `Poster`, `Subtitles`, `AspectRatio`, `IsMuted`, `IsLooping`, `ToggleFullScreen`, and the members of `CfAudioPlayer`               |                                                                               |
+| `VoiceRecorder`         | `CfVoiceRecorder`                    | `Status`, `Duration`, `Levels`, `Send`, `Cancel`, labels                                                                                                |                                                                               |
+| `AsciinemaPlayer`       | `CfAsciinemaPlayer`                  | `Recording` or `Load`, `Options`, `Label`, `Status`, `Play`, `Pause`, `Seek`, `SeekToEnd`, `FallbackClick`                                              |                                                                               |
+| `RichTextEditor`        | `CfRichTextEditor`                   | `Value`, `Header`, `Description`, `Formats`, `Tools`, `Actions`, `MaxLength`, `Insert`, `Toggle`, `ToHtml`, `ValueChanged`, `Labels`                    | `Cf.Size`, `Cf.Error`, `Cf.IsRequired`                                        |
 
 While `IsLoading` is true, do not set `IsEnabled`. In the style `System`, `Size` changes only the text of a switch.
 
@@ -218,6 +223,20 @@ CfAnimatedStickers.IsEnabled = settings.PlaysStickers;
 CfAnimatedStickers.IsEnabledChanged += (_, _) => settings.PlaysStickers = CfAnimatedStickers.IsEnabled;
 ```
 
+`CfAudioPlayer` and `CfVideoPlayer` play what Windows can play. MP4 with H.264 and AAC works on each computer, but WebM may not.
+Without `DurationHint`, a player loads its file at once to show the length. Set `Player` to use your own `ICfMediaPlayer`.
+
+`CfVoiceRecorder` does not use the microphone. The application records and gives it `Status`, `Duration`, and `Levels`.
+
+`CfAsciinemaPlayer` is in the package `Cofob.DesignSystem.WinUI.Asciinema`. It shows the
+[asciinema player](https://github.com/asciinema/asciinema-player), whose license is in `LICENSES/asciinema-player-Apache-2.0.txt`,
+in a WebView2 without access to the network and to files. Windows 11 has WebView2. Without it, the player shows its error. Its
+data is in the folder `cofob-asciinema` of the local application data, see `CfAsciinemaPlayer.DataFolder`.
+
+`CfRichTextEditor` is in the package `Cofob.DesignSystem.WinUI.Markdown`. Its value is Markdown. Of quotes, code blocks, tables,
+images, and lists in lists, only the text stays, so do not use it for Markdown that has them. `ValueChanged` comes once after
+several quick changes. `Value` always has the last one.
+
 The values of the theme resources come from WinUI, and some templates are changed copies of templates of WinUI. Its
 license is in `LICENSES/MIT-microsoft-ui-xaml.txt`.
 
@@ -243,6 +262,7 @@ To test the package without the project:
 
 ```sh
 dotnet pack src/Cofob.DesignSystem.WinUI -c Release -o artifacts -p:Version=0.0.0-test
+dotnet pack src/Cofob.DesignSystem.WinUI.Asciinema -c Release -o artifacts -p:Version=0.0.0-test
 dotnet pack src/Cofob.DesignSystem.WinUI.Markdown -c Release -o artifacts -p:Version=0.0.0-test
 dotnet pack src/Cofob.DesignSystem.WinUI.Stickers -c Release -o artifacts -p:Version=0.0.0-test
 dotnet run --project tests/Package -c Release -p:CfPackageVersion=0.0.0-test

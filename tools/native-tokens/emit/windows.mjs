@@ -399,6 +399,17 @@ function density(values) {
       thickness("chat-pill-padding", space[3], space[1]),
       `    <CornerRadius x:Key="CfChatPillRadius">${round((fontSize.xs.small * lineHeight.snug) / 2 + space[1])}</CornerRadius>`,
       thickness("chat-button-margin", space[3]),
+      // CfAudioPlayer, CfVideoPlayer, and CfVoiceRecorder
+      thickness("audio-player-padding", space[2]),
+      double("waveform-height", round(28 * values.scale)),
+      double("voice-dot", round(0.6 * fontSize.sm.small)),
+      thickness("video-bar-margin", space[2], 0, space[2], space[2]),
+      thickness("video-bar-padding", space[2], space[1] - 1),
+      thickness("video-text-margin", space[4], space[3]),
+      thickness("video-text-padding", space[2], space[1]),
+      double("video-volume-width", round(96 * values.scale)),
+      double("video-start-width", round(52 * values.scale)),
+      double("video-start-height", round(60 * values.scale)),
       `    <CornerRadius x:Key="CfChatEndRadius">${control["height-md"] / 2}</CornerRadius>`,
       `    <CornerRadius x:Key="CfComposerFocusRadius">${values.radius.xl + focus.width + focus.offset}</CornerRadius>`,
       double("tree-toggle", space[1] + size[5]),
@@ -486,7 +497,13 @@ function buttonStyles(system, tokens) {
         setter("cf:CfTemplate.HoverBackground", own("BackgroundPointerOver")),
         setter("cf:CfTemplate.PressedBackground", own("BackgroundPressed")),
         setter("cf:CfTemplate.DisabledBackground", own("BackgroundDisabled")),
-        setter("cf:CfTemplate.DisabledForeground", own("ForegroundDisabled")),
+        // The resource AccentButtonForegroundDisabled is a color, which only the properties of WinUI take as a brush.
+        setter(
+          "cf:CfTemplate.DisabledForeground",
+          winuiName === "AccentButton"
+            ? theme("TextOnAccentFillColorDisabledBrush")
+            : own("ForegroundDisabled"),
+        ),
       ];
     }
     return [

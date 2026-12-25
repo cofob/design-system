@@ -37,12 +37,14 @@ sealed partial class App : CfApplication
         // A WebP file with one gray pixel. It needs the library of SkiaSharp.
         CfAnimatedStickers.Load = (_, _) => Task.FromResult(Convert.FromBase64String("UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAdQxCIWsf+BiOh/AAA="));
         var sticker = new CfAnimatedSticker { Source = new("https://example.com/sticker.webp"), Placeholder = new Border() };
-        var window = new Window { Content = new StackPanel { Children = { button, plain, field, toggle, markdown, sticker } } };
+        var recording = new CfAsciinemaPlayer { Recording = "{\"version\":2,\"width\":20,\"height\":2}\n[0.1,\"o\",\"Hello\"]" };
+        var window = new Window { Content = new StackPanel { Children = { button, plain, field, toggle, markdown, sticker, recording } } };
         Theme.Register(window);
         window.AppWindow.IsShownInSwitchers = false;
         window.AppWindow.MoveAndResize(new(-20000, -20000, 600, 600));
         window.AppWindow.Show(activateWindow: false);
         await Task.Delay(1500);
+        for (var wait = 0; recording.Status == CfAsciinemaPlayerStatus.Loading && wait < 200; wait++) await Task.Delay(100);
 
         var failures = 0;
         Check("The button has the danger color", Color(button.Background) == Color(Resource("CfDangerSolidBrush")));
@@ -53,6 +55,7 @@ sealed partial class App : CfApplication
         Check("The package contains Manrope", Width(((FontFamily)Resources["CfFontFamily"]).Source) != Width("Segoe UI"));
         Check("The package for Markdown works", markdown.ActualHeight > 60);
         Check("The package for stickers works", sticker.Children is [Image { Source: not null }, ..]);
+        Check("The package for recordings works", recording.Status == CfAsciinemaPlayerStatus.Ready);
         Failures = failures;
         Exit();
 

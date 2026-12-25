@@ -1,0 +1,133 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.RichTextEditorPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfRichTextEditor Header="Note" PlaceholderText="Write a note" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Markdown value">
+        <StackPanel Spacing="16">
+            <cf:CfRichTextEditor x:Name="Plan" Header="Plan" Value="{x:Bind PlanText}" />
+            <cf:CfCodeBlock
+                Code="{x:Bind Plan.Value, Mode=OneWay}"
+                IsCopyable="False"
+                LanguageName="markdown" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="HTML output">
+        <StackPanel Spacing="16">
+            <cf:CfRichTextEditor x:Name="Answer" Header="Answer" Value="Use the **latest** version." />
+            <cf:CfCodeBlock
+                Code="{x:Bind Html(Answer.Value), Mode=OneWay}"
+                IsCopyable="False"
+                LanguageName="html" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="In a form">
+        <cf:CfForm x:Name="ReportForm" Submitted="{x:Bind Send}">
+            <cf:CfRichTextEditor
+                x:Name="Report"
+                cf:Cf.IsRequired="True"
+                Description="Describe the problem in at least 20 characters."
+                Header="Report"
+                MaxLength="500" />
+            <cf:CfInline>
+                <Button cf:CfForm.IsSubmit="True" Content="Send" />
+                <Button cf:Cf.Variant="Secondary" Click="{x:Bind Reset}" Content="Reset" />
+            </cf:CfInline>
+            <TextBlock x:Name="Status" />
+        </cf:CfForm>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Limited formats">
+        <cf:CfRichTextEditor
+            cf:Cf.Size="Sm"
+            Formats="Bold,Italic,Code,Link,BulletList"
+            Header="Comment"
+            MaxLength="280"
+            ReadsPastedMarkdown="False"
+            Tools="Bold,Italic,Code,Link,BulletList" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Toolbar items">
+        <cf:CfRichTextEditor
+            Header="Article"
+            HeadingLevels="{x:Bind Levels}"
+            Tools="Headings,Bold,Italic,Link,BulletList,NumberedList,Undo,Redo" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Custom toolbar button">
+        <cf:CfRichTextEditor x:Name="Journal" Header="Journal" Tools="Bold,Italic">
+            <cf:CfRichTextEditor.Actions>
+                <Button
+                    AllowFocusOnInteraction="False"
+                    AutomationProperties.Name="Insert date"
+                    cf:Cf.IsIconOnly="True"
+                    cf:Cf.Size="Sm"
+                    cf:Cf.Variant="Ghost"
+                    Click="{x:Bind InsertDate}">
+                    <FontIcon Glyph="&#xE787;" />
+                </Button>
+            </cf:CfRichTextEditor.Actions>
+        </cf:CfRichTextEditor>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Without a toolbar">
+        <cf:CfRichTextEditor Description="Markdown and keyboard shortcuts work." Header="Message" Tools="None" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Commands">
+        <StackPanel Spacing="16">
+            <cf:CfRichTextEditor x:Name="Issue" Header="Issue" />
+            <cf:CfInline>
+                <Button cf:Cf.Variant="Secondary" Click="{x:Bind InsertTemplate}" Content="Insert template" />
+                <Button cf:Cf.Variant="Secondary" Click="{x:Bind Clear}" Content="Clear" />
+            </cf:CfInline>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Read-only">
+        <cf:CfRichTextEditor Header="Terms" IsReadOnly="True" Value="Read the **terms** before you start." />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Disabled">
+        <cf:CfRichTextEditor Header="Summary" IsEnabled="False" Value="Locked by the **owner**." />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Sizes">
+        <StackPanel Spacing="16">
+            <cf:CfRichTextEditor
+                cf:Cf.Size="Sm"
+                Header="Small"
+                Tools="Bold,Italic,Link"
+                Value="Text" />
+            <cf:CfRichTextEditor Header="Medium" Tools="Bold,Italic,Link" Value="Text" />
+            <cf:CfRichTextEditor
+                cf:Cf.Size="Lg"
+                Header="Large"
+                Tools="Bold,Italic,Link"
+                Value="Text" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Height">
+        <cf:CfRichTextEditor Header="Change log" MaxTextHeight="192" MinTextHeight="80" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Link protocols">
+        <cf:CfRichTextEditor
+            Header="Contacts"
+            LinkProtocols="{x:Bind Protocols}"
+            Value="[Chat](irc://irc.example.com/help)" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Translated labels">
+        <cf:CfRichTextEditor Header="Nachricht" Labels="{x:Bind German}" Tools="Bold,Italic,Link" />
+    </local:Example>
+</local:GalleryPage>
