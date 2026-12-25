@@ -56,6 +56,7 @@
       defer { window.close() }
       let toggle = try #require(window.element(.checkBox, subrole: style == .cofob ? .toggle : .switch))
       #expect(toggle.accessibilityHelp?() == "Connect a disk.")
+      #expect(window.elements(.checkBox).count == 1)
       _ = toggle.accessibilityPerformPress?()
       window.settle()
       #expect(model.isOn)

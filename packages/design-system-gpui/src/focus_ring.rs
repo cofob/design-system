@@ -3,9 +3,12 @@ use gpui::{
     InspectorElementId, IntoElement, LayoutId, ParentElement as _, Pixels, Rems, Styled as _,
     Window, div, px,
 };
-use gpui_kit::base::layer_priority;
+use gpui_kit::base::{POPUP_PRIORITY, layer_priority};
 
-use crate::theme::{ROOT_FONT_SIZE, Theme, color};
+use crate::{
+    scope,
+    theme::{ROOT_FONT_SIZE, Theme, color},
+};
 
 /// Whether a control shows its focus ring: it has the focus, and the last input came from the keyboard.
 pub(crate) fn focus_visible(focus: &FocusHandle, window: &Window) -> bool {
@@ -100,7 +103,12 @@ impl Element for FocusRing {
             && control.right() <= clip.right() + tolerance
             && control.bottom() <= clip.bottom() + tolerance;
         if control_visible {
-            window.defer_draw(ring, bounds.origin, layer_priority(0), None);
+            let layer = if scope::values().popup {
+                POPUP_PRIORITY + 1
+            } else {
+                0
+            };
+            window.defer_draw(ring, bounds.origin, layer_priority(layer), None);
             None
         } else {
             ring.prepaint_at(bounds.origin, window, cx);

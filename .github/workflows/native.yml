@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/native.yml
+      - packages/design-system-android/**
       - packages/design-system-apple/**
       - packages/design-system-gpui/**
       - packages/design-system-windows/**
@@ -21,7 +22,7 @@ concurrency:
 jobs:
   macos:
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     defaults:
@@ -41,6 +42,9 @@ jobs:
           xcodebuild test -project Gallery/Gallery.xcodeproj -scheme Gallery -destination platform=macOS
           -derivedDataPath "$RUNNER_TEMP/DerivedData" -resultBundlePath "$RUNNER_TEMP/macos.xcresult"
         if: success() || failure()
+        env:
+          # The tests of the copy buttons change the clipboard. xcodebuild removes TEST_RUNNER_ from the name.
+          TEST_RUNNER_CLIPBOARD_TESTS: "1"
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -139,3 +143,64 @@ jobs:
           workspaces: packages/design-system-gpui
       - run: cargo build -p cofob-design-system-gallery --locked
       - run: cargo test -p cofob-design-system --test components --locked
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      # The screenshots depend on this image. The SDK in it is not readable by other users than root.
+      image: cimg/android:2026.12.1
+      options: --user root
+    env:
+      GRADLE_USER_HOME: /tmp/gradle
+    defaults:
+      run:
+        working-directory: packages/design-system-android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/gradle/caches/modules-2
+            /tmp/gradle/wrapper
+          # The pattern must not enter the build folders. The hash is computed again after the build and fails on them.
+          key: gradle-${{ hashFiles('packages/design-system-android/*.gradle.kts', 'packages/design-system-android/*/*.gradle.kts', 'packages/design-system-android/gradle/**') }}
+          restore-keys: gradle-
+      # Two runs, because the tests and R8 at the same time need more memory.
+      - run: ./gradlew testDebugUnitTest verifyRoborazziDebug checkAbi
+      - run: ./gradlew lintDebug assembleRelease :cofob-only:checkUnusedStyle
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: android-reports
+          path: |
+            packages/design-system-android/*/build/reports
+            packages/design-system-android/*/build/outputs/roborazzi
+
+  ios:
+    name: ios (${{ matrix.device }})
+    runs-on: xcode-27
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone 17, iPad Pro 11-inch (M5)]
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      DESTINATION: platform=iOS Simulator,name=${{ matrix.device }},OS=27.2
+    defaults:
+      run:
+        working-directory: packages/design-system-apple
+    steps:
+      - uses: actions/checkout@v4
+      - run: >-
+          xcodebuild test -scheme design-system-apple-Package -destination "$DESTINATION"
+          -derivedDataPath "$RUNNER_TEMP/DerivedData" -resultBundlePath "$RUNNER_TEMP/ios-package.xcresult"
+      - run: >-
+          xcodebuild test -project Gallery/Gallery.xcodeproj -scheme "Gallery iOS" -destination "$DESTINATION"
+          -derivedDataPath "$RUNNER_TEMP/DerivedData" -resultBundlePath "$RUNNER_TEMP/ios-gallery.xcresult"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ios-results-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/*.xcresult

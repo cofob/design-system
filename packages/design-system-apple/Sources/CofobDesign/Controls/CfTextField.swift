@@ -10,8 +10,9 @@ public struct CfTextField<Leading: View, Trailing: View>: View {
   let prompt: LocalizedStringResource?
   let size: CfControlSize
   let hint: LocalizedStringResource?
-  let error: LocalizedStringResource?
+  @CfFieldError var error: LocalizedStringResource?
   let required: Bool
+  let labelHidden: Bool
   let maxLength: Int?
   let showCount: Bool
   let countLabel: LocalizedStringResource?
@@ -20,6 +21,7 @@ public struct CfTextField<Leading: View, Trailing: View>: View {
 
   /// - Parameters:
   ///   - error: Takes the place of the hint and marks the field as invalid.
+  ///   - labelHidden: The label is only the name for assistive apps.
   ///   - maxLength: Longer text is cut.
   ///   - showCount: Shows the number of characters next to `maxLength`.
   ///   - countLabel: Text for VoiceOver before the number of characters that are left.
@@ -33,6 +35,7 @@ public struct CfTextField<Leading: View, Trailing: View>: View {
     hint: LocalizedStringResource? = nil,
     error: LocalizedStringResource? = nil,
     required: Bool = false,
+    labelHidden: Bool = false,
     maxLength: Int? = nil,
     showCount: Bool = false,
     countLabel: LocalizedStringResource? = nil,
@@ -44,8 +47,9 @@ public struct CfTextField<Leading: View, Trailing: View>: View {
     self.prompt = prompt
     self.size = size
     self.hint = hint
-    self.error = error
+    _error = CfFieldError(error)
     self.required = required
+    self.labelHidden = labelHidden
     self.maxLength = maxLength
     self.showCount = showCount
     self.countLabel = countLabel
@@ -59,7 +63,7 @@ public struct CfTextField<Leading: View, Trailing: View>: View {
   @FocusState private var isFocused: Bool
 
   public var body: some View {
-    CfFieldScaffold(hint: hint, error: error, showsFooter: showsCount) {
+    CfFieldScaffold(hint: hint, error: error, showsFooter: showsCount, labelHidden: labelHidden) {
       switch theme.style {
       case .cofob: cofobField
       case .system: systemField
@@ -105,7 +109,7 @@ public struct CfTextField<Leading: View, Trailing: View>: View {
     .padding(.vertical, size.paddingBlock(metrics))
     .frame(minHeight: size.height(metrics))
     .background(.cf(isEnabled ? \.surfaceRaised : \.surfaceMuted), in: shape)
-    .overlay { shape.strokeBorder(.cf(error == nil ? \.borderStrong : \.danger)) }
+    .overlay { shape.strokeBorder(.cf($error ? \.danger : \.borderStrong)) }
     .cfFocusRing(isFocused, cornerRadius: metrics.radiusMd)
     .compositingGroup()
     .opacity(isEnabled ? 1 : 0.7)
@@ -123,6 +127,7 @@ public struct CfTextField<Leading: View, Trailing: View>: View {
     .cfFont(size.font)
     .controlSize(CfPlatform.controlSize(size, density: theme.density))
     .cfTarget()
+    .cfTargetTap { isFocused = true }
   }
 
   @ViewBuilder private var counter: some View {

@@ -1,6 +1,8 @@
 {
   "ThemeProvider": {
-    "state": "planned"
+    "state": "done",
+    "api": "cofobTheme",
+    "styles": ["cofob", "system"]
   },
   "ThemeScript": {
     "state": "none",
@@ -14,16 +16,24 @@
     "reason": "Screen readers move between headings and areas."
   },
   "AppShell": {
-    "state": "planned"
+    "state": "done",
+    "system": "NavigationSplitView",
+    "styles": ["cofob", "system"]
   },
   "Heading": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfHeading",
+    "styles": ["cofob", "system"]
   },
   "Text": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfText",
+    "styles": ["cofob", "system"]
   },
   "Link": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLinkStyle",
+    "styles": ["cofob", "system"]
   },
   "Prose": {
     "state": "planned"
@@ -32,25 +42,39 @@
     "state": "planned"
   },
   "Highlight": {
-    "state": "planned"
+    "state": "done",
+    "api": "highlighting",
+    "styles": ["cofob", "system"]
   },
   "Container": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfContainer",
+    "styles": ["cofob", "system"]
   },
   "Section": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSection",
+    "styles": ["cofob", "system"]
   },
   "Stack": {
-    "state": "planned"
+    "state": "done",
+    "system": "VStack",
+    "styles": ["cofob", "system"]
   },
   "Inline": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfInline",
+    "styles": ["cofob", "system"]
   },
   "Grid": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfGrid",
+    "styles": ["cofob", "system"]
   },
   "Split": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSplit",
+    "styles": ["cofob", "system"]
   },
   "Splitter": {
     "state": "planned"
@@ -65,7 +89,9 @@
     "state": "planned"
   },
   "Separator": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfSeparator",
+    "styles": ["cofob", "system"]
   },
   "VisuallyHidden": {
     "state": "none",
@@ -77,31 +103,47 @@
     "styles": ["cofob", "system"]
   },
   "IconButton": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfIconButtonStyle",
+    "styles": ["cofob", "system"]
   },
   "ButtonGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfButtonGroup",
+    "styles": ["cofob", "system"]
   },
   "Form": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfForm",
+    "styles": ["cofob", "system"]
   },
   "Field": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfField",
+    "styles": ["cofob", "system"]
   },
   "Fieldset": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFieldset",
+    "styles": ["cofob", "system"]
   },
   "FieldLayout": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFieldLayout",
+    "styles": ["cofob", "system"]
   },
   "FieldRow": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFieldRow",
+    "styles": ["cofob", "system"]
   },
   "FieldList": {
     "state": "planned"
   },
   "TextField": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTextField",
+    "styles": ["cofob", "system"]
   },
   "Textarea": {
     "state": "planned"
@@ -151,7 +193,9 @@
     "state": "planned"
   },
   "Slider": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSlider",
+    "styles": ["cofob", "system"]
   },
   "SegmentedControl": {
     "state": "planned"
@@ -163,7 +207,9 @@
     "state": "planned"
   },
   "NumberField": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfNumberField",
+    "styles": ["cofob", "system"]
   },
   "ColorField": {
     "state": "planned"
@@ -278,7 +324,9 @@
     "state": "planned"
   },
   "Spinner": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSpinnerStyle",
+    "styles": ["cofob", "system"]
   },
   "CircularProgress": {
     "state": "planned"
@@ -356,7 +404,9 @@
     "state": "planned"
   },
   "BlueLine": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfBlueLine",
+    "styles": ["cofob", "system"]
   },
   "Navbar": {
     "state": "planned"

@@ -45,4 +45,11 @@
       Path(rect.insetBy(dx: 0, dy: min(0, (rect.height - height) / 2)))
     }
   }
+
+  extension View {
+    /// Runs the action of a stock control for a tap on the part of the target that the control does not cover.
+    func cfTargetTap(_ action: @escaping () -> Void) -> some View {
+      contentShape(.rect).onTapGesture(perform: action)
+    }
+  }
 #endif

@@ -43,16 +43,20 @@
     }
 
     /// Pages with controls that the package draws, in the settings that change the drawing.
-    nonisolated static let settings = ["Button", "Switch", "TextField", "IconButton", "ButtonGroup"].flatMap {
-      page in
+    nonisolated static let settings =
       [
-        Variant(page: page, density: .comfortable),
-        Variant(page: page, density: .dense),
-        Variant(page: page, contrast: .increased),
-        Variant(page: page, scheme: .dark, contrast: .increased),
-        Variant(page: page, direction: .rightToLeft),
-      ]
-    }
+        "Button", "Switch", "TextField", "IconButton", "ButtonGroup", "SegmentedControl", "ToggleGroup",
+        "NumberField", "Checkbox", "RadioGroup", "FieldLayout", "FieldList",
+      ].flatMap {
+        page in
+        [
+          Variant(page: page, density: .comfortable),
+          Variant(page: page, density: .dense),
+          Variant(page: page, contrast: .increased),
+          Variant(page: page, scheme: .dark, contrast: .increased),
+          Variant(page: page, direction: .rightToLeft),
+        ]
+      } + [Variant(page: "BlueLine", direction: .rightToLeft)]
 
     @Test(arguments: variants + settings) func page(_ variant: Variant) throws {
       let page = try #require(GalleryPage.all.first { $0.name == variant.page })
@@ -63,6 +67,7 @@
         .environment(\._colorSchemeContrast, variant.contrast)
         .environment(\.layoutDirection, variant.direction)
         .environment(\.locale, Locale(identifier: "en_US"))
+        .environment(\.timeZone, .gmt)
         // An image must not show the middle of an animation.
         .transaction { $0.animation = nil }
       try check(view, appearance: variant.appearance, name: variant.description)
