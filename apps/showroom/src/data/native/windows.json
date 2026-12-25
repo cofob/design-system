@@ -333,28 +333,43 @@
     "state": "planned"
   },
   "Log": {
-    "state": "planned"
+    "state": "done",
+    "api": "Lines",
+    "styles": ["cofob", "system"]
   },
   "AsciinemaPlayer": {
     "state": "planned"
   },
   "Table": {
-    "state": "planned"
+    "state": "done",
+    "api": "ItemsSource",
+    "system": "ListView",
+    "styles": ["cofob", "system"]
   },
   "TableSortHeader": {
-    "state": "planned"
+    "state": "done",
+    "api": "CanSort",
+    "styles": ["cofob", "system"]
   },
   "TableSelection": {
-    "state": "planned"
+    "state": "done",
+    "api": "SelectionMode",
+    "styles": ["cofob", "system"]
   },
   "TableCheckbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "SelectionMode",
+    "styles": ["cofob", "system"]
   },
   "TableSkeleton": {
-    "state": "planned"
+    "state": "done",
+    "api": "IsLoading",
+    "styles": ["cofob", "system"]
   },
   "TableEmpty": {
-    "state": "planned"
+    "state": "done",
+    "api": "Empty",
+    "styles": ["cofob", "system"]
   },
   "DescriptionList": {
     "state": "done",
@@ -362,10 +377,16 @@
     "styles": ["cofob", "system"]
   },
   "List": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfListItem",
+    "system": "ListView",
+    "styles": ["cofob", "system"]
   },
   "Tree": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfListItem",
+    "system": "TreeView",
+    "styles": ["cofob", "system"]
   },
   "Board": {
     "state": "planned"
@@ -480,28 +501,47 @@
     "styles": ["cofob", "system"]
   },
   "CommandPalette": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCommandPalette",
+    "styles": ["cofob", "system"]
   },
   "Dialog": {
-    "state": "planned"
+    "state": "done",
+    "api": "ShowAsync",
+    "system": "ContentDialog",
+    "styles": ["cofob", "system"]
   },
   "ConfirmDialog": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfConfirmDialog",
+    "styles": ["cofob", "system"]
   },
   "Drawer": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfDrawer",
+    "styles": ["cofob", "system"]
   },
   "Popover": {
-    "state": "planned"
+    "state": "done",
+    "system": "Flyout",
+    "styles": ["cofob", "system"]
   },
   "DropdownMenu": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMenuHeader",
+    "system": "MenuFlyout",
+    "styles": ["cofob", "system"]
   },
   "ContextMenu": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMenuHeader",
+    "system": "MenuFlyout",
+    "styles": ["cofob", "system"]
   },
   "MenuBar": {
-    "state": "planned"
+    "state": "done",
+    "system": "MenuBar",
+    "styles": ["cofob", "system"]
   },
   "Tabs": {
     "state": "done",
@@ -515,19 +555,30 @@
     "styles": ["cofob", "system"]
   },
   "Accordion": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAccordion",
+    "system": "Expander",
+    "styles": ["cofob", "system"]
   },
   "Disclosure": {
-    "state": "planned"
+    "state": "done",
+    "system": "Expander",
+    "styles": ["cofob", "system"]
   },
   "Tooltip": {
-    "state": "planned"
+    "state": "done",
+    "system": "ToolTip",
+    "styles": ["cofob", "system"]
   },
   "ToastProvider": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfToasts",
+    "styles": ["cofob", "system"]
   },
   "ToastViewport": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfToastViewport",
+    "styles": ["cofob", "system"]
   },
   "BlueLine": {
     "state": "done",

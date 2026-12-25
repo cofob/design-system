@@ -1,7 +1,10 @@
 using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Markup;
+using Microsoft.UI.Xaml.Media;
 
 namespace Cofob.Gallery;
 
@@ -29,9 +32,18 @@ public partial class GalleryPage : Page
     /// <summary>Pages with a layout for a wide window need more than the default of 720.</summary>
     public double PanelWidth { get => Panel.MaxWidth; set => Panel.MaxWidth = value; }
 
-    /// <summary>Opens the lists for their picture.</summary>
-    public virtual void ShowPopup()
+    /// <summary>Each action opens a list, a menu, or a dialog for the picture of the popups.</summary>
+    public virtual Action[] Popups() => [];
+
+    /// <summary>Presses a button in the template of a dialog. The parts can come later than the event Opened.</summary>
+    protected static async void Press(ContentDialog dialog, string part)
     {
+        Button? button;
+        while ((button = Find()) is null) await Shots.NextFrame();
+        ((IInvokeProvider)new ButtonAutomationPeer(button)).Invoke();
+
+        Button? Find() => VisualTreeHelper.GetOpenPopupsForXamlRoot(dialog.XamlRoot).SelectMany(popup => Shots.Descendants(popup.Child))
+            .OfType<Button>().FirstOrDefault(button => button.Name == part);
     }
 
     /// <summary>The controls in the picture of the states.</summary>

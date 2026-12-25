@@ -3,7 +3,8 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:cf="using:Cofob.DesignSystem"
-    xmlns:local="using:Cofob.Gallery">
+    xmlns:local="using:Cofob.Gallery"
+    xmlns:pages="using:Cofob.Gallery.Pages">
 
     <local:Example Title="Basic">
         <NumberBox Width="400" Header="Guests" Value="2" />
@@ -82,14 +83,21 @@
     </local:Example>
 
     <local:Example Title="In a table row">
-        <Grid Width="400" ColumnSpacing="{ThemeResource CfSpace4}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="160" />
-            </Grid.ColumnDefinitions>
-            <TextBlock cf:Cf.Size="Md" VerticalAlignment="Center" Text="Notebook" />
-            <NumberBox Grid.Column="1" cf:Cf.Size="Sm" AutomationProperties.Name="Notebook quantity" Minimum="0" Value="1" />
-        </Grid>
+        <cf:CfTable
+            Width="400"
+            AutomationProperties.Name="Cart"
+            ItemsSource="{x:Bind Cart}">
+            <cf:CfTableColumn Header="Product" IsRowHeader="True" Path="Name" />
+            <cf:CfTableColumn Header="Quantity" Width="160">
+                <DataTemplate x:DataType="pages:Entry">
+                    <NumberBox
+                        cf:Cf.Size="Sm"
+                        AutomationProperties.Name="{x:Bind Value}"
+                        Minimum="0"
+                        Value="1" />
+                </DataTemplate>
+            </cf:CfTableColumn>
+        </cf:CfTable>
     </local:Example>
 
     <local:Example Title="Undo history">

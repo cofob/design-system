@@ -1,0 +1,30 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.ToastViewportPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <Grid Height="128">
+            <Button Click="Upload" Content="Upload" />
+            <cf:CfToastViewport x:Name="Corner" Position="TopRight" Toasts="{x:Bind Uploads}" />
+        </Grid>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Labels">
+        <Grid Height="128">
+            <Button cf:Cf.Variant="Secondary" Click="Check" Content="Check connection" />
+            <cf:CfToastViewport x:Name="Messages" CloseLabel="Close message" Label="Connection messages" Position="TopRight" Toasts="{x:Bind Connection}" />
+        </Grid>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Position">
+        <Grid Height="224">
+            <cf:CfToastViewport x:Name="TopLeftCorner" Label="TopLeft" Position="TopLeft" Toasts="{x:Bind TopLeft}" />
+            <cf:CfToastViewport x:Name="TopRightCorner" Label="TopRight" Position="TopRight" Toasts="{x:Bind TopRight}" />
+            <cf:CfToastViewport x:Name="BottomLeftCorner" Label="BottomLeft" Position="BottomLeft" Toasts="{x:Bind BottomLeft}" />
+            <cf:CfToastViewport x:Name="BottomRightCorner" Label="BottomRight" Position="BottomRight" Toasts="{x:Bind BottomRight}" />
+        </Grid>
+    </local:Example>
+</local:GalleryPage>

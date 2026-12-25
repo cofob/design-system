@@ -36,7 +36,7 @@ public sealed partial class ComboboxPage : GalleryPage
         Colors.SelectedValues = ["rot"];
     }
 
-    public override void ShowPopup() => Office.IsOpen = License.IsOpen = Channels.IsOpen = true;
+    public override Action[] Popups() => [() => Office.IsOpen = License.IsOpen = Channels.IsOpen = true];
 
     void CountReviewers(object? sender, EventArgs e) => Total.Text = $"Selected: {Reviewers.SelectedValues.Count}";
 }

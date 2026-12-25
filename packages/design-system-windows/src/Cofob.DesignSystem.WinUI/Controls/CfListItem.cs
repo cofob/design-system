@@ -5,10 +5,11 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
+using Windows.System;
 
 namespace Cofob.DesignSystem;
 
-/// <summary>The content of an item in a ListView: a label, a description, and content at both ends.</summary>
+/// <summary>The content of an item in a ListView or a TreeView: a label, a description, and content at both ends.</summary>
 public sealed partial class CfListItem : Control
 {
     static DependencyProperty Register(string name, Type type, object? defaultValue) =>
@@ -32,11 +33,27 @@ public sealed partial class CfListItem : Control
     /// <summary>Shows the item in a weak color.</summary>
     public static readonly DependencyProperty IsMutedProperty = Register(nameof(IsMuted), typeof(bool), false);
 
+    /// <summary>Shows the content at the end only under the pointer, or if the item has the focus.</summary>
+    public static readonly DependencyProperty HidesTrailingProperty = Register(nameof(HidesTrailing), typeof(bool), false);
+
+    /// <summary>Shows a field for a new label. The field sets it to false when it closes.</summary>
+    public static readonly DependencyProperty IsRenamingProperty =
+        DependencyProperty.Register(nameof(IsRenaming), typeof(bool), typeof(CfListItem), new(false, (target, _) => ((CfListItem)target).ShowField()));
+
+    /// <summary>The name of the field for a new label.</summary>
+    public static readonly DependencyProperty RenameLabelProperty = Register(nameof(RenameLabel), typeof(string), "New name");
+
     SelectorItem? item;
+    ListView? list;
+    bool isActive;
     string itemName = "";
 
     /// <summary>Creates the content.</summary>
-    public CfListItem() => DefaultStyleKey = typeof(CfListItem);
+    public CfListItem()
+    {
+        DefaultStyleKey = typeof(CfListItem);
+        IsEnabledChanged += (_, _) => Update();
+    }
 
 #pragma warning disable CS1591 // The properties have the documentation.
     public string Label { get => (string)GetValue(LabelProperty); set => SetValue(LabelProperty, value); }
@@ -45,7 +62,13 @@ public sealed partial class CfListItem : Control
     public object? Trailing { get => GetValue(TrailingProperty); set => SetValue(TrailingProperty, value); }
     public string Meta { get => (string)GetValue(MetaProperty); set => SetValue(MetaProperty, value); }
     public bool IsMuted { get => (bool)GetValue(IsMutedProperty); set => SetValue(IsMutedProperty, value); }
+    public bool HidesTrailing { get => (bool)GetValue(HidesTrailingProperty); set => SetValue(HidesTrailingProperty, value); }
+    public bool IsRenaming { get => (bool)GetValue(IsRenamingProperty); set => SetValue(IsRenamingProperty, value); }
+    public string RenameLabel { get => (string)GetValue(RenameLabelProperty); set => SetValue(RenameLabelProperty, value); }
 #pragma warning restore CS1591
+
+    /// <summary>A person entered a new label. The application saves it and changes <see cref="Label"/>.</summary>
+    public event EventHandler<string>? Renamed;
 
     /// <inheritdoc/>
     protected override void OnApplyTemplate()
@@ -57,8 +80,58 @@ public sealed partial class CfListItem : Control
             while (parent is not null and not SelectorItem) parent = VisualTreeHelper.GetParent(parent);
             item = parent as SelectorItem;
             item?.RegisterPropertyChangedCallback(SelectorItem.IsSelectedProperty, (_, _) => Update());
+            if (item is not null) Follow(item);
         }
+        var field = (TextBox)GetTemplateChild("Field");
+        field.KeyDown += (_, args) =>
+        {
+            args.Handled = true;
+            if (args.Key is VirtualKey.Enter or VirtualKey.Escape) EndRenaming(args.Key == VirtualKey.Enter, true);
+        };
+        field.LostFocus += (_, _) => EndRenaming(true, false);
         Update();
+        ShowField();
+    }
+
+    /// <summary>The list and the state of the item change parts of the content.</summary>
+    void Follow(SelectorItem owner)
+    {
+        list = ItemsControl.ItemsControlFromItemContainer(owner) as ListView;
+        if (list is not null && Cf.GetListVariant(list) is null) list = null;
+        list?.RegisterPropertyChangedCallback(ListViewBase.IsItemClickEnabledProperty, (_, _) => Update());
+        owner.PointerEntered += (_, _) => Activate(true);
+        owner.PointerExited += (_, _) => Activate(false);
+        owner.GotFocus += (_, _) => Activate(true);
+        owner.LostFocus += (_, _) => Activate(false);
+
+        void Activate(bool value)
+        {
+            isActive = value;
+            if (GetTemplateChild("Trailing") is ContentPresenter trailing) trailing.Opacity = HidesTrailing && !isActive ? 0 : 1;
+        }
+    }
+
+    void ShowField()
+    {
+        if (GetTemplateChild("Field") is not TextBox field) return;
+        field.Visibility = IsRenaming ? Visibility.Visible : Visibility.Collapsed;
+        ((TextBlock)GetTemplateChild("Label")).Opacity = IsRenaming ? 0 : 1;
+        if (!IsRenaming) return;
+        field.Text = Label;
+        AutomationProperties.SetName(field, RenameLabel);
+        field.UpdateLayout();
+        field.Focus(FocusState.Programmatic);
+        field.SelectAll();
+    }
+
+    /// <summary>Enter and a new focus save the label. Escape keeps the old one.</summary>
+    internal void EndRenaming(bool saves, bool returnsFocus)
+    {
+        if (!IsRenaming) return;
+        var text = ((TextBox)GetTemplateChild("Field")).Text.Trim();
+        IsRenaming = false;
+        if (returnsFocus) item?.Focus(FocusState.Keyboard);
+        if (saves && text.Length > 0 && text != Label) Renamed?.Invoke(this, text);
     }
 
     /// <inheritdoc/>
@@ -106,6 +179,12 @@ public sealed partial class CfListItem : Control
         box.Visibility = Show(icon is not null);
         leading.Visibility = Show(icon is null && Leading is not null);
 
+        // An item of a list is weak as a whole. WinUI does not do this for an item of a tree.
+        Opacity = item is TreeViewItem && !IsEnabled ? CfResources.Number(this, "CfDisabledOpacity") : 1;
+        trailing.Opacity = HidesTrailing && !isActive ? 0 : 1;
+        VisualStateManager.GoToState(this, list is null ? "Choice" : list.IsItemClickEnabled ? "Link" : "Row", false);
+        if (list is not null && icon is not null) icon.SetBrush(IconElement.ForegroundProperty, CfColor.TextMuted);
+
         // The item gives its color to the label. The other parts have their own color while the item is not selected.
         if (IsMuted) label.SetBrush(TextBlock.ForegroundProperty, CfColor.TextSubtle);
         else label.ClearResource(TextBlock.ForegroundProperty);
@@ -119,12 +198,15 @@ public sealed partial class CfListItem : Control
     }
 
     /// <summary>All texts. They are the name of the item in the list.</summary>
-    public override string ToString() => string.Join(", ", ((string?[])[Label, Description, Meta, Trailing as string]).Where(text => !string.IsNullOrEmpty(text)));
+    public override string ToString() => string.Join(", ", ((string?[])[Label, Description, Meta, Trailing as string ?? (Trailing as CfPill)?.Content as string]).Where(text => !string.IsNullOrEmpty(text)));
 
     sealed partial class Peer(CfListItem owner) : FrameworkElementAutomationPeer(owner)
     {
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Text;
         protected override string GetNameCore() => owner.ToString();
-        protected override IList<AutomationPeer> GetChildrenCore() => [];
+
+        // The texts are the name. A button or a switch in the row stays a part of its own.
+        protected override IList<AutomationPeer> GetChildrenCore() =>
+            (base.GetChildrenCore() ?? (IEnumerable<AutomationPeer>)[]).Where(peer => peer is FrameworkElementAutomationPeer { Owner: Control { IsTabStop: true } }).ToList();
     }
 }

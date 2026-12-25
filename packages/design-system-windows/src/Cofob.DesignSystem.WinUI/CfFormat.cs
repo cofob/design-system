@@ -116,6 +116,13 @@ public static partial class CfFormat
         return $"{value.ToString("D", culture)}, {value.ToString("t", culture)} ({zone})";
     }
 
+    /// <summary>Hours, minutes, and seconds with the digits of the language. The zone is a name such as Europe/Berlin.</summary>
+    internal static string Time(DateTimeOffset value, string zone, CultureInfo culture)
+    {
+        var time = TimeZoneInfo.ConvertTime(value, TimeZoneInfo.FindSystemTimeZoneById(zone));
+        return string.Join(":", ((int[])[time.Hour, time.Minute, time.Second]).Select(part => Icu(part, "integer-width/00", culture)));
+    }
+
     static string Icu(double value, string skeleton, CultureInfo culture)
     {
         if (!double.IsFinite(value)) return "";

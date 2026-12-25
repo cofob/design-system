@@ -56,7 +56,10 @@
 
     <local:Example HorizontalContentAlignment="Stretch" Title="Content that scrolls itself">
         <cf:CfPane Title="Orders" Height="224" IsScrollable="False" Padding="0">
-            <ListView AutomationProperties.Name="Orders" ItemsSource="{x:Bind Orders}" SelectionMode="None" />
+            <cf:CfTable AutomationProperties.Name="Orders" ItemsSource="{x:Bind Orders}">
+                <cf:CfTableColumn Header="Number" Path="Name" />
+                <cf:CfTableColumn Header="State" Path="Value" />
+            </cf:CfTable>
         </cf:CfPane>
     </local:Example>
 

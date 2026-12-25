@@ -8,7 +8,7 @@ public sealed partial class PanelPage : GalleryPage
 
     static readonly string[] files = ["about.md", "blog.md", "contact.md", "index.md", "news.md", "photos.md", "projects.md", "uses.md"];
 
-    string[] Orders => [.. Enumerable.Range(1041, 8).Select(order => $"{order}")];
+    Entry[] Orders { get; } = [.. Enumerable.Range(1041, 8).Select(order => new Entry($"{order}", "Paid"))];
 
     protected override void Ready() => Show("");
 

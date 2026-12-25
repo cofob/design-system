@@ -170,7 +170,7 @@ function density(values) {
       ...Object.entries(fontSize).map(([name, { small }]) =>
         double(`line-${name}`, round(small * lineHeight.normal)),
       ),
-      // The web has a larger size on wide pages. A window has the sizes of a narrow page.
+      // The size in a narrow window. In a wider window CfFluidHeading makes the heading larger, up to the size "wide".
       ...["lg", "xl", "2xl", "3xl", "4xl", "5xl"].flatMap((name) => {
         const heading = fontSize[name].small;
         return [
@@ -280,6 +280,71 @@ function density(values) {
       thickness("step-line-margin", size[8] / 2, size[8], 0, 0),
       double("step-height", size[12] + space[3]),
       `    <x:Double x:Key="NavigationViewItemOnLeftMinHeight">${control["height-md"]}</x:Double>`,
+      // Menus, ToolTip, Flyout, ContentDialog, CfDrawer, CfToastViewport, CfCommandPalette, and Expander
+      double("menu-width", 192 * values.scale),
+      thickness("menu-padding", space[2]),
+      ...["sm", "md", "lg"].map((step) =>
+        thickness(
+          `menu-item-padding-${step}`,
+          space[{ sm: 2, md: 3, lg: 4 }[step]],
+          control[`padding-block-${step}`],
+        ),
+      ),
+      ...["sm", "md", "lg"].map((step) =>
+        thickness(`menu-bar-item-padding-${step}`, space[step === "lg" ? 4 : 3], 0),
+      ),
+      ...["sm", "md", "lg"].map((step) =>
+        thickness(`menu-label-padding-${step}`, space[{ sm: 2, md: 3, lg: 4 }[step]], space[1]),
+      ),
+      thickness("menu-line-margin", 0, space[1]),
+      thickness("menu-mark-margin", 0, 0, space[2], 0),
+      thickness("menu-icon-margin", fontSize.md.small + space[2], 0, 0, 0),
+      thickness("menu-icons-margin", 2 * (fontSize.md.small + space[2]), 0, 0, 0),
+      thickness("menu-shortcut-margin", space[2] + space[4], 0, 0, 0),
+      thickness("popover-padding", space[4]),
+      thickness("tooltip-padding", space[2], space["1-5"]),
+      thickness("dialog-padding", space[5]),
+      thickness("dialog-close-margin", space[4], 0, 0, 0),
+      thickness("dialog-description-margin", 0, space[1], 0, 0),
+      thickness("toast-padding", space[4]),
+      thickness("toast-margin", space[4]),
+      thickness("toast-close-margin", space[4] - space[1], -space[1], -space[1], -space[1]),
+      thickness("toast-action-margin", -space[3], 0, 0, 0),
+      thickness("palette-padding", space[2]),
+      thickness("palette-input-padding", space[3], control["padding-block-md"]),
+      thickness("palette-title-padding", space[5], space[3], space[5], 0),
+      thickness("palette-list-padding", space[2], 0, space[2], space[2]),
+      thickness("palette-item-padding", space[3], space[2]),
+      thickness("palette-group-padding", 0, space[2], 0, 0),
+      thickness("palette-status-padding", space[4], space[8]),
+      thickness("disclosure-padding", 0, space[4]),
+      thickness("disclosure-content-margin", 0, 0, 0, space[4]),
+      // CfTable
+      double("table-line", round(values.table["font-size"] * lineHeight.normal)),
+      thickness(
+        "table-cell-padding",
+        values.table["cell-padding-inline"],
+        values.table["cell-padding-block"],
+      ),
+      thickness(
+        "table-sort-margin",
+        -space[2],
+        round((values.table["font-size"] * lineHeight.normal - 24) / 2),
+      ),
+      thickness("table-sort-padding", space[2], 0),
+      thickness("table-check-margin", 0, round((values.table["font-size"] * lineHeight.normal - 24) / 2)),
+      thickness("table-empty-padding", space[4], space[8]),
+      // Rows of Cf.ListVariant and CfLog
+      thickness("list-row-padding-plain", 0, space[2]),
+      thickness("list-row-padding-divided", 0, space[3]),
+      thickness("list-row-padding-bordered", space[4], space[3]),
+      thickness("list-row-end-margin", space[3], 0, 0, 0),
+      thickness("log-padding", 0, space[2]),
+      thickness("log-line-padding", space[3], 0),
+      double("tree-toggle", space[1] + size[5]),
+      double("tree-glyph", round(12 * values.scale)),
+      thickness("tree-row-padding", space[1], 0),
+      thickness("rename-padding", space[1], 0),
       double("slider-value-width", round(fontSize.md.small * 1.2)),
       thickness("summary-padding", space[4], space[3]),
       // Textarea. In CSS the heights are 5, 7, and 9rem.

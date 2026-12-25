@@ -52,4 +52,63 @@
             <local:Card Content="Messages" />
         </cf:CfSplit>
     </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Dense tool">
+        <StackPanel cf:Cf.Density="Dense" cf:Cf.Gap="Sm">
+            <cf:CfInline Gap="Sm">
+                <DropDownButton cf:Cf.Variant="Secondary" Content="File">
+                    <DropDownButton.Flyout>
+                        <MenuFlyout>
+                            <MenuFlyoutItem KeyboardAcceleratorTextOverride="Ctrl+S" Text="Save" />
+                            <MenuFlyoutItem Text="Export" />
+                        </MenuFlyout>
+                    </DropDownButton.Flyout>
+                </DropDownButton>
+                <cf:CfToggleGroup Header="Tool">
+                    <ToggleButton AutomationProperties.Name="Move" IsChecked="True">
+                        <FontIcon Glyph="&#xE7C2;" />
+                    </ToggleButton>
+                    <ToggleButton AutomationProperties.Name="Rotate">
+                        <FontIcon Glyph="&#xE7AD;" />
+                    </ToggleButton>
+                    <ToggleButton AutomationProperties.Name="Scale">
+                        <FontIcon Glyph="&#xE740;" />
+                    </ToggleButton>
+                </cf:CfToggleGroup>
+                <cf:CfSegmentedControl Header="Shading" IsHeaderVisible="False">
+                    <RadioButton Content="Wire" />
+                    <RadioButton Content="Solid" IsChecked="True" />
+                </cf:CfSegmentedControl>
+            </cf:CfInline>
+            <cf:CfSplit Gap="Sm" SideWidth="240">
+                <cf:CfTable
+                    AutomationProperties.Name="Objects"
+                    IsHeaderMuted="True"
+                    ItemsSource="{x:Bind Objects}">
+                    <cf:CfTableColumn Header="Name" IsRowHeader="True" Path="Name" />
+                    <cf:CfTableColumn Header="Type" Path="Type" />
+                    <cf:CfTableColumn Header="Vertices" IsNumeric="True" Path="Vertices" />
+                </cf:CfTable>
+                <cf:CfFieldset cf:CfSplit.IsSide="True" Header="Cube">
+                    <cf:CfGrid Columns="2" Gap="Sm" MinColumnWidth="96">
+                        <NumberBox Header="X" Value="0" />
+                        <NumberBox Header="Y" Value="24" />
+                    </cf:CfGrid>
+                    <ComboBox HorizontalAlignment="Stretch" Header="Material" SelectedIndex="0">
+                        <x:String>Steel</x:String>
+                        <x:String>Glass</x:String>
+                    </ComboBox>
+                    <ToggleSwitch Header="Visible" IsOn="True" />
+                </cf:CfFieldset>
+            </cf:CfSplit>
+            <Grid>
+                <cf:CfStatusIndicator HorizontalAlignment="Left" cf:Cf.Tone="Success" Content="Saved" />
+                <TextBlock
+                    HorizontalAlignment="Right"
+                    cf:Cf.Size="Md"
+                    cf:Cf.Tone="Muted"
+                    Text="4 objects" />
+            </Grid>
+        </StackPanel>
+    </local:Example>
 </local:GalleryPage>

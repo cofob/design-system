@@ -1,0 +1,163 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.TreePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery"
+    xmlns:pages="using:Cofob.Gallery.Pages">
+
+    <local:GalleryPage.Resources>
+        <DataTemplate x:Key="Entry" x:DataType="pages:TreeEntry">
+            <TreeViewItem
+                AllowDrop="{x:Bind CanHaveChildren}"
+                IsEnabled="{x:Bind IsEnabled}"
+                IsExpanded="{x:Bind IsExpanded, Mode=TwoWay}"
+                ItemsSource="{x:Bind Children}">
+                <cf:CfListItem
+                    IsMuted="{x:Bind IsMuted}"
+                    IsRenaming="{x:Bind IsRenaming, Mode=TwoWay}"
+                    Label="{x:Bind Label, Mode=OneWay}"
+                    Leading="{x:Bind Icon()}"
+                    RenameLabel="New title"
+                    Renamed="{x:Bind Rename}" />
+            </TreeViewItem>
+        </DataTemplate>
+        <DataTemplate x:Key="Layer" x:DataType="pages:TreeEntry">
+            <TreeViewItem IsExpanded="{x:Bind IsExpanded, Mode=TwoWay}" ItemsSource="{x:Bind Children}">
+                <cf:CfListItem
+                    HidesTrailing="{x:Bind IsShown, Mode=OneWay}"
+                    IsMuted="{x:Bind IsMuted, Mode=OneWay}"
+                    Label="{x:Bind Label}">
+                    <cf:CfListItem.Trailing>
+                        <Button
+                            cf:Cf.IsIconOnly="True"
+                            cf:Cf.Size="Xs"
+                            cf:Cf.Variant="Ghost"
+                            AutomationProperties.Name="{x:Bind ToggleLabel, Mode=OneWay}"
+                            Click="{x:Bind Toggle}"
+                            Foreground="{ThemeResource CfTextMutedBrush}">
+                            <FontIcon Glyph="{x:Bind EyeGlyph, Mode=OneWay}" />
+                        </Button>
+                    </cf:CfListItem.Trailing>
+                </cf:CfListItem>
+            </TreeViewItem>
+        </DataTemplate>
+    </local:GalleryPage.Resources>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <TreeView
+            x:Name="Files"
+            AutomationProperties.Name="Files"
+            ItemTemplate="{StaticResource Entry}"
+            ItemsSource="{x:Bind FileEntries}" />
+    </local:Example>
+
+    <local:Example Title="Several items">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace2}">
+            <TreeView
+                x:Name="Folders"
+                AutomationProperties.Name="Folders"
+                ItemTemplate="{StaticResource Entry}"
+                ItemsSource="{x:Bind FolderEntries}"
+                SelectionMode="Multiple"
+                SelectionChanged="ShowFolders" />
+            <TextBlock x:Name="Selected" cf:Cf.Size="Md" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Icons and states">
+        <TreeView
+            AutomationProperties.Name="Backup"
+            ItemTemplate="{StaticResource Entry}"
+            ItemsSource="{x:Bind BackupEntries}" />
+    </local:Example>
+
+    <local:Example Title="Links">
+        <StackPanel Width="200" Spacing="{ThemeResource CfSpace2}">
+            <TreeView
+                x:Name="Links"
+                AutomationProperties.Name="Pages"
+                ItemTemplate="{StaticResource Entry}"
+                ItemsSource="{x:Bind PageEntries}" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Open all">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace2}">
+            <Button
+                x:Name="OpenAll"
+                cf:Cf.Size="Sm"
+                cf:Cf.Variant="Secondary"
+                Click="ToggleRegions"
+                Content="Open all" />
+            <TreeView
+                AutomationProperties.Name="Regions"
+                ItemTemplate="{StaticResource Entry}"
+                ItemsSource="{x:Bind RegionEntries}" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="New names">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace2}">
+            <Button
+                x:Name="RenameButton"
+                cf:Cf.Size="Sm"
+                cf:Cf.Variant="Secondary"
+                Click="StartRename"
+                Content="Rename" />
+            <TreeView
+                x:Name="Chapters"
+                AutomationProperties.Name="Chapters"
+                ItemTemplate="{StaticResource Entry}"
+                ItemsSource="{x:Bind ChapterEntries}" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Moving items">
+        <TreeView
+            AutomationProperties.Name="Project"
+            CanDragItems="True"
+            CanReorderItems="True"
+            ItemTemplate="{StaticResource Entry}"
+            ItemsSource="{x:Bind ProjectEntries}" />
+    </local:Example>
+
+    <local:Example Title="Moving with a menu">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace2}">
+            <DropDownButton cf:Cf.Size="Sm" cf:Cf.Variant="Secondary" Content="Move">
+                <DropDownButton.Flyout>
+                    <MenuFlyout>
+                        <MenuFlyoutItem Click="Move" Tag="Up" Text="Move up" />
+                        <MenuFlyoutItem Click="Move" Tag="Down" Text="Move down" />
+                        <MenuFlyoutItem Click="Move" Tag="Into" Text="Move into the item above" />
+                        <MenuFlyoutItem Click="Move" Tag="Out" Text="Move out" />
+                    </MenuFlyout>
+                </DropDownButton.Flyout>
+            </DropDownButton>
+            <TreeView
+                x:Name="Tracks"
+                AutomationProperties.Name="Tracks"
+                ItemTemplate="{StaticResource Entry}"
+                ItemsSource="{x:Bind TrackEntries}" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Buttons in rows">
+        <TreeView
+            AutomationProperties.Name="Layers"
+            ItemTemplate="{StaticResource Layer}"
+            ItemsSource="{x:Bind LayerEntries}" />
+    </local:Example>
+
+    <local:Example Title="Open and right click">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace2}">
+            <TreeView
+                AutomationProperties.Name="Scene"
+                ContextRequested="ShowMenu"
+                DoubleTapped="Open"
+                ItemTemplate="{StaticResource Entry}"
+                ItemsSource="{x:Bind SceneEntries}" />
+            <TextBlock x:Name="LastEvent" cf:Cf.Size="Md" Text="No event" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

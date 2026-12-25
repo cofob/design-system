@@ -27,7 +27,19 @@ public class AccessibilityTests
         if (!galleries.TryGetValue(style, out var gallery)) galleries[style] = gallery = new(page, "--style", style);
         gallery.Open(page);
         var config = Config.Builder.ForProcessId(gallery.ProcessId).WithOutputFileFormat(OutputFileFormat.None).Build();
-        var errors = ScannerFactory.CreateScanner(config).Scan(null).WindowScanOutputs
+        // For a moment, the desktop can have no element for the window. The scanner then has nothing to scan.
+        var output = Retry.WhileNull(() =>
+        {
+            try
+            {
+                return ScannerFactory.CreateScanner(config).Scan(null);
+            }
+            catch (ArgumentException)
+            {
+                return null;
+            }
+        }, TimeSpan.FromSeconds(5)).Result ?? throw new TimeoutException("Axe found no window.");
+        var errors = output.WindowScanOutputs
             .SelectMany(window => window.Errors)
             .Select(error => $"{error.Rule.ID}: {error.Element.Properties.GetValueOrDefault("ClassName")} {error.Element.Properties.GetValueOrDefault("Name")}");
         Assert.AreEqual("", string.Join("\n", errors));

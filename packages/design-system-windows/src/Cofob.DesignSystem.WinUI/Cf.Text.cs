@@ -144,6 +144,11 @@ public static partial class Cf
             return;
         }
         var element = (FrameworkElement)target;
+        if (target is MenuFlyoutItem item)
+        {
+            UseStyle(item, (CfTone)(args.NewValue ?? CfTone.Default) == CfTone.Danger ? "CfMenuItemDangerStyle" : "CfMenuItemStyle");
+            return;
+        }
         if (target is InfoBar bar)
         {
             UpdateAlertTone(bar);

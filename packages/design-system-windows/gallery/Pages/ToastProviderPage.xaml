@@ -1,0 +1,48 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.ToastProviderPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <Button Click="Save" Content="Save changes" />
+    </local:Example>
+
+    <local:Example Title="Tones">
+        <StackPanel cf:Cf.Gap="Sm" Orientation="Horizontal">
+            <Button cf:Cf.Variant="Secondary" Tag="Success" Click="Tones" Content="Success" />
+            <Button cf:Cf.Variant="Secondary" Tag="Warning" Click="Tones" Content="Warning" />
+            <Button cf:Cf.Variant="Secondary" Tag="Danger" Click="Tones" Content="Danger" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="With an action">
+        <StackPanel cf:Cf.Gap="Sm">
+            <TextBlock x:Name="State" cf:Cf.Size="Md" Text="Active" />
+            <Button Click="Archive" Content="Archive note" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Running task">
+        <StackPanel cf:Cf.Gap="Sm" Orientation="Horizontal">
+            <Button Click="Publish" Content="Publish site" />
+            <Button cf:Cf.Variant="Secondary" Click="Import" Content="Import notes" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Update a toast">
+        <Button Click="Upload" Content="Upload photos" />
+    </local:Example>
+
+    <local:Example Title="Duration and limit">
+        <StackPanel cf:Cf.Gap="Sm" Orientation="Horizontal">
+            <Button Click="CopyLink" Content="Copy link" />
+            <Button cf:Cf.Variant="Secondary" Click="Offline" Content="Go offline" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Viewport">
+        <cf:CfToastViewport HorizontalAlignment="Stretch" Toasts="{x:Bind Toasts}" />
+    </local:Example>
+</local:GalleryPage>

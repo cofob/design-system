@@ -3,6 +3,7 @@ using Cofob.DesignSystem;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.Graphics.Imaging;
@@ -54,31 +55,86 @@ static class Shots
         }
     }
 
-    /// <summary>The lists that the page opens, under each other, in light and dark.</summary>
+    /// <summary>
+    /// The lists, menus, and dialogs that the page opens, under each other, in light and dark. Dialogs and menus are also
+    /// there from right to left.
+    /// </summary>
     static async Task SavePopups(MainWindow window, CfTheme theme, string page, string path)
     {
         var rows = new List<RenderTargetBitmap>();
-        foreach (var mode in (CfColorMode[])[CfColorMode.Light, CfColorMode.Dark])
+        var backgrounds = new Dictionary<int, byte>();
+        foreach (var kind in (string[])["light", "dark", "rtl"])
         {
             window.ClosePage();
-            theme.ColorMode = mode;
+            theme.ColorMode = kind == "dark" ? CfColorMode.Dark : CfColorMode.Light;
             window.Open(page);
+            if (kind == "rtl") window.Page.FlowDirection = FlowDirection.RightToLeft;
             await Settle();
-            window.Page.ShowPopup();
-            await Settle();
-            foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(window.Page.XamlRoot))
+            foreach (var open in window.Page.Popups())
             {
-                if (popup.Child is ToolTip) continue;
-                // The presenter of a flyout gives an empty picture, but its content does not.
-                foreach (var item in Descendants(popup.Child).OfType<ComboBoxItem>().Where(item => item.IsSelected)) Hold(item, "SelectedUnfocused");
-                await NextFrame();
-                var content = popup.Child is FlyoutPresenter { Content: UIElement own } ? own : Border(popup.Child) ?? popup.Child;
-                rows.Add(await Render(content));
-                popup.IsOpen = false;
+                // Windows can close a list or a flyout when another window opens, so this opens it again.
+                for (var attempt = 1; ; attempt++)
+                {
+                    var count = rows.Count;
+                    try
+                    {
+                        open();
+                        await Settle();
+                        if (await AddOpenPopups(kind)) break;
+                        if (attempt == 3) throw new InvalidOperationException($"A popup of {page} does not open.");
+                    }
+                    catch (ArgumentException) when (attempt < 3)
+                    {
+                        rows.RemoveRange(count, rows.Count - count);
+                    }
+                    await ClosePopups();
+                }
+                await ClosePopups();
             }
         }
-        await Write(path, rows);
+        await Write(path, rows, backgrounds);
+
+        async Task<bool> AddOpenPopups(string kind)
+        {
+            var found = false;
+            var popups = VisualTreeHelper.GetOpenPopupsForXamlRoot(window.Page.XamlRoot);
+            // The ColorPicker has its own tooltip with the name of the color.
+            foreach (var popup in popups.Where(popup => popups.Count == 1 || popup.Child is not ToolTip))
+            {
+                // An inactive window has no focus, so the pictures do not show it.
+                foreach (var control in Descendants(popup.Child).OfType<Control>()) control.UseSystemFocusVisuals = false;
+                foreach (var item in Descendants(popup.Child).OfType<ComboBoxItem>().Where(item => item.IsSelected)) Hold(item, "SelectedUnfocused");
+                await NextFrame();
+                if (Surface(popup.Child) is not { } surface) continue;
+                found = true;
+                if (kind == "rtl" && popup.Child is not MenuFlyoutPresenter && surface is not FrameworkElement { Name: "BackgroundElement" }) continue;
+                rows.Add(await RenderStable((FrameworkElement)surface));
+                // The picture does not have the material of Windows behind a menu.
+                if (popup.Child is MenuFlyoutPresenter or FlyoutPresenter) backgrounds[rows.Count - 1] = kind == "dark" ? (byte)0x2C : (byte)0xF9;
+            }
+            return found;
+        }
+
+        async Task ClosePopups()
+        {
+            // WinUI stops the application if a popup of a dialog closes without the dialog.
+            if (Cf.OpenDialog is { } dialog) dialog.Hide();
+            else foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(window.Page.XamlRoot)) popup.IsOpen = false;
+            while (Cf.OpenDialog is not null || VisualTreeHelper.GetOpenPopupsForXamlRoot(window.Page.XamlRoot).Count > 0) await NextFrame();
+        }
     }
+
+    /// <summary>The part of a popup with the surface. The popup of a list and a dialog has the size of the window.</summary>
+    static UIElement? Surface(UIElement child) => child switch
+    {
+        // The presenter of a flyout gives an empty picture, but its content does not.
+        FlyoutPresenter { Content: Control own } => own,
+        FlyoutPresenter or MenuFlyoutPresenter or ToolTip => (UIElement)VisualTreeHelper.GetChild(child, 0),
+        Popup or Microsoft.UI.Xaml.Shapes.Rectangle => null,
+        _ => Named(child, "BackgroundElement") ?? Named(child, "PopupBorder") ?? child,
+    };
+
+    static UIElement? Named(DependencyObject root, string name) => Descendants(root).OfType<FrameworkElement>().FirstOrDefault(element => element.Name == name);
 
     /// <summary>
     /// Keeps an item in one state. The focus comes to an open list at any time, or not at all when the window is not active,
@@ -97,7 +153,7 @@ static class Shots
     }
 
     /// <summary>The storyboard of a state sets its values in the next frame.</summary>
-    static async Task NextFrame()
+    internal static async Task NextFrame()
     {
         for (var frame = 0; frame < 2; frame++)
         {
@@ -140,13 +196,16 @@ static class Shots
             window.Page.Panel.Children.Clear();
             window.Page.Panel.Children.Add(row);
             await Settle();
+            // An item of a tree works only in a tree.
+            Control[] hosts = controls;
+            controls = [.. hosts.Select(host => host is TreeView ? Descendants(host).OfType<TreeViewItem>().First() : host)];
             foreach (var first in (int[])[0, 4])
             {
                 Show(controls[first + 1], "PointerOver");
                 Show(controls[first + 2], "Pressed");
                 Show(controls[first + 3], "Focused");
                 // The frame of a field shows its focus itself, but not a plain frame, as in a Slider.
-                if (Frame(controls[first + 3]) is null or { Kind: CfFrameKind.Plain }) FocusRing.Show(controls[first + 3]);
+                if (Frame(controls[first + 3]) is null or { Kind: CfFrameKind.Plain }) FocusRing.Show(controls[first + 3], hosts[first + 3]);
             }
             await Settle();
             rows.Add(await Render(row));
@@ -172,7 +231,7 @@ static class Shots
         }, false);
     }
 
-    static IEnumerable<DependencyObject> Descendants(DependencyObject root)
+    internal static IEnumerable<DependencyObject> Descendants(DependencyObject root)
     {
         for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
         {
@@ -181,10 +240,6 @@ static class Shots
             foreach (var next in Descendants(child)) yield return next;
         }
     }
-
-    /// <summary>The popup of a ComboBox has the size of the window. The picture shows only the list.</summary>
-    static UIElement? Border(DependencyObject element) => element is FrameworkElement { Name: "PopupBorder" } border ? border
-        : Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(element)).Select(index => Border(VisualTreeHelper.GetChild(element, index))).FirstOrDefault(found => found is not null);
 
     static bool HasList(DependencyObject element) => element is ListViewBase
         || Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(element)).Any(index => HasList(VisualTreeHelper.GetChild(element, index)));
@@ -199,14 +254,61 @@ static class Shots
         return bitmap;
     }
 
+    /// <summary>
+    /// While a popup opens, WinUI draws its text without sharp edges, and later it can keep that text until the text changes.
+    /// So this draws all text again with the other color mode and back, and then waits until the picture repeats.
+    /// </summary>
+    static async Task<RenderTargetBitmap> RenderStable(FrameworkElement element)
+    {
+        // A list in a popup does not get the mode of the page again, so its own mode stays set.
+        var actual = element.ActualTheme;
+        element.RequestedTheme = actual == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
+        await NextFrame();
+        element.RequestedTheme = actual;
+        await NextFrame();
+        var seen = new List<(RenderTargetBitmap Bitmap, byte[] Pixels)>();
+        while (seen.Count < 40)
+        {
+            // The focus comes to a field at any time, and then the field has a ring and a caret.
+            if (FocusManager.GetFocusedElement(element.XamlRoot) is TextBox)
+            {
+                Descendants(element).OfType<ButtonBase>().FirstOrDefault(button => button.IsEnabled && button.ActualWidth > 0)?.Focus(FocusState.Programmatic);
+                await NextFrame();
+            }
+            var bitmap = await Render(element);
+            seen.Add((bitmap, (await bitmap.GetPixelsAsync()).ToArray()));
+            // The round corners of a small popup can change between two states in each picture. This takes always the same one.
+            if (seen.Count > 3 && IsSame(seen[^1].Pixels, seen[^3].Pixels) && IsSame(seen[^2].Pixels, seen[^4].Pixels))
+            {
+                return seen.TakeLast(2).MaxBy(picture => picture.Pixels.Sum(value => (long)value)).Bitmap;
+            }
+            await Task.Delay(100);
+        }
+        throw new TimeoutException($"The popup of {element} changes all the time.");
+
+        // Some pixels in round corners change by one level all the time.
+        static bool IsSame(byte[] first, byte[] second) =>
+            first.Length == second.Length && !first.Zip(second).Any(pair => Math.Abs(pair.First - pair.Second) > 1);
+    }
+
     /// <summary>Writes pictures under each other. A narrow one has transparent pixels at its end.</summary>
-    static async Task Write(string path, List<RenderTargetBitmap> rows)
+    static async Task Write(string path, List<RenderTargetBitmap> rows, Dictionary<int, byte>? backgrounds = null)
     {
         var bytes = new List<byte>();
         var width = rows.Max(row => row.PixelWidth);
-        foreach (var row in rows)
+        foreach (var (index, row) in rows.Index())
         {
-            foreach (var line in (await row.GetPixelsAsync()).ToArray().Chunk(row.PixelWidth * 4))
+            var pixels = (await row.GetPixelsAsync()).ToArray();
+            if (backgrounds?.TryGetValue(index, out var gray) == true)
+            {
+                for (var pixel = 0; pixel < pixels.Length; pixel += 4)
+                {
+                    var rest = 255 - pixels[pixel + 3];
+                    for (var channel = 0; channel < 3; channel++) pixels[pixel + channel] += (byte)(gray * rest / 255);
+                    pixels[pixel + 3] = 255;
+                }
+            }
+            foreach (var line in pixels.Chunk(row.PixelWidth * 4))
             {
                 bytes.AddRange(line);
                 bytes.AddRange(new byte[(width - row.PixelWidth) * 4]);

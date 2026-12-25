@@ -97,8 +97,8 @@ public static partial class Cf
 #pragma warning disable CS1591 // The properties have the documentation.
     public static CfVariant GetVariant(ButtonBase element) => (CfVariant)(element.GetValue(VariantProperty) ?? CfVariant.Primary);
     public static void SetVariant(ButtonBase element, CfVariant value) => element.SetValue(VariantProperty, value);
-    public static CfSize GetSize(FrameworkElement element) => (CfSize)(element.GetValue(SizeProperty) ?? CfSize.Md);
-    public static void SetSize(FrameworkElement element, CfSize value) => element.SetValue(SizeProperty, value);
+    public static CfSize GetSize(DependencyObject element) => (CfSize)(element.GetValue(SizeProperty) ?? CfSize.Md);
+    public static void SetSize(DependencyObject element, CfSize value) => element.SetValue(SizeProperty, value);
     public static bool GetIsLoading(ButtonBase element) => (bool)element.GetValue(IsLoadingProperty);
     public static void SetIsLoading(ButtonBase element, bool value) => element.SetValue(IsLoadingProperty, value);
     public static object? GetStartIcon(ButtonBase element) => element.GetValue(StartIconProperty);
@@ -170,6 +170,7 @@ public static partial class Cf
     static void ApplyStyle(DependencyObject target)
     {
         (target as ICfLook)?.UpdateLook();
+        ApplyOverlaySize(target);
         var keys = StyleKeys(target);
         // Only icon buttons, toggle groups, and texts have an extra small size.
         foreach (var key in keys.Concat(keys.Select(key => key.Replace("XsStyle", "SmStyle"))))
@@ -247,6 +248,9 @@ public static partial class Cf
         {
             case FrameworkElement element:
                 ApplyDensity(element, (CfDensity?)args.NewValue);
+                break;
+            case MenuFlyout menu when args.OldValue is null:
+                menu.Opened += (_, _) => ApplyDensityToMenu(menu);
                 break;
             case FlyoutBase flyout when args.OldValue is null:
                 flyout.Opening += (_, _) => ApplyDensityToFlyout(flyout);

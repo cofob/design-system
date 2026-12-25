@@ -1,0 +1,49 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.DialogPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <Button cf:Cf.Variant="Secondary" Click="About" Content="About this site" />
+    </local:Example>
+
+    <local:Example Title="With a footer">
+        <Button cf:Cf.Variant="Secondary" Click="Delete" Content="Delete project" />
+    </local:Example>
+
+    <local:Example Title="With a form">
+        <StackPanel cf:Cf.Gap="Sm">
+            <TextBlock x:Name="ProjectName" cf:Cf.Size="Md" Text="Name: Field notes" />
+            <Button cf:Cf.Variant="Secondary" Click="Rename" Content="Rename" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Sizes">
+        <StackPanel cf:Cf.Gap="Sm" Orientation="Horizontal">
+            <Button cf:Cf.Variant="Secondary" Tag="Sm" Click="Sizes" Content="Small" />
+            <Button cf:Cf.Variant="Secondary" Tag="Md" Click="Sizes" Content="Medium" />
+            <Button cf:Cf.Variant="Secondary" Tag="Lg" Click="Sizes" Content="Large" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Long content">
+        <Button cf:Cf.Variant="Secondary" Click="Releases" Content="Releases" />
+    </local:Example>
+
+    <local:Example Title="Opened from a menu">
+        <DropDownButton x:Name="File" cf:Cf.Variant="Secondary" Content="File actions">
+            <DropDownButton.Flyout>
+                <MenuFlyout>
+                    <MenuFlyoutItem Text="Copy link" />
+                    <MenuFlyoutItem Click="Details" Text="Show details" />
+                </MenuFlyout>
+            </DropDownButton.Flyout>
+        </DropDownButton>
+    </local:Example>
+
+    <local:Example Title="Button labels">
+        <Button cf:Cf.Variant="Secondary" Click="Comments" AutomationProperties.Name="Open 3 comments" Content="3" />
+    </local:Example>
+</local:GalleryPage>

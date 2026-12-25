@@ -7,6 +7,8 @@ public sealed partial class ColorFieldPage : GalleryPage
 {
     public ColorFieldPage() => InitializeComponent();
 
+    Entry[] Series { get; } = [new("Visitors", "#0284c7")];
+
     string saved = "#7c3aed";
 
     public override IEnumerable<Func<Control>> States()
@@ -16,7 +18,7 @@ public sealed partial class ColorFieldPage : GalleryPage
 
     protected override void Ready() => Show(null, EventArgs.Empty);
 
-    public override void ShowPopup() => Accent.IsPickerOpen = true;
+    public override Action[] Popups() => [() => Accent.IsPickerOpen = true];
 
     void Show(object? sender, EventArgs e) => Result?.Text = $"Current: {LabelColor.Value}. Saved: {saved}";
 

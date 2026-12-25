@@ -8,6 +8,8 @@ public sealed partial class NumberFieldPage : GalleryPage
 {
     public NumberFieldPage() => InitializeComponent();
 
+    Entry[] Cart { get; } = [new("Notebook", "Notebook quantity")];
+
     readonly Stack<double> history = new(new double[] { 8 });
 
     public override IEnumerable<Func<Control>> States()
