@@ -103,6 +103,7 @@ public struct CfTextField<Leading: View, Trailing: View>: View {
     .focused($isFocused)
     .accessibilityLabel(required ? Text("\(Text(label)), required", bundle: .module) : Text(label))
     .accessibilityHint(message.map { Text($0) } ?? Text(verbatim: ""))
+    .cfFieldTarget()
   }
 
   private var cofobField: some View {

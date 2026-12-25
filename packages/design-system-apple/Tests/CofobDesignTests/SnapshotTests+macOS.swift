@@ -106,8 +106,12 @@
     private func png(_ view: some View, appearance: NSAppearance?, scale: Int) throws -> Data {
       let host = NSHostingView(rootView: view)
       host.appearance = appearance
-      host.frame.size = host.fittingSize
-      host.layoutSubtreeIfNeeded()
+      // A text field gets its final size and position some turns of the run loop after the first layout.
+      for _ in 0..<5 {
+        host.frame.size = host.fittingSize
+        host.layoutSubtreeIfNeeded()
+        RunLoop.main.run(until: .now + 0.02)
+      }
       let size = host.frame.size
       let image = try #require(
         NSBitmapImageRep(
