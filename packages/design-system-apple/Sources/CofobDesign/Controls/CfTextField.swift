@@ -130,10 +130,12 @@ public struct CfTextField<Leading: View, Trailing: View>: View {
   private var systemField: some View {
     HStack(spacing: metrics.space2) {
       leading
-      editor.textFieldStyle(.roundedBorder)
+      editor.textFieldStyle(.bordered)
       trailing
     }
+    .cfFont(size.font)
     .controlSize(CfPlatform.controlSize(size, density: theme.density))
+    .cfTarget()
   }
 
   @ViewBuilder private var counter: some View {

@@ -46,6 +46,7 @@ private struct CfButton: View {
       case .system:
         systemButton
           .controlSize(CfPlatform.controlSize(style.size, density: theme.density))
+          .cfTarget()
       }
     }
     .environment(\.cfLoading, style.loading)

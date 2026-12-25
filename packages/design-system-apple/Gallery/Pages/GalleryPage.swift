@@ -44,11 +44,12 @@ struct Example<Content: View>: View {
 
 /// The examples of a page, one below the other.
 struct Examples<Content: View>: View {
+  var maxWidth = 640.0
   @ViewBuilder let content: Content
 
   var body: some View {
     VStack(alignment: .leading, spacing: 32) { content }
-      .frame(maxWidth: 640, alignment: .leading)
+      .frame(maxWidth: maxWidth, alignment: .leading)
       .padding(24)
       .frame(maxWidth: .infinity, alignment: .topLeading)
       .background(.cf(\.canvas))

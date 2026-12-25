@@ -44,7 +44,7 @@ private struct CfSwitch: View {
           // The stock switch gives the role, the value, and the action.
           .accessibilityRepresentation { systemSwitch }
         case .system:
-          systemSwitch.controlSize(CfPlatform.controlSize(size, density: theme.density))
+          systemSwitch.controlSize(CfPlatform.controlSize(size, density: theme.density)).cfTarget()
         }
       }
       .accessibilityHint(error.map { Text($0) } ?? Text(verbatim: ""))

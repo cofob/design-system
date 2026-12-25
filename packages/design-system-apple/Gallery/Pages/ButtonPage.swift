@@ -2,7 +2,7 @@ import CofobDesign
 import SwiftUI
 
 struct ButtonPage: View {
-  @State private var isPublishing = false
+  @State private var isUploading = false
   @State private var email = ""
 
   var body: some View {
@@ -44,22 +44,26 @@ struct ButtonPage: View {
       }
       Example("Loading") {
         CfInline(gap: .sm) {
-          Button("Publish") {
-            isPublishing = true
-            Task {
-              try? await Task.sleep(for: .seconds(2))
-              isPublishing = false
-            }
-          }
-          .buttonStyle(.cf(loading: isPublishing))
+          Button("Publish") {}.buttonStyle(.cf(loading: true))
           Button("Preview", systemImage: "eye") {}.buttonStyle(.cf(.secondary, loading: true))
         }
+      }
+      Example("Loading after a press") {
+        Button("Upload") {
+          isUploading = true
+          Task {
+            try? await Task.sleep(for: .seconds(2))
+            isUploading = false
+          }
+        }
+        .buttonStyle(.cf(loading: isUploading))
       }
       Example("In a form") {
         VStack(alignment: .leading, spacing: 16) {
           CfTextField("Email", text: $email, required: true)
           Button("Subscribe") {}.buttonStyle(.cf(fullWidth: true)).keyboardShortcut(.defaultAction)
         }
+        .frame(maxWidth: 360)
       }
     }
   }
