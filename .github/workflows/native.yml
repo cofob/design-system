@@ -6,6 +6,7 @@ on:
       - .github/workflows/native.yml
       - examples/native/android/**
       - examples/native/gpui/**
+      - examples/native/windows/**
       - packages/design-system-android/**
       - packages/design-system-apple/**
       - packages/design-system-gpui/**
@@ -189,6 +190,60 @@ jobs:
           path: packages/design-system-windows/showroom
           if-no-files-found: error
           retention-days: 7
+
+  # Each folder has a solution, an application, and tests with the name of the folder.
+  windows-examples:
+    concurrency:
+      group: native-windows-examples-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+      TESTINGPLATFORM_TELEMETRY_OPTOUT: 1
+      NUGET_PACKAGES: ${{ github.workspace }}/.nuget
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: packages/design-system-windows/global.json
+          cache: true
+          cache-dependency-path: examples/native/windows/**/packages.lock.json
+      - name: Test
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          foreach ($folder in Get-ChildItem examples/native/windows -Directory) {
+            Set-Location $folder
+            $env:CF_SHOTS = "$env:GITHUB_WORKSPACE/windows-shots/$($folder.Name)"
+            dotnet restore "$($folder.Name).slnx" --locked-mode
+            dotnet build "$($folder.Name).slnx" --no-restore -c Release
+            dotnet test --no-build -c Release --project "$($folder.Name).Tests"
+            dotnet test --no-build -c Release --project "$($folder.Name).UITests"
+          }
+      # The applications are there to try also if a test failed.
+      - name: Build the applications
+        if: ${{ !cancelled() }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          foreach ($folder in Get-ChildItem examples/native/windows -Directory) {
+            Set-Location $folder
+            dotnet build $folder.Name -c Release -p:SelfContained=true -o "$env:GITHUB_WORKSPACE/windows-examples/$($folder.Name)"
+          }
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: windows-examples
+          path: windows-examples
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-examples-shots
+          path: windows-shots
+          if-no-files-found: ignore
 
   gpui:
     concurrency:
