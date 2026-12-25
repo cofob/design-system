@@ -139,6 +139,21 @@ public class StoreTests
     }
 
     [TestMethod]
+    [DataRow("https://example.com", "https://example.com/")]
+    [DataRow("//example.com/a", "https://example.com/a")]
+    [DataRow("mailto:ada@example.com", "mailto:ada@example.com")]
+    [DataRow("b", null)]
+    [DataRow("/b", null)]
+    [DataRow("#b", null)]
+    [DataRow("?b", null)]
+    [DataRow("https://", null)]
+    [DataRow(@"\\server\folder", null)]
+    [DataRow("file://server/folder", null)]
+    [DataRow("other-app:run", null)]
+    [DataRow("", null)]
+    public void Links_out_of_the_app_have_a_known_protocol(string address, string? expected) => Assert.AreEqual(expected, Navigator.External(address)?.AbsoluteUri);
+
+    [TestMethod]
     public void Links_open_a_chat_a_message_and_a_person()
     {
         using var app = new TestApp();
