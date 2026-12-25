@@ -177,13 +177,14 @@ internal fun SurfaceHeader(
 
 /** The touch target of a small control goes over the space around it, so that the control is in line with the text. */
 @Composable
-internal fun Modifier.outsideTarget(height: Dp): Modifier {
+internal fun Modifier.outsideTarget(height: Dp, square: Boolean = true): Modifier {
     val target = LocalMinimumInteractiveComponentSize.current
     if (target.isUnspecified || target <= height) return this
     return layout { measurable, constraints ->
         val placeable = measurable.measure(constraints)
         val extra = ((target - height) / 2).roundToPx()
-        layout(placeable.width - 2 * extra, placeable.height - 2 * extra) { placeable.place(-extra, -extra) }
+        val side = if (square) extra else 0
+        layout(placeable.width - 2 * side, placeable.height - 2 * extra) { placeable.place(-side, -extra) }
     }
 }
 

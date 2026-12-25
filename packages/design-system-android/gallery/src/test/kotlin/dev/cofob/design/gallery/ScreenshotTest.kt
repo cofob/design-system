@@ -58,7 +58,7 @@ import org.robolectric.annotation.Config
 
 /** Draws each page in each look. The looks in [Look.isStored] are compared with the stored images. */
 @RunWith(ParameterizedRobolectricTestRunner::class)
-@Config(qualifiers = "w411dp-h3000dp-xhdpi-finger")
+@Config(qualifiers = "w411dp-h6000dp-xhdpi-finger")
 class ScreenshotTest(private val page: Page, private val look: Look) {
     @OptIn(ExperimentalRoborazziApi::class)
     private val options = RoborazziOptions(

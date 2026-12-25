@@ -52,6 +52,7 @@ internal object CfIcons {
     )
     val Moon = icon("M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z")
     val Plus = icon("M5 12h14", "M12 5v14")
+    val RotateCw = icon("M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8", "M21 3v5h-5")
     val Search = icon("M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0", "m21 21-4.3-4.3")
     val Sun = icon(
         "M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0",

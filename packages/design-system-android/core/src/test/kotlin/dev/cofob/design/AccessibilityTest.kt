@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.remember
@@ -17,6 +18,7 @@ import androidx.compose.ui.text.Paragraph
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import java.time.LocalTime
+import kotlinx.coroutines.flow.drop
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -347,5 +349,34 @@ class AccessibilityTest(style: CfStyle, colorMode: CfColorMode, density: CfDensi
     @Test
     fun lightbox() = check {
         CfLightbox(List(2) { CfLightboxImage("Image $it", "Caption $it") { ColorPainter(Color.Gray) } }, 0, {})
+    }
+
+    @Test
+    fun messageParts() = check {
+        CfMessageQuote("Ada", "The map", onClick = {}, onRemove = {})
+        CfReactions(listOf(CfReaction("up", "Thumbs up", "+", 3, selected = true), CfReaction("eyes", "Eyes", "o", 1)), onToggle = {})
+        CfPoll("Day?", listOf(CfPollOption("sat", "Saturday", votes = 1), CfPollOption("sun", "Sunday")), initialValue = setOf("sat"))
+        CfPoll("Color?", listOf(CfPollOption("green", "Green", votes = 9)), closed = true)
+        CfLinkPreview("Ten walks", {}, description = "Routes", site = "walks.example")
+    }
+
+    @Test
+    fun attachments() = check {
+        val files = listOf(CfAttachment("1", "Plan.zip", size = 5000), CfAttachment("2", "Notes.txt", error = "No connection"))
+        CfAttachmentList(files, onClick = {}, onRemove = {}, onRetry = {})
+        val items = listOf(CfEmojiPickerItem("tree", "Tree", "T"), CfEmojiPickerItem("sun", "Sun", "S"))
+        CfEmojiPicker(listOf(CfEmojiPickerGroup("nature", "Nature", items)), {})
+    }
+
+    @Test
+    fun chat() = check {
+        val messages = listOf(
+            CfChatMessage("joined", "Ada", "Ada joined", variant = CfChatMessageVariant.Event),
+            CfChatMessage("1", "Ada", "Hello", timestamp = "09:41"),
+            CfChatMessage("2", "Jonas", "Hi", own = true, status = CfChatMessageStatus.Failed, edited = true),
+        )
+        CfChatThread(messages, unreadFrom = "1", typing = listOf("Ada"), onRetry = {})
+        CfChatThread(messages.drop(1), selected = setOf("1"))
+        CfMessageComposer({ true }, state = rememberTextFieldState("Hello"), error = "There is no connection.")
     }
 }

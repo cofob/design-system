@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
@@ -51,6 +52,7 @@ fun Gallery(page: Page?, onPageChange: (Page?) -> Unit, settings: @Composable Co
             Modifier
                 .consumeWindowInsets(insets)
                 .padding(top = insets.calculateTopPadding())
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = insets.calculateBottomPadding())
                 .padding(metrics.space4),

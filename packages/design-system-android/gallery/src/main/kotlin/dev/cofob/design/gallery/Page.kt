@@ -6,6 +6,7 @@ import dev.cofob.design.gallery.pages.AccordionPage
 import dev.cofob.design.gallery.pages.ActionBarPage
 import dev.cofob.design.gallery.pages.AlertPage
 import dev.cofob.design.gallery.pages.AppShellPage
+import dev.cofob.design.gallery.pages.AttachmentListPage
 import dev.cofob.design.gallery.pages.AvatarPage
 import dev.cofob.design.gallery.pages.BadgePage
 import dev.cofob.design.gallery.pages.BlueLinePage
@@ -15,6 +16,7 @@ import dev.cofob.design.gallery.pages.ButtonGroupPage
 import dev.cofob.design.gallery.pages.ButtonPage
 import dev.cofob.design.gallery.pages.CalendarPage
 import dev.cofob.design.gallery.pages.CardPage
+import dev.cofob.design.gallery.pages.ChatThreadPage
 import dev.cofob.design.gallery.pages.CheckboxGroupPage
 import dev.cofob.design.gallery.pages.CheckboxPage
 import dev.cofob.design.gallery.pages.CircularProgressPage
@@ -33,6 +35,7 @@ import dev.cofob.design.gallery.pages.DialogPage
 import dev.cofob.design.gallery.pages.DisclosurePage
 import dev.cofob.design.gallery.pages.DrawerPage
 import dev.cofob.design.gallery.pages.DropdownMenuPage
+import dev.cofob.design.gallery.pages.EmojiPickerPage
 import dev.cofob.design.gallery.pages.EmptyStatePage
 import dev.cofob.design.gallery.pages.FieldLayoutPage
 import dev.cofob.design.gallery.pages.FieldListPage
@@ -54,11 +57,14 @@ import dev.cofob.design.gallery.pages.LatestPostCardPage
 import dev.cofob.design.gallery.pages.LightboxPage
 import dev.cofob.design.gallery.pages.LineChartPage
 import dev.cofob.design.gallery.pages.LinkPage
+import dev.cofob.design.gallery.pages.LinkPreviewPage
 import dev.cofob.design.gallery.pages.ListPage
 import dev.cofob.design.gallery.pages.ListboxPage
 import dev.cofob.design.gallery.pages.LogPage
 import dev.cofob.design.gallery.pages.MarkdownPage
 import dev.cofob.design.gallery.pages.MediaGridPage
+import dev.cofob.design.gallery.pages.MessageComposerPage
+import dev.cofob.design.gallery.pages.MessageQuotePage
 import dev.cofob.design.gallery.pages.MeterPage
 import dev.cofob.design.gallery.pages.NavbarPage
 import dev.cofob.design.gallery.pages.NumberFieldPage
@@ -66,12 +72,14 @@ import dev.cofob.design.gallery.pages.PageLinksPage
 import dev.cofob.design.gallery.pages.PaginationPage
 import dev.cofob.design.gallery.pages.PanelPage
 import dev.cofob.design.gallery.pages.PasswordInputPage
+import dev.cofob.design.gallery.pages.PollPage
 import dev.cofob.design.gallery.pages.PopoverPage
 import dev.cofob.design.gallery.pages.PostCardPage
 import dev.cofob.design.gallery.pages.ProgressPage
 import dev.cofob.design.gallery.pages.ProsePage
 import dev.cofob.design.gallery.pages.RadioGroupPage
 import dev.cofob.design.gallery.pages.RadioPage
+import dev.cofob.design.gallery.pages.ReactionsPage
 import dev.cofob.design.gallery.pages.RelativeTimePage
 import dev.cofob.design.gallery.pages.ResponsiveImagePage
 import dev.cofob.design.gallery.pages.SearchFieldPage
@@ -223,6 +231,14 @@ val pages = listOf(
     SearchResultCardPage,
     MediaGridPage,
     LightboxPage,
+    MessageQuotePage,
+    ReactionsPage,
+    PollPage,
+    LinkPreviewPage,
+    AttachmentListPage,
+    EmojiPickerPage,
+    ChatThreadPage,
+    MessageComposerPage,
     TableOfContentsPage,
     FigurePage,
     FormatNumberPage,
