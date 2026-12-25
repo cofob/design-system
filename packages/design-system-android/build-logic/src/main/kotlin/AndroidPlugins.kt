@@ -25,6 +25,7 @@ class AndroidLibraryPlugin : Plugin<Project> {
         kotlinWarningsAsErrors()
         extensions.configure<KotlinAndroidProjectExtension> { explicitApi() }
         registerAbiTasks()
+        configurePublishing()
         val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
         dependencies {
             for (name in listOf("compose.ui.test", "junit", "robolectric", "roborazzi", "roborazzi.accessibility")) {

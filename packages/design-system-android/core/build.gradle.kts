@@ -2,6 +2,8 @@ plugins {
     id("cofob.android-library")
 }
 
+description = "Jetpack Compose components of the cofob design system"
+
 android {
     namespace = "dev.cofob.design"
 }
