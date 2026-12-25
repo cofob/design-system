@@ -1,6 +1,11 @@
 #if os(macOS)
   import AppKit
   import SwiftUI
+  import Testing
+
+  /// The tests that draw views. They run one after the other: all of them need the main actor, and a test that waits for
+  /// a view would wait for all other tests at each step.
+  @Suite(.serialized) struct WindowTests {}
 
   /// A window outside of the screen for the accessibility tree of a view.
   @MainActor
