@@ -73,7 +73,12 @@ this repository.
 - Each package has a gallery with one page for each component. The showroom reads the code of its examples from
   there, see `apps/showroom/src/native/`. Give an example the title from `src/examples/<Component>/examples.json` if
   it shows the same.
-- `npm run check:native` checks the tokens, the state files, and that every component that is done has an example.
+- The API in the native tabs and in the llms files comes from the public declarations and their comments, see
+  `apps/showroom/src/native/api.ts`. The `api` in the state file is the name of a public declaration.
+- The rules for native apps are in `apps/showroom/src/llms/native/`. If a text in `component-usage.json` is only true for
+  the web, write the text for the native packages in its key `native`.
+- `npm run check:native` checks the tokens, the state files, that every component that is done has an example and an API,
+  and that the native llms files have no words for the web.
 - Git keeps every stored picture forever. Store pictures once at the end of the work, dark only for a component with
   colors of its own, and stay below about 15 MB for each platform. Take them only in the environment that the README
   names.

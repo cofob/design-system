@@ -1,0 +1,9 @@
+- Choose the style when the app starts. A change resets focus and state.
+- A color is `.foregroundStyle(.cf(\.textMuted))`, a font is `.cfFont(\.fontSm)`, and a space is `metrics.space4` with `@Environment(\.cfMetrics) private var metrics`. The spaces follow the density.
+- Many components are styles for the controls of SwiftUI: `.buttonStyle(.cf())` is a primary button, and `.buttonStyle(.cf(.secondary))` a secondary one. Without a style, a control has the look of the OS.
+- The title of a `Button` with a `systemImage` and `.buttonStyle(.cfIcon())` is its name for VoiceOver.
+- A field has `error`. For errors after a submit, give them to `CfForm`, and give each field its name with `cfFormField`.
+- Put a `CfDialog` into a stock `sheet`. For a question with two answers, use `cfConfirm`.
+- Put `cfToasts()` around the content of a window. `CfToaster` in the environment shows a toast.
+- For a long list, put `CfListRow` into a stock `List` with `cfListStyle()`. A table with `cfTable` and without `rows` makes only the visible rows.
+- There are no optional modules.

@@ -1,0 +1,9 @@
+- Set `Style` before the first window opens. A change has no effect on controls that are loaded.
+- A color in XAML is `{ThemeResource CfTextMutedBrush}`, and a space is `{ThemeResource CfSpace4}`, which follows the density. In code, use `SetBrush` and `SetResource`.
+- Use the controls of WinUI. `CfTheme` gives them the look. Only a component that WinUI does not have is a control with the prefix `Cf`.
+- `SetVariant(ButtonBase element, CfVariant value)` in the API is `cf:Cf.Variant="Secondary"` in XAML and `button.Variant = CfVariant.Secondary` in C#.
+- Give a button with `Cf.IsIconOnly` a name with `AutomationProperties.Name`.
+- `Cf.Error` shows an error at a field. For errors after a submit, use `Errors` of `CfForm`. The key is the `x:Name` of the field.
+- Open a `ContentDialog` with `dialog.ShowAsync(button)`, and not with the `ShowAsync` of WinUI. For a question, use `CfConfirmDialog`.
+- Put a `CfToastViewport` over the content of the window. `Show` of its `CfToasts` shows a toast.
+- There are no optional modules.

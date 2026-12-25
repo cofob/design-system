@@ -4,6 +4,7 @@ import gpui from "../data/native/gpui.json" with { type: "json" };
 import ios from "../data/native/ios.json" with { type: "json" };
 import macos from "../data/native/macos.json" with { type: "json" };
 import windows from "../data/native/windows.json" with { type: "json" };
+import { readApi, type Owner } from "./api.ts";
 import { galleries, type NativeExample, type NativePage, type NativeTab } from "./examples.ts";
 
 export interface NativeState {
@@ -66,6 +67,33 @@ export function readPages(tab: NativeTab, files: ReadonlyMap<string, string>): M
         .map((component) => [component, page] as const),
     ),
   );
+}
+
+/** The public declarations of the components that are done, by the name of the component. */
+export function readApis(
+  tab: NativeTab,
+  files: ReadonlyMap<string, string>,
+  pages: ReadonlyMap<string, NativePage>,
+): Map<string, string> {
+  const { platforms } = nativeTabs.find(({ id }) => id === tab)!;
+  const owners = new Map<string, Owner>();
+  for (const { states } of platforms)
+    for (const [component, { state, api, system }] of Object.entries(states)) {
+      if (state !== "done") continue;
+      const owner = owners.get(component) ?? {
+        api: [],
+        system: [],
+        examples: (pages.get(component)?.examples ?? [])
+          .flatMap(({ code }) => code.map((part) => part.code))
+          .join("\n"),
+      };
+      owners.set(component, {
+        ...owner,
+        api: [...new Set([...owner.api, ...(api ? [api] : [])])],
+        system: [...owner.system, ...(system?.split(", ") ?? [])],
+      });
+    }
+  return readApi(tab, files, owners);
 }
 
 /** Puts the examples with a title of the web page first, in the order of the web page. */

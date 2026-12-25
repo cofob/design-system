@@ -1,0 +1,12 @@
+- Choose the style when the app starts. A change resets the state of the controls. R8 removes the style that an app does not use.
+- A color is `CofobTheme.colors.textMuted`, and a space is `CofobTheme.metrics.space4`, which follows the density.
+- The `label` of a `CfIconButton` is its name for screen readers.
+- A field has `error`. `CfForm` shows a list of all errors, so also give each field its own.
+- A `CfDialog` is open while it is in the composition. To ask from code, use `CfConfirmState` with `CfConfirmHost`.
+- Put a `CfToastHost` into the `snackbarHost` of a `Scaffold`.
+- `CfTable`, `CfList`, `CfTree`, and `CfLog` need a height in a page that scrolls, for example `Modifier.height(320.dp)`.
+- Optional modules, each a dependency such as `design-system-android:markdown`:
+  - `markdown`: `CfMarkdown`, and Markdown for `CfRichTextEditor`. It brings commonmark-java.
+  - `media`: `rememberCfMediaPlayer` for `CfAudioPlayer` and `CfVideoPlayer`. It brings Media3.
+  - `stickers`: `CfAnimatedSticker` and animated emoji. It brings Lottie, and the app loads the files from the network.
+  - `asciinema`: `CfAsciinemaPlayer`, the web player in a `WebView`. It loads nothing from the network.

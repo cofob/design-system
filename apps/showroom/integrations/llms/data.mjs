@@ -25,9 +25,10 @@ async function readExamples(name) {
 
 /** Fails when a text names a component that does not exist, so that a renamed component is noticed. */
 function checkUsage(usage, names) {
-  const mentioned = Object.entries(usage).flatMap(([name, { instead = {} }]) => [
+  const mentioned = Object.entries(usage).flatMap(([name, { instead = {}, native }]) => [
     name,
     ...Object.keys(instead),
+    ...Object.keys(native?.instead ?? {}),
   ]);
   const unknown = [...new Set(mentioned)].filter((name) => !names.has(name));
   if (unknown.length > 0) throw new Error(`component-usage.json: no component ${unknown.join(", ")}`);
@@ -50,6 +51,8 @@ export async function readComponents() {
           description,
           use: usage[name]?.use ?? "",
           instead: Object.entries(usage[name]?.instead ?? {}),
+          // Texts for the native packages, where those for the web are wrong.
+          native: usage[name]?.native ?? {},
           examples: await readExamples(name),
           documented: name in documentedProps,
           ...getComponentContract(name),
@@ -95,6 +98,12 @@ export async function readGuide() {
   ];
   if (unknown.length > 0) throw new Error(`guide.md: no component or token ${unknown.join(", ")}`);
   return guide.trim();
+}
+
+/** The rules for all native packages and those for one language, by the ID of its tab. */
+export async function readNativeRules(tab) {
+  const rules = await Promise.all(["rules", tab].map((name) => readText(`src/llms/native/${name}.md`)));
+  return rules.map((text) => text.trim()).join("\n");
 }
 
 /** The smallest complete page of each framework: `[title, language, code]` for each file. */

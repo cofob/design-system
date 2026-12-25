@@ -1,35 +1,45 @@
 import { readdir, readFile } from "node:fs/promises";
+import { libraries } from "../../src/native/api.ts";
 import { galleries } from "../../src/native/examples.ts";
-import { nativeTabs, readPages, readState, sortExamples } from "../../src/native/platforms.ts";
+import { nativeTabs, readApis, readPages, readState, sortExamples } from "../../src/native/platforms.ts";
 import { cloneCommand, nativeSetup } from "../../src/native/setup.ts";
+import { readNativeRules } from "./data.mjs";
 import { bundlePath, fence, join, nest, SITE_URL, usageText } from "./pages.mjs";
 
 const repository = new URL("../../../../", import.meta.url);
 
-/** The files of a gallery by their path in the repository. */
-export async function readGallery(tab) {
-  const { directory, extensions } = galleries[tab];
+/** The files of a folder by their path in the repository. */
+export async function readFiles({ directory, extensions, ignored }) {
   const names = await readdir(new URL(directory, repository), { recursive: true });
   const files = await Promise.all(
     names
       .filter((name) => extensions.some((extension) => name.endsWith(extension)))
+      .map((name) => `${directory}/${name.replaceAll("\\", "/")}`)
+      .filter((path) => !ignored?.test(path))
       .sort()
-      .map(async (name) => {
-        const path = `${directory}/${name.replaceAll("\\", "/")}`;
-        return [path, await readFile(new URL(path, repository), "utf8")];
-      }),
+      .map(async (path) => [path, await readFile(new URL(path, repository), "utf8")]),
   );
   return new Map(files);
 }
 
-/** The tabs of the native packages with their gallery pages. */
+export const readGallery = (tab) => readFiles(galleries[tab]);
+
+/** The public declarations of the components of a package. */
+export const readNativeApi = async (tab, pages) => readApis(tab, await readFiles(libraries[tab]), pages);
+
+/** The tabs of the native packages with their gallery pages, their API, and their rules. */
 export const readNative = () =>
   Promise.all(
-    nativeTabs.map(async (tab) => ({
-      ...tab,
-      setup: nativeSetup.find((setup) => setup.tab === tab.id),
-      pages: readPages(tab.id, await readGallery(tab.id)),
-    })),
+    nativeTabs.map(async (tab) => {
+      const pages = readPages(tab.id, await readGallery(tab.id));
+      return {
+        ...tab,
+        setup: nativeSetup.find((setup) => setup.tab === tab.id),
+        rules: await readNativeRules(tab.id),
+        pages,
+        api: await readNativeApi(tab.id, pages),
+      };
+    }),
   );
 
 const pagePath = (tab, { slug }) => `/llms/native/${tab.id}/${slug}.md`;
@@ -46,6 +56,15 @@ const exampleBlocks = (examples) =>
     code.map((part) => fence(part.language === "xml" ? "xaml" : part.language, part.code)),
   ]);
 
+/** The texts of a component for the native packages. */
+function textsOf({ description, use, instead, native }) {
+  return {
+    description: native.description ?? description,
+    use: native.use ?? use,
+    instead: native.instead ? Object.entries(native.instead) : instead,
+  };
+}
+
 const stateText = (tab, { name }) => readState(name, tab.id);
 
 /** One page for each component that is done, by its path. */
@@ -57,9 +76,10 @@ export const renderNativePages = (native, components) =>
         pagePath(tab, component).slice(1),
         `${join(
           `# ${component.name} in ${tab.label}`,
-          component.description,
+          textsOf(component).description,
           stateText(tab, component),
           exampleBlocks(examplesOf(tab, component)),
+          tab.api.get(component.name) && ["## API", fence(tab.id, tab.api.get(component.name))],
           `Setup and other components: ${SITE_URL}${bundlePath(tab)}`,
         )}\n`,
       ]),
@@ -71,6 +91,13 @@ export function nativeLinks(native, component) {
     .filter((tab) => isDone(tab, component))
     .map((tab) => `[${tab.label}](${SITE_URL}${pagePath(tab, component)})`);
   return links.length > 0 && `Native code: ${links.join(", ")}.`;
+}
+
+/** The link to the page of the component, with what it has more than the bundle. */
+function moreLine(tab, component, examples) {
+  const titles = examples.length > 0 && `more examples (${examples.map(({ title }) => title).join(", ")})`;
+  const parts = [tab.api.get(component.name) && "API", titles].filter(Boolean).join(" and ");
+  return parts && `${parts[0].toUpperCase()}${parts.slice(1)}: ${SITE_URL}${pagePath(tab, component)}`;
 }
 
 export function renderNativeBundle(tab, components) {
@@ -90,16 +117,17 @@ export function renderNativeBundle(tab, components) {
     "Theme:",
     fence(theme.language, theme.code),
     options,
+    "## Rules",
+    tab.rules,
     "## Components",
     done.map((component) => {
       const [first, ...others] = examplesOf(tab, component);
       return [
         `### ${component.name}`,
-        usageText(component, (name) => (names.has(name) ? name : `\`${name}\``)),
+        usageText(textsOf(component), (name) => (names.has(name) ? name : `\`${name}\``)),
         stateText(tab, component),
         first && nest(join(exampleBlocks([first])), 2),
-        others.length > 0 &&
-          `More examples (${others.map((example) => example.title).join(", ")}): ${SITE_URL}${pagePath(tab, component)}`,
+        moreLine(tab, component, others),
       ];
     }),
     missing.length > 0 && ["## Not in the package", missing.join("\n")],
