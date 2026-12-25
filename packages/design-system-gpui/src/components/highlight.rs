@@ -40,7 +40,7 @@ impl From<Highlight> for TextPart {
 }
 
 /// The places of `query` in `text`.
-fn matches(text: &str, query: &str, case_sensitive: bool) -> Vec<Range<usize>> {
+pub(crate) fn matches(text: &str, query: &str, case_sensitive: bool) -> Vec<Range<usize>> {
     let same =
         |a: char, b: char| a == b || (!case_sensitive && a.to_lowercase().eq(b.to_lowercase()));
     let mut found = Vec::new();

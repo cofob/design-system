@@ -10,8 +10,8 @@ use crate::scope::{self, scoped};
 
 /// Text, or a small element in a text such as a [`crate::Link`], a [`crate::Badge`], or a [`crate::Kbd`].
 pub struct TextPart {
-    label: SharedString,
-    element: Option<AnyElement>,
+    pub(crate) label: SharedString,
+    pub(crate) element: Option<AnyElement>,
 }
 
 impl TextPart {
@@ -94,6 +94,7 @@ pub(crate) fn flow(container: Div, parts: Vec<TextPart>, accessible: bool) -> Di
             gpui::Text::new_inaccessible(text)
         });
     }
+    let alone = parts.len() == 1;
     let mut lines = container.flex().flex_wrap().items_baseline();
     // Pieces without a space between them stay on one line.
     let mut group: Vec<AnyElement> = Vec::new();
@@ -107,7 +108,7 @@ pub(crate) fn flow(container: Div, parts: Vec<TextPart>, accessible: bool) -> Di
     };
     for (index, part) in parts.into_iter().enumerate() {
         if let Some(element) = part.element {
-            group.push(on_baseline(element));
+            group.push(if alone { element } else { on_baseline(element) });
             continue;
         }
         for (position, word) in part.label.split_inclusive(' ').enumerate() {

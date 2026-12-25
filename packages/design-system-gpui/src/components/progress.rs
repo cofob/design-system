@@ -8,7 +8,7 @@ use gpui::{
 };
 
 use crate::{
-    theme::{Theme, color, length},
+    theme::{Theme, color, length, tabular_numbers},
     tokens::FONT_WEIGHT_SEMIBOLD,
 };
 
@@ -104,6 +104,7 @@ pub(crate) fn header(
             .children(value.map(|value| {
                 div()
                     .flex_none()
+                    .font_features(tabular_numbers())
                     .text_color(color(palette.text_muted))
                     .text_size(theme.font_size(metrics.font_sm, window))
                     .child(value)

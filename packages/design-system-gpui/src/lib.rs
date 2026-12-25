@@ -15,6 +15,7 @@ pub mod tokens;
 mod window;
 
 pub use components::{
+    action_bar::ActionBar,
     alert::{Alert, AlertVariant},
     app_shell::{AppShell, AppShellWidth},
     avatar::Avatar,
@@ -55,9 +56,12 @@ pub use components::{
     kbd::Kbd,
     layout::{Align, Gap},
     link::{Link, LinkUnderline},
+    list::{List, ListItem, ListVariant},
     listbox::{Listbox, ListboxItem},
+    log::{Log, LogLine, LogTone},
     meter::Meter,
     number_field::NumberField,
+    panel::{Panel, PanelPadding},
     password_input::PasswordInput,
     progress::Progress,
     radio::Radio,
@@ -73,11 +77,18 @@ pub use components::{
     slider::{Slider, SliderLayout},
     spinner::Spinner,
     split::{NarrowSide, SidePosition, Split},
+    splitter::{Splitter, SplitterPane, SplitterSize, SplitterValue},
     stack::Stack,
     stat::{Stat, StatTrend, TrendDirection, TrendTone},
+    status_bar::StatusBar,
     status_indicator::StatusIndicator,
     swatch::Swatch,
     switch::Switch,
+    table::{
+        Table, TableBody, TableCell, TableColumn, TableEmpty, TableHeaderTone, TableRow,
+        TableSkeleton, TableSort, TableSortHeader, TableVerticalAlign,
+    },
+    table_selection::{TableCheckbox, TableSelection},
     tag::Tag,
     tags_input::{TagsInput, TagsInputChange, TagsInputLabels, TagsInputState},
     text::{Text, TextTone},
@@ -91,6 +102,10 @@ pub use components::{
     toggle_group::{ToggleGroup, ToggleGroupItem},
     tone::Tone,
     tooltip::Side,
+    tree::Tree,
+    tree_items::{
+        TreeAction, TreeDirection, TreeItem, TreeMove, TreePlace, find_tree_move, move_tree_items,
+    },
 };
 pub use icon::Icon;
 pub use scope::{DensityExt, Scoped, ThemeProvider};

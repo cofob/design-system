@@ -1,7 +1,9 @@
-use cofob_design_system::{Gap, Stack, StatusIndicator, Tone};
-use gpui::{App, Div, ParentElement as _, Window};
+use cofob_design_system::{
+    Gap, Stack, StatusIndicator, Table, TableCell, TableColumn, TableRow, Tone,
+};
+use gpui::{App, Div, ParentElement as _, Window, px};
 
-use crate::example::{example, page};
+use crate::example::{example, page, wide_example};
 
 pub fn examples(window: &mut Window, cx: &mut App) -> Div {
     let tones = Stack::new()
@@ -24,5 +26,24 @@ pub fn examples(window: &mut Window, cx: &mut App) -> Div {
             StatusIndicator::new("Live")
                 .tone(Tone::Danger)
                 .animated(true),
+        ))
+        .child(wide_example(
+            "In a table",
+            Table::new("services", "Services")
+                .min_width(px(0.))
+                .column(TableColumn::new("Service").row_header())
+                .column("Status")
+                .body(
+                    [
+                        ("Website", Tone::Success, "Operational"),
+                        ("API", Tone::Warning, "Slow responses"),
+                        ("Email", Tone::Danger, "Down"),
+                    ]
+                    .map(|(name, tone, status)| {
+                        TableRow::new()
+                            .cell(name)
+                            .cell(TableCell::element(StatusIndicator::new(status).tone(tone)))
+                    }),
+                ),
         ))
 }

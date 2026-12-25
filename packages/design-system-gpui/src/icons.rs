@@ -19,3 +19,8 @@ pub(crate) const CHEVRON_LEFT: &str = r#"<svg xmlns="http://www.w3.org/2000/svg"
 pub(crate) const CHEVRON_RIGHT: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" fill="none" stroke="black" stroke-width="2"><path d="M3.2.7 7.5 5 3.2 9.3"/></svg>"#;
 pub(crate) const STEP_DOWN: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" stroke="black" stroke-width="2.5"><path d="M0 8h16"/></svg>"#;
 pub(crate) const STEP_UP: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" stroke="black" stroke-width="2.5"><path d="M0 8h16M8 0v16"/></svg>"#;
+pub(crate) const TREE_CLOSED: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>"#;
+pub(crate) const TREE_OPEN: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>"#;
+pub(crate) const SORT: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 0 12 12"><path d="m4 0 4 5H0zM0 7h8l-4 5z"/></svg>"#;
+pub(crate) const SORT_UP: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 0 12 12"><path d="m4 3.5 4 5H0z"/></svg>"#;
+pub(crate) const SORT_DOWN: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 0 12 12"><path d="M0 3.5h8l-4 5z"/></svg>"#;

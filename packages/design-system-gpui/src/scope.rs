@@ -1,6 +1,6 @@
 //! Values that an element passes to everything in it.
 
-use std::cell::RefCell;
+use std::{cell::RefCell, rc::Rc};
 
 use gpui::{
     AnyElement, App, Bounds, Element, ElementId, GlobalElementId, InspectorElementId, IntoElement,
@@ -8,11 +8,14 @@ use gpui::{
 };
 
 use crate::{
-    components::{app_shell::AppShellWidth, button_group::GroupPlace, field::FieldPlace},
+    components::{
+        app_shell::AppShellWidth, button_group::GroupPlace, field::FieldPlace,
+        table_selection::Selection,
+    },
     theme::{Density, length},
 };
 
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Default)]
 pub(crate) struct Values {
     pub(crate) density: Option<Density>,
     /// The place of a button in an attached group.
@@ -29,6 +32,12 @@ pub(crate) struct Values {
     pub(crate) inline: bool,
     /// The element is in a table, which has a frame.
     pub(crate) table: bool,
+    /// The element fills a panel, which has a frame.
+    pub(crate) panel_body: bool,
+    /// The element is at the bottom of a panel.
+    pub(crate) panel_footer: bool,
+    /// The [`crate::TableSelection`] around the table.
+    pub(crate) selection: Option<Rc<Selection>>,
 }
 
 thread_local! {
@@ -38,7 +47,7 @@ thread_local! {
 /// The values around the element that renders now.
 pub(crate) fn values() -> Values {
     VALUES
-        .with_borrow(|stack| stack.last().copied())
+        .with_borrow(|stack| stack.last().cloned())
         .unwrap_or_default()
 }
 
@@ -114,7 +123,7 @@ impl Scoped {
         }
 
         let outer = values();
-        let mut inner = outer;
+        let mut inner = outer.clone();
         (self.change)(&mut inner);
         let text_style = inner
             .density

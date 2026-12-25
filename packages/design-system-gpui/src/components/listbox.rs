@@ -16,7 +16,7 @@ use crate::{
         value::value,
     },
     focus_ring::focus_visible,
-    theme::{Theme, color, length},
+    theme::{Theme, color, length, tabular_numbers},
     tokens::FONT_WEIGHT_SEMIBOLD,
 };
 
@@ -257,6 +257,7 @@ impl RenderOnce for Listbox {
                 let trailing = item.trailing.map(|trailing| {
                     div()
                         .flex_none()
+                        .font_features(tabular_numbers())
                         .text_size(length(metrics.font_sm.large))
                         .font_weight(FontWeight::NORMAL)
                         .child(trailing)

@@ -85,16 +85,25 @@
     "note": "The side is not sticky. Put a ScrollArea into the content."
   },
   "Splitter": {
-    "state": "planned"
+    "state": "done",
+    "api": "Splitter",
+    "styles": ["cofob"]
   },
   "Panel": {
-    "state": "planned"
+    "state": "done",
+    "api": "Panel",
+    "styles": ["cofob"]
   },
   "StatusBar": {
-    "state": "planned"
+    "state": "done",
+    "api": "StatusBar",
+    "styles": ["cofob"]
   },
   "ActionBar": {
-    "state": "planned"
+    "state": "done",
+    "api": "ActionBar",
+    "styles": ["cofob"],
+    "note": "Not sticky. Put it below the content that scrolls"
   },
   "Separator": {
     "state": "done",
@@ -313,29 +322,44 @@
     "state": "planned"
   },
   "Log": {
-    "state": "planned"
+    "state": "done",
+    "api": "Log",
+    "styles": ["cofob"]
   },
   "AsciinemaPlayer": {
     "state": "none",
     "reason": "There is no web view."
   },
   "Table": {
-    "state": "planned"
+    "state": "done",
+    "api": "Table",
+    "styles": ["cofob"],
+    "note": "Columns have equal or explicit widths"
   },
   "TableSortHeader": {
-    "state": "planned"
+    "state": "done",
+    "api": "TableSortHeader",
+    "styles": ["cofob"]
   },
   "TableSelection": {
-    "state": "planned"
+    "state": "done",
+    "api": "TableSelection",
+    "styles": ["cofob"]
   },
   "TableCheckbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "TableCheckbox",
+    "styles": ["cofob"]
   },
   "TableSkeleton": {
-    "state": "planned"
+    "state": "done",
+    "api": "TableSkeleton",
+    "styles": ["cofob"]
   },
   "TableEmpty": {
-    "state": "planned"
+    "state": "done",
+    "api": "TableEmpty",
+    "styles": ["cofob"]
   },
   "DescriptionList": {
     "state": "done",
@@ -343,10 +367,14 @@
     "styles": ["cofob"]
   },
   "List": {
-    "state": "planned"
+    "state": "done",
+    "api": "List",
+    "styles": ["cofob"]
   },
   "Tree": {
-    "state": "planned"
+    "state": "done",
+    "api": "Tree",
+    "styles": ["cofob"]
   },
   "Board": {
     "state": "planned"

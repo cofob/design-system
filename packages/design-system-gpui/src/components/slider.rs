@@ -16,7 +16,7 @@ use crate::{
     focus_target::{focus_target, forward_focus},
     number::NumberRules,
     scope,
-    theme::{Theme, color, length},
+    theme::{Theme, color, length, tabular_numbers},
 };
 
 type NumberHandler = Rc<dyn Fn(f64, &mut Window, &mut App)>;
@@ -296,6 +296,7 @@ impl RenderOnce for Slider {
                 .flex_none()
                 .justify_end()
                 .min_w(length(digit * if inline { 4. } else { 2. }))
+                .font_features(tabular_numbers())
                 .text_color(color(palette.text_muted))
                 .child(shown)
         });

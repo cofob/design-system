@@ -8,7 +8,7 @@ use gpui::{
 };
 
 use crate::{
-    theme::{Size, Theme, color, length},
+    theme::{Size, Theme, color, length, tabular_numbers},
     tokens::FONT_WEIGHT_SEMIBOLD,
 };
 
@@ -146,6 +146,7 @@ impl RenderOnce for CircularProgress {
             .when(self.show_value, |this| {
                 this.child(
                     div()
+                        .font_features(tabular_numbers())
                         .text_color(color(palette.text_strong))
                         .text_size(if self.size == Size::Sm {
                             length(10.)
