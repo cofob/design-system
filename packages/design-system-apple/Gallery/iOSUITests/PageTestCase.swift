@@ -5,22 +5,30 @@ import XCTest
 class PageTestCase: GalleryTestCase {
   func check(_ page: String) throws {
     try forEachStyle { style in
-      fixedTexts = [:]
-      for density in ["comfortable", "compact", "dense"] {
-        show(page, style: style, density: density)
-        try checkTargets("\(page) \(style) \(density)")
-      }
-      // The contrast audit reports black text on white. The pixels decide.
-      // For the normal text it only guesses which text the largest size clips. The check below sees it.
-      try audit(page, style: style, for: .all.subtracting([.contrast, .textClipped]))
-      try forEachPart(page, style: style, isDark: true) { offset, elements, _ in
-        checkContrast(of: elements, "\(page) \(style) dark at \(offset)")
-      }
-      try audit(page, style: style, hasLargestText: true, for: .textClipped)
-      XCTAssertEqual(fixedTexts.keys.sorted(), [], "\(page) \(style): texts with a fixed size")
-      show(page, style: style, hasLargestText: true)
-      try checkTargets("\(page) \(style) largest text")
+      try checkNormalText(page, style: style)
+      try checkLargestText(page, style: style)
     }
+  }
+
+  func checkNormalText(_ page: String, style: String) throws {
+    fixedTexts = [:]
+    for density in ["comfortable", "compact", "dense"] {
+      show(page, style: style, density: density)
+      try checkTargets("\(page) \(style) \(density)")
+    }
+    // The contrast audit reports black text on white. The pixels decide.
+    // For the normal text it only guesses which text the largest size clips. The check of the largest text sees it.
+    try audit(page, style: style, for: .all.subtracting([.contrast, .textClipped]))
+    try forEachPart(page, style: style, isDark: true) { offset, elements, _ in
+      checkContrast(of: elements, "\(page) \(style) dark at \(offset)")
+    }
+  }
+
+  func checkLargestText(_ page: String, style: String) throws {
+    try audit(page, style: style, hasLargestText: true, for: .textClipped)
+    XCTAssertEqual(fixedTexts.keys.sorted(), [], "\(page) \(style): texts with a fixed size")
+    show(page, style: style, hasLargestText: true)
+    try checkTargets("\(page) \(style) largest text")
   }
 
   /// The heights of the texts that do not grow. The audit reports this for texts in a list too, so the heights with
@@ -32,7 +40,9 @@ class PageTestCase: GalleryTestCase {
   // MARK: Targets
 
   /// WCAG has no size for a link in a sentence.
-  private static let linksInText = ["installation guide", "terms of use"]
+  private static let linksInText = [
+    "installation guide", "terms of use", "July report", "https://example.com/",
+  ]
 
   /// The area of each control has at least 44 pt, and areas of neighbors do not overlap. Attached buttons share a
   /// border of 1 pt. The frame is rounded to pixels.
@@ -43,10 +53,16 @@ class PageTestCase: GalleryTestCase {
       let text = "\(place), \(control.label): \(control.frame)"
       // The compact date picker of the OS always has this height.
       let isDatePicker = ["Date Picker", "Time Picker"].contains(control.label)
+      // The OS reports only the lines of a field that grows. ChatTests taps the area around them.
+      let isComposer =
+        [.textField, .textView].contains(control.elementType)
+        && ["ChatThread", "MessageComposer"].contains { place.hasPrefix($0) }
       XCTAssertGreaterThanOrEqual(
-        control.frame.height, isDatePicker ? 33.9 : 43.6, text)
+        control.frame.height, isComposer ? 17.9 : isDatePicker ? 33.9 : 43.6, text)
       XCTAssertGreaterThanOrEqual(control.frame.width, 43.6, text)
       for other in controls.dropFirst(index + 1) {
+        // This button is above the messages.
+        if [control.label, other.label].contains("Latest messages") { continue }
         // The OS reports the complete header for each title of a table with two columns. TouchTests taps the areas.
         if isPad, place.hasPrefix("TableSortHeader"), Set([control.label, other.label]) == ["Name", "Size"] {
           continue
@@ -160,11 +176,13 @@ class PageTestCase: GalleryTestCase {
           if hasTableHeader, issue.auditType == .dynamicType { return true }
           if hasTableHeader, page != "TableSortHeader", issue.auditType == .hitRegion { return true }
           // The audit does not say which row it means. In the pictures all rows grow.
-          if page == "List", issue.auditType == .dynamicType { return true }
+          if ["List", "ChatThread"].contains(page), issue.auditType == .dynamicType { return true }
           self.attach(self.app.screenshot().image, name: place)
           XCTFail("\(place): \(issue.detailedDescription)")
           return true
         }
+        // With the largest text only the last messages of a thread are visible. In the pictures all of them grow.
+        if page == "ChatThread", issue.auditType == .dynamicType { return true }
         let frame = element.frame
         // The edge of the screen cuts the element. It is complete in another part.
         if frame.minY < visible.minY || frame.maxY > visible.maxY, frame.height < visible.height {
@@ -212,10 +230,11 @@ class PageTestCase: GalleryTestCase {
       // The text of a field with one line scrolls, and the name of a circular progress is not visible. The audit reports
       // "Off" at each size, but the pictures of the largest text show it complete. The same applies to "Notes on web
       // design", "Release notes", the rows of the sidebar, and "B" with the name "Bold". The texts at the end are the
-      // examples with a number of lines.
+      // examples with a number of lines. "heart" and "fox" are the names of emoji in a text, which have no letters.
       [.textField, .secureTextField, .progressIndicator, .activityIndicator].contains(element.elementType)
         || ["Off", "Bold", "Notes on web design", "Release notes", "Overview", "Inbox", "Members"].contains(
           element.label)
+        || element.label.hasSuffix(" heart") || element.label == "The fox is in the garden."
         || ["Moving a photo archive", "The new version starts faster", "The drawings are ready"].contains {
           element.label.hasPrefix($0)
         }
@@ -223,17 +242,22 @@ class PageTestCase: GalleryTestCase {
       // A spinner and the meter without a text are not controls.
       [.activityIndicator, .progressIndicator].contains(element.elementType)
         || element.label.hasPrefix("Battery")
+        // The name in a message. The whole message opens the menu.
+        || element.elementType == .staticText && ["Mira", "Jonas"].contains(element.label)
     case .dynamicType:
       // The slider of this example sets the size. The initials of an avatar have its size.
       // With the largest text only the last lines of a log are visible.
-      element.label == "Field notes" || element.label.count == 2
+      element.label == "Field notes" || element.label.count <= 2
         || ["Copied file", "Checked page", "> npm", "Built 214", "The image cover"].contains {
           element.label.hasPrefix($0)
         }
     case .sufficientElementDescription:
-      // Addresses, prices, and names of files.
-      ["example.com/field-notes", "relay-01.example.com", "relay:2.4.0", "src/main.ts", "v24.11.0"]
-        .contains(element.label)
+      // Addresses, prices, names of files, and a short message.
+      [
+        "Good.", "example.com/field-notes", "https://example.com/", "relay-01.example.com", "relay:2.4.0",
+        "src/main.ts", "v24.11.0",
+      ]
+      .contains(element.label)
         || element.label.wholeMatch(
           of: /€?[\d.,]+%?|[A-Za-z]+\.(css|csv|jpg|js|json|md|mp3|pdf|png|ts|tsx|yaml)/) != nil
     default: false
@@ -268,6 +292,10 @@ class PageTestCase: GalleryTestCase {
     if [".", "/", "…"].contains(element.label) { return false }
     // The OS draws the header and the number of this sidebar.
     if ["Start", "12"].contains(element.label) { return false }
+    // Buttons with an emoji.
+    if ["Smile", "Laugh", "Thumbs up", "Tree", "Sun", "Eyes", "Party", "Red heart"].contains(element.label) {
+      return false
+    }
     // The color button has no text, and the button behind the selected values has none.
     if element.label.hasSuffix("Color picker") || element.label.hasSuffix("Choose a color") { return false }
     if element.elementType == .button, ["Channels", "Reviewers", "Farben"].contains(element.label) {

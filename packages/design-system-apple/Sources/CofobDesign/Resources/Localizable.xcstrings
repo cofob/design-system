@@ -51,8 +51,10 @@
         }
       }
     },
+    "Actual size": {},
     "Add": {},
     "Add no more than %lld.": {},
+    "Animated stickers": {},
     "Back": {},
     "Breadcrumb": {},
     "Cancel": {},
@@ -86,7 +88,9 @@
     "Error": {},
     "Expanded": {},
     "Failed": {},
+    "Figure": {},
     "Files": {},
+    "Image viewer": {},
     "Increase %@": {},
     "Information": {},
     "Latest post": {},
@@ -99,6 +103,7 @@
     "Move up": {},
     "New": {},
     "Next": {},
+    "Next image": {},
     "Next month": {},
     "No change": {},
     "No data": {},
@@ -113,6 +118,7 @@
     "Photo library": {},
     "Previous": {},
     "Previous and next page": {},
+    "Previous image": {},
     "Previous month": {},
     "Progress": {},
     "Published %@": {},
@@ -142,7 +148,9 @@
     "Up, unfavorable": {},
     "Updated %@": {},
     "Uploaded": {},
-    "Warning": {}
+    "Warning": {},
+    "Zoom in": {},
+    "Zoom out": {}
   },
   "version": "1.0"
 }

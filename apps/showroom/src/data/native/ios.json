@@ -601,16 +601,25 @@
     "styles": ["cofob", "system"]
   },
   "InlineEmoji": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfInlineEmoji",
+    "styles": ["cofob", "system"],
+    "note": "In a sentence, use Text.cfEmoji."
   },
   "MediaGrid": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMediaGrid",
+    "styles": ["cofob", "system"]
   },
   "Lightbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfLightbox",
+    "styles": ["cofob", "system"]
   },
   "Figure": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFigure",
+    "styles": ["cofob", "system"]
   },
   "ChatThread": {
     "state": "planned"
@@ -640,15 +649,25 @@
     "state": "planned"
   },
   "Sticker": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSticker",
+    "styles": ["cofob", "system"]
   },
   "AnimatedSticker": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAnimatedSticker",
+    "styles": ["cofob", "system"],
+    "note": "WebP files."
   },
   "AnimatedEmoji": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAnimatedEmoji",
+    "styles": ["cofob", "system"],
+    "note": "WebP files. In a sentence, use Text.cfEmoji."
   },
   "AnimatedStickerToggle": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAnimatedStickerToggle",
+    "styles": ["cofob", "system"]
   }
 }

@@ -114,6 +114,14 @@
     func cfNumberKeyboard() -> some View { self }
     /// A sheet of the Mac gets the size of its content.
     func cfDialogFrame(width: Double) -> some View { frame(width: width).frame(maxHeight: 640) }
+    /// The largest sheet that fits a small screen. The person can make it larger.
+    func cfCover(isPresented: Binding<Bool>, @ViewBuilder content: @escaping () -> some View) -> some View {
+      sheet(isPresented: isPresented) {
+        content().frame(minWidth: 640, idealWidth: 1000, minHeight: 480, idealHeight: 700)
+      }
+    }
+    /// A context menu of the Mac shows only its buttons.
+    func cfMenuPreview(_ shape: some Shape) -> some View { self }
     func cfPaletteFrame() -> some View { frame(width: 560, height: 400) }
     func cfStockCheckbox() -> some View { toggleStyle(.checkbox) }
     /// A merged element would hide the focus of the switch from assistive apps.

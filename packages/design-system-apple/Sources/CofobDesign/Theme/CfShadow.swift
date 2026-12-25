@@ -5,7 +5,7 @@ extension View {
   func cfShadow(_ size: CfShadowSize) -> some View { modifier(CfShadowModifier(size: size)) }
 }
 
-enum CfShadowSize { case none, xs, md }
+enum CfShadowSize { case none, xs, sm, md }
 
 private struct CfShadowModifier: ViewModifier {
   let size: CfShadowSize
@@ -23,6 +23,8 @@ private struct CfShadowModifier: ViewModifier {
     case (.none, _): []
     case (.xs, .dark): CfConstants.shadowXsDark
     case (.xs, _): CfConstants.shadowXsLight
+    case (.sm, .dark): CfConstants.shadowSmDark
+    case (.sm, _): CfConstants.shadowSmLight
     case (.md, .dark): CfConstants.shadowMdDark
     case (.md, _): CfConstants.shadowMdLight
     }

@@ -102,3 +102,14 @@ final class TabsPageTests: PageTestCase {
   func testPagination() throws { try check("Pagination") }
   func testPageLinks() throws { try check("PageLinks") }
 }
+
+final class MediaPageTests: PageTestCase {
+  func testFigure() throws { try check("Figure") }
+  func testMediaGrid() throws { try check("MediaGrid") }
+  func testLightbox() throws { try check("Lightbox") }
+  func testSticker() throws { try check("Sticker") }
+  func testAnimatedSticker() throws { try check("AnimatedSticker") }
+  func testAnimatedEmoji() throws { try check("AnimatedEmoji") }
+  func testAnimatedStickerToggle() throws { try check("AnimatedStickerToggle") }
+  func testInlineEmoji() throws { try check("InlineEmoji") }
+}

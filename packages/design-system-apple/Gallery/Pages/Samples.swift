@@ -1,3 +1,4 @@
+import CofobDesign
 import SwiftUI
 
 /// The images of the examples.
@@ -5,8 +6,22 @@ import SwiftUI
   /// The tests turn it off, so that their images do not depend on the network.
   static var usesNetwork = true
 
-  static var fox: URL? {
-    usesNetwork ? URL(string: "https://sticks.cfb.wtf/ph-silver/084.647a049ccbc2.webp") : nil
+  static var fox: URL? { sticker("ph-silver/084.647a049ccbc2.webp") }
+
+  static var mouse: CfStickerFile {
+    CfStickerFile(
+      sticker("animated-chris/001.animated.051e3a5b9e37.webp"),
+      firstFrame: sticker("animated-chris/001.first-frame.b3810a6e15e8.webp"))
+  }
+
+  static var heart: CfStickerFile {
+    CfStickerFile(
+      sticker("telegram-emoji/2764.animated.237f1de74f38.webp"),
+      firstFrame: sticker("telegram-emoji/2764.first-frame.a9731b1d2017.webp"))
+  }
+
+  private static func sticker(_ path: String) -> URL? {
+    usesNetwork ? URL(string: "https://sticks.cfb.wtf/\(path)") : nil
   }
 
   static let day = landscape(
@@ -16,6 +31,26 @@ import SwiftUI
   static let ridge = landscape(
     sky: Color(red: 0.99, green: 0.73, blue: 0.45), ground: Color(red: 0.28, green: 0.33, blue: 0.41),
     [CGPoint(x: 0, y: 9), CGPoint(x: 7, y: 2), CGPoint(x: 16, y: 9)])
+
+  static let forest = landscape(
+    sky: Color(red: 0.73, green: 0.97, blue: 0.82), ground: Color(red: 0.08, green: 0.5, blue: 0.24),
+    [
+      CGPoint(x: 1, y: 9), CGPoint(x: 4, y: 2), CGPoint(x: 7, y: 9), CGPoint(x: 9, y: 4),
+      CGPoint(x: 12, y: 9),
+      CGPoint(x: 14, y: 3), CGPoint(x: 16, y: 9),
+    ])
+
+  static let map = Image(size: CGSize(width: 1280, height: 640), opaque: true) { context in
+    context.fill(
+      Path(CGRect(x: 0, y: 0, width: 1280, height: 640)),
+      with: .color(Color(red: 0.85, green: 0.98, blue: 0.62)))
+    for road in [
+      [CGPoint(x: 0, y: 480), CGPoint(x: 720, y: 240), CGPoint(x: 1280, y: 320)],
+      [CGPoint(x: 560, y: 0), CGPoint(x: 720, y: 640)],
+    ] {
+      context.stroke(Path { $0.addLines(road) }, with: .color(.white), lineWidth: 80)
+    }
+  }
 
   private static let lake = [
     CGPoint(x: 0, y: 9), CGPoint(x: 5, y: 4), CGPoint(x: 9, y: 7), CGPoint(x: 12, y: 4), CGPoint(x: 16, y: 9),
