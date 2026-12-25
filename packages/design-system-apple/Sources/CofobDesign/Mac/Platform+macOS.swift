@@ -2,7 +2,9 @@
   import SwiftUI
 
   /// The decisions that differ between the Mac and touch devices.
-  enum CfPlatform {
+  package enum CfPlatform {
+    package static func image(_ data: Data) -> Image? { NSImage(data: data).map { Image(nsImage: $0) } }
+
     static let defaultDensity = CfDensity.compact
     static let hasPointer = true
     /// The OS has check boxes and radio buttons.
@@ -35,6 +37,11 @@
 
     /// The size of a window does not change the type.
     static func size(_ size: CfFontSize, in environment: EnvironmentValues) -> Double { size.small }
+
+    /// The Mac has no Dynamic Type.
+    @MainActor static func scaled(
+      _ size: Double, relativeTo style: Font.TextStyle, in environment: EnvironmentValues
+    ) -> Double { size }
 
     static func pointSize(of style: Font.TextStyle) -> Double {
       let native: NSFont.TextStyle =

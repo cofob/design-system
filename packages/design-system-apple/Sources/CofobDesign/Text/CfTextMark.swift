@@ -2,7 +2,10 @@ import SwiftUI
 
 /// The drawing behind a part of a text. `cfText` and `cfHeading` draw it.
 struct CfTextMark: TextAttribute, Equatable {
-  enum Kind { case code, highlight, blueLine, rainbow }
+  enum Kind: Hashable {
+    case code, highlight, blueLine, rainbow
+    case terminal(CfTerminalColor)
+  }
 
   let kind: Kind
 }
@@ -62,11 +65,13 @@ extension View {
 
 /// Draws the marks behind the texts inside. A `TextRenderer` with display padding moves the text in right-to-left
 /// layouts.
-struct CfTextMarks: ViewModifier {
+package struct CfTextMarks: ViewModifier {
   @Environment(\.self) private var environment
   @State private var progress: Double?
 
-  func body(content: Content) -> some View {
+  package init() {}
+
+  package func body(content: Content) -> some View {
     let animates = environment.cfAnimatesBlueLine && !environment.accessibilityReduceMotion
     content
       .backgroundPreferenceValue(Text.LayoutKey.self) { texts in
@@ -148,6 +153,8 @@ private struct CfMarkDrawing: View, Animatable {
       context.fill(shape, with: .color(Color(palette.surfaceMuted)))
     case .highlight:
       context.fill(Path(roundedRect: rect, cornerRadius: radius), with: .color(Color(palette.marker)))
+    case .terminal(let color):
+      context.fill(Path(rect), with: .style(color.style(CfTerminalColor.backgrounds)))
     case .blueLine, .rainbow:
       guard progress > 0 else { return }
       let width = min(rect.width * 0.75, 288) * progress

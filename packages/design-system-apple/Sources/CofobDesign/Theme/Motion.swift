@@ -2,7 +2,7 @@ import SwiftUI
 
 extension Animation {
   static let cfFast = cf(CfConstants.easeStandard, CfConstants.durationFast)
-  static let cfNormal = cf(CfConstants.easeEmphasized, CfConstants.durationNormal)
+  package static let cfNormal = cf(CfConstants.easeEmphasized, CfConstants.durationNormal)
 
   private static func cf(_ curve: [Double], _ milliseconds: Double) -> Animation {
     .timingCurve(curve[0], curve[1], curve[2], curve[3], duration: milliseconds / 1000)

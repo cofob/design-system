@@ -2,7 +2,9 @@
   import SwiftUI
 
   /// The decisions that differ between the Mac and touch devices.
-  enum CfPlatform {
+  package enum CfPlatform {
+    package static func image(_ data: Data) -> Image? { UIImage(data: data).map { Image(uiImage: $0) } }
+
     static let defaultDensity = CfDensity.comfortable
     static let hasPointer = false
     /// The package draws check boxes and radio buttons with symbols of the OS.
@@ -69,19 +71,30 @@
       environment.horizontalSizeClass == .regular ? size.large : size.small
     }
 
+    /// The size for the Dynamic Type setting of the environment.
+    @MainActor static func scaled(
+      _ size: Double, relativeTo style: Font.TextStyle, in environment: EnvironmentValues
+    ) -> Double {
+      let category = UIContentSizeCategory(environment.dynamicTypeSize)
+      return UIFontMetrics(forTextStyle: native(style)).scaledValue(
+        for: size, compatibleWith: UITraitCollection(preferredContentSizeCategory: category))
+    }
+
     static func pointSize(of style: Font.TextStyle) -> Double {
-      let native: UIFont.TextStyle =
-        switch style {
-        case .caption: .caption1
-        case .subheadline: .subheadline
-        case .title3: .title3
-        case .title2: .title2
-        case .title: .title1
-        case .largeTitle: .largeTitle
-        default: .body
-        }
       let traits = UITraitCollection(preferredContentSizeCategory: .large)
-      return UIFont.preferredFont(forTextStyle: native, compatibleWith: traits).pointSize
+      return UIFont.preferredFont(forTextStyle: native(style), compatibleWith: traits).pointSize
+    }
+
+    private static func native(_ style: Font.TextStyle) -> UIFont.TextStyle {
+      switch style {
+      case .caption: .caption1
+      case .subheadline: .subheadline
+      case .title3: .title3
+      case .title2: .title2
+      case .title: .title1
+      case .largeTitle: .largeTitle
+      default: .body
+      }
     }
 
     static func spinnerSize(_ size: CfControlSize) -> ControlSize {

@@ -37,7 +37,8 @@ class PageTestCase: GalleryTestCase {
   /// The area of each control has at least 44 pt, and areas of neighbors do not overlap. Attached buttons share a
   /// border of 1 pt. The frame is rounded to pixels.
   private func checkTargets(_ place: String) throws {
-    let controls = try controls()
+    let hasText = ["Prose", "Markdown", "TerminalCodeBlock"].contains { place.hasPrefix($0) }
+    let controls = try controls().filter { !hasText || $0.elementType != .link }
     for (index, control) in controls.enumerated() where !Self.linksInText.contains(control.label) {
       let text = "\(place), \(control.label): \(control.frame)"
       // The compact date picker of the OS always has this height.
@@ -48,25 +49,40 @@ class PageTestCase: GalleryTestCase {
         control.frame.height, isTableHeader ? 17.9 : isDatePicker ? 33.9 : 43.6, text)
       XCTAssertGreaterThanOrEqual(control.frame.width, 43.6, text)
       for other in controls.dropFirst(index + 1) {
-        let overlap = control.frame.intersection(other.frame)
+        let overlap = control.visibleFrame.intersection(other.visibleFrame)
         XCTAssertFalse(
           overlap.width > 1.1 && overlap.height > 1.1, "\(text) covers \(other.label) \(other.frame)")
       }
     }
   }
 
+  private struct Control {
+    let label: String
+    let elementType: XCUIElement.ElementType
+    let frame: CGRect
+    /// Without the part that a scroll view inside of the page cuts.
+    let visibleFrame: CGRect
+  }
+
   /// The innermost controls with a label.
-  private func controls() throws -> [any XCUIElementSnapshot] {
-    func find(in element: any XCUIElementSnapshot) -> [any XCUIElementSnapshot] {
-      let inner = element.children.flatMap(find)
+  private func controls() throws -> [Control] {
+    func find(in element: any XCUIElementSnapshot, area: CGRect) -> [Control] {
+      let area = element.elementType == .scrollView ? area.intersection(element.frame) : area
+      let inner = element.children.flatMap { find(in: $0, area: area) }
       let types: [XCUIElement.ElementType] = [
         .button, .switch, .toggle, .textField, .secureTextField, .searchField, .textView, .slider, .link,
         .popUpButton, .menuButton, .datePicker, .colorWell, .stepper, .radioButton, .checkBox,
       ]
       let isControl = types.contains(element.elementType) && !element.label.isEmpty
-      return inner.isEmpty && isControl ? [element] : inner
+      guard inner.isEmpty && isControl else { return inner }
+      return [
+        Control(
+          label: element.label, elementType: element.elementType, frame: element.frame,
+          visibleFrame: element.frame.intersection(area))
+      ]
     }
-    return find(in: try app.scrollViews.firstMatch.snapshot())
+    // The page itself is longer than its frame.
+    return try app.scrollViews.firstMatch.snapshot().children.flatMap { find(in: $0, area: .infinite) }
   }
 
   // MARK: Parts of the page
@@ -102,8 +118,10 @@ class PageTestCase: GalleryTestCase {
     }
   }
 
-  /// The pages with large headings.
-  private var completeTexts: Set<String> { ["PostCard", "LatestPostCard", "SearchResultCard"] }
+  /// The pages with large headings and articles.
+  private var completeTexts: Set<String> {
+    ["PostCard", "LatestPostCard", "SearchResultCard", "Prose", "Markdown"]
+  }
 
   // MARK: Audit
 
@@ -211,8 +229,10 @@ class PageTestCase: GalleryTestCase {
         }
     case .sufficientElementDescription:
       // Addresses, prices, and names of files.
-      ["example.com/field-notes", "relay-01.example.com", "relay:2.4.0"].contains(element.label)
-        || element.label.wholeMatch(of: /€?[\d.,]+%?|[A-Za-z]+\.(csv|jpg|json|md|mp3|pdf|png|tsx)/) != nil
+      ["example.com/field-notes", "relay-01.example.com", "relay:2.4.0", "src/main.ts", "v24.11.0"]
+        .contains(element.label)
+        || element.label.wholeMatch(
+          of: /€?[\d.,]+%?|[A-Za-z]+\.(css|csv|jpg|js|json|md|mp3|pdf|png|ts|tsx|yaml)/) != nil
     default: false
     }
   }
