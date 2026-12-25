@@ -131,6 +131,7 @@ jobs:
       - run: node ../../tools/native-tokens/windows/read-winui.mjs "$env:NUGET_PACKAGES" --check
       - run: dotnet pack src/Cofob.DesignSystem.WinUI -c Release -o artifacts -p:Version=0.0.0-ci
       - run: dotnet pack src/Cofob.DesignSystem.WinUI.Markdown -c Release -o artifacts -p:Version=0.0.0-ci
+      - run: dotnet pack src/Cofob.DesignSystem.WinUI.Stickers -c Release -o artifacts -p:Version=0.0.0-ci
       - run: dotnet run --project tests/Package -c Release -p:CfPackageVersion=0.0.0-ci
       - uses: actions/upload-artifact@v4
         if: always()

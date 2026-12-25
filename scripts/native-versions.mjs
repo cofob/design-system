@@ -18,6 +18,10 @@ const targets = {
       "src/Cofob.DesignSystem.WinUI.Markdown/Cofob.DesignSystem.WinUI.Markdown.csproj",
       /(<Version>)[^<]+(<\/Version>)/g,
     ],
+    [
+      "src/Cofob.DesignSystem.WinUI.Stickers/Cofob.DesignSystem.WinUI.Stickers.csproj",
+      /(<Version>)[^<]+(<\/Version>)/g,
+    ],
   ],
   apple: [],
   android: [["gradle.properties", /(^version=).+($)/gm]],

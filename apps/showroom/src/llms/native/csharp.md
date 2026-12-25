@@ -7,3 +7,4 @@
 - Open a `ContentDialog` with `dialog.ShowAsync(button)`, and not with the `ShowAsync` of WinUI. For a question, use `CfConfirmDialog`.
 - Put a `CfToastViewport` over the content of the window. `Show` of its `CfToasts` shows a toast.
 - `CfMarkdown` is in a package of its own, `Cofob.DesignSystem.WinUI.Markdown`. It brings Markdig.
+- `CfAnimatedSticker`, `CfAnimatedEmoji`, and `CfAnimatedStickers` are in the package `Cofob.DesignSystem.WinUI.Stickers`. It brings SkiaSharp, and the app loads the files from the network.
