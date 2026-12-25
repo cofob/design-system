@@ -37,12 +37,12 @@ To test publication against a local registry, use `npm run publish:npm -- --regi
 Nothing is published yet, and no workflow publishes these packages. The release workflow skips them, because their
 `package.json` is private and `.changeset/config.json` has no tags for private packages.
 
-| Package                 | Registry           | Name                                                                                                 |
-| ----------------------- | ------------------ | ---------------------------------------------------------------------------------------------------- |
-| `design-system-android` | Maven Central      | `dev.cofob.design:core`, `markdown`, `media`, `asciinema`, `stickers`                                |
-| `design-system-windows` | nuget.org          | `Cofob.DesignSystem.WinUI`, `Cofob.DesignSystem.WinUI.Markdown`, `Cofob.DesignSystem.WinUI.Stickers` |
-| `design-system-gpui`    | crates.io          | `cofob-design-system`                                                                                |
-| `design-system-apple`   | a mirror on GitHub | `design-system-apple`                                                                                |
+| Package                 | Registry           | Name                                                                                                                                       |
+| ----------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `design-system-android` | Maven Central      | `dev.cofob.design:core`, `markdown`, `media`, `asciinema`, `stickers`                                                                      |
+| `design-system-windows` | nuget.org          | `Cofob.DesignSystem.WinUI`, `Cofob.DesignSystem.WinUI.Markdown`, `Cofob.DesignSystem.WinUI.Stickers`, `Cofob.DesignSystem.WinUI.Asciinema` |
+| `design-system-gpui`    | crates.io          | `cofob-design-system`                                                                                                                      |
+| `design-system-apple`   | a mirror on GitHub | `design-system-apple`                                                                                                                      |
 
 A published version is permanent. Maven Central and nuget.org delete nothing on request, and crates.io deletes only a new or
 little used crate. nuget.org can hide a version, and crates.io can yank it.
@@ -102,6 +102,7 @@ Apple: SwiftPM reads `Package.swift` only from the root of a repository. Create 
 dotnet pack src/Cofob.DesignSystem.WinUI -c Release -o artifacts
 dotnet pack src/Cofob.DesignSystem.WinUI.Markdown -c Release -o artifacts
 dotnet pack src/Cofob.DesignSystem.WinUI.Stickers -c Release -o artifacts
+dotnet pack src/Cofob.DesignSystem.WinUI.Asciinema -c Release -o artifacts
 dotnet run --project tests/Package -c Release -p:CfPackageVersion=<version>
 
 # gpui, in packages/design-system-gpui

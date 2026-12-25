@@ -6,5 +6,6 @@
 - `Cf.Error` shows an error at a field. For errors after a submit, use `Errors` of `CfForm`. The key is the `x:Name` of the field.
 - Open a `ContentDialog` with `dialog.ShowAsync(button)`, and not with the `ShowAsync` of WinUI. For a question, use `CfConfirmDialog`.
 - Put a `CfToastViewport` over the content of the window. `Show` of its `CfToasts` shows a toast.
-- `CfMarkdown` is in a package of its own, `Cofob.DesignSystem.WinUI.Markdown`. It brings Markdig.
+- `CfMarkdown` and `CfRichTextEditor` are in a package of its own, `Cofob.DesignSystem.WinUI.Markdown`. It brings Markdig.
 - `CfAnimatedSticker`, `CfAnimatedEmoji`, and `CfAnimatedStickers` are in the package `Cofob.DesignSystem.WinUI.Stickers`. It brings SkiaSharp, and the app loads the files from the network.
+- `CfAsciinemaPlayer` is in the package `Cofob.DesignSystem.WinUI.Asciinema`. It needs WebView2 on the computer.
