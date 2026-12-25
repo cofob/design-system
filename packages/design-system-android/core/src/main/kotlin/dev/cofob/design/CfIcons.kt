@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 internal object CfIcons {
     val ArrowDown = icon("M12 5v14", "m19 12-7 7-7-7")
     val ArrowLeft = mirrored("m12 19-7-7 7-7", "M19 12H5")
+    val ArrowRight = mirrored("M5 12h14", "m12 5 7 7-7 7")
     val ArrowUp = icon("m5 12 7-7 7 7", "M12 19V5")
     val Calendar = icon(
         "M8 2v4",
@@ -21,6 +22,7 @@ internal object CfIcons {
     )
     val Check = icon("M20 6 9 17l-5-5")
     val ChevronDown = icon("m6 9 6 6 6-6")
+    val ChevronLeft = mirrored("m15 18-6-6 6-6")
     val ChevronRight = mirrored("m9 18 6-6-6-6")
     val CircleAlert = icon("M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0", "M12 8L12 12", "M12 16L12.01 16")
     val Clock = icon("M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0", "M12 6 12 12 16 14")

@@ -12,11 +12,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.text.Paragraph
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import java.time.LocalTime
-import org.hamcrest.Description
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -332,5 +332,20 @@ class AccessibilityTest(style: CfStyle, colorMode: CfColorMode, density: CfDensi
         CfTerminalCodeBlock(listOf(CfTerminalEntry("npm test --force", output)))
         val section = CfTableOfContentsItem("a", "Theme", listOf(CfTableOfContentsItem("b", "Colors")))
         CfTableOfContents(listOf(section), "b", {})
+    }
+
+    @Test
+    fun posts() = check {
+        val image = ColorPainter(Color.Red)
+        val post = CfPost("Backups", "How I test them", "2 July", "3 July", "4 min read", listOf("server"), image, "A server")
+        CfPostCard(post, {})
+        CfLatestPostCard(post, {})
+        CfSearchResultCard(post, {}, query = "server")
+        CfMediaGrid { CfMediaGridItem(image, "A red square", caption = "Red", onClick = {}) }
+    }
+
+    @Test
+    fun lightbox() = check {
+        CfLightbox(List(2) { CfLightboxImage("Image $it", "Caption $it") { ColorPainter(Color.Gray) } }, 0, {})
     }
 }

@@ -618,13 +618,19 @@
     "reason": "Part of a web page."
   },
   "PostCard": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPostCard",
+    "styles": ["cofob", "system"]
   },
   "LatestPostCard": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLatestPostCard",
+    "styles": ["cofob", "system"]
   },
   "SearchResultCard": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSearchResultCard",
+    "styles": ["cofob", "system"]
   },
   "ResponsiveImage": {
     "state": "done",
@@ -641,10 +647,14 @@
     "state": "planned"
   },
   "MediaGrid": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMediaGrid",
+    "styles": ["cofob", "system"]
   },
   "Lightbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLightbox",
+    "styles": ["cofob", "system"]
   },
   "Figure": {
     "state": "done",

@@ -50,12 +50,15 @@ import dev.cofob.design.gallery.pages.HighlightPage
 import dev.cofob.design.gallery.pages.IconButtonPage
 import dev.cofob.design.gallery.pages.InlinePage
 import dev.cofob.design.gallery.pages.KbdPage
+import dev.cofob.design.gallery.pages.LatestPostCardPage
+import dev.cofob.design.gallery.pages.LightboxPage
 import dev.cofob.design.gallery.pages.LineChartPage
 import dev.cofob.design.gallery.pages.LinkPage
 import dev.cofob.design.gallery.pages.ListPage
 import dev.cofob.design.gallery.pages.ListboxPage
 import dev.cofob.design.gallery.pages.LogPage
 import dev.cofob.design.gallery.pages.MarkdownPage
+import dev.cofob.design.gallery.pages.MediaGridPage
 import dev.cofob.design.gallery.pages.MeterPage
 import dev.cofob.design.gallery.pages.NavbarPage
 import dev.cofob.design.gallery.pages.NumberFieldPage
@@ -64,6 +67,7 @@ import dev.cofob.design.gallery.pages.PaginationPage
 import dev.cofob.design.gallery.pages.PanelPage
 import dev.cofob.design.gallery.pages.PasswordInputPage
 import dev.cofob.design.gallery.pages.PopoverPage
+import dev.cofob.design.gallery.pages.PostCardPage
 import dev.cofob.design.gallery.pages.ProgressPage
 import dev.cofob.design.gallery.pages.ProsePage
 import dev.cofob.design.gallery.pages.RadioGroupPage
@@ -71,6 +75,7 @@ import dev.cofob.design.gallery.pages.RadioPage
 import dev.cofob.design.gallery.pages.RelativeTimePage
 import dev.cofob.design.gallery.pages.ResponsiveImagePage
 import dev.cofob.design.gallery.pages.SearchFieldPage
+import dev.cofob.design.gallery.pages.SearchResultCardPage
 import dev.cofob.design.gallery.pages.SectionPage
 import dev.cofob.design.gallery.pages.SegmentedControlPage
 import dev.cofob.design.gallery.pages.SelectPage
@@ -213,6 +218,11 @@ val pages = listOf(
     CodeBlockPage,
     TerminalCodeBlockPage,
     MarkdownPage,
+    PostCardPage,
+    LatestPostCardPage,
+    SearchResultCardPage,
+    MediaGridPage,
+    LightboxPage,
     TableOfContentsPage,
     FigurePage,
     FormatNumberPage,

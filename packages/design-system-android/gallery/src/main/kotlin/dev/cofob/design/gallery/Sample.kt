@@ -52,3 +52,12 @@ fun Wrap(gap: Dp = 8.dp, content: @Composable () -> Unit) {
         itemVerticalAlignment = Alignment.CenterVertically,
     ) { content() }
 }
+
+@Composable
+fun lake(): Painter = hills(Color(0xFF7DD3FC), Color(0xFF166534))
+
+@Composable
+fun ridge(): Painter = hills(Color(0xFFFDBA74), Color(0xFF475569), "m0 9 7-7 9 7")
+
+@Composable
+fun forest(): Painter = hills(Color(0xFFBBF7D0), Color(0xFF15803D), "m1 9 3-7 3 7 2-5 3 5 2-6 2 6")
