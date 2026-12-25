@@ -1,9 +1,7 @@
 package dev.cofob.design
 
-import androidx.compose.foundation.layout.add
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.ui.semantics.getOrNull
 
 /** A button at the end of a row of [CfTree]. */
 @Immutable

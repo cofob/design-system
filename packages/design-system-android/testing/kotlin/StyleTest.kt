@@ -29,7 +29,7 @@ abstract class StyleTest(protected val style: CfStyle) {
 }
 
 /** Buttons and switches take the focus only while the device is not in touch mode. */
-internal fun ComposeContentTestRule.setContentWithKeyboard(content: @Composable () -> Unit) {
+fun ComposeContentTestRule.setContentWithKeyboard(content: @Composable () -> Unit) {
     lateinit var inputMode: InputModeManager
     setContent {
         inputMode = LocalInputModeManager.current

@@ -1,6 +1,5 @@
 package dev.cofob.design
 
-import androidx.compose.ui.semantics.getOrNull
 import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode

@@ -13,8 +13,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
-import com.github.takahirom.roborazzi.LosslessWebPImageIoFormat
-import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import dev.cofob.design.CfColorMode
 import dev.cofob.design.CfStyle
@@ -43,11 +41,6 @@ import org.robolectric.shadows.ShadowLooper
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h640dp-xhdpi-finger")
 class SurfaceTest(private val surface: Surface, private val look: Look) {
-    @OptIn(ExperimentalRoborazziApi::class)
-    private val options = RoborazziOptions(
-        recordOptions = RoborazziOptions.RecordOptions(imageIoFormat = LosslessWebPImageIoFormat()),
-    )
-
     @get:Rule
     val rule = createComposeRule()
 
@@ -64,7 +57,7 @@ class SurfaceTest(private val surface: Surface, private val look: Look) {
         rule.mainClock.advanceTimeBy(1000)
         // The layout and the first frame of the new window.
         ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS)
-        captureScreenRoboImage("src/test/screenshots/open/${surface.name}.$look.webp", roborazziOptions = options)
+        captureScreenRoboImage("src/test/screenshots/open/${surface.name}.$look.webp", roborazziOptions = pictureOptions)
     }
 
     class Surface(

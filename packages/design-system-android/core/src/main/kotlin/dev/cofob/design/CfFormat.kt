@@ -23,14 +23,15 @@ public enum class CfByteUnits { Decimal, Binary }
 @ReadOnlyComposable
 public fun cfFormatNumber(
     value: Number,
+    locale: Locale = currentLocale(),
     format: (LocalizedNumberFormatter) -> LocalizedNumberFormatter = { it },
-): String = format(NumberFormatter.withLocale(currentLocale())).format(value).toString()
+): String = format(NumberFormatter.withLocale(locale)).format(value).toString()
 
 /** A size with at most one decimal place, for example `1.5 MB`. */
 @Composable
 @ReadOnlyComposable
-public fun cfFormatBytes(bytes: Long, units: CfByteUnits = CfByteUnits.Decimal): String =
-    formatBytes(bytes, units, currentLocale())
+public fun cfFormatBytes(bytes: Long, units: CfByteUnits = CfByteUnits.Decimal, locale: Locale = currentLocale()): String =
+    formatBytes(bytes, units, locale)
 
 @Composable
 @ReadOnlyComposable

@@ -60,7 +60,7 @@ internal fun CofobChoice(props: ChoiceProps, modifier: Modifier) {
                 .wrapContentHeight(),
             horizontalArrangement = Arrangement.spacedBy(metrics.space2),
         ) {
-            val alpha = Modifier.alpha(if (props.enabled) 1f else 0.52f)
+            val alpha = Modifier.alpha(if (props.dimmed) 0.52f else 1f)
             val scale = choiceScale(props.size)
             val markHeight = scale * if (props.role == Role.Switch) metrics.icon4_5 + 4.dp else metrics.icon4_5
             val lineHeight = with(LocalDensity.current) { textStyle.fontSize.toDp() } * textStyle.lineHeight.value

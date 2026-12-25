@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import dev.cofob.design.CfResponsiveImage
 import dev.cofob.design.gallery.Example
 import dev.cofob.design.gallery.Page
+import dev.cofob.design.gallery.forest
 import dev.cofob.design.gallery.hills
 
 @Composable
@@ -34,9 +35,6 @@ fun ResponsiveImageDarkExample() {
         darkImage = hills(Color(0xFF1E293B), Color(0xFF052E16)),
     )
 }
-
-@Composable
-private fun forest() = hills(Color(0xFFBBF7D0), Color(0xFF15803D), "m1 9 3-7 3 7 2-5 3 5 2-6 2 6")
 
 @Composable
 fun ResponsiveImageFitExample() {

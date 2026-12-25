@@ -116,6 +116,11 @@ internal fun shadowXs(): List<CfShadow> =
 
 @Composable
 @ReadOnlyComposable
+internal fun shadowSm(): List<CfShadow> =
+    if (LocalCfDark.current) CfConstants.shadowSmDark else CfConstants.shadowSmLight
+
+@Composable
+@ReadOnlyComposable
 internal fun shadowMd(): List<CfShadow> =
     if (LocalCfDark.current) CfConstants.shadowMdDark else CfConstants.shadowMdLight
 

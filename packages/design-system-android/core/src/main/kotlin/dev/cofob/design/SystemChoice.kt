@@ -52,7 +52,7 @@ internal fun SystemChoice(props: ChoiceProps, modifier: Modifier) {
 
                 else -> Unit
             }
-            Column(Modifier.weight(1f, fill = false).alpha(if (props.enabled) 1f else 0.38f)) {
+            Column(Modifier.weight(1f, fill = false).alpha(if (props.dimmed) 0.38f else 1f)) {
                 val style = when (props.size) {
                     CfSize.Sm -> typography.bodyMedium
                     CfSize.Md -> typography.bodyLarge

@@ -1,0 +1,6 @@
+public final class dev/cofob/design/media/CfMedia3PlayerKt {
+	public static final fun rememberCfMediaPlayer (Landroid/net/Uri;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Ldev/cofob/design/CfMediaPlayer;
+	public static final fun rememberCfMediaPlayer (Landroidx/media3/common/MediaItem;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Ldev/cofob/design/CfMediaPlayer;
+	public static final fun rememberCfMediaPlayer (Landroidx/media3/common/Player;Landroidx/compose/runtime/Composer;I)Ldev/cofob/design/CfMediaPlayer;
+}
+

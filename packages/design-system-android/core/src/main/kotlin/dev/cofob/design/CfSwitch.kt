@@ -74,6 +74,8 @@ internal class ChoiceProps(
     val description: String?,
     val error: String?,
     val invalid: Boolean = error != null,
+    /** Off for a choice that nobody can change, but that people read. */
+    val dimmed: Boolean = !enabled,
     val label: @Composable RowScope.() -> Unit,
 )
 

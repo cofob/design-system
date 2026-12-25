@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import dev.cofob.design.cfFormatNumber
 import dev.cofob.design.gallery.Example
 import dev.cofob.design.gallery.Page
+import java.util.Locale
 
 @Composable
 fun FormatNumberExample() {
@@ -30,10 +31,16 @@ fun FormatNumberFormatExample() {
     }
 }
 
+@Composable
+fun FormatNumberLocaleExample() {
+    Text(cfFormatNumber(1284300.5, Locale.GERMAN))
+}
+
 val FormatNumberPage = Page(
     "FormatNumber",
     listOf(
         Example("Basic") { FormatNumberExample() },
         Example("Format") { FormatNumberFormatExample() },
+        Example("Locale") { FormatNumberLocaleExample() },
     ),
 )

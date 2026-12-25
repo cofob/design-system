@@ -1,0 +1,61 @@
+public final class dev/cofob/design/asciinema/CfAsciinemaMarker {
+	public static final field $stable I
+	public synthetic fun <init> (JLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JLjava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getTime-UwyO8pc ()J
+}
+
+public final class dev/cofob/design/asciinema/CfAsciinemaOptions {
+	public static final field $stable I
+	public fun <init> ()V
+	public synthetic fun <init> (ZIJFLkotlin/time/Duration;Ljava/lang/String;ZLjava/util/List;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (ZIJFLkotlin/time/Duration;Ljava/lang/String;ZLjava/util/List;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAutoPlay ()Z
+	public final fun getControls ()Z
+	public final fun getIdleTimeLimit-FghU774 ()Lkotlin/time/Duration;
+	public final fun getLoop ()I
+	public final fun getMarkers ()Ljava/util/List;
+	public final fun getPauseOnMarkers ()Z
+	public final fun getPoster ()Ljava/lang/String;
+	public final fun getSpeed ()F
+	public final fun getStartAt-UwyO8pc ()J
+}
+
+public final class dev/cofob/design/asciinema/CfAsciinemaPlayerKt {
+	public static final fun CfAsciinemaPlayer (Ldev/cofob/design/asciinema/CfAsciinemaPlayerState;Landroidx/compose/ui/Modifier;Ldev/cofob/design/asciinema/CfAsciinemaOptions;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Ldev/cofob/design/asciinema/CfAsciinemaPlayerLabels;Landroidx/compose/runtime/Composer;II)V
+	public static final fun cfAsciinemaPlayerLabels (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)Ldev/cofob/design/asciinema/CfAsciinemaPlayerLabels;
+}
+
+public final class dev/cofob/design/asciinema/CfAsciinemaPlayerLabels {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getErrorTitle ()Ljava/lang/String;
+	public final fun getFallbackLink ()Ljava/lang/String;
+	public final fun getLoadingTitle ()Ljava/lang/String;
+}
+
+public final class dev/cofob/design/asciinema/CfAsciinemaPlayerState {
+	public static final field $stable I
+	public final fun getPlaying ()Z
+	public final fun getStatus ()Ldev/cofob/design/asciinema/CfAsciinemaPlayerStatus;
+	public final fun pause ()V
+	public final fun play ()V
+	public final fun seekTo-LRDsOJo (J)V
+	public final fun seekToEnd ()V
+}
+
+public final class dev/cofob/design/asciinema/CfAsciinemaPlayerStateKt {
+	public static final fun rememberCfAsciinemaPlayerState (Ljava/lang/Object;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)Ldev/cofob/design/asciinema/CfAsciinemaPlayerState;
+	public static final fun rememberCfAsciinemaPlayerState (Ljava/lang/String;Landroidx/compose/runtime/Composer;I)Ldev/cofob/design/asciinema/CfAsciinemaPlayerState;
+}
+
+public final class dev/cofob/design/asciinema/CfAsciinemaPlayerStatus : java/lang/Enum {
+	public static final field Failed Ldev/cofob/design/asciinema/CfAsciinemaPlayerStatus;
+	public static final field Loading Ldev/cofob/design/asciinema/CfAsciinemaPlayerStatus;
+	public static final field Ready Ldev/cofob/design/asciinema/CfAsciinemaPlayerStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/cofob/design/asciinema/CfAsciinemaPlayerStatus;
+	public static fun values ()[Ldev/cofob/design/asciinema/CfAsciinemaPlayerStatus;
+}
+

@@ -40,7 +40,9 @@
     "note": "In a sentence, use cfLinkStyles."
   },
   "Prose": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfProse",
+    "styles": ["cofob", "system"]
   },
   "Code": {
     "state": "done",
@@ -174,7 +176,10 @@
     "styles": ["cofob", "system"]
   },
   "RichTextEditor": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfRichTextEditor",
+    "styles": ["cofob", "system"],
+    "note": "A reduced set of formats. The markdown module reads and writes Markdown."
   },
   "PasswordInput": {
     "state": "done",
@@ -321,13 +326,20 @@
     "styles": ["cofob", "system"]
   },
   "CodeBlock": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCodeBlock",
+    "styles": ["cofob", "system"]
   },
   "Markdown": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMarkdown",
+    "styles": ["cofob", "system"],
+    "note": "In the markdown module. The application loads the images and highlights the code."
   },
   "TerminalCodeBlock": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTerminalCodeBlock",
+    "styles": ["cofob", "system"]
   },
   "Log": {
     "state": "done",
@@ -335,7 +347,10 @@
     "styles": ["cofob", "system"]
   },
   "AsciinemaPlayer": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAsciinemaPlayer",
+    "styles": ["cofob", "system"],
+    "note": "The web player in a web view with files of the module."
   },
   "Table": {
     "state": "done",
@@ -388,10 +403,14 @@
     "styles": ["cofob", "system"]
   },
   "Board": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfBoard",
+    "styles": ["cofob", "system"]
   },
   "Calendar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCalendar",
+    "styles": ["cofob", "system"]
   },
   "Stat": {
     "state": "done",
@@ -399,10 +418,14 @@
     "styles": ["cofob", "system"]
   },
   "Sparkline": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSparkline",
+    "styles": ["cofob", "system"]
   },
   "LineChart": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLineChart",
+    "styles": ["cofob", "system"]
   },
   "Swatch": {
     "state": "done",
@@ -448,7 +471,9 @@
     "styles": ["cofob", "system"]
   },
   "UptimeBar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfUptimeBar",
+    "styles": ["cofob", "system"]
   },
   "Spinner": {
     "state": "done",
@@ -466,10 +491,14 @@
     "styles": ["cofob", "system"]
   },
   "AudioPlayer": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAudioPlayer",
+    "styles": ["cofob", "system"]
   },
   "VideoPlayer": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfVideoPlayer",
+    "styles": ["cofob", "system"]
   },
   "Pagination": {
     "state": "done",
@@ -492,7 +521,9 @@
     "styles": ["cofob", "system"]
   },
   "TableOfContents": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTableOfContents",
+    "styles": ["cofob", "system"]
   },
   "Sidebar": {
     "state": "done",
@@ -597,13 +628,19 @@
     "reason": "Part of a web page."
   },
   "PostCard": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPostCard",
+    "styles": ["cofob", "system"]
   },
   "LatestPostCard": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLatestPostCard",
+    "styles": ["cofob", "system"]
   },
   "SearchResultCard": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSearchResultCard",
+    "styles": ["cofob", "system"]
   },
   "ResponsiveImage": {
     "state": "done",
@@ -617,54 +654,88 @@
     "styles": ["cofob", "system"]
   },
   "InlineEmoji": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfInlineEmoji",
+    "styles": ["cofob", "system"]
   },
   "MediaGrid": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMediaGrid",
+    "styles": ["cofob", "system"]
   },
   "Lightbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLightbox",
+    "styles": ["cofob", "system"]
   },
   "Figure": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFigure",
+    "styles": ["cofob", "system"]
   },
   "ChatThread": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfChatThread",
+    "styles": ["cofob", "system"]
   },
   "MessageComposer": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMessageComposer",
+    "styles": ["cofob", "system"]
   },
   "MessageQuote": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMessageQuote",
+    "styles": ["cofob", "system"]
   },
   "Reactions": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfReactions",
+    "styles": ["cofob", "system"]
   },
   "Poll": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPoll",
+    "styles": ["cofob", "system"]
   },
   "LinkPreview": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLinkPreview",
+    "styles": ["cofob", "system"]
   },
   "AttachmentList": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAttachmentList",
+    "styles": ["cofob", "system"]
   },
   "EmojiPicker": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfEmojiPicker",
+    "styles": ["cofob", "system"]
   },
   "VoiceRecorder": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfVoiceRecorder",
+    "styles": ["cofob", "system"]
   },
   "Sticker": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSticker",
+    "styles": ["cofob", "system"]
   },
   "AnimatedSticker": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAnimatedSticker",
+    "styles": ["cofob", "system"]
   },
   "AnimatedEmoji": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAnimatedEmoji",
+    "styles": ["cofob", "system"]
   },
   "AnimatedStickerToggle": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAnimatedStickerToggle",
+    "styles": ["cofob", "system"]
   }
 }

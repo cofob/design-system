@@ -61,6 +61,8 @@ public class CfTab(
 /**
  * Shows one of several views of the same thing. For the pages of a section, use [CfTabNav].
  *
+ * A tap, Enter, or Space opens a tab. The arrow keys only move the focus.
+ *
  * With a limited height, the content gets the height under the tabs.
  *
  * @param vertical the tabs are at the side of the content.

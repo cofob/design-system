@@ -1,0 +1,8 @@
+@import "../../../design-system-css/src/styles/tokens.css";
+@import "../../../design-system-asciinema-player/src/styles.css";
+
+html,
+body {
+  margin: 0;
+  background: transparent;
+}

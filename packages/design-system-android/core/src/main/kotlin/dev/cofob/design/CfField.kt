@@ -21,7 +21,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.coerceIn
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.isSpecified
 import dev.cofob.design.tokens.CfConstants

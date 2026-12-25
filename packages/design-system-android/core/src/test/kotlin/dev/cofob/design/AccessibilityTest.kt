@@ -1,76 +1,31 @@
 package dev.cofob.design
 
 import android.net.Uri
-import androidx.activity.ComponentActivity
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onLast
+import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.text.Paragraph
 import androidx.compose.ui.unit.dp
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
-import com.github.takahirom.roborazzi.RoborazziATFAccessibilityCheckOptions
-import com.github.takahirom.roborazzi.RoborazziATFAccessibilityChecker
-import com.github.takahirom.roborazzi.checkRoboAccessibility
-import com.google.android.apps.common.testing.accessibility.framework.AccessibilityCheckPreset
-import com.google.android.apps.common.testing.accessibility.framework.AccessibilityViewCheckResult
-import com.google.android.apps.common.testing.accessibility.framework.checks.TextContrastCheck
 import java.time.LocalDate
 import java.time.LocalTime
-import java.util.Locale
-import java.util.concurrent.TimeUnit
-import org.hamcrest.Description
-import org.hamcrest.TypeSafeMatcher
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.flow.drop
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.ParameterizedRobolectricTestRunner
-import org.robolectric.ParameterizedRobolectricTestRunner.Parameters
-import org.robolectric.shadows.ShadowLooper
 
-/** Checks names, touch targets, and text contrast with the Accessibility Test Framework. */
-@OptIn(ExperimentalRoborazziApi::class)
-@RunWith(ParameterizedRobolectricTestRunner::class)
-class AccessibilityTest(private val style: CfStyle, private val colorMode: CfColorMode, private val density: CfDensity) {
-    @get:Rule
-    val rule = createAndroidComposeRule<ComponentActivity>()
-
-    private fun check(content: @Composable () -> Unit) {
-        rule.setContent {
-            CofobTheme(style, colorMode, density) {
-                Column(
-                    Modifier.background(CofobTheme.colors.canvas).padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    content()
-                }
-            }
-        }
-        // Draws a new window.
-        ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS)
-        // The last root is the open dialog or menu.
-        rule.onAllNodes(isRoot()).onLast().checkRoboAccessibility(
-            RoborazziATFAccessibilityCheckOptions(
-                RoborazziATFAccessibilityChecker(AccessibilityCheckPreset.LATEST, suppressions = borderAsText),
-                failureLevel = RoborazziATFAccessibilityChecker.CheckLevel.Warning,
-            ),
-        )
-    }
-
+class AccessibilityTest(style: CfStyle, colorMode: CfColorMode, density: CfDensity) :
+    AccessibilityStyleTest(style, colorMode, density) {
     @Test
     fun button() = check {
         CfButtonVariant.entries.forEach { variant ->
@@ -284,27 +239,6 @@ class AccessibilityTest(private val style: CfStyle, private val colorMode: CfCol
         assertTrue(problem.message.orEmpty(), "contrast" in problem.message.orEmpty())
     }
 
-    companion object {
-        /** In a Material field, the check takes the border for the text, because the border has more pixels. */
-        private val borderAsText = object : TypeSafeMatcher<AccessibilityViewCheckResult>() {
-            override fun matchesSafely(result: AccessibilityViewCheckResult) =
-                result.accessibilityHierarchyCheck == TextContrastCheck::class.java &&
-                    "foreground color of #A1A1AA" in result.getMessage(Locale.ENGLISH)
-
-            override fun describeTo(description: Description) {
-                description.appendText("the light border")
-            }
-        }
-
-        @JvmStatic
-        @Parameters(name = "{0} {1} {2}")
-        fun themes() = listOf(CfStyle.Cofob, CfStyle.System).flatMap { style ->
-            listOf(CfColorMode.Light, CfColorMode.Dark).flatMap { mode ->
-                CfDensity.entries.map { arrayOf(style, mode, it) }
-            }
-        }
-    }
-
     @Test
     fun navigation() = check {
         val items = listOf("Home", "Inbox").mapIndexed { index, label ->
@@ -359,5 +293,123 @@ class AccessibilityTest(private val style: CfStyle, private val colorMode: CfCol
     @Test
     fun log() = check {
         CfLog(listOf("info", "debug", "warn", "error").map { CfLogLine(it, "Text of $it", level = it) }, "Log", query = "info")
+    }
+
+    @Test
+    fun charts() = check {
+        CfSparkline(listOf(1f, 2f), "Requests: up")
+        CfUptimeBar("API", listOf(CfUptimePeriod("Monday", "Up", CfTone.Success)), valueLabel = "100%")
+        val points = List(4) { CfLineChartPoint(it.toDouble(), it * 2.0) }
+        CfLineChart(listOf(CfLineChartSeries("Line", points)), "Chart", 2.0, {}, xLabel = "Week")
+    }
+
+    @Test
+    fun calendar() = check {
+        val day = LocalDate.of(2026, 7, 14)
+        CfCalendar(day, {}, today = day, isDateDisabled = { it.dayOfMonth == 3 })
+    }
+
+    @Test
+    fun board() = check {
+        val items = listOf(CfBoardItem("1", "Tent"), CfBoardItem("2", "Dark theme", onClick = {}) { Text("Due on Monday") })
+        CfBoard(listOf(CfBoardColumn("a", "Open", items), CfBoardColumn("b", "Done", emptyList())), onMove = {}, empty = "No tasks")
+    }
+
+    @Test
+    fun prose() = check {
+        CfProse {
+            Heading("Guide")
+            NumberedList { Item("First") }
+            BulletList { Item("Task", checked = true) }
+            Quote { Paragraph("Name the source.") }
+            Code("npm ci")
+            Table(listOf("save"), listOf(CfProseColumn("Command") { Text(it) }))
+        }
+        CfFigure(caption = "The lake", number = "1", credit = "Ada") { CfCodeBlock("npm start", language = "bash") }
+    }
+
+    @Test
+    fun code() = check {
+        CfCodeBlock(listOf(CfCodeFile("a.yaml", "a: 1", highlightLines = setOf(1)), CfCodeFile("b.yaml", "b: 1")), lineNumbers = true)
+        val output = "\u001b[1;31m2 failed\u001b[0m \u001b]8;;https://example.com\u0007Report\u001b]8;;\u0007"
+        CfTerminalCodeBlock(listOf(CfTerminalEntry("npm test --force", output)))
+        val section = CfTableOfContentsItem("a", "Theme", listOf(CfTableOfContentsItem("b", "Colors")))
+        CfTableOfContents(listOf(section), "b", {})
+    }
+
+    @Test
+    fun posts() = check {
+        val image = ColorPainter(Color.Red)
+        val post = CfPost("Backups", "How I test them", "2 July", "3 July", "4 min read", listOf("server"), image, "A server")
+        CfPostCard(post, {})
+        CfLatestPostCard(post, {})
+        CfSearchResultCard(post, {}, query = "server")
+        CfMediaGrid { CfMediaGridItem(image, "A red square", caption = "Red", onClick = {}) }
+    }
+
+    @Test
+    fun lightbox() = check {
+        CfLightbox(List(2) { CfLightboxImage("Image $it", "Caption $it") { ColorPainter(Color.Gray) } }, 0, {})
+    }
+
+    @Test
+    fun messageParts() = check {
+        CfMessageQuote("Ada", "The map", onClick = {}, onRemove = {})
+        CfReactions(listOf(CfReaction("up", "Thumbs up", "+", 3, selected = true), CfReaction("eyes", "Eyes", "o", 1)), onToggle = {})
+        CfPoll("Day?", listOf(CfPollOption("sat", "Saturday", votes = 1), CfPollOption("sun", "Sunday")), initialValue = setOf("sat"))
+        CfPoll("Color?", listOf(CfPollOption("green", "Green", votes = 9)), closed = true)
+        CfLinkPreview("Ten walks", {}, description = "Routes", site = "walks.example")
+    }
+
+    @Test
+    fun attachments() = check {
+        val files = listOf(CfAttachment("1", "Plan.zip", size = 5000), CfAttachment("2", "Notes.txt", error = "No connection"))
+        CfAttachmentList(files, onClick = {}, onRemove = {}, onRetry = {})
+        val items = listOf(CfEmojiPickerItem("tree", "Tree", "T"), CfEmojiPickerItem("sun", "Sun", "S"))
+        CfEmojiPicker(listOf(CfEmojiPickerGroup("nature", "Nature", items)), {})
+    }
+
+    @Test
+    fun chat() = check {
+        val messages = listOf(
+            CfChatMessage("joined", "Ada", "Ada joined", variant = CfChatMessageVariant.Event),
+            CfChatMessage("1", "Ada", "Hello", timestamp = "09:41"),
+            CfChatMessage("2", "Jonas", "Hi", own = true, status = CfChatMessageStatus.Failed, edited = true),
+        )
+        CfChatThread(messages, unreadFrom = "1", typing = listOf("Ada"), onRetry = {})
+        CfChatThread(messages.drop(1), selected = setOf("1"))
+        CfMessageComposer({ true }, state = rememberTextFieldState("Hello"), error = "There is no connection.")
+    }
+
+    @Test
+    fun players() = check {
+        CfAudioPlayer(SilentPlayer())
+        CfAudioPlayer(SilentPlayer(), waveform = listOf(0.2f, 1f), labels = cfAudioPlayerLabels(play = "Play the message"))
+        CfVideoPlayer(SilentPlayer(), "Walk", caption = "A walk")
+        val labels = cfVideoPlayerLabels(play = "Play the walk", mute = "Mute the walk", fullscreen = "Show the walk")
+        CfVideoPlayer(SilentPlayer().apply { position = 5.seconds }, "Walk", labels = labels)
+        CfVoiceRecorder(CfVoiceRecorderStatus.Recording, 5.seconds, listOf(0.5f), {}, {})
+        CfVoiceRecorder(
+            CfVoiceRecorderStatus.Unavailable,
+            0.seconds,
+            emptyList(),
+            {},
+            {},
+            labels = cfVoiceRecorderLabels(cancel = "Close", send = "Send it"),
+        )
+    }
+
+    @Test
+    fun stickers() = check {
+        for (tone in CfTone.entries) CfSticker(tone.name, tone = tone)
+        CfSticker(ColorPainter(Color.Gray), "A fox")
+        CfInlineEmoji(ColorPainter(Color.Gray), "fox", tint = CofobTheme.colors.text)
+    }
+
+    @Test
+    fun richTextEditor() = check {
+        val text = CfRichText(listOf(CfRichTextBlock(listOf(CfRichTextSpan("Text", bold = true)), CfRichTextBlockType.BulletList)))
+        CfRichTextEditor(rememberCfRichTextState(text), "Note", hint = "A hint", maxLength = 100)
+        CfRichTextEditor(rememberCfRichTextState(text), "Comment", error = "The comment is too short.", toolbar = null)
     }
 }

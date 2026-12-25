@@ -15,7 +15,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import dev.cofob.design.CfButton
 import dev.cofob.design.CfColorField
+import dev.cofob.design.CfForm
 import dev.cofob.design.CfSize
 import dev.cofob.design.CfTable
 import dev.cofob.design.CfTableColumn
@@ -87,6 +89,15 @@ fun ColorFieldTableRowExample() {
     )
 }
 
+@Composable
+fun ColorFieldFormExample() {
+    var color by remember { mutableStateOf<Color?>(null) }
+    CfForm {
+        CfColorField(color, { color = it }, label = "Brand color", required = true)
+        CfButton(onClick = {}) { Text("Save") }
+    }
+}
+
 val ColorFieldPage = Page(
     "ColorField",
     listOf(
@@ -95,6 +106,7 @@ val ColorFieldPage = Page(
         Example("Hint, error, and disabled") { ColorFieldStatesExample() },
         Example("State") { ColorFieldStateExample() },
         Example("In a table row") { ColorFieldTableRowExample() },
+        Example("In a form") { ColorFieldFormExample() },
     ),
     control = true,
 )

@@ -3,7 +3,10 @@ import com.android.build.api.dsl.CommonExtension
 import com.android.build.api.dsl.LibraryExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.dependencies
+import org.gradle.kotlin.dsl.getByType
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 
 /** `cofob.android-library`: a module of the design system. */
@@ -11,10 +14,24 @@ class AndroidLibraryPlugin : Plugin<Project> {
     override fun apply(project: Project) = with(project) {
         pluginManager.apply("com.android.library")
         pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
-        extensions.configure<LibraryExtension> { common() }
+        extensions.configure<LibraryExtension> {
+            common()
+            // The base classes of the tests of all modules.
+            sourceSets.getByName("test") {
+                kotlin.directories += "$rootDir/testing/kotlin"
+                resources.directories += "$rootDir/testing/resources"
+            }
+        }
         kotlinWarningsAsErrors()
         extensions.configure<KotlinAndroidProjectExtension> { explicitApi() }
         registerAbiTasks()
+        val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
+        dependencies {
+            for (name in listOf("compose.ui.test", "junit", "robolectric", "roborazzi", "roborazzi.accessibility")) {
+                add("testImplementation", libs.findLibrary(name).get())
+            }
+            add("debugImplementation", libs.findLibrary("compose.ui.test.manifest").get())
+        }
     }
 }
 
