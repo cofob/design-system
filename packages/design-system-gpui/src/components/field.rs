@@ -22,6 +22,23 @@ pub(crate) fn field_label(text: SharedString, required: bool, theme: &Theme) -> 
         .when(required, |this| this.child(div().ml(space).child("*")))
 }
 
+/// The name of a control for screen readers. gpui cannot mark a control as required or invalid, so the name says it.
+pub(crate) fn accessible_name(
+    label: Option<SharedString>,
+    required: bool,
+    error: Option<&SharedString>,
+) -> Option<SharedString> {
+    let mut name = label?.to_string();
+    if required {
+        name.push_str(", required");
+    }
+    if let Some(error) = error {
+        name.push_str(", ");
+        name.push_str(error);
+    }
+    Some(name.into())
+}
+
 /// The error of a control, or its hint when there is no error.
 #[derive(IntoElement)]
 pub(crate) struct FieldMessage {
@@ -51,10 +68,13 @@ impl RenderOnce for FieldMessage {
         div()
             .id("message")
             .min_w_0()
-            .role(if self.error { Role::Alert } else { Role::Label })
-            .aria_label(self.text.clone())
+            .when(!self.error, |this| {
+                this.role(Role::Label).aria_value(self.text.clone())
+            })
             .when(self.error, |this| {
-                this.a11y_synthetic_children(|node| node.parent_node().set_live(Live::Polite))
+                this.role(Role::Alert)
+                    .aria_label(self.text.clone())
+                    .a11y_synthetic_children(|node| node.parent_node().set_live(Live::Polite))
             })
             .text_size(length(self.theme.metrics.font_sm.large))
             .text_color(color(if self.error {

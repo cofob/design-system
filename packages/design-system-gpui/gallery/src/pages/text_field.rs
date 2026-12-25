@@ -1,12 +1,12 @@
-use cofob_design_system::{Button, Icon, Size, TextField, TextFieldState, Theme, color, length};
+use cofob_design_system::{Button, Icon, Size, TextField, TextFieldState, Theme, color};
 use gpui::{
     AnyView, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render,
     Styled as _, Window, div,
 };
 
-use crate::example::{column, example};
+use crate::icons;
+use crate::example::{page, column, example};
 
-const WALLET: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>"#;
 
 struct TextFieldPage {
     name: Entity<TextFieldState>,
@@ -68,7 +68,7 @@ impl Render for TextFieldPage {
             .child(TextField::new(&self.large).label("Large").size(Size::Lg));
         let affixes = one(TextField::new(&self.price)
             .label("Price")
-            .leading(Icon::new(WALLET))
+            .leading(Icon::new(icons::WALLET))
             .trailing("EUR"));
         let controlled = column(metrics.space_2)
             .child(TextField::new(&self.slug).label("Address"))
@@ -99,18 +99,15 @@ impl Render for TextFieldPage {
             .label("Disabled")
             .disabled(true));
 
-        div()
-            .flex()
-            .flex_col()
-            .gap(length(metrics.space_8))
-            .child(example("Basic", basic, window, cx))
-            .child(example("Hint and required", hint, window, cx))
-            .child(example("With an error", error, window, cx))
-            .child(example("Sizes", sizes, window, cx))
-            .child(example("Icon and unit", affixes, window, cx))
-            .child(example("Controlled", controlled, window, cx))
-            .child(example("Validation on submit", validation, window, cx))
-            .child(example("Character counter", counter, window, cx))
-            .child(example("Disabled", disabled, window, cx))
+        page(window, cx)
+            .child(example("Basic", basic))
+            .child(example("Hint and required", hint))
+            .child(example("With an error", error))
+            .child(example("Sizes", sizes))
+            .child(example("Icon and unit", affixes))
+            .child(example("Controlled", controlled))
+            .child(example("Validation on submit", validation))
+            .child(example("Character counter", counter))
+            .child(example("Disabled", disabled))
     }
 }

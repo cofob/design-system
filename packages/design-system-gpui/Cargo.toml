@@ -15,7 +15,7 @@ gpui-kit = { version = "~1.1", default-features = false, features = ["gpui-pre",
 name = "cofob-design-system"
 version = "0.1.0"
 description = "The cofob design system for gpui."
-# The license for crates.io is not decided.
+license-file = "../../LICENSE"
 publish = false
 edition.workspace = true
 rust-version.workspace = true

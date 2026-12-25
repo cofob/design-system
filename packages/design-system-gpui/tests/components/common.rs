@@ -59,3 +59,22 @@ pub fn nodes(cx: &mut VisualTestContext, role: &str) -> Vec<Value> {
         .filter(|node| node["role"] == role)
         .collect()
 }
+
+/// The sorted names of the nodes that have this role.
+pub fn labels(cx: &mut VisualTestContext, role: &str) -> Vec<String> {
+    let mut labels: Vec<String> = nodes(cx, role)
+        .iter()
+        // A text has a value and no label.
+        .map(|node| node["label"].as_str().or(node["value"].as_str()))
+        .map(|name| name.unwrap_or_default().to_string())
+        .collect();
+    labels.sort();
+    labels
+}
+
+/// Draws the frames that a layout needs to know its width.
+pub fn settle(cx: &mut VisualTestContext) {
+    for _ in 0..3 {
+        act(cx, |window, cx| window.simulate_next_frame(cx));
+    }
+}

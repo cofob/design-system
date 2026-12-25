@@ -1,12 +1,12 @@
 use std::time::Duration;
 
-use cofob_design_system::{Size, Switch, Theme, length};
+use cofob_design_system::{Size, Switch, Theme};
 use gpui::{
-    AnyView, App, AppContext as _, Context, IntoElement, ParentElement as _, Render, Styled as _,
-    Window, div,
+    AnyView, App, AppContext as _, Context, IntoElement, ParentElement as _, Render,
+    Window,
 };
 
-use crate::example::{column, example, row};
+use crate::example::{page, column, example, row};
 
 struct SwitchPage {
     online: bool,
@@ -42,7 +42,7 @@ impl SwitchPage {
 impl Render for SwitchPage {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let metrics = Theme::current(window, cx).metrics;
-        let page = cx.entity();
+        let view = cx.entity();
         let basic = Switch::new("notifications", "Build notifications");
         let description = Switch::new("backup", "Daily backup")
             .description("Runs at 03:00.")
@@ -56,9 +56,9 @@ impl Render for SwitchPage {
                 Switch::new("online", "Show online status")
                     .checked(self.online)
                     .on_checked_change({
-                        let page = page.clone();
+                        let view = view.clone();
                         move |online, _, cx| {
-                            page.update(cx, |page, cx| {
+                            view.update(cx, |page, cx| {
                                 page.online = online;
                                 cx.notify();
                             })
@@ -77,7 +77,7 @@ impl Render for SwitchPage {
         .checked(self.published)
         .disabled(self.saving)
         .on_checked_change(move |published, _, cx| {
-            page.update(cx, |page, cx| page.save(published, cx))
+            view.update(cx, |page, cx| page.save(published, cx))
         });
         let sizes = row(metrics.space_6)
             .child(Switch::new("small", "Small").size(Size::Sm))
@@ -91,21 +91,15 @@ impl Render for SwitchPage {
                     .default_checked(true),
             );
 
-        div()
-            .flex()
-            .flex_col()
-            .gap(length(metrics.space_8))
-            .child(example("Basic", basic, window, cx))
+        page(window, cx)
+            .child(example("Basic", basic))
             .child(example(
                 "Description and default value",
-                description,
-                window,
-                cx,
-            ))
-            .child(example("With an error", error, window, cx))
-            .child(example("Controlled", controlled, window, cx))
-            .child(example("Save on change", saving, window, cx))
-            .child(example("Sizes", sizes, window, cx))
-            .child(example("Disabled", disabled, window, cx))
+                description))
+            .child(example("With an error", error))
+            .child(example("Controlled", controlled))
+            .child(example("Save on change", saving))
+            .child(example("Sizes", sizes))
+            .child(example("Disabled", disabled))
     }
 }

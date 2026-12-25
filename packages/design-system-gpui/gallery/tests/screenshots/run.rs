@@ -31,13 +31,21 @@ pub fn run() {
     let baselines = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/screenshots");
     let output = Path::new(env!("CARGO_TARGET_TMPDIR"));
     let mut failures = Vec::new();
+    // `SCREENSHOT_PAGES=button,text` renders only these pages.
+    let only = std::env::var("SCREENSHOT_PAGES").unwrap_or_default();
     for page in PAGES {
+        if !only.is_empty() && !only.split(',').any(|id| id == page.id) {
+            continue;
+        }
         for (name, color_mode, density) in [
             ("light", ColorMode::Light, Density::Compact),
             ("dark", ColorMode::Dark, Density::Compact),
             ("comfortable", ColorMode::Light, Density::Comfortable),
             ("dense", ColorMode::Light, Density::Dense),
         ] {
+            if density != Density::Compact && !page.sizes {
+                continue;
+            }
             let name = format!("{}.{name}.png", page.id);
             let actual = capture(page, color_mode, density, scale);
             let baseline = baselines.join(&name);
@@ -93,8 +101,15 @@ fn capture(page: &'static Page, color_mode: ColorMode, density: Density, scale: 
     cx.run_until_parked();
     let window = cx.update(|cx| cx.windows()[0]);
     cx.simulate_window_scale_factor_change(window, scale);
-    cx.update_window(window, |_, window, cx| window.render_frame(cx))
+    // Some layouts measure their width in one frame and use it in the next one.
+    for _ in 0..4 {
+        cx.update_window(window, |_, window, cx| {
+            window.render_frame(cx);
+            window.simulate_next_frame(cx);
+        })
         .unwrap();
+        cx.run_until_parked();
+    }
     trim(cx.capture_screenshot(window).unwrap(), scale)
 }
 

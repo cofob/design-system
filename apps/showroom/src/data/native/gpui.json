@@ -1,56 +1,88 @@
 {
   "ThemeProvider": {
-    "state": "planned"
+    "state": "done",
+    "api": "ThemeProvider",
+    "styles": ["cofob"],
+    "note": "Theme has the color mode. The application stores it."
   },
   "ThemeScript": {
     "state": "none",
     "reason": "There is no page paint."
   },
   "ThemeToggle": {
-    "state": "planned"
+    "state": "done",
+    "api": "ThemeToggle",
+    "styles": ["cofob"]
   },
   "SkipLink": {
     "state": "none",
     "reason": "Screen readers move between headings and areas."
   },
   "AppShell": {
-    "state": "planned"
+    "state": "done",
+    "api": "AppShell",
+    "styles": ["cofob"]
   },
   "Heading": {
-    "state": "planned"
+    "state": "done",
+    "api": "Heading",
+    "styles": ["cofob"],
+    "note": "gpui has no letter spacing."
   },
   "Text": {
-    "state": "planned"
+    "state": "done",
+    "api": "Text",
+    "styles": ["cofob"]
   },
   "Link": {
-    "state": "planned"
+    "state": "done",
+    "api": "Link",
+    "styles": ["cofob"]
   },
   "Prose": {
     "state": "planned"
   },
   "Code": {
-    "state": "planned"
+    "state": "done",
+    "api": "Code",
+    "styles": ["cofob"],
+    "note": "gpui does not report a clipboard error."
   },
   "Highlight": {
-    "state": "planned"
+    "state": "done",
+    "api": "Highlight",
+    "styles": ["cofob"]
   },
   "Container": {
-    "state": "planned"
+    "state": "done",
+    "api": "Container",
+    "styles": ["cofob"]
   },
   "Section": {
-    "state": "planned"
+    "state": "done",
+    "api": "Section",
+    "styles": ["cofob"]
   },
   "Stack": {
-    "state": "planned"
+    "state": "done",
+    "api": "Stack",
+    "styles": ["cofob"]
   },
   "Inline": {
-    "state": "planned"
+    "state": "done",
+    "api": "Inline",
+    "styles": ["cofob"]
   },
   "Grid": {
-    "state": "planned"
+    "state": "done",
+    "api": "Grid",
+    "styles": ["cofob"]
   },
   "Split": {
-    "state": "planned"
+    "state": "done",
+    "api": "Split",
+    "styles": ["cofob"],
+    "note": "The side is not sticky. Put a ScrollArea into the content."
   },
   "Splitter": {
     "state": "planned"
@@ -65,7 +97,9 @@
     "state": "planned"
   },
   "Separator": {
-    "state": "planned"
+    "state": "done",
+    "api": "Separator",
+    "styles": ["cofob"]
   },
   "VisuallyHidden": {
     "state": "none",
@@ -77,10 +111,14 @@
     "styles": ["cofob"]
   },
   "IconButton": {
-    "state": "planned"
+    "state": "done",
+    "api": "IconButton",
+    "styles": ["cofob"]
   },
   "ButtonGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "ButtonGroup",
+    "styles": ["cofob"]
   },
   "Form": {
     "state": "planned"
@@ -104,7 +142,7 @@
     "state": "done",
     "api": "TextField",
     "styles": ["cofob"],
-    "note": "Screen readers get the hint and the error as separate texts. They do not get the required and invalid states."
+    "note": "The accessible name also says required and the error, because gpui cannot expose these states."
   },
   "Textarea": {
     "state": "planned"
@@ -172,7 +210,10 @@
     "state": "planned"
   },
   "CopyButton": {
-    "state": "planned"
+    "state": "done",
+    "api": "CopyButton",
+    "styles": ["cofob"],
+    "note": "gpui does not report a clipboard error."
   },
   "Captcha": {
     "state": "none",
@@ -282,7 +323,9 @@
     "state": "planned"
   },
   "Spinner": {
-    "state": "planned"
+    "state": "done",
+    "api": "Spinner",
+    "styles": ["cofob"]
   },
   "CircularProgress": {
     "state": "planned"
@@ -360,7 +403,9 @@
     "state": "planned"
   },
   "BlueLine": {
-    "state": "planned"
+    "state": "done",
+    "api": "BlueLine",
+    "styles": ["cofob"]
   },
   "Navbar": {
     "state": "planned"

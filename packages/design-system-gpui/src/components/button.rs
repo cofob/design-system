@@ -1,16 +1,16 @@
 use gpui::{
-    AnyElement, App, BoxShadow, ClickEvent, CursorStyle, ElementId, InteractiveElement as _,
-    IntoElement, ParentElement as _, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement as _, Styled as _, Window, point, prelude::FluentBuilder as _, px,
-    transparent_black,
+    AnyElement, App, Axis, BoxShadow, ClickEvent, CursorStyle, ElementId, Hsla,
+    InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce, Role, SharedString,
+    StatefulInteractiveElement as _, Styled as _, Window, accesskit::Toggled, div, point,
+    prelude::FluentBuilder as _, px, transparent_black,
 };
 use gpui_kit::base;
 
 use crate::{
     components::spinner::spinner,
     focus_ring::{focus_ring, focus_visible},
-    theme::{Density, Size, Theme, color, length, mix},
-    theme_provider::scoped,
+    scope,
+    theme::{Size, Theme, color, length, mix},
     tokens::FONT_WEIGHT_SEMIBOLD,
 };
 
@@ -34,14 +34,25 @@ pub struct Button {
     accessibility_label: Option<SharedString>,
     variant: ButtonVariant,
     size: Size,
-    density: Option<Density>,
     start_icon: Option<AnyElement>,
     end_icon: Option<AnyElement>,
     href: Option<SharedString>,
+    pressed: Option<bool>,
     loading: bool,
     disabled: bool,
     full_width: bool,
     on_click: Option<ClickHandler>,
+    pub(crate) look: Look,
+}
+
+/// What other components change in a button.
+#[derive(Default)]
+pub(crate) struct Look {
+    /// The width, the height, and the radius of a button that shows only its icon.
+    pub(crate) square: Option<(f32, f32)>,
+    pub(crate) text: Option<Hsla>,
+    pub(crate) border: Option<Hsla>,
+    pub(crate) padding: Option<f32>,
 }
 
 impl Button {
@@ -52,14 +63,15 @@ impl Button {
             accessibility_label: None,
             variant: ButtonVariant::default(),
             size: Size::default(),
-            density: None,
             start_icon: None,
             end_icon: None,
             href: None,
+            pressed: None,
             loading: false,
             disabled: false,
             full_width: false,
             on_click: None,
+            look: Look::default(),
         }
     }
 
@@ -70,11 +82,6 @@ impl Button {
 
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
-        self
-    }
-
-    pub fn density(mut self, density: Density) -> Self {
-        self.density = Some(density);
         self
     }
 
@@ -93,6 +100,12 @@ impl Button {
     /// Opens this address and has the role of a link.
     pub fn href(mut self, href: impl Into<SharedString>) -> Self {
         self.href = Some(href.into());
+        self
+    }
+
+    /// Tells screen readers that the button turns something on and off. The variant shows it on the screen.
+    pub fn pressed(mut self, pressed: bool) -> Self {
+        self.pressed = Some(pressed);
         self
     }
 
@@ -129,8 +142,9 @@ impl Button {
 
 impl RenderOnce for Button {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let theme = Theme::current(window, cx).with_density(self.density);
+        let theme = Theme::current(window, cx);
         let (palette, metrics) = (theme.palette, theme.metrics);
+        let group = scope::values().group;
         let (background, hover, text, border) = match self.variant {
             ButtonVariant::Primary => (
                 color(palette.accent),
@@ -148,7 +162,10 @@ impl RenderOnce for Button {
                 transparent_black(),
                 color(palette.accent_soft),
                 color(palette.accent),
-                transparent_black(),
+                match group {
+                    Some(_) => color(palette.border),
+                    None => transparent_black(),
+                },
             ),
             ButtonVariant::Danger => (
                 color(palette.danger_solid),
@@ -173,28 +190,61 @@ impl RenderOnce for Button {
         let label = self.label.clone();
         let loading = self.loading;
         let opacity = if inactive { 0.55 } else { 1. };
-        let text = mix(color(palette.canvas), text, opacity);
+        let text = mix(
+            color(palette.canvas),
+            self.look.text.unwrap_or(text),
+            opacity,
+        );
+        let border = self.look.border.unwrap_or(border);
         let href = self.href;
         let on_click = self.on_click;
+        let square = self.look.square;
+        let radius = square.map_or(metrics.radius_md, |(_, radius)| radius);
+        // In an attached group only the ends are round.
+        let corner = |first: bool, last: bool| {
+            let round = group.is_none_or(|group| (group.first || !first) && (group.last || !last));
+            length(if round { radius } else { 0. })
+        };
+        let vertical = group.is_some_and(|group| group.axis == Axis::Vertical);
+        // Two filled buttons in a group need a line between them.
+        let divider = group.filter(|group| {
+            !group.first && matches!(self.variant, ButtonVariant::Primary | ButtonVariant::Danger)
+        });
 
         let button = base::Button::new(self.id)
             .track_focus(&focus)
             .accessibility_label(self.accessibility_label.unwrap_or(self.label))
             .when(href.is_some(), |this| this.role(Role::Link))
+            .when_some(self.pressed, |this, pressed| {
+                this.aria_toggled(if pressed {
+                    Toggled::True
+                } else {
+                    Toggled::False
+                })
+            })
             .disabled(inactive)
             .when(loading, |this| {
                 this.a11y_synthetic_children(|node| node.parent_node().set_busy())
             })
             .flex_none()
             .whitespace_nowrap()
-            .min_h(theme.control_height(self.size))
-            .when(self.full_width, |this| this.w_full())
-            .px(length(padding_inline))
-            .py(length(padding_block))
+            .map(|this| match square {
+                Some((side, _)) => this.size(length(side)),
+                None => this
+                    .min_h(theme.control_height(self.size))
+                    .px(length(self.look.padding.unwrap_or(padding_inline)))
+                    .py(length(padding_block)),
+            })
+            .when(self.full_width || (vertical && square.is_none()), |this| {
+                this.w_full()
+            })
             .gap(length(metrics.space_2))
             .border_1()
             .border_color(border.opacity(opacity))
-            .rounded(length(metrics.radius_md))
+            .rounded_tl(corner(true, false))
+            .rounded_tr(corner(vertical, !vertical))
+            .rounded_bl(corner(!vertical, vertical))
+            .rounded_br(corner(false, true))
             .bg(background.opacity(opacity))
             .text_color(text)
             .text_size(font_size)
@@ -225,16 +275,25 @@ impl RenderOnce for Button {
                     }
                 })
             })
+            .when(divider.is_some(), |this| {
+                let line = div()
+                    .absolute()
+                    .top(px(-1.))
+                    .left(px(-1.))
+                    .bg(text.opacity(0.45));
+                this.relative().child(if vertical {
+                    line.right(px(-1.)).h(px(1.))
+                } else {
+                    line.bottom(px(-1.)).w(px(1.))
+                })
+            })
             .when(loading, |this| {
-                this.child(spinner(spinner_id, font_size, text, window, cx))
+                this.child(spinner(spinner_id, font_size, text))
             })
             .when(!loading, |this| this.children(self.start_icon))
-            .child(label)
+            .when(square.is_none(), |this| this.child(label))
             .when(!loading, |this| this.children(self.end_icon));
 
-        scoped(
-            theme.density,
-            focus_ring(button, ring, length(metrics.radius_md), &theme),
-        )
+        focus_ring(button, ring, length(radius), &theme)
     }
 }

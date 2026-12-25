@@ -100,6 +100,7 @@ fn screen_readers_get_the_name_the_value_and_the_messages(cx: &mut TestAppContex
     let (mut cx, state) = field(cx, None, |field| {
         field
             .label("Website")
+            .required(true)
             .placeholder("https://")
             .error(Some("Enter a full URL."))
     });
@@ -108,9 +109,32 @@ fn screen_readers_get_the_name_the_value_and_the_messages(cx: &mut TestAppContex
     });
     let inputs = nodes(&mut cx, "TextInput");
     assert_eq!(inputs.len(), 1, "{inputs:#?}");
-    assert_eq!(inputs[0]["label"], "Website");
+    assert_eq!(inputs[0]["label"], "Website, required, Enter a full URL.");
     assert_eq!(inputs[0]["value"], "example");
     assert_eq!(inputs[0]["placeholder"], "https://");
     let alerts = nodes(&mut cx, "Alert");
     assert_eq!(alerts[0]["label"], "Enter a full URL.", "{alerts:#?}");
+}
+
+#[gpui_kit::test]
+fn a_read_only_field_can_be_copied_but_not_changed(cx: &mut TestAppContext) {
+    let (mut cx, state) = field(cx, None, |field| field.label("Link").read_only(true));
+    act(&mut cx, |window, cx| {
+        state.update(cx, |state, cx| state.set_value("example", window, cx));
+    });
+    act(&mut cx, |window, cx| window.press("tab", cx));
+    cx.simulate_input("Ada");
+    act(&mut cx, |window, cx| {
+        let keys = if cfg!(target_os = "macos") {
+            ["cmd-a", "cmd-c"]
+        } else {
+            ["ctrl-a", "ctrl-c"]
+        };
+        for key in keys {
+            window.press(key, cx);
+        }
+    });
+    assert_eq!(value(&mut cx, &state), "example");
+    let text = cx.update(|_, cx| cx.read_from_clipboard().and_then(|item| item.text()));
+    assert_eq!(text.as_deref(), Some("example"));
 }

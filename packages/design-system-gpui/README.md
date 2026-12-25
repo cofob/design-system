@@ -11,6 +11,15 @@ gpui_kit::platform::application().run(|cx| {
 
 Use `open_window` and not `cx.open_window`. It adds the theme, the focus order, and the layer for dialogs and menus.
 
+Large text grows with the width of the window between 320 and 1200 pixels. Controls keep their size.
+
+## Accessibility
+
+gpui 0.3 has no states for a required and an invalid control. The accessible name says them, for example
+"Email, required, Enter an address." A screen reader cannot list the invalid controls of a form.
+
+gpui does not report the contrast setting of the system. Call `Theme::set_high_contrast`.
+
 ## Gallery
 
 ```sh

@@ -1,8 +1,8 @@
 use gpui::{
-    AnyWindowHandle, App, AppContext as _, Context, Div, Empty, Entity, Global, IntoElement,
-    Render, Stateful, Styled as _, Subscription, Task, Window, WindowOptions, px, relative,
+    AnyWindowHandle, App, AppContext as _, Context, Div, Entity, Global, IntoElement, Render,
+    Stateful, Styled as _, Subscription, Task, Window, WindowOptions, px, relative,
 };
-use gpui_kit::base::{self, RootPlugin, ThemeAppearance};
+use gpui_kit::base::{self, RootPlugin, ThemeAppearance, TooltipOverlay};
 
 use crate::{
     FONT_FAMILY,
@@ -26,9 +26,10 @@ pub(crate) fn init(cx: &mut App) {
     base::Root::register_plugin(cx, Surface::new);
 }
 
-/// Puts the theme on the root element of each window.
-struct Surface {
+/// Puts the theme on the root element of each window, and shows its tooltips.
+pub(crate) struct Surface {
     dark: Option<bool>,
+    pub(crate) tooltips: Entity<TooltipOverlay>,
     _appearance: Subscription,
 }
 
@@ -36,6 +37,7 @@ impl Surface {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         Self {
             dark: None,
+            tooltips: cx.new(|_| TooltipOverlay::new()),
             _appearance: cx.observe_window_appearance(window, |_, window, _| window.refresh()),
         }
     }
@@ -43,7 +45,7 @@ impl Surface {
 
 impl Render for Surface {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        Empty
+        self.tooltips.clone()
     }
 }
 

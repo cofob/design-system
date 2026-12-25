@@ -1,17 +1,16 @@
 use std::time::Duration;
 
 use cofob_design_system::{
-    Button, ButtonVariant, Icon, Size, TextField, TextFieldState, Theme, length,
+    Button, ButtonVariant, Icon, Size, TextField, TextFieldState, Theme,
 };
 use gpui::{
-    AnyView, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render,
-    Styled as _, Window, div,
+    AnyView, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, Window,
 };
 
-use crate::example::{column, example, row};
+use crate::icons;
+use crate::example::{page, column, example, row};
 
-const SAVE: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2"><path d="M5 3h11l5 5v13H3V3h2M7 3v5h8M7 21v-8h10v8"/></svg>"#;
-const ARROW_RIGHT: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>"#;
+
 const STAR: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="black"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z"/></svg>"#;
 
 struct ButtonPage {
@@ -57,11 +56,11 @@ impl Render for ButtonPage {
             .child(Button::new("medium", "Medium").size(Size::Md))
             .child(Button::new("large", "Large").size(Size::Lg));
         let icons = row(metrics.space_2)
-            .child(Button::new("save", "Save").start_icon(Icon::new(SAVE)))
+            .child(Button::new("save", "Save").start_icon(Icon::new(icons::SAVE)))
             .child(
                 Button::new("next", "Next")
                     .variant(ButtonVariant::Secondary)
-                    .end_icon(Icon::new(ARROW_RIGHT)),
+                    .end_icon(Icon::new(icons::ARROW_RIGHT)),
             )
             .child(
                 Button::new("star", "Star")
@@ -85,16 +84,13 @@ impl Render for ButtonPage {
             .child(TextField::new(&self.email).label("Email").required(true))
             .child(Button::new("subscribe", "Subscribe").full_width(true));
 
-        div()
-            .flex()
-            .flex_col()
-            .gap(length(metrics.space_8))
-            .child(example("Basic", basic, window, cx))
-            .child(example("Variants", variants, window, cx))
-            .child(example("Sizes", sizes, window, cx))
-            .child(example("Icons", icons, window, cx))
-            .child(example("Link", link, window, cx))
-            .child(example("Loading", loading, window, cx))
-            .child(example("In a form", form, window, cx))
+        page(window, cx)
+            .child(example("Basic", basic))
+            .child(example("Variants", variants))
+            .child(example("Sizes", sizes))
+            .child(example("Icons", icons))
+            .child(example("Link", link))
+            .child(example("Loading", loading))
+            .child(example("In a form", form))
     }
 }

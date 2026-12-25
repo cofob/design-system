@@ -8,10 +8,9 @@ use gpui_kit::base::input::{
 };
 
 use crate::{
-    components::field::{FieldMessage, field_label},
+    components::field::{FieldMessage, accessible_name, field_label},
     focus_ring::focus_ring,
-    theme::{Density, Size, Theme, color, length},
-    theme_provider::scoped,
+    theme::{Size, Theme, color, length},
 };
 
 /// What happened in a [`TextField`].
@@ -112,8 +111,8 @@ pub struct TextField {
     leading: Option<AnyElement>,
     trailing: Option<AnyElement>,
     size: Size,
-    density: Option<Density>,
     required: bool,
+    read_only: bool,
     disabled: bool,
     show_count: bool,
 }
@@ -130,8 +129,8 @@ impl TextField {
             leading: None,
             trailing: None,
             size: Size::default(),
-            density: None,
             required: false,
+            read_only: false,
             disabled: false,
             show_count: false,
         }
@@ -181,13 +180,14 @@ impl TextField {
         self
     }
 
-    pub fn density(mut self, density: Density) -> Self {
-        self.density = Some(density);
+    pub fn required(mut self, required: bool) -> Self {
+        self.required = required;
         self
     }
 
-    pub fn required(mut self, required: bool) -> Self {
-        self.required = required;
+    /// The text can be selected and copied, but not changed.
+    pub fn read_only(mut self, read_only: bool) -> Self {
+        self.read_only = read_only;
         self
     }
 
@@ -205,18 +205,23 @@ impl TextField {
 
 impl RenderOnce for TextField {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let theme = Theme::current(window, cx).with_density(self.density);
+        let theme = Theme::current(window, cx);
         let (palette, metrics) = (theme.palette, theme.metrics);
         let id = self.state.entity_id();
         let (input, max_length) = {
             let state = self.state.read(cx);
             (state.input.clone(), state.max_length)
         };
-        let disabled = self.disabled;
+        let (read_only, disabled) = (self.read_only, self.disabled);
         let placeholder = self.placeholder.unwrap_or_default();
-        let name = self.accessibility_label.or(self.label.clone());
+        let name = accessible_name(
+            self.accessibility_label.or(self.label.clone()),
+            self.required,
+            self.error.as_ref(),
+        );
         input.update(cx, |input, cx| {
             input.set_disabled(disabled, cx);
+            input.set_readonly(read_only, cx);
             if *input.presentation().placeholder() != placeholder {
                 input.set_placeholder(placeholder.clone(), window, cx);
             }
@@ -296,45 +301,42 @@ impl RenderOnce for TextField {
             .children(self.trailing);
 
         let message = FieldMessage::new(self.error, self.hint, &theme);
-        scoped(
-            theme.density,
-            div()
-                .id(("field", id))
-                .flex()
-                .flex_col()
-                .w_full()
-                .gap(length(metrics.space_1_5))
-                .text_size(length(metrics.font_md.large))
-                .line_height(gpui::relative(metrics.line_height_normal))
-                .when_some(self.label, |this, label| {
-                    this.child(field_label(label, self.required, &theme).on_mouse_down(
-                        MouseButton::Left,
-                        move |_, window, cx| {
-                            window.prevent_default();
-                            focus_from_label(window, cx);
-                        },
-                    ))
-                })
-                .child(focus_ring(control, ring, length(metrics.radius_md), &theme))
-                .when(message.is_some() || count.is_some(), |this| {
-                    this.child(
-                        div()
-                            .flex()
-                            .justify_between()
-                            .gap(px(0.))
-                            .child(div().min_w_0().children(message))
-                            .when_some(count, |this, count| {
-                                this.child(
-                                    div()
-                                        .flex_none()
-                                        .ml(length(metrics.space_2))
-                                        .text_size(length(metrics.font_sm.large))
-                                        .text_color(color(palette.text_muted))
-                                        .child(count),
-                                )
-                            }),
-                    )
-                }),
-        )
+        div()
+            .id(("field", id))
+            .flex()
+            .flex_col()
+            .w_full()
+            .gap(length(metrics.space_1_5))
+            .text_size(length(metrics.font_md.large))
+            .line_height(gpui::relative(metrics.line_height_normal))
+            .when_some(self.label, |this, label| {
+                this.child(field_label(label, self.required, &theme).on_mouse_down(
+                    MouseButton::Left,
+                    move |_, window, cx| {
+                        window.prevent_default();
+                        focus_from_label(window, cx);
+                    },
+                ))
+            })
+            .child(focus_ring(control, ring, length(metrics.radius_md), &theme))
+            .when(message.is_some() || count.is_some(), |this| {
+                this.child(
+                    div()
+                        .flex()
+                        .justify_between()
+                        .gap(px(0.))
+                        .child(div().min_w_0().children(message))
+                        .when_some(count, |this, count| {
+                            this.child(
+                                div()
+                                    .flex_none()
+                                    .ml(length(metrics.space_2))
+                                    .text_size(length(metrics.font_sm.large))
+                                    .text_color(color(palette.text_muted))
+                                    .child(count),
+                            )
+                        }),
+                )
+            })
     }
 }
