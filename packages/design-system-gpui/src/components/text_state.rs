@@ -106,6 +106,20 @@ macro_rules! text_state {
                 cx.notify();
             }
 
+            /// Writes text at the caret, or in place of the selection, and moves the focus here.
+            pub fn insert(
+                &self,
+                text: impl Into<SharedString>,
+                window: &mut Window,
+                cx: &mut App,
+            ) {
+                let text: SharedString = text.into();
+                self.input.update(cx, |input, cx| {
+                    input.focus(window, cx);
+                    input.replace(text, window, cx);
+                });
+            }
+
             pub fn select_all(&self, window: &mut Window, cx: &mut App) {
                 self.input
                     .update(cx, |input, cx| input.select_all(window, cx));

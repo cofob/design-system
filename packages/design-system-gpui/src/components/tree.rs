@@ -366,17 +366,26 @@ struct DraggedItems {
 
 impl Render for DraggedItems {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let theme = Theme::current(window, cx);
-        div()
-            .px(length(theme.metrics.space_2))
-            .py(length(theme.metrics.space_1))
-            .border_1()
-            .border_color(color(theme.palette.border))
-            .rounded(length(theme.metrics.radius_sm))
-            .bg(color(theme.palette.surface_raised))
-            .text_color(color(theme.palette.text))
-            .child(self.label.clone())
+        drag_preview(self.label.clone(), window, cx)
     }
+}
+
+/// The box at the pointer while a person drags something.
+pub(crate) fn drag_preview(
+    label: SharedString,
+    window: &Window,
+    cx: &App,
+) -> impl IntoElement + use<> {
+    let theme = Theme::current(window, cx);
+    div()
+        .px(length(theme.metrics.space_2))
+        .py(length(theme.metrics.space_1))
+        .border_1()
+        .border_color(color(theme.palette.border))
+        .rounded(length(theme.metrics.radius_sm))
+        .bg(color(theme.palette.surface_raised))
+        .text_color(color(theme.palette.text))
+        .child(label)
 }
 
 /// Everything that the events of a tree read and change.

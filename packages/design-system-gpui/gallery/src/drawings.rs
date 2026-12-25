@@ -82,3 +82,10 @@ pub fn mouse(cx: &mut App) -> AnimatedStickerModel {
 pub fn beating_heart(cx: &mut App) -> AnimatedStickerModel {
     animations(cx).heart.clone()
 }
+
+/// A map with two roads.
+pub fn map() -> Arc<Image> {
+    drawing(
+        r##"viewBox="0 0 16 8" width="640" height="320"><path fill="#d9f99d" d="M0 0h16v8H0"/><path stroke="#fff" fill="none" d="M0 6 9 3l7 1M7 0l2 8"/>"##,
+    )
+}

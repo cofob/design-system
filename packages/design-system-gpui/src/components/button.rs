@@ -52,6 +52,7 @@ pub(crate) struct Look {
     /// The width, the height, and the radius of a button that shows only its icon.
     pub(crate) square: Option<(f32, f32)>,
     pub(crate) text: Option<Hsla>,
+    pub(crate) hover: Option<Hsla>,
     pub(crate) border: Option<Hsla>,
     pub(crate) padding: Option<f32>,
     /// The handle, if another element moves the focus to the button.
@@ -286,15 +287,16 @@ impl RenderOnce for Button {
                 CursorStyle::PointingHand
             })
             .when(!inactive, |this| {
-                this.hover(|style| style.bg(hover)).active(|style| {
-                    style.shadow(vec![BoxShadow {
-                        color: text.opacity(0.28),
-                        offset: point(px(0.), px(0.)),
-                        blur_radius: px(0.),
-                        spread_radius: px(1.),
-                        inset: true,
-                    }])
-                })
+                this.hover(|style| style.bg(self.look.hover.unwrap_or(hover)))
+                    .active(|style| {
+                        style.shadow(vec![BoxShadow {
+                            color: text.opacity(0.28),
+                            offset: point(px(0.), px(0.)),
+                            blur_radius: px(0.),
+                            spread_radius: px(1.),
+                            inset: true,
+                        }])
+                    })
             })
             .when(
                 href.is_some() || on_click.is_some() || on_press.is_some(),

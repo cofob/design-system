@@ -60,6 +60,12 @@ impl Radio {
         self
     }
 
+    /// Shows only the mark. The label is next to it in another form.
+    pub(crate) fn without_label(mut self) -> Self {
+        self.label.clear();
+        self
+    }
+
     /// The name for screen readers. The default is the label.
     pub fn accessibility_label(mut self, label: impl Into<SharedString>) -> Self {
         self.accessibility_label = Some(label.into());

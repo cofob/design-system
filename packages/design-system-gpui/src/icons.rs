@@ -25,3 +25,6 @@ pub(crate) const SORT: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox
 pub(crate) const SORT_UP: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 0 12 12"><path d="m4 3.5 4 5H0z"/></svg>"#;
 pub(crate) const SORT_DOWN: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 0 12 12"><path d="M0 3.5h8l-4 5z"/></svg>"#;
 pub(crate) const MENU: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" stroke="black" stroke-width="1.4"><path d="M2 4h12M2 8h12M2 12h12"/></svg>"#;
+pub(crate) const GRIP: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="9" cy="19" r="1.6"/><circle cx="15" cy="5" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="15" cy="19" r="1.6"/></svg>"#;
+pub(crate) const RETRY: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>"#;
+pub(crate) const ARROW_UP: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="black" stroke-width="2"><path d="M10 17.6V3M4.6 8.4 10 3l5.4 5.4"/></svg>"#;

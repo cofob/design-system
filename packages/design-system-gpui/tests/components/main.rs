@@ -1,8 +1,11 @@
 //! Behavior and accessibility of the components.
 
+mod board;
 mod button;
 mod buttons;
 mod charts;
+mod chat;
+mod chat_parts;
 mod choice;
 mod common;
 mod data;
