@@ -1,6 +1,6 @@
 use std::{cell::RefCell, rc::Rc};
 
-use cofob_design_system::{TextField, TextFieldEvent, TextFieldState};
+use cofob_design_system::{TextEvent, TextField, TextFieldState};
 use gpui::{
     AppContext as _, Entity, IntoElement as _, ParentElement as _, TestAppContext,
     VisualTestContext, div,
@@ -59,9 +59,9 @@ fn typing_changes_the_value_and_enter_submits(cx: &mut TestAppContext) {
     act(&mut cx, |window, cx| window.press("enter", cx));
     assert_eq!(value(&mut cx, &state), "Ada");
     let events = events.borrow();
-    assert_eq!(events.first(), Some(&TextFieldEvent::Focus));
-    assert!(events.contains(&TextFieldEvent::Change));
-    assert_eq!(events.last(), Some(&TextFieldEvent::Submit));
+    assert_eq!(events.first(), Some(&TextEvent::Focus));
+    assert!(events.contains(&TextEvent::Change));
+    assert_eq!(events.last(), Some(&TextEvent::Submit));
 }
 
 #[gpui_kit::test]

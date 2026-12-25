@@ -8,7 +8,7 @@ use gpui::{
 };
 
 use crate::{
-    components::{app_shell::AppShellWidth, button_group::GroupPlace},
+    components::{app_shell::AppShellWidth, button_group::GroupPlace, field::FieldPlace},
     theme::{Density, length},
 };
 
@@ -18,6 +18,11 @@ pub(crate) struct Values {
     /// The place of a button in an attached group.
     pub(crate) group: Option<GroupPlace>,
     pub(crate) shell_width: AppShellWidth,
+    pub(crate) field: FieldPlace,
+    /// Everything in a disabled [`crate::Fieldset`] is disabled.
+    pub(crate) disabled: bool,
+    /// The [`crate::Field`] around the control has an error.
+    pub(crate) invalid: bool,
 }
 
 thread_local! {

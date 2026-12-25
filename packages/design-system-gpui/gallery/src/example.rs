@@ -1,6 +1,8 @@
-use cofob_design_system::{Align, Gap, Size, Stack, Text, TextTone, Theme, color, length};
+use cofob_design_system::{
+    Align, Gap, Size, Stack, Text, TextFieldState, TextTone, Theme, color, length,
+};
 use gpui::{
-    AnyElement, AnyView, App, AppContext as _, Context, Div, FontWeight, IntoElement,
+    AnyElement, AnyView, App, AppContext as _, Context, Div, Entity, FontWeight, IntoElement,
     ParentElement, Render, RenderOnce, SharedString, Styled as _, Window, div,
 };
 
@@ -65,6 +67,18 @@ impl RenderOnce for Example {
                     .child(self.content),
             )
     }
+}
+
+/// The text of an input. It stays while the page is open.
+pub fn text(
+    id: &'static str,
+    value: &'static str,
+    window: &mut Window,
+    cx: &mut App,
+) -> Entity<TextFieldState> {
+    window.use_keyed_state(id, cx, |window, cx| {
+        TextFieldState::new(window, cx).default_value(value, window, cx)
+    })
 }
 
 /// Children in a row.

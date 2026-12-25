@@ -7,7 +7,7 @@ use gpui::{
 use gpui_kit::base;
 
 use crate::{
-    components::spinner::spinner,
+    components::{field::FieldPlace, spinner::spinner},
     focus_ring::{focus_ring, focus_visible},
     scope,
     theme::{Size, Theme, color, length, mix},
@@ -180,7 +180,7 @@ impl RenderOnce for Button {
             Size::Lg => (metrics.space_3, metrics.space_5),
         };
         let font_size = theme.control_font_size(self.size);
-        let inactive = self.disabled || self.loading;
+        let inactive = self.disabled || scope::values().disabled || self.loading;
         let focus = window
             .use_keyed_state((self.id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
             .read(cx)
@@ -294,6 +294,16 @@ impl RenderOnce for Button {
             .when(square.is_none(), |this| this.child(label))
             .when(!loading, |this| this.children(self.end_icon));
 
-        focus_ring(button, ring, length(radius), &theme)
+        let button = focus_ring(button, ring, length(radius), &theme);
+        // In a FieldLayout the button is below the fields and not below the labels.
+        let place = scope::values().field;
+        match place {
+            FieldPlace::Side(_) | FieldPlace::Form if square.is_none() && !self.full_width => div()
+                .flex()
+                .pl(length(place.indent(&theme)))
+                .child(button)
+                .into_any_element(),
+            _ => button.into_any_element(),
+        }
     }
 }

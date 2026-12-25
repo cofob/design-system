@@ -49,7 +49,7 @@ impl Render for SwitchPage {
             .default_checked(true);
         let error = column(0.).child(
             Switch::new("backup-error", "Daily backup")
-                .error("The backup did not start. Connect a disk."),
+                .error(Some("The backup did not start. Connect a disk.")),
         );
         let controlled = column(metrics.space_2)
             .child(

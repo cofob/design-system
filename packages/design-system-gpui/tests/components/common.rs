@@ -78,3 +78,15 @@ pub fn settle(cx: &mut VisualTestContext) {
         act(cx, |window, cx| window.simulate_next_frame(cx));
     }
 }
+
+/// Presses keys one after another.
+pub fn press(cx: &mut VisualTestContext, keys: &[&str]) {
+    for key in keys {
+        let key = match key.strip_prefix("secondary-") {
+            Some(key) if cfg!(target_os = "macos") => format!("cmd-{key}"),
+            Some(key) => format!("ctrl-{key}"),
+            None => (*key).to_string(),
+        };
+        act(cx, |window, cx| window.press(&key, cx));
+    }
+}

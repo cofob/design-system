@@ -113,7 +113,7 @@ impl RenderOnce for Link {
         let href = self.href;
         let on_click = self.on_click;
         let font_size = window.text_style().font_size.to_pixels(window.rem_size());
-        let mut label = div().child(self.label);
+        let mut label = div().min_w_0().child(self.label);
         label.text_style().underline = line.map(|color| UnderlineStyle {
             thickness: font_size * 0.12,
             color: Some(color),
@@ -124,6 +124,8 @@ impl RenderOnce for Link {
             .accessibility_label(name)
             .track_focus(&focus)
             .line_height(window.text_style().line_height)
+            .min_w_0()
+            .max_w_full()
             .justify_start()
             .cursor(CursorStyle::PointingHand)
             .text_color(text)

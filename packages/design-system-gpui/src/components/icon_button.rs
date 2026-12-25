@@ -7,6 +7,7 @@ use gpui::{
 use crate::{
     Button, ButtonVariant, Icon,
     components::tooltip::{Side, Tooltip, tooltip},
+    scope,
     theme::{Size, Theme, color, length},
     tokens::FONT_WEIGHT_BOLD,
 };
@@ -162,7 +163,8 @@ impl IconButton {
 }
 
 impl RenderOnce for IconButton {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        self.disabled |= scope::values().disabled;
         let theme = Theme::current(window, cx);
         let (palette, metrics) = (theme.palette, theme.metrics);
         let (side, radius, icon_size, size) = match self.size {

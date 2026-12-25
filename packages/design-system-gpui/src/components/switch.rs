@@ -10,6 +10,7 @@ use gpui_kit::base::{self, Easing, Transition};
 use crate::{
     components::field::FieldMessage,
     focus_ring::{focus_ring, focus_visible},
+    scope,
     theme::{Size, Theme, color, length, mix, shadow},
     tokens::{DURATION_NORMAL, EASE_EMPHASIZED, SHADOW_XS_DARK, SHADOW_XS_LIGHT},
 };
@@ -70,8 +71,8 @@ impl Switch {
         self
     }
 
-    pub fn error(mut self, error: impl Into<SharedString>) -> Self {
-        self.error = Some(error.into());
+    pub fn error(mut self, error: Option<impl Into<SharedString>>) -> Self {
+        self.error = error.map(Into::into);
         self
     }
 
@@ -95,8 +96,10 @@ impl Switch {
 }
 
 impl RenderOnce for Switch {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = Theme::current(window, cx);
+        self.disabled |= scope::values().disabled;
+        let indent = scope::values().field.indent(&theme);
         let (palette, metrics) = (theme.palette, theme.metrics);
         let state = window.use_keyed_state((self.id.clone(), "checked"), cx, |_, _| {
             self.default_checked
@@ -232,6 +235,7 @@ impl RenderOnce for Switch {
             .flex_col()
             .items_start()
             .gap(length(metrics.space_1))
+            .pl(length(indent))
             .child(control)
             .children(FieldMessage::new(self.error, None, &theme))
     }

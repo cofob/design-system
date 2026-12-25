@@ -1,12 +1,17 @@
 //! What the layout components share.
 
 use gpui::{
-    AnyElement, App, Div, ElementId, InteractiveElement as _, ParentElement as _, Pixels, Role,
-    SharedString, Stateful, StatefulInteractiveElement as _, Styled as _, Window, canvas, div,
-    prelude::FluentBuilder as _,
+    AnyElement, App, Div, ElementId, InteractiveElement as _, IntoElement as _, ParentElement as _,
+    Pixels, Role, SharedString, Stateful, StatefulInteractiveElement as _, Styled as _, Window,
+    canvas, div, prelude::FluentBuilder as _,
 };
 
-use crate::{theme::ROOT_FONT_SIZE, tokens::Metrics};
+use crate::{
+    components::field::FieldPlace,
+    scope::{self, scoped},
+    theme::ROOT_FONT_SIZE,
+    tokens::Metrics,
+};
 
 /// The space between children.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -64,7 +69,15 @@ pub(crate) struct List {
 
 impl List {
     /// Puts the children into the layout, each as an item when the layout is a list.
-    pub(crate) fn fill(self, layout: Div, children: Vec<AnyElement>) -> Stateful<Div> {
+    pub(crate) fn fill(self, layout: Div, mut children: Vec<AnyElement>) -> Stateful<Div> {
+        // Fields in a layout have their labels above, also when the layout is in a FieldLayout.
+        if scope::values().field != FieldPlace::Column {
+            for child in &mut children {
+                let field = std::mem::replace(child, gpui::Empty.into_any_element());
+                *child =
+                    scoped(field, |values| values.field = FieldPlace::Column).into_any_element();
+            }
+        }
         let Some(id) = self.id else {
             return layout.id("layout").children(children);
         };
