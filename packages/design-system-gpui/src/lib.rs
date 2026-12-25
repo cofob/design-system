@@ -159,6 +159,7 @@ pub use components::{
     text::{Text, TextTone},
     text_field::TextField,
     text_flow::TextPart,
+    text_marks::TextMark,
     text_state::{TextEvent, TextFieldState, TextareaState},
     textarea::Textarea,
     theme_toggle::ThemeToggle,
@@ -211,6 +212,25 @@ pub(crate) fn sign_fonts<E: Styled>(mut element: E) -> E {
     element
 }
 
+/// Takes a font for code that the system has. gpui stops the application if it finds no font at all.
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+fn set_code_font(cx: &mut App) {
+    let families = [
+        "DejaVu Sans Mono",
+        "Noto Sans Mono",
+        "Liberation Mono",
+        "Adwaita Mono",
+        "Ubuntu Sans Mono",
+        "Ubuntu Mono",
+    ];
+    let fonts = cx.text_system().all_font_names();
+    let family = families
+        .into_iter()
+        .find(|family| fonts.iter().any(|font| font == family));
+    gpui_kit::base::Theme::global_mut(cx).tokens.typography.mono =
+        family.unwrap_or(FONT_FAMILY).into();
+}
+
 /// Loads the fonts and sets the theme. Call it before you open a window.
 pub fn init(cx: &mut App) {
     gpui_kit::base::init(cx);
@@ -225,6 +245,8 @@ pub fn init(cx: &mut App) {
     cx.text_system()
         .add_fonts(fonts.map(Cow::Borrowed).into())
         .expect("the Manrope fonts are valid");
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    set_code_font(cx);
     theme::init(cx);
     window::init(cx);
 }

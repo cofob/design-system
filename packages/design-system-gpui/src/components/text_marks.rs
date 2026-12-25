@@ -5,6 +5,26 @@ use std::ops::Range;
 use gpui::{App, Context, Entity, Keystroke, Modifiers, Window};
 use gpui_kit::base::input::TextareaState;
 
+/// A Markdown mark for a part of a text.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TextMark {
+    Bold,
+    Italic,
+    Strikethrough,
+    Code,
+}
+
+impl TextMark {
+    fn sign(self) -> &'static str {
+        match self {
+            Self::Bold => "**",
+            Self::Italic => "*",
+            Self::Strikethrough => "~~",
+            Self::Code => "`",
+        }
+    }
+}
+
 /// What replaces a range of the text, and the bytes at both ends that stay outside of the selection.
 #[derive(Debug, PartialEq)]
 struct Edit {
@@ -87,19 +107,47 @@ pub(crate) fn formatting_key(
         return false;
     }
     let mark = match (key.key.as_str(), modifiers.shift) {
-        ("b", false) => "**",
-        ("i", false) => "*",
-        ("x", true) => "~~",
-        ("m", true) => "`",
+        ("b", false) => TextMark::Bold,
+        ("i", false) => TextMark::Italic,
+        ("x", true) => TextMark::Strikethrough,
+        ("m", true) => TextMark::Code,
         _ => return false,
     };
+    toggle_text_mark(input, mark, window, cx);
+    true
+}
+
+/// Adds the mark to the selection, or removes it.
+fn toggle_text_mark(
+    input: &Entity<TextareaState>,
+    mark: TextMark,
+    window: &mut Window,
+    cx: &mut App,
+) {
     input.update(cx, |input, cx| {
-        let edit = toggle_mark(&input.value(), input.selected_range(), mark);
+        let edit = toggle_mark(&input.value(), input.selected_range(), mark.sign());
         let selection =
             edit.range.start + edit.inset..edit.range.start + edit.text.len() - edit.inset;
         apply_edit(input, edit.range, edit.text, selection, window, cx);
     });
-    true
+}
+
+impl crate::TextareaState {
+    /// Moves the caret to the end of the text. A new value puts it at the start.
+    pub fn move_to_end(&self, cx: &mut App) {
+        self.input.update(cx, |input, cx| {
+            let end = input.value().len();
+            input.set_selected_range(end..end, cx);
+        });
+    }
+
+    /// Adds a Markdown mark on both sides of the selection, or removes it, and moves the focus to the text.
+    pub fn toggle_text_mark(&self, mark: TextMark, window: &mut Window, cx: &mut App) {
+        if self.input.read(cx).is_editable() {
+            self.focus(window, cx);
+            toggle_text_mark(&self.input, mark, window, cx);
+        }
+    }
 }
 
 #[cfg(test)]

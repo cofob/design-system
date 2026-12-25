@@ -275,6 +275,7 @@ pub(crate) fn modal_content(content: ModalContent, window: &mut Window, cx: &mut
     let (palette, metrics) = (theme.palette, theme.metrics);
     let padding = length(metrics.space_5);
     let line = color(palette.border);
+    let title = content.title.clone();
     let header = div()
         .flex()
         .flex_none()
@@ -334,7 +335,7 @@ pub(crate) fn modal_content(content: ModalContent, window: &mut Window, cx: &mut
             this.child(
                 div().flex().flex_col().flex_auto().min_h_0().child(
                     ScrollArea::new((content.id, "body"))
-                        .keyboard()
+                        .keyboard(Some(title))
                         .child(div().p(padding).children(content.children)),
                 ),
             )

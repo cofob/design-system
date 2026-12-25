@@ -223,7 +223,7 @@ impl RenderOnce for Panel {
         let body = if self.scrollable {
             body.child(
                 ScrollArea::new((self.id.clone(), "body"))
-                    .keyboard()
+                    .keyboard(name.clone())
                     .child(content),
             )
         } else {

@@ -58,6 +58,7 @@ pub struct MenuItem {
     pub(crate) id: SharedString,
     pub(crate) label: SharedString,
     icon: Option<Rc<[u8]>>,
+    sign: Option<SharedString>,
     pub(crate) shortcut: Option<SharedString>,
     href: Option<SharedString>,
     pub(crate) disabled: bool,
@@ -73,6 +74,7 @@ impl MenuItem {
             id: id.into(),
             label: label.into(),
             icon: None,
+            sign: None,
             shortcut: None,
             href: None,
             disabled: false,
@@ -86,6 +88,12 @@ impl MenuItem {
     /// The text of an SVG file.
     pub fn icon(mut self, icon: impl AsRef<[u8]>) -> Self {
         self.icon = Some(icon.as_ref().into());
+        self
+    }
+
+    /// An emoji before the label, in place of an icon.
+    pub fn leading(mut self, leading: impl Into<SharedString>) -> Self {
+        self.sign = Some(leading.into());
         self
     }
 
@@ -933,6 +941,9 @@ impl Menu {
             })
             .when_some(item.icon.clone(), |this, icon| {
                 this.child(Icon::new(icon).size(font))
+            })
+            .when_some(item.sign.clone(), |this, sign| {
+                this.child(div().flex_none().child(sign))
             })
             .child(div().flex_auto().min_w_0().child(item.label.clone()))
             .when_some(keys, |this, keys| {

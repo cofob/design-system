@@ -19,6 +19,12 @@ allow = [
   "Zlib",
 ]
 private = { ignore = true }
+unused-license-exception = "allow"
+
+# The root certificates of the messenger example.
+[[licenses.exceptions]]
+crate = "webpki-roots"
+allow = ["CDLA-Permissive-2.0"]
 
 [bans]
 multiple-versions = "allow"

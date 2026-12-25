@@ -761,6 +761,7 @@ impl Actions {
         let active = state.memory.current(&self.keys, &self.value) == Some(index);
         let ring = active && focus_visible(&state.focus, window);
         let inside = active && state.focus.contains_focused(window, cx);
+        let focused = active && state.focus.is_focused(window);
         let drop = state
             .drop
             .as_ref()
@@ -831,7 +832,7 @@ impl Actions {
                         .set_aria_current(gpui::accesskit::AriaCurrent::Page);
                 })
             })
-            .when(active, |this| this.aria_active_descendant())
+            .when(focused, |this| this.aria_active_descendant())
             .relative()
             .flex()
             .flex_none()

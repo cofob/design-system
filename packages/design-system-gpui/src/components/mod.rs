@@ -138,7 +138,7 @@ pub mod terminal_code_block;
 pub mod text;
 pub mod text_field;
 pub mod text_flow;
-mod text_marks;
+pub mod text_marks;
 pub mod text_state;
 pub mod textarea;
 pub mod theme_toggle;

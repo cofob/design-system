@@ -16,8 +16,10 @@ mod scroll;
 use crate::{
     Avatar, Badge, Button, ButtonVariant, Checkbox, Icon, Link,
     components::{
+        context_menu::{RowEntries, RowMenu, RowSelectHandler, is_menu_key},
         copy::announcement,
         link_item::Follow,
+        menu::MenuEntry,
         scroll_area::{Scroller, inner_ring, keyboard_scroll, scroll_focus, scrollbar},
         text_flow::{line, paragraph},
         tone::Tone,
@@ -296,6 +298,8 @@ pub struct ChatThread {
     full_height: bool,
     max_height: Option<AbsoluteLength>,
     actions: Option<MessageActions>,
+    menu: Option<RowEntries<ChatMessage>>,
+    on_menu_select: Option<RowSelectHandler<ChatMessage>>,
     labels: ChatThreadLabels,
     handle: Option<ChatThreadHandle>,
 }
@@ -323,6 +327,8 @@ impl ChatThread {
             full_height: false,
             max_height: None,
             actions: None,
+            menu: None,
+            on_menu_select: None,
             labels: ChatThreadLabels::default(),
             handle: None,
         }
@@ -453,6 +459,25 @@ impl ChatThread {
         self
     }
 
+    /// The items of the menu of a message. The right button opens it, and also the menu key and Shift+F10 if the
+    /// messages can have the focus.
+    pub fn menu(
+        mut self,
+        entries: impl Fn(&ChatMessage, &App) -> Vec<MenuEntry> + 'static,
+    ) -> Self {
+        self.menu = Some(Rc::new(entries));
+        self
+    }
+
+    /// Gets the message and the selected item of its menu.
+    pub fn on_menu_select(
+        mut self,
+        handler: impl Fn(&ChatMessage, &SharedString, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_menu_select = Some(Rc::new(handler));
+        self
+    }
+
     pub fn labels(mut self, labels: ChatThreadLabels) -> Self {
         self.labels = labels;
         self
@@ -503,6 +528,21 @@ impl RenderOnce for ChatThread {
             )
         };
         let count = messages.len();
+        let menu = self
+            .menu
+            .as_ref()
+            .map(|_| RowMenu::new(&self.id, window, cx));
+        let menu_layer = menu
+            .as_ref()
+            .zip(self.menu.as_ref())
+            .map(|(menu, entries)| {
+                let messages = messages.clone();
+                let find = move |id: &SharedString| {
+                    let message = messages.iter().find(|message| message.id == *id)?;
+                    Some((message.clone(), message.author.clone()))
+                };
+                menu.render(find, entries, self.on_menu_select, cx)
+            });
         let items = Rc::new(Items {
             id: self.id.clone(),
             messages,
@@ -522,6 +562,7 @@ impl RenderOnce for ChatThread {
             typing: self.typing,
             on_retry: self.on_retry,
             actions: self.actions,
+            menu,
             labels: self.labels,
             scrolls,
         });
@@ -550,6 +591,7 @@ impl RenderOnce for ChatThread {
                 .flex()
                 .flex_col()
                 .children(children)
+                .children(menu_layer)
                 .into_any_element();
         }
 
@@ -596,6 +638,7 @@ impl RenderOnce for ChatThread {
         );
         let ring = inner_ring(&self.id, radius, &theme, window, cx);
         let area = scroll_focus(&self.id, window, cx);
+        let area_focus = area.clone();
         let focusable = self.focusable_messages;
         let bar = scrollbar(self.id.clone(), &thread, &theme);
         let frame = frame
@@ -615,6 +658,10 @@ impl RenderOnce for ChatThread {
                 })
             });
         keyboard_scroll(frame, &self.id, Scroller::Lazy(thread.clone()), window, cx)
+            // The arrow keys reach the messages of a short thread too.
+            .when(focusable, |this| {
+                this.track_focus(&area_focus.tab_stop(true))
+            })
             .child(
                 list(thread, move |index, window, cx| {
                     items.render(index, window, cx)
@@ -625,6 +672,7 @@ impl RenderOnce for ChatThread {
             .child(bar)
             .children(buttons)
             .children(ring)
+            .children(menu_layer)
             .children((!received.is_empty()).then(|| announcement(self.id, received)))
             .into_any_element()
     }
@@ -763,6 +811,7 @@ struct Items {
     typing: Vec<SharedString>,
     on_retry: Option<MessageHandler>,
     actions: Option<MessageActions>,
+    menu: Option<RowMenu>,
     labels: ChatThreadLabels,
     scrolls: bool,
 }
@@ -973,7 +1022,7 @@ impl Items {
             message.status.is_some() && self.on_retry.is_some()
         };
         let items = self.clone();
-        div()
+        let row = div()
             .id("row")
             .role(Role::ListItem)
             .aria_label(message.name())
@@ -1008,7 +1057,11 @@ impl Items {
                         .border(px(metrics.focus_width))
                         .border_color(color(palette.focus)),
                 )
-            })
+            });
+        match &self.menu {
+            Some(menu) => menu.attach(row, &message.id),
+            None => row,
+        }
     }
 
     fn time(&self, message: &ChatMessage) -> Option<SharedString> {
@@ -1023,6 +1076,13 @@ impl Items {
     /// Moves the focus from message to message.
     fn key(&self, index: usize, event: &KeyDownEvent, window: &mut Window, cx: &mut App) {
         let key = &event.keystroke;
+        if let Some(menu) = &self.menu
+            && is_menu_key(event)
+        {
+            cx.stop_propagation();
+            menu.open_at_row(&self.messages[index].id, cx);
+            return;
+        }
         if !self.focusable || key.modifiers.modified() || !self.focus[index].is_focused(window) {
             return;
         }

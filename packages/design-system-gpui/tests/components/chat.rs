@@ -1,8 +1,9 @@
 use std::{cell::RefCell, rc::Rc, time::Duration};
 
 use cofob_design_system::{
-    ChatMessage, ChatMessageStatus, ChatMessageVariant, ChatThread, ChatThreadHandle,
-    MessageComposer, MessageFile, MessageSuggestion, MessageSuggestions, TextareaState, length,
+    ChatMessage, ChatMessageStatus, ChatMessageVariant, ChatThread, ChatThreadHandle, MenuItem,
+    MessageComposer, MessageFile, MessageSuggestion, MessageSuggestions, TextMark, TextareaState,
+    length,
 };
 use gpui::{
     ClipboardEntry, ClipboardItem, Entity, Image, ImageFormat, IntoElement as _,
@@ -397,4 +398,84 @@ fn a_composer_takes_files_and_marks(cx: &mut TestAppContext) {
     assert_eq!(value(&mut cx, &text), "at *ten*");
     press(&mut cx, &["secondary-z", "secondary-z", "secondary-z"]);
     assert_eq!(value(&mut cx, &text), "at ten");
+}
+
+#[gpui_kit::test]
+fn a_message_has_a_menu(cx: &mut TestAppContext) {
+    let chosen = shared(Vec::new());
+    let messages = shared((1..=5).map(message).collect::<Rc<[_]>>());
+    let mut cx = scrolling(cx, &messages, {
+        let chosen = chosen.clone();
+        move |thread| {
+            let chosen = chosen.clone();
+            thread
+                .focusable_messages(true)
+                .menu(|message, _| match message.id.as_ref() {
+                    "4" => Vec::new(),
+                    _ => vec![MenuItem::new("reply", "Reply").into()],
+                })
+                .on_menu_select(move |message, item, _, _| {
+                    chosen.borrow_mut().push(format!("{item} {}", message.id));
+                })
+        }
+    });
+    press(&mut cx, &["tab"]);
+    assert_eq!(focused(&mut cx), "Project");
+    press(&mut cx, &["up"]);
+    assert_eq!(focused(&mut cx), "Ada: Message 5");
+    press(&mut cx, &["shift-f10"]);
+    assert_eq!(labels(&mut cx, "MenuItem"), ["Reply"]);
+    press(&mut cx, &["enter"]);
+    assert_eq!(*chosen.borrow(), ["reply 5"]);
+    assert_eq!(focused(&mut cx), "Ada: Message 5");
+    // Without items there is no menu.
+    press(&mut cx, &["up", "shift-f10"]);
+    assert!(labels(&mut cx, "MenuItem").is_empty());
+}
+
+#[gpui_kit::test]
+fn a_mark_comes_from_code(cx: &mut TestAppContext) {
+    let (mut cx, input) = state(cx, TextareaState::new, |input| {
+        MessageComposer::new(input).into_any_element()
+    });
+    act(&mut cx, |window, cx| {
+        input.update(cx, |input, cx| input.set_value("ten", window, cx));
+        input.update(cx, |input, cx| {
+            input.select_all(window, cx);
+            input.toggle_text_mark(TextMark::Bold, window, cx);
+        });
+    });
+    let text = act(&mut cx, |_, cx| input.read(cx).value(cx));
+    assert_eq!(text, "**ten**");
+    assert_eq!(focused(&mut cx), "Message");
+
+    act(&mut cx, |window, cx| {
+        input.update(cx, |input, cx| {
+            input.set_value("ten", window, cx);
+            input.move_to_end(cx);
+        });
+    });
+    press(&mut cx, &["s"]);
+    let text = act(&mut cx, |_, cx| input.read(cx).value(cx));
+    assert_eq!(text, "tens");
+}
+
+#[gpui_kit::test]
+fn a_composer_gives_keys_that_it_does_not_need(cx: &mut TestAppContext) {
+    let keys = shared(Vec::new());
+    let (mut cx, input) = state(cx, TextareaState::new, {
+        let keys = keys.clone();
+        move |input| {
+            let (up, escape) = (keys.clone(), keys.clone());
+            MessageComposer::new(input)
+                .on_arrow_up(move |_, _| up.borrow_mut().push("up"))
+                .on_escape(move |_, _| escape.borrow_mut().push("escape"))
+                .into_any_element()
+        }
+    });
+    act(&mut cx, |window, cx| {
+        input.update(cx, |input, cx| input.focus(window, cx));
+    });
+    press(&mut cx, &["up", "a", "up", "escape"]);
+    assert_eq!(*keys.borrow(), ["up", "escape"]);
 }

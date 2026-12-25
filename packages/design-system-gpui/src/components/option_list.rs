@@ -167,6 +167,7 @@ pub(crate) fn option_list(
                     })
                     .on_click(move |_, window, cx| choose(index, window, cx))
                 })
+                .children(option.sign.clone())
                 .child(
                     div()
                         .flex()

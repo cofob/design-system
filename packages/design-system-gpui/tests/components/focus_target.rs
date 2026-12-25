@@ -1,12 +1,14 @@
 //! The focus that an application gives to a control.
 
+use std::{cell::Cell, rc::Rc};
+
 use cofob_design_system::{
-    Checkbox, CheckboxGroup, Choice, ColorField, DateField, FileUpload, NumberField, Radio,
+    Button, Checkbox, CheckboxGroup, Choice, ColorField, DateField, FileUpload, NumberField, Radio,
     RadioGroup, Select, Slider, Switch, TimeField,
 };
 use gpui::{FocusHandle, IntoElement as _, ParentElement as _, TestAppContext};
 
-use crate::common::{act, focused, settle, show};
+use crate::common::{act, focused, press, settle, show};
 
 #[gpui_kit::test]
 fn controls_take_the_focus_of_the_application(cx: &mut TestAppContext) {
@@ -105,4 +107,26 @@ fn controls_take_the_focus_of_the_application(cx: &mut TestAppContext) {
         let focused = focused(&mut cx);
         assert!(focused.contains(name), "{name}: {focused}");
     }
+}
+
+#[gpui_kit::test]
+fn tab_continues_after_the_element_with_the_focus_is_gone(cx: &mut TestAppContext) {
+    let shown = Rc::new(Cell::new(true));
+    let mut cx = show(cx, {
+        let shown = shown.clone();
+        move |_, _| {
+            let button = |id, label| Button::new(id, label).into_any_element();
+            gpui::div()
+                .child(button("first", "First"))
+                .children(shown.get().then(|| button("second", "Second")))
+                .into_any_element()
+        }
+    });
+    press(&mut cx, &["tab"]);
+    press(&mut cx, &["tab"]);
+    assert!(focused(&mut cx).contains("Second"));
+    shown.set(false);
+    settle(&mut cx);
+    press(&mut cx, &["tab"]);
+    assert!(focused(&mut cx).contains("First"));
 }
