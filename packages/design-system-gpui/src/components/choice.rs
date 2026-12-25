@@ -22,6 +22,8 @@ use crate::{
 pub struct Choice {
     pub(crate) value: SharedString,
     pub(crate) label: SharedString,
+    /// A sign before the label.
+    pub(crate) sign: Option<SharedString>,
     colors: Vec<Hsla>,
     pub(crate) description: Option<SharedString>,
     pub(crate) group: Option<SharedString>,
@@ -33,6 +35,7 @@ impl Choice {
         Self {
             value: value.into(),
             label: label.into(),
+            sign: None,
             colors: Vec::new(),
             description: None,
             group: None,

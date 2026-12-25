@@ -11,6 +11,9 @@ gpui_kit::platform::application().run(|cx| {
 
 An application also needs `gpui` 0.3 and `gpui-kit` 1.1.
 
+On Linux, a finished application needs `libxkbcommon-x11` and a driver for Vulkan or OpenGL. On Debian and Ubuntu, these
+are the packages `libxkbcommon-x11-0` and `mesa-vulkan-drivers`.
+
 Use `open_window` and not `cx.open_window`. It adds the theme, the focus order, and the layer for dialogs and menus.
 
 The font is Manrope, under the OFL. It has no italic, so the italic fonts here are made from the upright fonts.

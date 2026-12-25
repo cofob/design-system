@@ -149,7 +149,13 @@ impl RenderOnce for TextField {
             .when(!disabled, |this| this.cursor(CursorStyle::IBeam))
             .children(self.leading)
             .child(div().flex_1().min_w_0().child(input))
-            .children(self.trailing);
+            .children(self.trailing.map(|trailing| {
+                // A button here does not make the field higher.
+                div()
+                    .flex_none()
+                    .my(-length(control_padding(size, &theme)))
+                    .child(trailing)
+            }));
 
         self.props
             .field(Some(&focus))

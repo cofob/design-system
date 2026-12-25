@@ -29,5 +29,6 @@ DerivedData/
 xcuserdata/
 local.properties
 packages/design-system-gpui/target/
+examples/native/gpui/*/target/
 packages/design-system-windows/**/bin/
 packages/design-system-windows/**/obj/

@@ -1,0 +1,616 @@
+{
+  "chats": [
+    {
+      "id": "ridge",
+      "kind": "group",
+      "title": "Ridge walk",
+      "members": [
+        { "id": "ada", "role": "owner" },
+        { "id": "tomas", "role": "admin" },
+        { "id": "mei", "role": "member" },
+        { "id": "leo", "role": "member" }
+      ],
+      "about": "North ridge on Saturday",
+      "image": "media/ridge.webp",
+      "pinned": true,
+      "unread": 2,
+      "pinnedMessages": ["r10"]
+    },
+    {
+      "id": "ada",
+      "kind": "person",
+      "title": "Ada Reyes",
+      "members": [{ "id": "ada", "role": "member" }],
+      "pinned": true
+    },
+    {
+      "id": "frontend",
+      "kind": "group",
+      "title": "Frontend team",
+      "members": [
+        { "id": "mei", "role": "owner" },
+        { "id": "sam", "role": "admin" },
+        { "id": "priya", "role": "member" }
+      ],
+      "about": "Questions, reviews, and releases"
+    },
+    {
+      "id": "boat",
+      "kind": "group",
+      "title": "Boat repair",
+      "members": [
+        { "id": "tomas", "role": "owner" },
+        { "id": "leo", "role": "admin" }
+      ],
+      "image": "media/coast.webp"
+    },
+    {
+      "id": "mei",
+      "kind": "person",
+      "title": "Mei Okafor",
+      "members": [{ "id": "mei", "role": "member" }],
+      "unread": 2,
+      "draft": "Which one? I have"
+    },
+    {
+      "id": "trails",
+      "kind": "channel",
+      "title": "Trail conditions",
+      "about": "Each morning at seven",
+      "image": "media/snow.webp",
+      "subscribers": 4310,
+      "muted": true,
+      "unread": 1
+    },
+    { "id": "saved", "kind": "saved", "title": "Saved messages" },
+    { "id": "sam", "kind": "person", "title": "Sam Oduya", "members": [{ "id": "sam", "role": "member" }] },
+    {
+      "id": "jonas",
+      "kind": "person",
+      "title": "Jonas Weir",
+      "members": [{ "id": "jonas", "role": "member" }]
+    },
+    {
+      "id": "books",
+      "kind": "group",
+      "title": "Book club",
+      "members": [
+        { "id": "nora", "role": "owner" },
+        { "id": "priya", "role": "admin" },
+        { "id": "jonas", "role": "member" }
+      ],
+      "image": "media/autumn.webp",
+      "muted": true,
+      "unread": 4
+    },
+    {
+      "id": "priya",
+      "kind": "person",
+      "title": "Priya Sand",
+      "members": [{ "id": "priya", "role": "member" }]
+    },
+    {
+      "id": "releases",
+      "kind": "channel",
+      "title": "Release notes",
+      "about": "Changes of each version",
+      "subscribers": 960
+    },
+    { "id": "leo", "kind": "person", "title": "Leo Marsh", "members": [{ "id": "leo", "role": "member" }] },
+    {
+      "id": "tomas",
+      "kind": "person",
+      "title": "Tomas Lind",
+      "members": [{ "id": "tomas", "role": "member" }]
+    },
+    {
+      "id": "nora",
+      "kind": "person",
+      "title": "Nora Quist",
+      "members": [{ "id": "nora", "role": "member" }],
+      "archived": true
+    },
+    {
+      "id": "flat",
+      "kind": "group",
+      "title": "Old flat",
+      "members": [{ "id": "leo", "role": "owner" }],
+      "archived": true
+    }
+  ],
+  "conversations": {
+    "ridge": [
+      {
+        "id": "r1",
+        "author": "ada",
+        "when": { "day": 6, "time": "18:02" },
+        "event": true,
+        "text": "Ada created the group"
+      },
+      {
+        "id": "r2",
+        "author": "ada",
+        "when": { "day": 6, "time": "18:04" },
+        "text": "I want to walk the north ridge this month. It is **14 km** with 700 m up, and we need about six hours."
+      },
+      {
+        "id": "r3",
+        "author": "tomas",
+        "when": { "day": 6, "time": "18:20" },
+        "text": "I am in. My boots need new laces."
+      },
+      {
+        "id": "r4",
+        "author": "me",
+        "when": { "day": 6, "time": "18:31" },
+        "text": "Me too. Which day?",
+        "reactions": [["👍", ["ada", "tomas"]]]
+      },
+      {
+        "id": "r5",
+        "author": "ada",
+        "when": { "day": 5, "time": "9:15" },
+        "poll": {
+          "question": "Which day is good for you?",
+          "options": [
+            { "id": "sat", "label": "Saturday", "votes": 3 },
+            { "id": "sun", "label": "Sunday", "votes": 1 },
+            { "id": "any", "label": "Both are good", "votes": 1 }
+          ],
+          "multiple": false,
+          "closed": false,
+          "vote": []
+        }
+      },
+      {
+        "id": "r6",
+        "author": "mei",
+        "when": { "day": 5, "time": "9:40" },
+        "text": "Saturday. On Sunday I am at my sister's place."
+      },
+      {
+        "id": "r7",
+        "author": "leo",
+        "when": { "day": 3, "time": "20:11" },
+        "text": "The path from last year. The bridge is new.",
+        "photos": [
+          {
+            "src": "media/ridge.webp",
+            "width": 1200,
+            "height": 800,
+            "alt": "Mountain ridge with forest in front"
+          },
+          { "src": "media/forest.webp", "width": 1200, "height": 800, "alt": "Forest in fog" },
+          { "src": "media/autumn.webp", "width": 1200, "height": 800, "alt": "Hills with orange trees" },
+          { "src": "media/lake.webp", "width": 1200, "height": 800, "alt": "Lake with trees in the evening" }
+        ],
+        "reactions": [
+          ["😮", ["ada", "mei"]],
+          ["❤️", ["tomas"]]
+        ]
+      },
+      {
+        "id": "r8",
+        "author": "mei",
+        "when": { "day": 3, "time": "20:19" },
+        "replyTo": "r7",
+        "text": "The second one looks cold. Is that June?"
+      },
+      {
+        "id": "r9",
+        "author": "leo",
+        "when": { "day": 3, "time": "20:21" },
+        "text": "September, at six in the morning."
+      },
+      {
+        "id": "r10",
+        "author": "ada",
+        "when": { "day": 1, "time": "19:30" },
+        "text": "Saturday it is. We meet here at **7:45**.",
+        "place": { "name": "Millbrook station", "address": "North exit, Station Road 1" }
+      },
+      {
+        "id": "r11",
+        "author": "me",
+        "when": { "day": 1, "time": "19:42" },
+        "text": "I can take two people in my car after that.",
+        "reactions": [["🎉", ["mei"]]]
+      },
+      {
+        "id": "r12",
+        "author": "tomas",
+        "when": { "day": 1, "time": "19:58" },
+        "voice": { "src": "voice:3", "duration": 14 }
+      },
+      {
+        "id": "r13",
+        "author": "me",
+        "when": { "day": 1, "time": "20:03" },
+        "replyTo": "r12",
+        "text": "Yes, I have a second pair of poles."
+      },
+      {
+        "id": "r14",
+        "author": "tomas",
+        "when": { "day": 1, "time": "20:04" },
+        "sticker": "animated-chris/026"
+      },
+      {
+        "id": "r15",
+        "author": "ada",
+        "when": { "minutes": 64 },
+        "text": "What to bring:\n\n- 2 liters of water\n- a rain jacket\n- lunch\n- a lamp, in case we are slow"
+      },
+      {
+        "id": "r16",
+        "author": "mei",
+        "when": { "minutes": 41 },
+        "text": "Do we need cash for the bus back?"
+      },
+      {
+        "id": "r17",
+        "author": "leo",
+        "when": { "minutes": 22 },
+        "replyTo": "r16",
+        "text": "No, cards work. The last bus leaves at 18:20.",
+        "reactions": [["👍", ["mei", "ada"]]]
+      },
+      {
+        "id": "r18",
+        "author": "ada",
+        "when": { "minutes": 6 },
+        "text": "@robin, can you take Mei and Leo in your car?"
+      },
+      {
+        "id": "r19",
+        "author": "leo",
+        "when": { "minutes": 4 },
+        "text": "I can also come by train, if that is easier."
+      }
+    ],
+    "ada": [
+      {
+        "id": "a1",
+        "author": "ada",
+        "when": { "day": 8, "time": "12:10" },
+        "text": "Do you still have the map of the north valley?"
+      },
+      { "id": "a2", "author": "me", "when": { "day": 8, "time": "12:26" }, "text": "Yes, here it is." },
+      {
+        "id": "a3",
+        "author": "me",
+        "when": { "day": 8, "time": "12:26" },
+        "files": [{ "id": "a3f", "name": "north-valley.pdf", "size": 4820113 }]
+      },
+      {
+        "id": "a4",
+        "author": "ada",
+        "when": { "day": 8, "time": "12:31" },
+        "text": "Perfect, thank you.",
+        "reactions": [["👍", ["me"]]]
+      },
+      {
+        "id": "a5",
+        "author": "ada",
+        "when": { "day": 2, "time": "21:05" },
+        "text": "I read this before the last trip. It helped with my knees.",
+        "link": {
+          "href": "https://example.com/walking-downhill",
+          "title": "How to walk downhill",
+          "description": "Short steps, soft knees, and poles that are a little longer than usual.",
+          "site": "example.com",
+          "image": "media/snow.webp"
+        }
+      },
+      {
+        "id": "a6",
+        "author": "me",
+        "when": { "day": 2, "time": "21:22" },
+        "text": "Good. I will read it on the train."
+      },
+      {
+        "id": "a7",
+        "author": "ada",
+        "when": { "day": 1, "time": "20:30" },
+        "voice": { "src": "voice:11", "duration": 8 }
+      },
+      {
+        "id": "a8",
+        "author": "me",
+        "when": { "day": 1, "time": "20:34" },
+        "text": "Around seven. I will write when I am on the bus."
+      },
+      {
+        "id": "a9",
+        "author": "ada",
+        "when": { "minutes": 52 },
+        "photos": [
+          { "src": "media/lake.webp", "width": 1200, "height": 800, "alt": "Lake with trees in the evening" }
+        ],
+        "text": "The lake this morning."
+      },
+      {
+        "id": "a10",
+        "author": "me",
+        "when": { "minutes": 48 },
+        "text": "Is the water warm?",
+        "replyTo": "a9"
+      },
+      { "id": "a11", "author": "ada", "when": { "minutes": 47 }, "text": "Twelve degrees. So, no." },
+      { "id": "a12", "author": "me", "when": { "minutes": 45 }, "text": "😅" }
+    ],
+    "frontend": [],
+    "boat": [
+      {
+        "id": "b1",
+        "author": "tomas",
+        "when": { "day": 4, "time": "17:02" },
+        "text": "The hull is dry. We can paint on Friday."
+      },
+      {
+        "id": "b2",
+        "author": "leo",
+        "when": { "day": 4, "time": "17:40" },
+        "files": [
+          { "id": "b2a", "name": "paint-list.xlsx", "size": 18220 },
+          { "id": "b2b", "name": "invoice-0417.pdf", "size": 96400 }
+        ],
+        "text": "The prices for both colors."
+      },
+      {
+        "id": "b3",
+        "author": "me",
+        "when": { "day": 4, "time": "18:05" },
+        "text": "The second one. It is cheaper, and nobody sees the difference."
+      },
+      {
+        "id": "b4",
+        "author": "tomas",
+        "when": { "day": 4, "time": "18:06" },
+        "text": "Agreed.",
+        "reactions": [["👍", ["leo", "me"]]]
+      },
+      {
+        "id": "b5",
+        "author": "leo",
+        "when": { "minutes": 175 },
+        "video": { "src": "media/boat.webm", "label": "Boat on the bay", "duration": 7 },
+        "text": "It floats.",
+        "reactions": [
+          ["🎉", ["tomas"]],
+          ["❤️", ["tomas"]]
+        ]
+      },
+      {
+        "id": "b6",
+        "author": "tomas",
+        "when": { "minutes": 168 },
+        "text": "And it is dry inside. I looked twice."
+      }
+    ],
+    "mei": [
+      {
+        "id": "m1",
+        "author": "mei",
+        "when": { "day": 2, "time": "14:12" },
+        "text": "How do I stop the text of this button from breaking into two lines?"
+      },
+      {
+        "id": "m2",
+        "author": "me",
+        "when": { "day": 2, "time": "14:20" },
+        "text": "Give the text its own line rule, and let the row wrap:\n\n```css\n.row {\n  flex-wrap: wrap;\n}\n.row > button {\n  white-space: nowrap;\n}\n```"
+      },
+      { "id": "m3", "author": "mei", "when": { "day": 2, "time": "14:23" }, "sticker": "animated-chris/004" },
+      {
+        "id": "m4",
+        "author": "mei",
+        "when": { "day": 2, "time": "14:24" },
+        "text": "I looked for that for an hour. Thank you."
+      },
+      { "id": "m5", "author": "me", "when": { "minutes": 133 }, "text": "Are you in the office tomorrow?" },
+      { "id": "m6", "author": "mei", "when": { "minutes": 121 }, "text": "Yes, until four." },
+      { "id": "m7", "author": "mei", "when": { "minutes": 120 }, "text": "Bring the blue cable, please." }
+    ],
+    "trails": [
+      {
+        "id": "t1",
+        "author": "channel",
+        "when": { "day": 3, "time": "7:00" },
+        "text": "**North ridge:** dry. The bridge at kilometer 6 is open again."
+      },
+      {
+        "id": "t2",
+        "author": "channel",
+        "when": { "day": 2, "time": "7:00" },
+        "photos": [{ "src": "media/snow.webp", "width": 1200, "height": 800, "alt": "Mountains with snow" }],
+        "text": "**High pass:** snow above 2100 m. Do not go without crampons.",
+        "reactions": [
+          ["👍", ["ada", "leo"]],
+          ["😮", ["mei"]]
+        ]
+      },
+      {
+        "id": "t3",
+        "author": "channel",
+        "when": { "day": 1, "time": "7:00" },
+        "text": "**Lake path:** closed between the pier and the boat house until Friday."
+      },
+      {
+        "id": "t4",
+        "author": "channel",
+        "when": { "minutes": 95 },
+        "text": "**North ridge:** wind up to 45 km/h on Saturday afternoon. Start early."
+      }
+    ],
+    "saved": [
+      {
+        "id": "s1",
+        "author": "me",
+        "when": { "day": 20, "time": "10:12" },
+        "text": "Size of the shelf: 84 × 30 × 190 cm"
+      },
+      {
+        "id": "s2",
+        "author": "me",
+        "when": { "day": 12, "time": "22:40" },
+        "forwardedFrom": "Nora Quist",
+        "text": "The bread: 500 g flour, 380 g water, 10 g salt, 3 g yeast. 18 hours in the fridge."
+      },
+      {
+        "id": "s3",
+        "author": "me",
+        "when": { "day": 7, "time": "8:15" },
+        "photos": [
+          { "src": "media/dunes.webp", "width": 1200, "height": 800, "alt": "Sand dunes in the evening" },
+          { "src": "media/night.webp", "width": 1200, "height": 800, "alt": "Forest at night with the moon" }
+        ],
+        "text": "For the wall in the kitchen"
+      },
+      {
+        "id": "s4",
+        "author": "me",
+        "when": { "day": 1, "time": "11:00" },
+        "text": "- [x] Call the dentist\n- [ ] Passport photos\n- [ ] Return the ladder to Tomas"
+      }
+    ],
+    "sam": [
+      {
+        "id": "o1",
+        "author": "sam",
+        "when": { "day": 1, "time": "15:10" },
+        "text": "The new endpoint is on the test server."
+      },
+      {
+        "id": "o2",
+        "author": "me",
+        "when": { "day": 1, "time": "15:31" },
+        "text": "The first request takes four seconds. Is that expected?"
+      },
+      {
+        "id": "o3",
+        "author": "sam",
+        "when": { "day": 1, "time": "15:33" },
+        "text": "No. It built the index on each start. Try again now."
+      },
+      { "id": "o4", "author": "me", "when": { "day": 1, "time": "15:36" }, "text": "80 ms. Good." }
+    ],
+    "jonas": [
+      {
+        "id": "j1",
+        "author": "jonas",
+        "when": { "day": 9, "time": "16:45" },
+        "text": "I am away until Monday. The keys are with Priya."
+      },
+      {
+        "id": "j2",
+        "author": "me",
+        "when": { "minutes": 380 },
+        "text": "Can I use your desk this week? Mine is next to the drill."
+      }
+    ],
+    "books": [
+      {
+        "id": "k1",
+        "author": "nora",
+        "when": { "day": 14, "time": "19:00" },
+        "text": "We finished the last chapter. What do we read next?"
+      },
+      {
+        "id": "k2",
+        "author": "nora",
+        "when": { "day": 14, "time": "19:02" },
+        "poll": {
+          "question": "The next book",
+          "options": [
+            { "id": "a", "label": "The Glass Harbor", "votes": 4 },
+            { "id": "b", "label": "A Year of Small Roads", "votes": 6 },
+            { "id": "c", "label": "Notes on Salt", "votes": 2 }
+          ],
+          "multiple": true,
+          "closed": true,
+          "vote": ["b"]
+        }
+      },
+      {
+        "id": "k3",
+        "author": "priya",
+        "when": { "day": 13, "time": "8:20" },
+        "text": "I have two copies. Who needs one?"
+      },
+      { "id": "k4", "author": "me", "when": { "day": 13, "time": "8:45" }, "text": "Me, please." },
+      { "id": "k5", "author": "nora", "when": { "minutes": 510 }, "text": "Chapters 1 to 4 until Thursday?" },
+      { "id": "k6", "author": "priya", "when": { "minutes": 502 }, "text": "Yes. Chapter 3 is long." },
+      {
+        "id": "k7",
+        "author": "nora",
+        "when": { "minutes": 498 },
+        "text": "We meet at my place at seven. There is soup."
+      },
+      { "id": "k8", "author": "jonas", "when": { "minutes": 490 }, "text": "I bring bread." }
+    ],
+    "priya": [
+      {
+        "id": "p1",
+        "author": "priya",
+        "when": { "day": 3, "time": "11:10" },
+        "text": "This is the person who repaired my roof.",
+        "contact": "tomas"
+      },
+      {
+        "id": "p2",
+        "author": "me",
+        "when": { "day": 3, "time": "11:12" },
+        "text": "I know Tomas. We repair a boat together."
+      },
+      { "id": "p3", "author": "priya", "when": { "day": 3, "time": "11:13" }, "sticker": "ph-silver/016" }
+    ],
+    "releases": [
+      {
+        "id": "n1",
+        "author": "channel",
+        "when": { "day": 16, "time": "10:00" },
+        "text": "**5.2**\n\n- The search finds words with typing errors\n- The export writes one file for each project"
+      },
+      {
+        "id": "n2",
+        "author": "channel",
+        "when": { "day": 4, "time": "10:00" },
+        "text": "**5.2.1**\n\n- Fixed: the export stopped at 500 projects"
+      }
+    ],
+    "nora": [
+      {
+        "id": "q1",
+        "author": "nora",
+        "when": { "day": 31, "time": "18:00" },
+        "text": "Do you have the bread recipe from the summer?"
+      },
+      {
+        "id": "q2",
+        "author": "me",
+        "when": { "day": 31, "time": "18:22" },
+        "text": "You gave it to me. I will send it back."
+      },
+      { "id": "q3", "author": "nora", "when": { "day": 31, "time": "18:23" }, "sticker": "ph-silver/077" }
+    ],
+    "flat": [
+      {
+        "id": "f1",
+        "author": "leo",
+        "when": { "day": 64, "time": "9:00" },
+        "text": "I gave the keys back. The deposit comes in two weeks."
+      },
+      {
+        "id": "f2",
+        "author": "me",
+        "when": { "day": 63, "time": "12:10" },
+        "text": "It is here. I sent you your half."
+      }
+    ]
+  },
+  "folders": [
+    { "id": "work", "name": "Work", "chats": ["frontend", "mei", "sam", "priya", "releases"] },
+    { "id": "trips", "name": "Trips", "chats": ["ridge", "boat", "trails"] }
+  ]
+}

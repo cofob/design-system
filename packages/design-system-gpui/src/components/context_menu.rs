@@ -1,11 +1,11 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, Bounds, ElementId, InteractiveElement as _, IntoElement, KeyDownEvent,
+    AnyElement, App, Bounds, ElementId, Entity, InteractiveElement, IntoElement, KeyDownEvent,
     MouseButton, ParentElement, Pixels, Point, RenderOnce, SharedString, Styled as _, Window, div,
     prelude::FluentBuilder as _, px,
 };
-use gpui_kit::base::ElementExt as _;
+use gpui_kit::base::ElementExt;
 
 use crate::{
     components::{
@@ -78,6 +78,99 @@ struct Opened {
     position: Option<Point<Pixels>>,
     /// The element that has the menu.
     bounds: Bounds<Pixels>,
+}
+
+/// Gets the entries of the menu of a row.
+pub(crate) type RowEntries<T> = Rc<dyn Fn(&T, &App) -> Vec<MenuEntry>>;
+/// Gets the row and the identifier of the selected item.
+pub(crate) type RowSelectHandler<T> = Rc<dyn Fn(&T, &SharedString, &mut Window, &mut App)>;
+
+/// The place of the open menu and the places of the rows.
+#[derive(Default)]
+struct RowMenuState {
+    open: Option<(SharedString, Point<Pixels>)>,
+    bounds: std::collections::HashMap<SharedString, Bounds<Pixels>>,
+}
+
+/// One menu for all rows of a list. Only the open menu has entries.
+#[derive(Clone)]
+pub(crate) struct RowMenu {
+    id: ElementId,
+    state: Entity<RowMenuState>,
+}
+
+impl RowMenu {
+    pub(crate) fn new(id: &ElementId, window: &mut Window, cx: &mut App) -> Self {
+        Self {
+            id: id.clone(),
+            state: window
+                .use_keyed_state((id.clone(), "row-menu"), cx, |_, _| RowMenuState::default()),
+        }
+    }
+
+    /// Opens the menu on a press of the right button.
+    pub(crate) fn attach<E: InteractiveElement + ElementExt>(
+        &self,
+        row: E,
+        value: &SharedString,
+    ) -> E {
+        let (state, place) = (self.state.clone(), self.state.clone());
+        let (value, id) = (value.clone(), value.clone());
+        row.on_prepaint(move |bounds, _, cx| {
+            place.update(cx, |state, _| state.bounds.insert(id.clone(), bounds));
+        })
+        .on_mouse_down(MouseButton::Right, move |event, window, cx| {
+            cx.stop_propagation();
+            window.prevent_default();
+            state.update(cx, |state, cx| {
+                state.open = Some((value.clone(), event.position));
+                cx.notify();
+            });
+        })
+    }
+
+    /// Opens the menu below the row.
+    pub(crate) fn open_at_row(&self, value: &SharedString, cx: &mut App) {
+        self.state.update(cx, |state, cx| {
+            let bounds = state.bounds.get(value).copied().unwrap_or_default();
+            state.open = Some((value.clone(), bounds.bottom_left()));
+            cx.notify();
+        });
+    }
+
+    /// The open menu. `find` gets the row and its name.
+    pub(crate) fn render<T: 'static>(
+        &self,
+        find: impl FnOnce(&SharedString) -> Option<(T, SharedString)>,
+        entries: &RowEntries<T>,
+        on_select: Option<RowSelectHandler<T>>,
+        cx: &App,
+    ) -> ContextMenu {
+        let open = self.state.read(cx).open.clone();
+        let row = open.and_then(|(value, position)| Some((find(&value)?, position)));
+        let entries = row.as_ref().map(|((row, _), _)| entries(row, cx));
+        let position = row
+            .as_ref()
+            .filter(|_| entries.as_ref().is_some_and(|entries| !entries.is_empty()))
+            .map(|(_, position)| *position);
+        let label = row.as_ref().map(|((_, name), _)| name.clone());
+        let state = self.state.clone();
+        ContextMenu::new((self.id.clone(), "menu"), label.unwrap_or_default())
+            .items(entries.unwrap_or_default())
+            .position(position)
+            .on_position_change(move |position, _, cx| {
+                state.update(cx, |state, cx| {
+                    let row = state.open.take().map(|(row, _)| row);
+                    state.open = row.zip(position);
+                    cx.notify();
+                });
+            })
+            .on_select(move |item, window, cx| {
+                if let (Some(on_select), Some(((row, _), _))) = (&on_select, &row) {
+                    on_select(row, item, window, cx);
+                }
+            })
+    }
 }
 
 /// The menu key and Shift+F10.

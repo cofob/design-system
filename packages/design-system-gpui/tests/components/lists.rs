@@ -1,7 +1,8 @@
 use std::{cell::RefCell, rc::Rc, time::Duration};
 
 use cofob_design_system::{
-    Choice, Combobox, ComboboxEvent, ComboboxState, Listbox, ListboxItem, Select,
+    Choice, Combobox, ComboboxEvent, ComboboxState, Highlight, Icon, Listbox, ListboxItem,
+    MenuItem, Select,
 };
 use gpui::{
     AnyElement, Entity, IntoElement as _, Modifiers, SharedString, TestAppContext,
@@ -253,4 +254,56 @@ fn the_selection_of_a_listbox_follows_the_keyboard(cx: &mut TestAppContext) {
         [vec!["noor"], vec!["noor", "tariq"], vec!["mira"]]
     );
     assert_eq!(*opened.borrow(), ["mira"]);
+}
+
+#[gpui_kit::test]
+fn an_option_of_a_listbox_has_a_menu_and_opens_with_one_click(cx: &mut TestAppContext) {
+    let log: Rc<RefCell<Vec<String>>> = Rc::default();
+    let mut cx = show(cx, {
+        let log = log.clone();
+        move |_, _| {
+            let (opened, chosen) = (log.clone(), log.clone());
+            Listbox::new("chats", "Chats")
+                .items([
+                    ListboxItem::new("ada", "Ada")
+                        .description(Highlight::new("Bring the map", "map"))
+                        .meta("9:41")
+                        .meta_icon(Icon::new("<svg/>"), "Read")
+                        .trailing_label("Pinned"),
+                    ListboxItem::new("leo", "Leo"),
+                ])
+                .open_on_click(true)
+                .on_open(move |id, _, _| opened.borrow_mut().push(format!("open {id}")))
+                .menu(|id, _| {
+                    vec![
+                        MenuItem::new("pin", format!("Pin {id}"))
+                            .leading("📌")
+                            .into(),
+                    ]
+                })
+                .on_menu_select(move |id, item, _, _| {
+                    chosen.borrow_mut().push(format!("{item} {id}"));
+                })
+                .into_any_element()
+        }
+    });
+    assert_eq!(
+        nodes(&mut cx, "ListBoxOption")
+            .iter()
+            .filter_map(|node| node["description"].as_str())
+            .collect::<Vec<_>>(),
+        ["Bring the map, Read, 9:41, Pinned"]
+    );
+    press(&mut cx, &["tab", "down", "shift-f10"]);
+    assert_eq!(labels(&mut cx, "Menu"), ["Leo"]);
+    assert_eq!(labels(&mut cx, "MenuItem"), ["Pin leo"]);
+    press(&mut cx, &["enter"]);
+    assert!(labels(&mut cx, "Menu").is_empty());
+    act(&mut cx, |window, cx| {
+        window.click(option("chats", "ada"), cx);
+    });
+    assert_eq!(*log.borrow(), ["pin leo", "open ada"]);
+    // The focus came back to the list.
+    press(&mut cx, &["down", "enter"]);
+    assert_eq!(log.borrow().last().unwrap(), "open leo");
 }

@@ -42,6 +42,7 @@ pub(crate) struct Surface {
     pub(crate) modals: Entity<Modals>,
     pub(crate) questions: Entity<Questions>,
     _appearance: Subscription,
+    _focus: Subscription,
 }
 
 impl Surface {
@@ -52,6 +53,13 @@ impl Surface {
             modals: cx.new(|_| Modals::default()),
             questions: cx.new(|_| Questions::default()),
             _appearance: cx.observe_window_appearance(window, |_, window, _| window.refresh()),
+            // Without this, Tab does nothing after the element with the focus is gone.
+            _focus: cx.on_focus_lost(window, |_, window, cx| {
+                match window.focus_lost_restore_target(cx) {
+                    Some(parent) => parent.focus(window, cx),
+                    None => window.blur(cx),
+                }
+            }),
         }
     }
 }

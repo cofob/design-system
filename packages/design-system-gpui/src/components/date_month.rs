@@ -185,6 +185,7 @@ pub(crate) fn month(
     let metrics = theme.metrics;
     let focus = state.focus_handle(cx);
     let ring = focus_visible(&focus, window);
+    let on_days = focus.is_focused(window);
     let cursor = state.read(cx).day(cx);
     let first = state.read(cx).first(cx);
     // The calendar does not say which day or which button an item is, but it renders them in order.
@@ -200,7 +201,9 @@ pub(crate) fn month(
             CalendarItemKind::Day => {
                 let date = next_day.get();
                 next_day.set(date.tomorrow().unwrap_or(date));
-                day(item, state, date == cursor, ring, labels, &theme)
+                let at_cursor = date == cursor;
+                let item = item.when(at_cursor && on_days, |this| this.aria_active_descendant());
+                day(item, state, at_cursor && ring, labels, &theme)
             }
             _ => {
                 let index = next_button.replace(next_button.get() + 1);
@@ -318,7 +321,6 @@ fn weekday(item: CalendarItem, theme: &Theme) -> AnyElement {
 fn day(
     day: CalendarItem,
     state: CalendarItemState,
-    at_cursor: bool,
     ring: bool,
     labels: DateFieldLabels,
     theme: &Theme,
@@ -332,18 +334,12 @@ fn day(
                 .text_decoration_2()
                 .aria_description(SharedString::from(labels.today))
         })
-        .when(state.is_active(), |this| selected(this, theme))
-        .when(at_cursor, |this| this.aria_active_descendant());
+        .when(state.is_active(), |this| selected(this, theme));
     // The ring keeps the width of the column.
     div()
         .w(length(DAY_WIDTH * metrics.density_scale))
         .p(length(1.))
-        .child(focus_ring(
-            day,
-            ring && at_cursor,
-            length(metrics.radius_md),
-            theme,
-        ))
+        .child(focus_ring(day, ring, length(metrics.radius_md), theme))
         .into_any_element()
 }
 

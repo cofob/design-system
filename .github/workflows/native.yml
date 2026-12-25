@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/native.yml
       - examples/native/android/**
+      - examples/native/gpui/**
       - packages/design-system-android/**
       - packages/design-system-apple/**
       - packages/design-system-gpui/**
@@ -194,7 +195,7 @@ jobs:
       group: native-gpui-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
     needs: docs
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     # The stored screenshots come from the Mesa version of this image.
     container: rust:1.100.0-bookworm
     defaults:
@@ -211,8 +212,8 @@ jobs:
           path: packages
       - run: >-
           apt-get update && apt-get install -y --no-install-recommends
-          fonts-noto-color-emoji libfontconfig-dev libwayland-dev libx11-xcb-dev libxcb-randr0-dev libxcb-xfixes0-dev
-          libxkbcommon-dev libxkbcommon-x11-dev mesa-vulkan-drivers
+          fonts-noto-color-emoji libasound2-dev libfontconfig-dev libwayland-dev libx11-xcb-dev libxcb-randr0-dev
+          libxcb-xfixes0-dev libxkbcommon-dev libxkbcommon-x11-dev mesa-vulkan-drivers
       - run: rustup toolchain install 1.101.0 --profile minimal --component clippy,rustfmt
       - uses: Swatinem/rust-cache@v2
         with:
@@ -220,6 +221,12 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+      - name: Test the examples
+        run: |
+          export CARGO_TARGET_DIR=$GITHUB_WORKSPACE/packages/design-system-gpui/target
+          for app in ../../examples/native/gpui/*/; do
+            (cd "$app" && cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings && cargo test --locked)
+          done
       # Builds the crate from the files that crates.io would get. It uploads nothing.
       - run: cargo package -p cofob-design-system --features markdown --locked
       - name: Check licenses
@@ -229,6 +236,9 @@ jobs:
           echo "$CARGO_DENY_SHA256  $file.tar.gz" | sha256sum -c
           tar -xzf $file.tar.gz
           ./$file/cargo-deny check bans licenses sources
+          for app in ../../examples/native/gpui/*/; do
+            ./$file/cargo-deny --manifest-path "$app/Cargo.toml" --config deny.toml check bans licenses sources
+          done
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -251,14 +261,21 @@ jobs:
           path: packages
       - run: >-
           apt-get update && apt-get install -y --no-install-recommends
-          libfontconfig-dev libwayland-dev libx11-xcb-dev libxcb-randr0-dev libxcb-xfixes0-dev libxkbcommon-dev
-          libxkbcommon-x11-dev
+          libasound2-dev libfontconfig-dev libwayland-dev libx11-xcb-dev libxcb-randr0-dev libxcb-xfixes0-dev
+          libxkbcommon-dev libxkbcommon-x11-dev
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: packages/design-system-gpui
       - run: cargo build --release --locked -p cofob-design-system-gallery
         working-directory: packages/design-system-gpui
       - run: mkdir gpui-apps && strip -o gpui-apps/showroom packages/design-system-gpui/target/release/cofob-design-system-gallery
+      - name: Build the examples
+        run: |
+          export CARGO_TARGET_DIR=$GITHUB_WORKSPACE/packages/design-system-gpui/target
+          for app in examples/native/gpui/*/; do
+            (cd "$app" && cargo build --release --locked)
+            strip -o "gpui-apps/$(basename "$app")" "$CARGO_TARGET_DIR/release/$(basename "$app")"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: gpui-apps-linux

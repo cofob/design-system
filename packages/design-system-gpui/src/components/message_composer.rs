@@ -61,6 +61,12 @@ impl MessageSuggestion {
         self
     }
 
+    /// A sign before the label, such as an emoji.
+    pub fn leading(mut self, leading: impl Into<SharedString>) -> Self {
+        self.choice.sign = Some(leading.into());
+        self
+    }
+
     /// The text for the message. Without it, the sign and the label.
     pub fn text(mut self, text: impl Into<SharedString>) -> Self {
         self.text = Some(text.into());
@@ -247,6 +253,7 @@ pub enum MessageFile {
 }
 
 type SendHandler = Rc<dyn Fn(SharedString, &mut Window, &mut App) -> Task<bool>>;
+type KeyHandler = Rc<dyn Fn(&mut Window, &mut App)>;
 type FilesHandler = Rc<dyn Fn(Vec<MessageFile>, &mut Window, &mut App)>;
 
 /// Text field and button that send a message. The state has the text.
@@ -267,6 +274,8 @@ pub struct MessageComposer {
     results_label: Rc<dyn Fn(usize) -> SharedString>,
     on_send: Option<SendHandler>,
     on_files: Option<FilesHandler>,
+    on_arrow_up: Option<KeyHandler>,
+    on_escape: Option<KeyHandler>,
 }
 
 impl MessageComposer {
@@ -290,6 +299,8 @@ impl MessageComposer {
             }),
             on_send: None,
             on_files: None,
+            on_arrow_up: None,
+            on_escape: None,
         }
     }
 
@@ -387,6 +398,18 @@ impl MessageComposer {
         handler: impl Fn(Vec<MessageFile>, &mut Window, &mut App) + 'static,
     ) -> Self {
         self.on_files = Some(Rc::new(handler));
+        self
+    }
+
+    /// Runs for the up arrow key while the field is empty, for example to change the last message.
+    pub fn on_arrow_up(mut self, handler: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        self.on_arrow_up = Some(Rc::new(handler));
+        self
+    }
+
+    /// Runs for Escape while no suggestions are open, for example to remove a quote.
+    pub fn on_escape(mut self, handler: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        self.on_escape = Some(Rc::new(handler));
         self
     }
 }
@@ -569,13 +592,22 @@ impl RenderOnce for MessageComposer {
             }
         };
         let (up, down) = (arrow(false), arrow(true));
+        let (on_arrow_up, on_escape) = (self.on_arrow_up, self.on_escape);
+        let empty = input.read(cx).value().is_empty();
         let text = div()
             .flex_1()
             .min_w_0()
             .px(length(metrics.space_3))
             .py(length(padding))
             .line_height(length(line))
-            .capture_action(move |_: &MoveUp, _, cx| up(cx))
+            .capture_action(move |_: &MoveUp, window, cx| {
+                if let Some(on_arrow_up) = on_arrow_up.as_ref().filter(|_| empty && !open) {
+                    cx.stop_propagation();
+                    on_arrow_up(window, cx);
+                } else {
+                    up(cx);
+                }
+            })
             .capture_action(move |_: &MoveDown, _, cx| down(cx))
             .capture_action({
                 let choose = choose.clone();
@@ -602,10 +634,13 @@ impl RenderOnce for MessageComposer {
             })
             .capture_action({
                 let found = found.clone();
-                move |_: &Escape, _, cx| {
+                move |_: &Escape, window, cx| {
                     if open {
                         cx.stop_propagation();
                         found.update(cx, |found, cx| found.close(cx));
+                    } else if let Some(on_escape) = &on_escape {
+                        cx.stop_propagation();
+                        on_escape(window, cx);
                     }
                 }
             })

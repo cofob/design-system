@@ -1,7 +1,8 @@
 use gpui::{
     AnyElement, App, Div, ElementId, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent,
-    ListOffset, ListState, ParentElement, Pixels, RenderOnce, ScrollHandle,
-    StatefulInteractiveElement as _, Styled as _, Window, div, point, px,
+    ListOffset, ListState, ParentElement, Pixels, RenderOnce, Role, ScrollHandle, SharedString,
+    StatefulInteractiveElement as _, Styled as _, Window, div, point, prelude::FluentBuilder as _,
+    px,
 };
 use gpui_kit::base::{ScrollBounce, Scrollbar, ScrollbarHandle};
 
@@ -16,6 +17,7 @@ pub struct ScrollArea {
     id: ElementId,
     scroll: Option<ScrollHandle>,
     keyboard: bool,
+    label: Option<SharedString>,
     children: Vec<AnyElement>,
 }
 
@@ -25,6 +27,7 @@ impl ScrollArea {
             id: id.into(),
             scroll: None,
             keyboard: false,
+            label: None,
             children: Vec::new(),
         }
     }
@@ -35,9 +38,10 @@ impl ScrollArea {
         self
     }
 
-    /// Lets the person move the focus to the area and scroll it with the keyboard.
-    pub(crate) fn keyboard(mut self) -> Self {
+    /// Lets the person move the focus to the area and scroll it with the keyboard. The name is for screen readers.
+    pub(crate) fn keyboard(mut self, label: Option<SharedString>) -> Self {
         self.keyboard = true;
+        self.label = label;
         self
     }
 }
@@ -63,9 +67,17 @@ impl RenderOnce for ScrollArea {
             .track_scroll(&scroll)
             .children(self.children);
         let theme = Theme::current(window, cx);
-        let area = div().relative().size_full();
+        let area = div()
+            .id((self.id.clone(), "keyboard"))
+            .relative()
+            .size_full();
         let area = if self.keyboard {
-            keyboard_scroll(area, &self.id, Scroller::Area(scroll.clone()), window, cx)
+            let scroller = Scroller::Area(scroll.clone());
+            let label = self.label.filter(|_| scroller.max() > px(0.));
+            let area = area.when_some(label, |this, label| {
+                this.role(Role::Group).aria_label(label)
+            });
+            keyboard_scroll(area, &self.id, scroller, window, cx)
         } else {
             area
         };

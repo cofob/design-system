@@ -9,10 +9,14 @@ use gpui::{
 use gpui_kit::base::{A11yDisabledExt as _, TestSupportExt as _};
 
 use crate::{
+    Icon,
     components::{
         checkbox_group::ValuesHandler,
+        context_menu::{RowEntries, RowMenu, RowSelectHandler, is_menu_key},
+        menu::MenuEntry,
         radio_group::{ValueHandler, option_id},
         rows::{Row, RowsMemory, Selecting},
+        text_flow::TextPart,
         value::value,
     },
     focus_ring::focus_visible,
@@ -24,10 +28,12 @@ use crate::{
 pub struct ListboxItem {
     id: SharedString,
     label: SharedString,
-    description: Option<SharedString>,
+    description: Option<TextPart>,
     meta: Option<SharedString>,
+    meta_icon: Option<(Icon, SharedString)>,
     leading: Option<AnyElement>,
     trailing: Option<AnyElement>,
+    trailing_label: Option<SharedString>,
     muted: bool,
     disabled: bool,
 }
@@ -39,14 +45,17 @@ impl ListboxItem {
             label: label.into(),
             description: None,
             meta: None,
+            meta_icon: None,
             leading: None,
             trailing: None,
+            trailing_label: None,
             muted: false,
             disabled: false,
         }
     }
 
-    pub fn description(mut self, description: impl Into<SharedString>) -> Self {
+    /// Text below the label. A [`crate::Highlight`] shows the matches of a search.
+    pub fn description(mut self, description: impl Into<TextPart>) -> Self {
         self.description = Some(description.into());
         self
     }
@@ -54,6 +63,12 @@ impl ListboxItem {
     /// Short text next to the label, such as a time. The option then has two lines that do not wrap.
     pub fn meta(mut self, meta: impl Into<SharedString>) -> Self {
         self.meta = Some(meta.into());
+        self
+    }
+
+    /// An icon before the meta text, for example that a message is read. The label is its text for screen readers.
+    pub fn meta_icon(mut self, icon: Icon, label: impl Into<SharedString>) -> Self {
+        self.meta_icon = Some((icon, label.into()));
         self
     }
 
@@ -66,6 +81,12 @@ impl ListboxItem {
     /// An element at the end of the option.
     pub fn trailing(mut self, trailing: impl IntoElement) -> Self {
         self.trailing = Some(trailing.into_any_element());
+        self
+    }
+
+    /// The text of the element at the end for screen readers, for example "2 new messages".
+    pub fn trailing_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.trailing_label = Some(label.into());
         self
     }
 
@@ -99,6 +120,9 @@ pub struct Listbox {
     typeahead: bool,
     on_value_change: Option<ValuesHandler>,
     on_open: Option<ValueHandler>,
+    open_on_click: bool,
+    menu: Option<RowEntries<SharedString>>,
+    on_menu_select: Option<RowSelectHandler<SharedString>>,
 }
 
 impl Listbox {
@@ -114,6 +138,9 @@ impl Listbox {
             typeahead: true,
             on_value_change: None,
             on_open: None,
+            open_on_click: false,
+            menu: None,
+            on_menu_select: None,
         }
     }
 
@@ -157,12 +184,36 @@ impl Listbox {
         self
     }
 
-    /// Runs after Enter or a double click.
+    /// Runs after Enter or a double click, see [`Listbox::open_on_click`].
     pub fn on_open(
         mut self,
         handler: impl Fn(&SharedString, &mut Window, &mut App) + 'static,
     ) -> Self {
         self.on_open = Some(Rc::new(handler));
+        self
+    }
+
+    /// One click opens an option, for example a chat or a result of a search.
+    pub fn open_on_click(mut self, open_on_click: bool) -> Self {
+        self.open_on_click = open_on_click;
+        self
+    }
+
+    /// The items of the menu of an option. The right button, the menu key, and Shift+F10 open it.
+    pub fn menu(
+        mut self,
+        entries: impl Fn(&SharedString, &App) -> Vec<MenuEntry> + 'static,
+    ) -> Self {
+        self.menu = Some(Rc::new(entries));
+        self
+    }
+
+    /// Gets the option and the selected item of its menu.
+    pub fn on_menu_select(
+        mut self,
+        handler: impl Fn(&SharedString, &SharedString, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_menu_select = Some(Rc::new(handler));
         self
     }
 }
@@ -195,8 +246,14 @@ impl RenderOnce for Listbox {
         let focus = state.read(cx).focus.clone();
         let active = state.read(cx).memory.current(&rows, &current);
         let ring = focus_visible(&focus, window);
+        let focused = focus.is_focused(window);
         let count = rows.len();
+        let menu = self
+            .menu
+            .as_ref()
+            .map(|_| RowMenu::new(&self.id, window, cx));
         let multiple = self.multiple;
+        let clicks = if self.open_on_click { 1 } else { 2 };
 
         let change = {
             let on_value_change = self.on_value_change;
@@ -231,12 +288,18 @@ impl RenderOnce for Listbox {
                 });
                 let hover = color(palette.text_muted);
                 let muted = item.muted && !selected;
-                let about = [item.description.clone(), item.meta.clone()]
-                    .into_iter()
-                    .flatten()
-                    .map(|text| text.to_string())
-                    .collect::<Vec<_>>()
-                    .join(", ");
+                let about = [
+                    item.description.as_ref().map(|text| text.label.clone()),
+                    item.meta_icon.as_ref().map(|(_, label)| label.clone()),
+                    item.meta.clone(),
+                    item.trailing_label.clone(),
+                ]
+                .into_iter()
+                .flatten()
+                .filter(|text| !text.is_empty())
+                .map(|text| text.to_string())
+                .collect::<Vec<_>>()
+                .join(", ");
                 let label = div()
                     .min_w_0()
                     .when(two_lines, |this| {
@@ -252,8 +315,14 @@ impl RenderOnce for Listbox {
                         .text_size(length(metrics.font_sm.large))
                         .font_weight(FontWeight::NORMAL)
                         .text_color(color(palette.text_muted))
-                        .child(description)
+                        .map(|this| match description.element {
+                            Some(element) => this.child(element),
+                            None => this.child(description.label),
+                        })
                 });
+                let meta_icon = item
+                    .meta_icon
+                    .map(|(icon, _)| icon.size(metrics.icon_3).into_any_element());
                 let trailing = item.trailing.map(|trailing| {
                     div()
                         .flex_none()
@@ -282,11 +351,15 @@ impl RenderOnce for Listbox {
                             .child(
                                 line().child(label).child(
                                     div()
+                                        .flex()
                                         .flex_none()
+                                        .items_center()
+                                        .gap(length(metrics.space_1))
                                         .text_size(length(metrics.font_xs.large))
                                         .when(!selected, |this| {
                                             this.text_color(color(palette.text_muted))
                                         })
+                                        .children(meta_icon)
                                         .child(meta),
                                 ),
                             )
@@ -305,7 +378,7 @@ impl RenderOnce for Listbox {
                     .aria_position_in_set(index)
                     .aria_size_of_set(count)
                     .when(!about.is_empty(), |this| this.aria_description(about))
-                    .when(active, |this| this.aria_active_descendant())
+                    .when(active && focused, |this| this.aria_active_descendant())
                     .flex()
                     .items_center()
                     .min_h(length(metrics.row_height_md))
@@ -359,17 +432,29 @@ impl RenderOnce for Listbox {
                         });
                         change(value, window, cx);
                         if let Some(on_open) = on_open.as_ref().filter(|_| !disabled)
-                            && event.click_count() == 2
+                            && event.click_count() == clicks
                         {
                             on_open(&rows[index].id, window, cx);
                         }
                     })
                     .child(row)
+                    .when_some(menu.as_ref(), |this, menu| menu.attach(this, &item.id))
                     .a11y_disabled(disabled)
                     .into_any_element()
             })
             .collect();
-        div()
+        let names = rows.clone();
+        let menu_layer = menu
+            .as_ref()
+            .zip(self.menu.as_ref())
+            .map(|(menu, entries)| {
+                let find = move |value: &SharedString| {
+                    let row = names.iter().find(|row| row.id == *value)?;
+                    Some((row.id.clone(), row.label.clone()))
+                };
+                menu.render(find, entries, self.on_menu_select, cx)
+            });
+        let list = div()
             .id(self.id)
             .role(Role::ListBox)
             .aria_label(self.label)
@@ -380,6 +465,13 @@ impl RenderOnce for Listbox {
             .line_height(relative(metrics.line_height_normal))
             .on_key_down(move |event: &KeyDownEvent, window, cx| {
                 let key = &event.keystroke;
+                if let (Some(menu), Some(active)) = (&menu, active)
+                    && is_menu_key(event)
+                {
+                    cx.stop_propagation();
+                    menu.open_at_row(&rows[active].id, cx);
+                    return;
+                }
                 if key.key == "enter" && !key.modifiers.modified() {
                     if let (Some(on_open), Some(active)) = (&self.on_open, active)
                         && rows[active].selectable
@@ -400,6 +492,16 @@ impl RenderOnce for Listbox {
                     change(value, window, cx);
                 }
             })
-            .children(options)
+            .children(options);
+        // The menu is not a part of the list, so that its keys do not move the selection.
+        match menu_layer {
+            Some(menu) => div()
+                .w_full()
+                .min_w_0()
+                .child(list)
+                .child(menu)
+                .into_any_element(),
+            None => list.into_any_element(),
+        }
     }
 }
