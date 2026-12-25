@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -92,5 +93,15 @@ class CfButtonTest(style: CfStyle) : StyleTest(style) {
         RuntimeEnvironment.setFontScale(2f)
         setContent { CfButton(onClick = {}) { Text("Save the changes to the document and publish it now") } }
         rule.onNodeWithText("Save", substring = true).assertHeightIsAtLeast(80.dp)
+    }
+
+    @Test
+    fun textNextToTheLabelIsNotCut() {
+        setContent(CfDensity.Dense) { CfButton(onClick = {}, trailing = { Text("12") }) { Text("Star") } }
+        val (label, count) = listOf("Star", "12").map {
+            rule.onNodeWithText(it, useUnmergedTree = true).getUnclippedBoundsInRoot()
+        }
+        assertEquals(label.top, count.top)
+        assertEquals(label.bottom, count.bottom)
     }
 }
