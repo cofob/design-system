@@ -99,8 +99,8 @@ jobs:
       group: native-macos-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
     name: macos (${{ matrix.shard }})
     needs: macos-build
-    # The package tests can fail while the gallery works.
-    if: ${{ !cancelled() }}
+    # The package tests can fail while the gallery works. A newer push can cancel the build, and then there is no gallery.
+    if: ${{ !cancelled() && needs.macos-build.result != 'cancelled' }}
     runs-on: xcode-27
     timeout-minutes: 25
     strategy:
