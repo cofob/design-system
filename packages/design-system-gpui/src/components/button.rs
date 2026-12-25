@@ -9,7 +9,7 @@ use gpui_kit::base;
 use crate::{
     components::spinner::spinner,
     focus_ring::{focus_ring, focus_visible},
-    theme::{Density, Size, Theme, color, length},
+    theme::{Density, Size, Theme, color, length, mix},
     theme_provider::scoped,
     tokens::FONT_WEIGHT_SEMIBOLD,
 };
@@ -172,6 +172,8 @@ impl RenderOnce for Button {
         let spinner_id = (self.id.clone(), "spinner");
         let label = self.label.clone();
         let loading = self.loading;
+        let opacity = if inactive { 0.55 } else { 1. };
+        let text = mix(color(palette.canvas), text, opacity);
         let href = self.href;
         let on_click = self.on_click;
 
@@ -191,9 +193,9 @@ impl RenderOnce for Button {
             .py(length(padding_block))
             .gap(length(metrics.space_2))
             .border_1()
-            .border_color(border)
+            .border_color(border.opacity(opacity))
             .rounded(length(metrics.radius_md))
-            .bg(background)
+            .bg(background.opacity(opacity))
             .text_color(text)
             .text_size(font_size)
             .font_weight(gpui::FontWeight(FONT_WEIGHT_SEMIBOLD))
@@ -202,7 +204,6 @@ impl RenderOnce for Button {
             } else {
                 CursorStyle::PointingHand
             })
-            .when(inactive, |this| this.opacity(0.55))
             .when(!inactive, |this| {
                 this.hover(|style| style.bg(hover)).active(|style| {
                     style.shadow(vec![BoxShadow {

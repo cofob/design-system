@@ -1,4 +1,4 @@
-use gpui::{App, Global, Hsla, Rems, Window, WindowAppearance, rems, rgba};
+use gpui::{App, Global, Hsla, Rems, Rgba, Window, WindowAppearance, rems, rgba};
 
 use crate::{
     theme_provider,
@@ -176,4 +176,20 @@ pub fn color(token: u32) -> Hsla {
 /// Converts a size of [`Metrics`] for gpui. The result follows the zoom.
 pub fn length(token: f32) -> Rems {
     rems(token / ROOT_FONT_SIZE)
+}
+
+/// Mixes two colors like the `srgb` color space on the web. 0 is the first color.
+///
+/// gpui applies an opacity to each shape and not to the group. Text in a transparent box must mix with the canvas
+/// to look like it does on the web.
+pub(crate) fn mix(from: Hsla, to: Hsla, amount: f32) -> Hsla {
+    let (from, to) = (Rgba::from(from), Rgba::from(to));
+    let mix = |from: f32, to: f32| from + (to - from) * amount;
+    Rgba {
+        r: mix(from.r, to.r),
+        g: mix(from.g, to.g),
+        b: mix(from.b, to.b),
+        a: mix(from.a, to.a),
+    }
+    .into()
 }

@@ -1,16 +1,16 @@
 use std::time::Duration;
 
 use gpui::{
-    App, BoxShadow, CursorStyle, ElementId, Hsla, InteractiveElement as _, IntoElement,
-    ParentElement as _, RenderOnce, Rgba, SharedString, StatefulInteractiveElement as _,
-    Styled as _, Window, div, point, prelude::FluentBuilder as _, px, relative,
+    App, BoxShadow, CursorStyle, ElementId, InteractiveElement as _, IntoElement,
+    ParentElement as _, RenderOnce, SharedString, StatefulInteractiveElement as _, Styled as _,
+    Window, div, point, prelude::FluentBuilder as _, px, relative,
 };
 use gpui_kit::base::{self, Easing, Transition};
 
 use crate::{
     components::field::FieldMessage,
     focus_ring::{focus_ring, focus_visible},
-    theme::{Density, Size, Theme, color, length},
+    theme::{Density, Size, Theme, color, length, mix},
     theme_provider::scoped,
     tokens::{DURATION_NORMAL, EASE_EMPHASIZED, SHADOW_XS_DARK, SHADOW_XS_LIGHT},
 };
@@ -102,18 +102,6 @@ impl Switch {
     }
 }
 
-fn mix(from: Hsla, to: Hsla, amount: f32) -> Hsla {
-    let (from, to) = (Rgba::from(from), Rgba::from(to));
-    let mix = |from: f32, to: f32| from + (to - from) * amount;
-    Rgba {
-        r: mix(from.r, to.r),
-        g: mix(from.g, to.g),
-        b: mix(from.b, to.b),
-        a: mix(from.a, to.a),
-    }
-    .into()
-}
-
 impl RenderOnce for Switch {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = Theme::current(window, cx).with_density(self.density);
@@ -154,16 +142,19 @@ impl RenderOnce for Switch {
             SHADOW_XS_LIGHT
         };
 
+        let opacity = if self.disabled { 0.52 } else { 1. };
+        let canvas = color(palette.canvas);
+        let thumb = mix(
+            color(palette.text_subtle),
+            color(palette.accent_contrast),
+            progress,
+        );
         let thumb = div()
             .flex_none()
             .size(length((unit - 2.) * scale))
             .ml(length(unit * 1.1 / 1.125 * scale * progress))
             .rounded_full()
-            .bg(mix(
-                color(palette.text_subtle),
-                color(palette.accent_contrast),
-                progress,
-            ))
+            .bg(mix(canvas, thumb, opacity))
             .shadow(
                 shadow
                     .iter()
@@ -185,17 +176,21 @@ impl RenderOnce for Switch {
             .p(length(2. * scale))
             .border_1()
             // The background is also below the border, so the accent needs no border.
-            .border_color(mix(
-                color(palette.border_strong),
-                color(palette.accent).opacity(0.),
-                progress,
-            ))
+            .border_color(
+                mix(
+                    color(palette.border_strong),
+                    color(palette.accent).opacity(0.),
+                    progress,
+                )
+                .opacity(opacity),
+            )
             .rounded_full()
             .bg(mix(
                 color(palette.surface_muted),
                 color(palette.accent),
                 progress,
-            ))
+            )
+            .opacity(opacity))
             .child(thumb);
         // The track is in the middle of the first line of the label.
         let track = div()
@@ -236,7 +231,7 @@ impl RenderOnce for Switch {
             } else {
                 CursorStyle::PointingHand
             })
-            .when(self.disabled, |this| this.opacity(0.52))
+            .text_color(mix(canvas, color(palette.text), opacity))
             .child(track)
             .when(!self.label_hidden, |this| {
                 this.child(div().flex().flex_col().min_w_0().child(label).when_some(
@@ -245,7 +240,7 @@ impl RenderOnce for Switch {
                         this.child(
                             div()
                                 .text_size(length(metrics.font_sm.large))
-                                .text_color(color(palette.text_muted))
+                                .text_color(mix(canvas, color(palette.text_muted), opacity))
                                 .child(description),
                         )
                     },
