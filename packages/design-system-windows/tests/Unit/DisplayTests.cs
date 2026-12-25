@@ -210,4 +210,14 @@ public class DisplayTests
         Assert.AreEqual("vor 6 Jahren", CfFormat.RelativeTime(now.AddDays(-2400), now, german));
         Assert.AreEqual(TimeSpan.FromSeconds(40), CfFormat.RelativeTimeDelay(now.AddSeconds(-20), now));
     }
+
+    [TestMethod]
+    public Task Description_is_on_the_line_of_its_term() => Ui.Run(async app =>
+    {
+        var item = new CfDescription { Term = "Search", Content = new CfKbd { Keys = "Ctrl+K" } };
+        await app.Show(new CfDescriptionList { Layout = CfDescriptionLayout.SideBySide, Width = 600, Children = { item } });
+        double Line(TextBlock text) => text.TransformToVisual(item).TransformPoint(new(0, 0)).Y + text.BaselineOffset;
+        var key = item.Descendants().OfType<CfKbd>().Single().Descendants().OfType<TextBlock>().First();
+        Assert.AreEqual(Line(item.Part<TextBlock>("TermBlock")), Line(key), 1);
+    });
 }

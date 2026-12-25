@@ -1,6 +1,14 @@
 import { readFileSync } from "node:fs";
 import { argb, constants, metrics, notice, pascal } from "./names.mjs";
-import { accents, brushes, buttons, colors, contrast, kept } from "../windows/system-colors.mjs";
+import {
+  accents,
+  brushes,
+  buttons,
+  cofobBrushes,
+  colors,
+  contrast,
+  kept,
+} from "../windows/system-colors.mjs";
 
 const directory = "packages/design-system-windows/src/Cofob.DesignSystem.WinUI";
 const read = (path) => readFileSync(new URL(path, import.meta.url));
@@ -108,8 +116,9 @@ function systemColors(tokens) {
     );
   }
 
-  const theme = (values, differences) => {
-    const value = (mapping, opacity) => mix(values, mapping, opacity);
+  const theme = (mode, differences) => {
+    const values = tokens.themes[mode];
+    const value = (mapping, opacity) => mix(values, mapping[mode] ?? mapping, opacity);
     const result = new Map();
     for (const [name, mapping] of Object.entries({ ...accents, ...colors })) {
       result.set(name, color(name, value(mapping)));
@@ -133,8 +142,8 @@ function systemColors(tokens) {
     return [...result.values()];
   };
   return themes({
-    Light: theme(tokens.themes.light),
-    Default: theme(tokens.themes.dark, winui.dark),
+    Light: theme("light"),
+    Default: theme("dark", winui.dark),
     // Without this empty dictionary a contrast theme would get the colors of "Default".
     HighContrast: [],
   });
@@ -252,6 +261,25 @@ function density(values) {
       thickness("caption-margin", 0, space[2], 0, 0),
       thickness("timeline-line-margin", 0, size[6] + space[1], 0, space[1]),
       double("timeline-dot", size[5] / 2),
+      // CfPane, CfStatusBar, CfActionBar, CfNavbar, CfPagination, CfTabs, and CfStepper
+      thickness("pane-padding", space[3]),
+      thickness("pane-bar-padding", space[2], space[2]),
+      double("pane-bar-height", control["height-sm"] + 2 * space[2] + 1),
+      thickness("pane-title-margin", space[1], 0),
+      thickness("status-bar-padding", space[3], 0),
+      thickness("action-bar-padding", 0, space[3]),
+      thickness("navbar-padding", space[4], space[2]),
+      thickness("nav-menu-padding", space[3]),
+      thickness("page-padding", space[2], 0),
+      thickness("tab-padding", space[4], space[3]),
+      thickness("tab-padding-vertical", space[4], space[2]),
+      thickness("tabs-padding", 0, space[5]),
+      thickness("tabs-padding-vertical", space[5], space[2], 0, space[2]),
+      thickness("step-label-margin", 0, space[1], 0, 0),
+      thickness("step-side-margin", space[3], 0, 0, space[3]),
+      thickness("step-line-margin", size[8] / 2, size[8], 0, 0),
+      double("step-height", size[12] + space[3]),
+      `    <x:Double x:Key="NavigationViewItemOnLeftMinHeight">${control["height-md"]}</x:Double>`,
       double("slider-value-width", round(fontSize.md.small * 1.2)),
       thickness("summary-padding", space[4], space[3]),
       // Textarea. In CSS the heights are 5, 7, and 9rem.
@@ -320,7 +348,7 @@ ${setters.join("\n")}
  * base styles are in Style.Cofob.xaml and Style.System.xaml. In the system style, CfButton has the template of WinUI,
  * and CfAnyButton has the same look for a HyperlinkButton or a ToggleButton.
  */
-function buttonStyles(system) {
+function buttonStyles(system, tokens) {
   const brushes = (variant) => {
     const key = (part) => theme(`CfButton${pascal(variant)}${part}Brush`);
     const winuiName = { primary: "AccentButton", secondary: "Button" }[variant];
@@ -402,12 +430,17 @@ function buttonStyles(system) {
           )),
     ];
   });
+  const ownBrushes = (theme) =>
+    Object.entries(cofobBrushes).map(([name, mapping]) => brush(name, mix(tokens.themes[theme], mapping)));
+  const own = system
+    ? []
+    : [themes({ Light: ownBrushes("light"), Default: ownBrushes("dark"), HighContrast: [] })];
   return `<!-- ${notice} -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:cf="using:Cofob.DesignSystem">
-${lines.join("\n")}
+${[...own, ...lines].join("\n")}
     <Style BasedOn="{StaticResource CfButtonPrimaryMdStyle}" TargetType="Button" />
 </ResourceDictionary>
 `;
@@ -421,8 +454,8 @@ export function emitWindows(tokens) {
   );
   return {
     [`${directory}/Themes/Tokens.xaml`]: dictionary([tokenColors(tokens), ...values].join("\n")),
-    [`${directory}/Themes/Buttons.Cofob.xaml`]: buttonStyles(false),
-    [`${directory}/Themes/Buttons.System.xaml`]: buttonStyles(true),
+    [`${directory}/Themes/Buttons.Cofob.xaml`]: buttonStyles(false, tokens),
+    [`${directory}/Themes/Buttons.System.xaml`]: buttonStyles(true, tokens),
     [`${directory}/CfColor.cs`]: `// ${notice}
 namespace Cofob.DesignSystem;
 

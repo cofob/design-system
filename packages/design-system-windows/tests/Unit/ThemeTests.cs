@@ -179,6 +179,24 @@ public class ThemeTests
         await result;
     });
 
+    /// <summary>A menu has the acrylic of Windows. Its color without transparency is the weakest case.</summary>
+    [TestMethod]
+    [DataRow("Light")]
+    [DataRow("Default")]
+    public Task Selected_item_is_visible_in_a_menu(string theme) => Ui.Run(app =>
+    {
+        var popup = theme == "Light" ? 0xF9 : 0x2C;
+        var colors = (ResourceDictionary)app.Theme.MergedDictionaries[1].ThemeDictionaries[theme];
+        // The items of ComboBox, MenuFlyout, ListView, and TreeView have one of these brushes in each state with the pointer or the selection.
+        foreach (var key in (string[])["SubtleFillColorSecondaryBrush", "SubtleFillColorTertiaryBrush"])
+        {
+            var fill = ((Brush)colors[key]).Color();
+            var shown = popup + (fill.R - popup) * fill.A / 255.0;
+            Assert.IsGreaterThan(9, Math.Abs(shown - popup), key);
+        }
+        return Task.CompletedTask;
+    });
+
     [TestMethod]
     public Task Manrope_has_real_weights() => Ui.Run(async app =>
     {

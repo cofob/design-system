@@ -1,0 +1,32 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.TabNavPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <SelectorBar AutomationProperties.Name="Project">
+            <SelectorBarItem IsSelected="True" Text="Overview" />
+            <SelectorBarItem Text="Issues" />
+            <SelectorBarItem Text="Settings" />
+        </SelectorBar>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Many links">
+        <SelectorBar x:Name="Account" AutomationProperties.Name="Account">
+            <SelectorBarItem Text="Profile" />
+            <SelectorBarItem Text="Security" />
+            <SelectorBarItem Text="Notifications" />
+            <SelectorBarItem Text="Appearance" />
+            <SelectorBarItem Text="Languages" />
+            <SelectorBarItem Text="Connections" />
+            <SelectorBarItem Text="Developers" />
+            <SelectorBarItem Text="Billing" />
+            <SelectorBarItem Text="Invoices" />
+            <SelectorBarItem Text="Members" />
+            <SelectorBarItem IsSelected="True" Text="Exports" />
+            <SelectorBarItem Text="Audit log" />
+        </SelectorBar>
+    </local:Example>
+</local:GalleryPage>

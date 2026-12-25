@@ -1568,4 +1568,354 @@
         <Setter Property="CornerRadius" Value="5" />
         <Setter Property="cf:CfTemplate.TrackHeight" Value="{ThemeResource CfBarHeight}" />
     </Style>
+
+    <!-- NavigationView (Sidebar). The brushes are in Buttons.Cofob.xaml. -->
+    <Thickness x:Key="NavigationViewContentGridBorderThickness">1,0,0,0</Thickness>
+    <Thickness x:Key="NavigationViewMinimalContentGridBorderThickness">0</Thickness>
+    <CornerRadius x:Key="NavigationViewContentGridCornerRadius">0</CornerRadius>
+
+    <Style TargetType="NavigationViewItemHeader">
+        <Setter Property="Foreground" Value="{ThemeResource NavigationViewItemHeaderForeground}" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
+        <Setter Property="IsEnabled" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="NavigationViewItemHeader">
+                    <Grid x:Name="NavigationViewItemHeaderRootGrid">
+                        <Grid
+                            x:Name="InnerHeaderGrid"
+                            Height="{ThemeResource CfControlHeightMd}"
+                            Margin="{ThemeResource NavigationViewItemInnerHeaderMargin}"
+                            HorizontalAlignment="Left">
+                            <TextBlock
+                                x:Name="HeaderText"
+                                VerticalAlignment="Center"
+                                FontWeight="SemiBold"
+                                Text="{TemplateBinding Content}"
+                                TextWrapping="NoWrap" />
+                        </Grid>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="PaneStates">
+                                <VisualState x:Name="HeaderTextVisible" />
+                                <VisualState x:Name="HeaderTextCollapsed">
+                                    <VisualState.Setters>
+                                        <Setter Target="InnerHeaderGrid.Height" Value="0" />
+                                        <Setter Target="HeaderText.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- BreadcrumbBar (Breadcrumbs). WinUI finds the parts and the states by their names. -->
+    <Style x:Key="CfBreadcrumbButtonStyle" TargetType="Button">
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusSm}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <ContentPresenter
+                            x:Name="Presenter"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Foreground="{TemplateBinding Foreground}" />
+                        <Border x:Name="Line" Height="1" VerticalAlignment="Bottom" Background="{TemplateBinding Foreground}" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfAccentHoverBrush}" />
+                                        <Setter Target="Line.Background" Value="{ThemeResource CfAccentHoverBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfAccentHoverBrush}" />
+                                        <Setter Target="Line.Background" Value="{ThemeResource CfAccentHoverBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="BreadcrumbBarItem">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+        <Setter Property="IsTabStop" Value="True" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="BreadcrumbBarItem">
+                    <Grid x:Name="PART_LayoutRoot" MinHeight="{ThemeResource CfTargetSize}" CornerRadius="{ThemeResource CfRadiusSm}">
+                        <Grid.Resources>
+                            <Flyout x:Name="PART_EllipsisFlyout" Placement="Bottom" />
+                        </Grid.Resources>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition x:Name="PART_ContentColumn" Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button
+                            x:Name="PART_ItemButton"
+                            VerticalAlignment="Center"
+                            AutomationProperties.AccessibilityView="Raw"
+                            Control.IsTemplateFocusTarget="True"
+                            IsTabStop="False"
+                            Style="{StaticResource CfBreadcrumbButtonStyle}">
+                            <Grid>
+                                <ContentPresenter
+                                    x:Name="PART_ItemContentPresenter"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                <TextBlock x:Name="PART_EllipsisTextBlock" Text="…" Visibility="Collapsed" />
+                            </Grid>
+                        </Button>
+                        <ContentPresenter
+                            x:Name="PART_LastItemContentPresenter"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            FontWeight="SemiBold"
+                            Visibility="Collapsed" />
+                        <ContentPresenter
+                            x:Name="PART_EllipsisDropDownItemContentPresenter"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Visibility="Collapsed" />
+                        <TextBlock
+                            x:Name="PART_ChevronTextBlock"
+                            Grid.Column="1"
+                            Margin="{ThemeResource CfPagePadding}"
+                            VerticalAlignment="Center"
+                            AutomationProperties.AccessibilityView="Raw"
+                            Foreground="{ThemeResource CfTextSubtleBrush}"
+                            Text="/" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="ItemTypeStates">
+                                <VisualState x:Name="Inline" />
+                                <VisualState x:Name="EllipsisDropDown">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_ItemButton.Visibility" Value="Collapsed" />
+                                        <Setter Target="PART_ItemButton.(Control.IsTemplateFocusTarget)" Value="False" />
+                                        <Setter Target="PART_ChevronTextBlock.Visibility" Value="Collapsed" />
+                                        <Setter Target="PART_ContentColumn.Width" Value="*" />
+                                        <Setter Target="PART_EllipsisDropDownItemContentPresenter.Visibility" Value="Visible" />
+                                        <Setter Target="PART_LayoutRoot.Padding" Value="{ThemeResource CfTabPaddingVertical}" />
+                                        <Setter Target="PART_LayoutRoot.(Control.IsTemplateFocusTarget)" Value="True" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="EllipsisDropDownItemCommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_LayoutRoot.Background" Value="{ThemeResource CfSurfaceMutedBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_LayoutRoot.Background" Value="{ThemeResource CfSurfaceMutedBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_LayoutRoot.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="InlineItemTypeStates">
+                                <VisualState x:Name="Default" />
+                                <VisualState x:Name="DefaultRTL" />
+                                <VisualState x:Name="LastItem">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_ItemButton.Visibility" Value="Collapsed" />
+                                        <Setter Target="PART_ItemButton.(Control.IsTemplateFocusTarget)" Value="False" />
+                                        <Setter Target="PART_ChevronTextBlock.Visibility" Value="Collapsed" />
+                                        <Setter Target="PART_LastItemContentPresenter.Visibility" Value="Visible" />
+                                        <Setter Target="PART_LastItemContentPresenter.(Control.IsTemplateFocusTarget)" Value="True" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Ellipsis">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_EllipsisTextBlock.Visibility" Value="Visible" />
+                                        <Setter Target="PART_ItemContentPresenter.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="EllipsisRTL">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_EllipsisTextBlock.Visibility" Value="Visible" />
+                                        <Setter Target="PART_ItemContentPresenter.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- SelectorBar (TabNav) -->
+    <Style TargetType="SelectorBar">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="AutomationProperties.LandmarkType" Value="Navigation" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="TabNavigation" Value="Once" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CfBorderBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="SelectorBar">
+                    <Grid
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <ItemsView
+                            x:Name="PART_ItemsView"
+                            MaxWidth="{TemplateBinding MaxWidth}"
+                            MaxHeight="{TemplateBinding MaxHeight}"
+                            Padding="{TemplateBinding Padding}"
+                            ItemsSource="{TemplateBinding Items}"
+                            TabNavigation="{TemplateBinding TabNavigation}">
+                            <ItemsView.Layout>
+                                <StackLayout Orientation="Horizontal" Spacing="{ThemeResource CfSpace1}" />
+                            </ItemsView.Layout>
+                        </ItemsView>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="SelectorBarItem">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="Padding" Value="{ThemeResource CfTabPadding}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusSm}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="SelectorBarItem">
+                    <Grid x:Name="PART_ContainerRoot" Background="Transparent">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel
+                            Grid.Column="1"
+                            Margin="{TemplateBinding Padding}"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="{ThemeResource CfSpace2}">
+                            <ContentPresenter x:Name="PART_IconVisual" Content="{TemplateBinding Icon}" Foreground="{TemplateBinding Foreground}" />
+                            <TextBlock
+                                x:Name="PART_TextVisual"
+                                VerticalAlignment="Center"
+                                FontFamily="{TemplateBinding FontFamily}"
+                                FontSize="{TemplateBinding FontSize}"
+                                FontWeight="{TemplateBinding FontWeight}"
+                                Foreground="{TemplateBinding Foreground}"
+                                Text="{TemplateBinding Text}" />
+                        </StackPanel>
+                        <Rectangle
+                            x:Name="PART_SelectionVisual"
+                            Grid.Row="1"
+                            Grid.ColumnSpan="2"
+                            Height="3"
+                            Fill="{ThemeResource CfMarkerBrush}"
+                            Opacity="0" />
+                        <Rectangle x:Name="PART_CommonVisual" Grid.RowSpan="2" Grid.ColumnSpan="2" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CombinedStates">
+                                <VisualState x:Name="UnselectedNormal" />
+                                <VisualState x:Name="UnselectedPointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_TextVisual.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                        <Setter Target="PART_IconVisual.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="UnselectedPressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_TextVisual.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                        <Setter Target="PART_IconVisual.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="SelectedNormal">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_TextVisual.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                        <Setter Target="PART_IconVisual.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                        <Setter Target="PART_SelectionVisual.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="SelectedPointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_TextVisual.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                        <Setter Target="PART_IconVisual.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                        <Setter Target="PART_SelectionVisual.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="SelectedPressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_TextVisual.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                        <Setter Target="PART_IconVisual.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                        <Setter Target="PART_SelectionVisual.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="DisabledStates">
+                                <VisualState x:Name="Enabled" />
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="PART_ContainerRoot.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

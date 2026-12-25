@@ -1,0 +1,30 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.PaginationPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <cf:CfPagination AutomationProperties.Name="Blog pages" Page="2" TotalPages="3" />
+    </local:Example>
+
+    <local:Example Title="Controlled">
+        <StackPanel cf:Cf.Gap="Sm">
+            <TextBlock HorizontalAlignment="Center" cf:Cf.Size="Md"><Run Text="Page" /> <Run Text="{x:Bind Results.Page, Mode=OneWay}" /> <Run Text="of 3" /></TextBlock>
+            <cf:CfPagination x:Name="Results" AutomationProperties.Name="Search results" TotalPages="3" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Many pages">
+        <cf:CfPagination AutomationProperties.Name="Archive pages" Page="10" SiblingCount="2" TotalPages="20" />
+    </local:Example>
+
+    <local:Example Title="Page labels">
+        <cf:CfPagination AutomationProperties.Name="Years" Labels="{x:Bind Years}" />
+    </local:Example>
+
+    <local:Example Title="Translation">
+        <cf:CfPagination AutomationProperties.Name="Seiten" NextLabel="Weiter" Page="2" PageLabel="Seite" PreviousLabel="Zurück" TotalPages="3" />
+    </local:Example>
+</local:GalleryPage>

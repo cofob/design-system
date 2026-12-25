@@ -70,6 +70,12 @@ static class Shots
             {
                 if (popup.Child is ToolTip) continue;
                 // The presenter of a flyout gives an empty picture, but its content does not.
+                foreach (var item in Descendants(popup.Child).OfType<ComboBoxItem>().Where(item => item.IsSelected))
+                {
+                    // Otherwise the picture depends on the window that has the focus.
+                    VisualStateManager.GoToState(item, "SelectedUnfocused", false);
+                    item.UseSystemFocusVisuals = false;
+                }
                 var content = popup.Child is FlyoutPresenter { Content: UIElement own } ? own : Border(popup.Child) ?? popup.Child;
                 rows.Add(await Render(content));
                 popup.IsOpen = false;
@@ -139,6 +145,16 @@ static class Shots
             ListViewItem { IsSelected: true } => $"{state}Selected",
             _ => state,
         }, false);
+    }
+
+    static IEnumerable<DependencyObject> Descendants(DependencyObject root)
+    {
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            var child = VisualTreeHelper.GetChild(root, index);
+            yield return child;
+            foreach (var next in Descendants(child)) yield return next;
+        }
     }
 
     /// <summary>The popup of a ComboBox has the size of the window. The picture shows only the list.</summary>

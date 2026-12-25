@@ -1,0 +1,15 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.BreadcrumbsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <BreadcrumbBar AutomationProperties.Name="Breadcrumbs" ItemsSource="{x:Bind Path}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Label">
+        <BreadcrumbBar AutomationProperties.Name="Folder path" ItemsSource="{x:Bind Folders}" />
+    </local:Example>
+</local:GalleryPage>
