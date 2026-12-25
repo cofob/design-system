@@ -185,8 +185,8 @@ jobs:
             packages/design-system-android/*/build/reports
             packages/design-system-android/*/build/outputs/roborazzi
 
+  # Builds only, so that a simulator that hangs cannot stop the tests of the other jobs.
   ios-build:
-    name: ios (package)
     runs-on: xcode-27
     timeout-minutes: 45
     env:
@@ -197,15 +197,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: >-
-          xcodebuild test -scheme design-system-apple-Package
-          -destination "platform=iOS Simulator,name=iPhone 17,OS=27.2"
-          -destination "platform=iOS Simulator,name=iPad Pro 11-inch (M5),OS=27.2"
-          -maximum-concurrent-test-simulator-destinations 1
-          -derivedDataPath "$RUNNER_TEMP/DerivedData"
+          xcodebuild build-for-testing -scheme design-system-apple-Package
+          -destination "generic/platform=iOS Simulator" -derivedDataPath "$RUNNER_TEMP/DerivedData"
       - run: >-
           xcodebuild build-for-testing -project Gallery/Gallery.xcodeproj -scheme "Gallery iOS"
           -destination "generic/platform=iOS Simulator" -derivedDataPath "$RUNNER_TEMP/DerivedData"
-      # The names of all tests. Each shard runs each fourth one.
+      # The names of all UI tests. Each shard runs each fourth one.
       - run: >-
           awk '/^final class/ {class = $3; sub(/:/, "", class)}
           /^  func test/ {name = $2; sub(/\(.*/, "", name); print "Gallery iOS UITests/" class "/" name}'
@@ -218,30 +215,61 @@ jobs:
           retention-days: 1
 
   ios:
-    name: ios (${{ matrix.device }}, ${{ matrix.shard }})
+    name: ios (${{ matrix.device }}, ${{ matrix.part }})
     needs: ios-build
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
+      # The account has five runners for macOS. One stays free for the other jobs.
+      max-parallel: 4
       matrix:
+        # The tests of the package, and the UI tests in four shards.
+        part: [package, 1, 2, 3, 4]
         device: [iPhone 17, iPad Pro 11-inch (M5)]
-        shard: [1, 2, 3, 4]
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      DEVICE: ${{ matrix.device }}
+      PART: ${{ matrix.part }}
     steps:
+      # The tests of the package read the stored images from the sources.
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: ios-products
           path: ${{ runner.temp }}
-      - name: Test
+      - run: tar xf "$RUNNER_TEMP/products.tar" -C "$RUNNER_TEMP"
+      - name: Find the simulator
         run: |
-          cd "$RUNNER_TEMP" && tar xf products.tar
-          tests=()
-          while read -r test; do tests+=("-only-testing:$test"); done \
-            < <(awk 'NR % 4 == ${{ matrix.shard }} % 4' Products/tests.txt)
-          xcodebuild test-without-building -xctestrun Products/"Gallery iOS"*.xctestrun "${tests[@]}" \
-            -destination "platform=iOS Simulator,name=${{ matrix.device }},OS=27.2" -resultBundlePath ios.xcresult
+          udid=$(xcrun simctl list devices available -j | jq -r --arg name "$DEVICE" \
+            'first(.devices["com.apple.CoreSimulator.SimRuntime.iOS-27-2"][] | select(.name == $name) | .udid)')
+          test -n "$udid"
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+      - name: Boot the simulator
+        id: boot
+        continue-on-error: true
+        timeout-minutes: 5
+        run: xcrun simctl bootstatus "$UDID" -b
+      - name: Boot the simulator again
+        if: steps.boot.outcome != 'success'
+        timeout-minutes: 6
+        run: |
+          xcrun simctl shutdown "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+      # If this step reaches its time limit before the first test, the simulator hangs.
+      - name: Test
+        timeout-minutes: ${{ matrix.part == 'package' && 20 || 40 }}
+        run: |
+          cd "$RUNNER_TEMP"
+          if [ "$PART" = package ]; then
+            args=(-xctestrun Products/design-system-apple-Package*.xctestrun)
+          else
+            args=(-xctestrun Products/"Gallery iOS"*.xctestrun)
+            while read -r test; do args+=("-only-testing:$test"); done \
+              < <(awk -v part="$PART" 'NR % 4 == part % 4' Products/tests.txt)
+          fi
+          xcodebuild test-without-building "${args[@]}" -destination "platform=iOS Simulator,id=$UDID" \
+            -parallel-testing-enabled NO -resultBundlePath ios.xcresult
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
