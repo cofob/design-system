@@ -44,10 +44,12 @@ private struct CfButton: View {
       case .cofob:
         button.buttonStyle(CofobButtonStyle(style: style)).focusEffectDisabled()
       case .system:
-        systemButton.controlSize(CfPlatform.controlSize(style.size, density: theme.density))
+        systemButton
+          .controlSize(CfPlatform.controlSize(style.size, density: theme.density))
       }
     }
     .environment(\.cfLoading, style.loading)
+    .compositingGroup()
     .opacity(style.loading ? 0.55 : 1)
     .accessibilityValue(style.loading ? Text("Loading", bundle: .module) : Text(verbatim: ""))
   }
@@ -58,8 +60,10 @@ private struct CfButton: View {
     } label: {
       HStack(spacing: metrics.space2) {
         if style.loading { CfSpinner() }
-        configuration.label
+        configuration.label.labelStyle(CfButtonLabelStyle(iconPlacement: .leading))
       }
+      // On the label, because a stock button of the Mac ignores the font around it.
+      .cfFont(style.size.font, weight: theme.style == .cofob ? .semibold : .medium)
       .frame(maxWidth: style.fullWidth ? .infinity : nil)
     }
   }
@@ -98,8 +102,6 @@ private struct CofobButtonBody: View {
     let shape = RoundedRectangle(cornerRadius: metrics.radiusMd)
     let isHighlighted = isHovered && isEnabled && !loading
     configuration.label
-      .labelStyle(CfButtonLabelStyle(iconPlacement: .leading))
-      .cfFont(size.font, weight: .semibold)
       .foregroundStyle(.cf(colors.text))
       .padding(.horizontal, inlinePadding)
       .frame(minHeight: size.height(metrics))
@@ -110,6 +112,7 @@ private struct CofobButtonBody: View {
       }
       .cfFocusRing(isFocused, cornerRadius: metrics.radiusMd)
       .cfAnimation(.cfFast, value: isHighlighted)
+      .compositingGroup()
       .opacity(isEnabled ? 1 : 0.55)
       .cfTarget()
       .contentShape(.rect)
