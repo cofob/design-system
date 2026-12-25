@@ -260,10 +260,11 @@ static class Shots
     /// </summary>
     static async Task<RenderTargetBitmap> RenderStable(FrameworkElement element)
     {
-        var (own, actual) = (element.RequestedTheme, element.ActualTheme);
+        // A list in a popup does not get the mode of the page again, so its own mode stays set.
+        var actual = element.ActualTheme;
         element.RequestedTheme = actual == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
         await NextFrame();
-        element.RequestedTheme = own;
+        element.RequestedTheme = actual;
         await NextFrame();
         var seen = new List<(RenderTargetBitmap Bitmap, byte[] Pixels)>();
         while (seen.Count < 40)
