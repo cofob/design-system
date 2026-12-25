@@ -4,19 +4,23 @@ import SwiftUI
 public struct CfOption<Value: Hashable & Sendable>: Identifiable, Sendable {
   public let value: Value
   let label: LocalizedStringResource
+  let description: LocalizedStringResource?
   let systemImage: String?
   let help: LocalizedStringResource?
   let isDisabled: Bool
 
   public var id: Value { value }
 
-  /// - Parameter help: The tooltip. An option that shows only its icon has its label there by default.
+  /// - Parameters:
+  ///   - description: A second line in a list, such as the one of `CfCombobox`.
+  ///   - help: The tooltip. An option that shows only its icon has its label there by default.
   public init(
-    _ label: LocalizedStringResource, value: Value, systemImage: String? = nil,
-    help: LocalizedStringResource? = nil, isDisabled: Bool = false
+    _ label: LocalizedStringResource, value: Value, description: LocalizedStringResource? = nil,
+    systemImage: String? = nil, help: LocalizedStringResource? = nil, isDisabled: Bool = false
   ) {
     self.label = label
     self.value = value
+    self.description = description
     self.systemImage = systemImage
     self.help = help
     self.isDisabled = isDisabled

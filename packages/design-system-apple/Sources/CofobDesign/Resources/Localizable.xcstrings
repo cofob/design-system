@@ -1,22 +1,90 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ added": {},
+    "%@ is already added": {},
+    "%@ removed": {},
     "%@, required": {},
+    "%lld files were not accepted.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld file was not accepted."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld files were not accepted."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld results": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld result"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld results"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Add no more than %lld.": {},
     "Characters left": {},
+    "Choose a date": {},
+    "Choose a time": {},
+    "Choose files": {},
+    "Choose files or drag them here": {},
+    "Clear": {},
+    "Clear search": {},
+    "Color picker": {},
     "Copied": {},
     "Copied to clipboard.": {},
     "Copy": {},
     "Could not copy to clipboard.": {},
+    "Could not load the options.": {},
     "Dark": {},
     "Decrease %@": {},
     "Different values": {},
+    "Done": {},
     "Increase %@": {},
     "Light": {},
     "Loading": {},
     "New": {},
+    "No results found": {},
+    "Open": {},
+    "Photo library": {},
+    "Remove": {},
+    "Remove %@": {},
+    "Retry": {},
+    "Selected files": {},
+    "Show password": {},
+    "Some files exceed the upload limit.": {},
     "System": {},
+    "Take a photo": {},
     "Theme": {},
-    "Try again": {}
+    "Try again": {},
+    "Uploaded": {}
   },
   "version": "1.0"
 }
