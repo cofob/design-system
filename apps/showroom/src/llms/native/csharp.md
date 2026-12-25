@@ -6,4 +6,4 @@
 - `Cf.Error` shows an error at a field. For errors after a submit, use `Errors` of `CfForm`. The key is the `x:Name` of the field.
 - Open a `ContentDialog` with `dialog.ShowAsync(button)`, and not with the `ShowAsync` of WinUI. For a question, use `CfConfirmDialog`.
 - Put a `CfToastViewport` over the content of the window. `Show` of its `CfToasts` shows a toast.
-- There are no optional modules.
+- `CfMarkdown` is in a package of its own, `Cofob.DesignSystem.WinUI.Markdown`. It brings Markdig.

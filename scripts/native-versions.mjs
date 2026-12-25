@@ -14,6 +14,10 @@ const { values } = parseArgs({ options: { check: { type: "boolean", default: fal
 const targets = {
   windows: [
     ["src/Cofob.DesignSystem.WinUI/Cofob.DesignSystem.WinUI.csproj", /(<Version>)[^<]+(<\/Version>)/g],
+    [
+      "src/Cofob.DesignSystem.WinUI.Markdown/Cofob.DesignSystem.WinUI.Markdown.csproj",
+      /(<Version>)[^<]+(<\/Version>)/g,
+    ],
   ],
   apple: [],
   android: [["gradle.properties", /(^version=).+($)/gm]],

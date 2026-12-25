@@ -44,7 +44,7 @@ export const libraries: Record<NativeTab, { directory: string; extensions: strin
     ignored: /^(?!.*\/src\/main\/)|\/(?:gallery|tokens|build-logic)\//,
   },
   csharp: {
-    directory: "packages/design-system-windows/src/Cofob.DesignSystem.WinUI",
+    directory: "packages/design-system-windows/src",
     extensions: [".cs", ".xaml"],
     ignored: /\/(?:obj|bin)\//,
   },

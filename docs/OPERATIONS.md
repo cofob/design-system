@@ -40,7 +40,7 @@ Nothing is published yet, and no workflow publishes these packages. The release 
 | Package                 | Registry           | Name                                                                  |
 | ----------------------- | ------------------ | --------------------------------------------------------------------- |
 | `design-system-android` | Maven Central      | `dev.cofob.design:core`, `markdown`, `media`, `asciinema`, `stickers` |
-| `design-system-windows` | nuget.org          | `Cofob.DesignSystem.WinUI`                                            |
+| `design-system-windows` | nuget.org          | `Cofob.DesignSystem.WinUI`, `Cofob.DesignSystem.WinUI.Markdown`       |
 | `design-system-gpui`    | crates.io          | `cofob-design-system`                                                 |
 | `design-system-apple`   | a mirror on GitHub | `design-system-apple`                                                 |
 
@@ -98,8 +98,9 @@ Apple: SwiftPM reads `Package.swift` only from the root of a repository. Create 
 # Android, in packages/design-system-android. Use publishToMavenLocal for a test in an app.
 ./gradlew centralBundle -Psigning.gnupg.keyName=<key ID>
 
-# Windows, in packages/design-system-windows. The second command tests the package.
+# Windows, in packages/design-system-windows. The last command tests the packages.
 dotnet pack src/Cofob.DesignSystem.WinUI -c Release -o artifacts
+dotnet pack src/Cofob.DesignSystem.WinUI.Markdown -c Release -o artifacts
 dotnet run --project tests/Package -c Release -p:CfPackageVersion=<version>
 
 # gpui, in packages/design-system-gpui
@@ -112,7 +113,7 @@ node scripts/apple-mirror.mjs ../design-system-apple
 3. Upload it:
    - Android: select Publish Component at central.sonatype.com and upload `build/central-bundle.zip`. After the validation,
      select Publish. Until then you can drop it.
-   - Windows: upload the file from `artifacts` at nuget.org.
+   - Windows: upload the files from `artifacts` at nuget.org.
    - gpui: remove `publish = false` in a pull request, and then run `cargo publish -p cofob-design-system`.
    - Apple: run `swift build` in the clone, commit, and push the commit with a tag such as `0.1.0`, without `v`.
 4. Tag the commit in this repository, for example `@cofob/design-system-android@0.1.0`.

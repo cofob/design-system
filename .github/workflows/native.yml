@@ -107,7 +107,7 @@ jobs:
     concurrency:
       group: native-windows-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
     runs-on: windows-2025
-    timeout-minutes: 30
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: packages/design-system-windows
@@ -130,6 +130,7 @@ jobs:
       # The colors of WinUI in winui.json must come from the version that the package uses.
       - run: node ../../tools/native-tokens/windows/read-winui.mjs "$env:NUGET_PACKAGES" --check
       - run: dotnet pack src/Cofob.DesignSystem.WinUI -c Release -o artifacts -p:Version=0.0.0-ci
+      - run: dotnet pack src/Cofob.DesignSystem.WinUI.Markdown -c Release -o artifacts -p:Version=0.0.0-ci
       - run: dotnet run --project tests/Package -c Release -p:CfPackageVersion=0.0.0-ci
       - uses: actions/upload-artifact@v4
         if: always()
