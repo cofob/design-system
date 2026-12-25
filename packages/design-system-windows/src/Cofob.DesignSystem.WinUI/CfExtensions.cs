@@ -95,6 +95,9 @@ public static class CfExtensions
     {
         /// <inheritdoc cref="Cf.IsScrubEnabledProperty"/>
         public bool IsScrubEnabled { get => Cf.GetIsScrubEnabled(numberBox); set => Cf.SetIsScrubEnabled(numberBox, value); }
+
+        /// <inheritdoc cref="Cf.MaxFractionDigitsProperty"/>
+        public int MaxFractionDigits { get => Cf.GetMaxFractionDigits(numberBox); set => Cf.SetMaxFractionDigits(numberBox, value); }
     }
 
     extension(StackPanel stackPanel)

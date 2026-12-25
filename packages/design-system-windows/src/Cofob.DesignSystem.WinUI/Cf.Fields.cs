@@ -28,6 +28,12 @@ public static partial class Cf
     /// </summary>
     public static readonly DependencyProperty IsScrubEnabledProperty = Register("IsScrubEnabled", typeof(bool), false, OnScrubChanged);
 
+    /// <summary>
+    /// The largest number of decimals of a NumberBox. It rounds the Value too, also numbers from XAML, which reads 0.1 as
+    /// 0.10000000149. Without it the NumberBox keeps each number.
+    /// </summary>
+    public static readonly DependencyProperty MaxFractionDigitsProperty = Register("MaxFractionDigits", typeof(int), -1, OnDigitsChanged);
+
 #pragma warning disable CS1591 // The properties have the documentation.
     public static int GetRows(TextBox element) => (int)element.GetValue(RowsProperty);
     public static void SetRows(TextBox element, int value) => element.SetValue(RowsProperty, value);
@@ -41,7 +47,44 @@ public static partial class Cf
     public static void SetValueFormat(Slider element, string value) => element.SetValue(ValueFormatProperty, value);
     public static bool GetIsScrubEnabled(NumberBox element) => (bool)element.GetValue(IsScrubEnabledProperty);
     public static void SetIsScrubEnabled(NumberBox element, bool value) => element.SetValue(IsScrubEnabledProperty, value);
+    public static int GetMaxFractionDigits(NumberBox element) => (int)element.GetValue(MaxFractionDigitsProperty);
+    public static void SetMaxFractionDigits(NumberBox element, int value) => element.SetValue(MaxFractionDigitsProperty, value);
 #pragma warning restore CS1591
+
+    static void OnDigitsChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
+    {
+        if (target is not NumberBox box) return;
+        box.ValueChanged -= RoundValue;
+        box.Loaded -= RoundNumbers;
+        var digits = (int)args.NewValue;
+        if (digits < 0) return;
+        box.NumberFormatter = new Windows.Globalization.NumberFormatting.DecimalFormatter
+        {
+            FractionDigits = 0,
+            IsGrouped = false,
+            NumberRounder = new Windows.Globalization.NumberFormatting.IncrementNumberRounder { Increment = Math.Pow(10, -digits) },
+        };
+        box.ValueChanged += RoundValue;
+        box.Loaded += RoundNumbers;
+        RoundNumbers(box, null!);
+
+        static double Round(NumberBox box, double value) => double.IsNaN(value) ? value : Math.Round(value, Math.Clamp(GetMaxFractionDigits(box), 0, 15));
+
+        static void RoundValue(NumberBox box, NumberBoxValueChangedEventArgs args)
+        {
+            var value = Round(box, box.Value);
+            if (!value.Equals(box.Value)) box.Value = value;
+        }
+
+        static void RoundNumbers(object sender, RoutedEventArgs args)
+        {
+            var box = (NumberBox)sender;
+            box.Value = Round(box, box.Value);
+            // A step can have more decimals than the value on purpose, so only the error of XAML goes.
+            box.SmallChange = Math.Round(box.SmallChange, 6);
+        }
+    }
+
 
     static void ApplyRows(DependencyObject target)
     {

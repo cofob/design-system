@@ -553,6 +553,7 @@
 
     <!-- DateField -->
     <Style x:Key="CfDateFieldMdStyle" BasedOn="{StaticResource DefaultCalendarDatePicker}" TargetType="CalendarDatePicker">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="Background" Value="{ThemeResource TextControlBackground}" />
         <Setter Property="BorderBrush" Value="{ThemeResource TextControlBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
@@ -704,9 +705,9 @@
         </Setter>
     </Style>
     <Style x:Key="CfTimeFieldMdStyle" TargetType="TimePicker">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="MinWidth" Value="0" />
-        <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Background" Value="{ThemeResource TextControlBackground}" />
         <Setter Property="BorderBrush" Value="{ThemeResource TextControlBorderBrush}" />
@@ -720,7 +721,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TimePicker">
-                    <Grid x:Name="LayoutRoot">
+                    <Grid>
                         <cf:CfFieldFrame
                             x:Name="Frame"
                             Background="{TemplateBinding Background}"
@@ -736,56 +737,59 @@
                             Kind="Picker"
                             LabelWidth="{TemplateBinding cf:CfTemplate.LabelWidth}"
                             RequiredVisibility="{TemplateBinding cf:CfTemplate.RequiredVisibility}">
-                            <Button
-                                x:Name="FlyoutButton"
-                                HorizontalAlignment="Stretch"
-                                VerticalAlignment="Stretch"
-                                HorizontalContentAlignment="Stretch"
-                                Foreground="{TemplateBinding Foreground}"
-                                IsEnabled="{TemplateBinding IsEnabled}"
-                                Style="{StaticResource CfFlatButtonStyle}">
-                                <Grid x:Name="FlyoutButtonContentGrid">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition x:Name="FirstTextBlockColumn" Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition x:Name="SecondTextBlockColumn" Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition x:Name="ThirdTextBlockColumn" Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Border x:Name="FirstPickerHost" Grid.Column="0">
-                                        <TextBlock
-                                            x:Name="HourTextBlock"
-                                            Padding="{TemplateBinding Padding}"
-                                            AutomationProperties.AccessibilityView="Raw"
-                                            FontFamily="{TemplateBinding FontFamily}"
-                                            FontSize="{TemplateBinding FontSize}"
-                                            FontWeight="{TemplateBinding FontWeight}"
-                                            TextAlignment="Center" />
-                                    </Border>
-                                    <Rectangle x:Name="FirstColumnDivider" Grid.Column="1" Width="1" Fill="{ThemeResource CfBorderBrush}" />
-                                    <Border x:Name="SecondPickerHost" Grid.Column="2">
-                                        <TextBlock
-                                            x:Name="MinuteTextBlock"
-                                            Padding="{TemplateBinding Padding}"
-                                            AutomationProperties.AccessibilityView="Raw"
-                                            FontFamily="{TemplateBinding FontFamily}"
-                                            FontSize="{TemplateBinding FontSize}"
-                                            FontWeight="{TemplateBinding FontWeight}"
-                                            TextAlignment="Center" />
-                                    </Border>
-                                    <Rectangle x:Name="SecondColumnDivider" Grid.Column="3" Width="1" Fill="{ThemeResource CfBorderBrush}" />
-                                    <Border x:Name="ThirdPickerHost" Grid.Column="4">
-                                        <TextBlock
-                                            x:Name="PeriodTextBlock"
-                                            Padding="{TemplateBinding Padding}"
-                                            AutomationProperties.AccessibilityView="Raw"
-                                            FontFamily="{TemplateBinding FontFamily}"
-                                            FontSize="{TemplateBinding FontSize}"
-                                            FontWeight="{TemplateBinding FontWeight}"
-                                            TextAlignment="Center" />
-                                    </Border>
-                                </Grid>
-                            </Button>
+                            <!-- WinUI sets the direction of this part from the language, so the label is not in it. -->
+                            <Grid x:Name="LayoutRoot">
+                                <Button
+                                    x:Name="FlyoutButton"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    IsEnabled="{TemplateBinding IsEnabled}"
+                                    Style="{StaticResource CfFlatButtonStyle}">
+                                    <Grid x:Name="FlyoutButtonContentGrid">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition x:Name="FirstTextBlockColumn" Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition x:Name="SecondTextBlockColumn" Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition x:Name="ThirdTextBlockColumn" Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border x:Name="FirstPickerHost" Grid.Column="0">
+                                            <TextBlock
+                                                x:Name="HourTextBlock"
+                                                Padding="{TemplateBinding Padding}"
+                                                AutomationProperties.AccessibilityView="Raw"
+                                                FontFamily="{TemplateBinding FontFamily}"
+                                                FontSize="{TemplateBinding FontSize}"
+                                                FontWeight="{TemplateBinding FontWeight}"
+                                                TextAlignment="Center" />
+                                        </Border>
+                                        <Rectangle x:Name="FirstColumnDivider" Grid.Column="1" Width="1" Fill="{ThemeResource CfBorderBrush}" />
+                                        <Border x:Name="SecondPickerHost" Grid.Column="2">
+                                            <TextBlock
+                                                x:Name="MinuteTextBlock"
+                                                Padding="{TemplateBinding Padding}"
+                                                AutomationProperties.AccessibilityView="Raw"
+                                                FontFamily="{TemplateBinding FontFamily}"
+                                                FontSize="{TemplateBinding FontSize}"
+                                                FontWeight="{TemplateBinding FontWeight}"
+                                                TextAlignment="Center" />
+                                        </Border>
+                                        <Rectangle x:Name="SecondColumnDivider" Grid.Column="3" Width="1" Fill="{ThemeResource CfBorderBrush}" />
+                                        <Border x:Name="ThirdPickerHost" Grid.Column="4">
+                                            <TextBlock
+                                                x:Name="PeriodTextBlock"
+                                                Padding="{TemplateBinding Padding}"
+                                                AutomationProperties.AccessibilityView="Raw"
+                                                FontFamily="{TemplateBinding FontFamily}"
+                                                FontSize="{TemplateBinding FontSize}"
+                                                FontWeight="{TemplateBinding FontWeight}"
+                                                TextAlignment="Center" />
+                                        </Border>
+                                    </Grid>
+                                </Button>
+                            </Grid>
                         </cf:CfFieldFrame>
                     </Grid>
                 </ControlTemplate>
@@ -1646,4 +1650,99 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- CfColorField -->
+    <Style x:Key="CfColorSwatchStyle" TargetType="Button">
+        <Setter Property="Padding" Value="{ThemeResource CfSwatchPadding}" />
+        <Setter Property="UseSystemFocusVisuals" Value="False" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <ContentPresenter
+                        Padding="{TemplateBinding Padding}"
+                        HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                        VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                        Background="Transparent"
+                        Content="{TemplateBinding Content}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="CfColorFieldMdStyle" TargetType="cf:CfColorField">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Background" Value="{ThemeResource TextControlBackground}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource TextControlBorderBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightMd}" />
+        <Setter Property="Padding" Value="{ThemeResource CfInputPaddingMd}" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfColorField">
+                    <cf:CfFieldFrame
+                        x:Name="Frame"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BoxHeight="{TemplateBinding MinHeight}"
+                        Error="{TemplateBinding cf:Cf.Error}"
+                        ErrorVisibility="{TemplateBinding cf:CfTemplate.ErrorVisibility}"
+                        Foreground="{TemplateBinding Foreground}"
+                        Header="{TemplateBinding Header}"
+                        Hint="{TemplateBinding Description}"
+                        IsComposite="True"
+                        LabelWidth="{TemplateBinding cf:CfTemplate.LabelWidth}"
+                        RequiredVisibility="{TemplateBinding cf:CfTemplate.RequiredVisibility}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="Swatch" Style="{StaticResource CfColorSwatchStyle}">
+                                <Grid CornerRadius="{ThemeResource CfRadiusSm}">
+                                    <Line
+                                        x:Name="NoColor"
+                                        Stretch="Fill"
+                                        Stroke="{ThemeResource CfDangerBrush}"
+                                        StrokeThickness="1.5"
+                                        Visibility="Collapsed"
+                                        X1="0"
+                                        X2="1"
+                                        Y1="0"
+                                        Y2="1" />
+                                    <Border
+                                        x:Name="Color"
+                                        BorderBrush="{ThemeResource CfBorderStrongBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="{ThemeResource CfRadiusSm}" />
+                                </Grid>
+                            </Button>
+                            <TextBox
+                                x:Name="Input"
+                                Grid.Column="1"
+                                FontSize="{TemplateBinding FontSize}"
+                                IsSpellCheckEnabled="False"
+                                Style="{StaticResource CfBareTextStyle}"
+                                Typography.NumeralAlignment="Tabular" />
+                        </Grid>
+                    </cf:CfFieldFrame>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="CfColorFieldSmStyle" BasedOn="{StaticResource CfColorFieldMdStyle}" TargetType="cf:CfColorField">
+        <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightSm}" />
+        <Setter Property="Padding" Value="{ThemeResource CfInputPaddingSm}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
+    </Style>
+    <Style x:Key="CfColorFieldLgStyle" BasedOn="{StaticResource CfColorFieldMdStyle}" TargetType="cf:CfColorField">
+        <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightLg}" />
+        <Setter Property="Padding" Value="{ThemeResource CfInputPaddingLg}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontLg}" />
+    </Style>
+    <Style BasedOn="{StaticResource CfColorFieldMdStyle}" TargetType="cf:CfColorField" />
 </ResourceDictionary>

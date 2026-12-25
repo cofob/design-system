@@ -128,6 +128,15 @@
     <Thickness x:Key="CfChipsPadding">4,4</Thickness>
     <Thickness x:Key="CfChipsInputPadding">8,4</Thickness>
     <x:Double x:Key="CfChipsRowGap">4</x:Double>
+    <Thickness x:Key="CfSwatchPadding">4,4</Thickness>
+    <x:Double x:Key="CfDropZoneHeight">128</x:Double>
+    <Thickness x:Key="CfDropZonePadding">20,20</Thickness>
+    <Thickness x:Key="CfUploadRowPadding">12,8</Thickness>
+    <x:Double x:Key="CfUploadPicture">40</x:Double>
+    <Thickness x:Key="CfUploadPictureMargin">0,0,12,0</Thickness>
+    <Thickness x:Key="CfUploadActionPadding">4,0</Thickness>
+    <Thickness x:Key="CfUploadActionsMargin">8,0,0,0</Thickness>
+    <Thickness x:Key="CfUploadProgressMargin">0,4,0,0</Thickness>
     <x:Double x:Key="CfSliderValueWidth">19.2</x:Double>
     <Thickness x:Key="CfSummaryPadding">16,12</Thickness>
     <x:Double x:Key="CfTextareaHeightSm">80</x:Double>

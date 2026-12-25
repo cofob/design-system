@@ -817,4 +817,238 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- CfFileUpload -->
+    <Style TargetType="cf:CfDropZone">
+        <Setter Property="Background" Value="{ThemeResource CfSurfaceBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusLg}" />
+        <Setter Property="MinHeight" Value="{ThemeResource CfDropZoneHeight}" />
+        <Setter Property="Padding" Value="{ThemeResource CfDropZonePadding}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfDropZone">
+                    <Grid x:Name="Root" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+                        <Rectangle
+                            x:Name="Line"
+                            Stroke="{ThemeResource CfBorderStrongBrush}"
+                            StrokeDashArray="3,2.5"
+                            StrokeThickness="1" />
+                        <Rectangle
+                            x:Name="ActiveLine"
+                            Opacity="0"
+                            Stroke="{ThemeResource CfAccentBrush}"
+                            StrokeDashArray="3,2.5"
+                            StrokeThickness="1" />
+                        <Rectangle
+                            x:Name="ErrorLine"
+                            Stroke="{ThemeResource CfDangerBrush}"
+                            StrokeDashArray="3,2.5"
+                            StrokeThickness="1"
+                            Visibility="{TemplateBinding cf:CfTemplate.ErrorVisibility}" />
+                        <ContentPresenter
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}"
+                            Foreground="{TemplateBinding Foreground}" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="ActiveLine.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="ActiveLine.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- An action of a file. The Foreground is the color of the text. -->
+    <Style x:Key="CfUploadActionStyle" TargetType="Button">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusSm}" />
+        <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightXs}" />
+        <Setter Property="Padding" Value="{ThemeResource CfUploadActionPadding}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}">
+                        <Border x:Name="Hover" Background="{TemplateBinding cf:CfTemplate.HoverBackground}" Opacity="0" />
+                        <ContentPresenter
+                            Margin="{TemplateBinding Padding}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}"
+                            Foreground="{TemplateBinding Foreground}" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Hover.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Hover.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfFileUpload">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfFileUpload">
+                    <StackPanel Spacing="{ThemeResource CfSpace2}">
+                        <cf:CfGroupLabel
+                            x:Name="Label"
+                            AutomationProperties.AccessibilityView="Raw"
+                            Header="{TemplateBinding Header}"
+                            RequiredVisibility="{TemplateBinding cf:CfTemplate.RequiredVisibility}" />
+                        <cf:CfDropZone x:Name="Zone" IsEnabled="{TemplateBinding IsEnabled}">
+                            <StackPanel Spacing="{ThemeResource CfSpace2}">
+                                <TextBlock
+                                    HorizontalAlignment="Center"
+                                    FontWeight="{ThemeResource CfLabelWeight}"
+                                    Text="{TemplateBinding Prompt}"
+                                    TextAlignment="Center"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    x:Name="Hint"
+                                    HorizontalAlignment="Center"
+                                    FontSize="{ThemeResource CfFontSm}"
+                                    Foreground="{ThemeResource CfTextMutedBrush}"
+                                    Text="{TemplateBinding Description}"
+                                    TextAlignment="Center"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </cf:CfDropZone>
+                        <cf:CfFieldMessage x:Name="Message" />
+                        <cf:CfUploadList x:Name="Files" Spacing="{ThemeResource CfSpace1}" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfUploadRow">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfUploadRow">
+                    <Grid>
+                        <Border
+                            Background="{ThemeResource CfSurfaceRaisedBrush}"
+                            BorderBrush="{ThemeResource CfBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="{ThemeResource CfRadiusMd}" />
+                        <Border
+                            x:Name="ErrorBorder"
+                            BorderBrush="{ThemeResource CfDangerBrush}"
+                            BorderThickness="1"
+                            CornerRadius="{ThemeResource CfRadiusMd}"
+                            Visibility="Collapsed" />
+                        <Grid Margin="1" Padding="{ThemeResource CfUploadRowPadding}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border
+                                x:Name="Thumbnail"
+                                Width="{ThemeResource CfUploadPicture}"
+                                Height="{ThemeResource CfUploadPicture}"
+                                Margin="{ThemeResource CfUploadPictureMargin}"
+                                CornerRadius="{ThemeResource CfRadiusSm}"
+                                Visibility="Collapsed">
+                                <Border.Background>
+                                    <ImageBrush x:Name="Picture" Stretch="UniformToFill" />
+                                </Border.Background>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock LineHeight="{ThemeResource CfLineMd}" TextWrapping="Wrap"><Run x:Name="FileName" /><Run Text=" " /><Run
+                                    x:Name="Meta"
+                                    FontSize="{ThemeResource CfFontSm}"
+                                    Foreground="{ThemeResource CfTextMutedBrush}" /></TextBlock>
+                                <ProgressBar
+                                    x:Name="Progress"
+                                    MinHeight="{ThemeResource CfSpace1_5}"
+                                    Margin="{ThemeResource CfUploadProgressMargin}"
+                                    Background="{ThemeResource CfBorderBrush}"
+                                    Foreground="{ThemeResource CfAccentBrush}"
+                                    Maximum="100"
+                                    Visibility="Collapsed" />
+                                <cf:CfFieldMessage x:Name="Error" />
+                            </StackPanel>
+                            <StackPanel
+                                x:Name="Actions"
+                                Grid.Column="2"
+                                Margin="{ThemeResource CfUploadActionsMargin}"
+                                HorizontalAlignment="Right"
+                                Orientation="Horizontal">
+                                <Button
+                                    x:Name="Retry"
+                                    cf:CfTemplate.HoverBackground="{ThemeResource CfAccentSoftBrush}"
+                                    Foreground="{ThemeResource CfAccentBrush}"
+                                    Style="{StaticResource CfUploadActionStyle}"
+                                    Visibility="Collapsed" />
+                                <Button
+                                    x:Name="Remove"
+                                    cf:CfTemplate.HoverBackground="{ThemeResource CfDangerSurfaceBrush}"
+                                    Foreground="{ThemeResource CfDangerBrush}"
+                                    Style="{StaticResource CfUploadActionStyle}" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

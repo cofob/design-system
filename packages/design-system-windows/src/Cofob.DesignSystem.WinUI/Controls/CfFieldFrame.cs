@@ -137,6 +137,21 @@ public sealed partial class CfFieldFrame : Control
 
     internal void RaiseScrubbed(double distance) => Scrubbed?.Invoke(distance);
 
+    /// <summary>A person drags the label.</summary>
+    internal bool IsScrubbing
+    {
+        get;
+        set
+        {
+            var ended = field && !value;
+            field = value;
+            if (ended) ScrubEnded?.Invoke();
+        }
+    }
+
+    /// <summary>A person finished a drag of the label.</summary>
+    internal event Action? ScrubEnded;
+
     static bool IsKeyboardFocus(object source) => source is UIElement { FocusState: FocusState.Keyboard };
 
     /// <inheritdoc/>
@@ -233,6 +248,7 @@ public sealed partial class CfScrubArea : Grid
         PointerPressed += Start;
         PointerMoved += Scrub;
         PointerReleased += (_, args) => ReleasePointerCapture(args.Pointer);
+        PointerCaptureLost += (_, _) => Frame?.IsScrubbing = false;
     }
 
     internal CfFieldFrame? Frame
@@ -249,6 +265,7 @@ public sealed partial class CfScrubArea : Grid
     {
         if (Frame is not { IsEnabled: true } || !CapturePointer(args.Pointer)) return;
         last = args.GetCurrentPoint(null).Position.X;
+        Frame.IsScrubbing = true;
         args.Handled = true;
     }
 

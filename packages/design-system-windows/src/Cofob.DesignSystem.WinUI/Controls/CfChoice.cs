@@ -130,7 +130,17 @@ public sealed partial class CfSliderValue : Control
     Slider? slider;
 
     /// <summary>Creates the text.</summary>
-    public CfSliderValue() => DefaultStyleKey = typeof(CfSliderValue);
+    public CfSliderValue()
+    {
+        DefaultStyleKey = typeof(CfSliderValue);
+        // The template comes while the parent measures. Hidden then, the text would keep its line until the next layout.
+        Loaded += (_, _) =>
+        {
+            Visibility = Visibility.Visible;
+            Update();
+            (VisualTreeHelper.GetParent(this) as UIElement)?.InvalidateMeasure();
+        };
+    }
 
     /// <inheritdoc/>
     protected override void OnApplyTemplate()

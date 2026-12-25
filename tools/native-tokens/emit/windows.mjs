@@ -219,6 +219,16 @@ function density(values) {
       thickness("chips-padding", space[1], control["padding-block-sm"]),
       thickness("chips-input-padding", space[2], control["padding-block-md"] / 2),
       double("chips-row-gap", Math.max(space[1], values.targetSize - 18)),
+      thickness("swatch-padding", space[1], space[1]),
+      // FileUpload. In CSS the drop area is 8rem high.
+      double("drop-zone-height", round(8 * 16 * values.scale)),
+      thickness("drop-zone-padding", space[5], space[5]),
+      thickness("upload-row-padding", space[3], space[2]),
+      double("upload-picture", size[10]),
+      thickness("upload-picture-margin", 0, 0, space[3], 0),
+      thickness("upload-action-padding", space[1], 0),
+      thickness("upload-actions-margin", space[2], 0, 0, 0),
+      thickness("upload-progress-margin", 0, space[1], 0, 0),
       double("slider-value-width", round(fontSize.md.small * 1.2)),
       thickness("summary-padding", space[4], space[3]),
       // Textarea. In CSS the heights are 5, 7, and 9rem.

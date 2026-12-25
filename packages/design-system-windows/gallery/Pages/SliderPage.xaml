@@ -1,0 +1,51 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.SliderPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <Slider Width="400" Header="Volume" Value="40" />
+    </local:Example>
+
+    <local:Example Title="Range and format">
+        <Slider
+            Width="400"
+            cf:Cf.Description="A lower quality makes smaller files."
+            cf:Cf.ValueFormat="0'%'"
+            Header="Image quality"
+            Maximum="100"
+            Minimum="10"
+            StepFrequency="10"
+            Value="80" />
+    </local:Example>
+
+    <local:Example Title="Controlled">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace4}">
+            <Slider x:Name="FontSizeSlider" Header="Font size" Maximum="24" Minimum="12" Value="16" ValueChanged="SetFontSize" />
+            <TextBlock x:Name="Sample" FontSize="16" Text="Field notes" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Without the value">
+        <Slider Width="400" cf:Cf.ShowValue="False" Header="Balance" Maximum="1" Minimum="-1" StepFrequency="0.1" Value="0" />
+    </local:Example>
+
+    <local:Example Title="In one line">
+        <cf:CfFieldLayout Width="400" LabelWidth="64">
+            <Slider Header="Opacity" Value="80" />
+        </cf:CfFieldLayout>
+    </local:Example>
+
+    <local:Example Title="Disabled">
+        <Slider Width="400" Header="Brightness" IsEnabled="False" Value="60" />
+    </local:Example>
+
+    <local:Example Title="End of a change">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace2}">
+            <Slider x:Name="Brightness" Header="Screen brightness" Value="30" />
+            <TextBlock x:Name="Saved" cf:Cf.Size="Md" Text="Saved: 30" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

@@ -63,7 +63,10 @@ static class Shots
             await Settle();
             foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(window.Page.XamlRoot))
             {
-                rows.Add(await Render(Border(popup.Child) ?? popup.Child));
+                if (popup.Child is ToolTip) continue;
+                // The presenter of a flyout gives an empty picture, but its content does not.
+                var content = popup.Child is FlyoutPresenter { Content: UIElement own } ? own : Border(popup.Child) ?? popup.Child;
+                rows.Add(await Render(content));
                 popup.IsOpen = false;
             }
         }
@@ -106,8 +109,8 @@ static class Shots
                 Show(controls[first + 1], "PointerOver");
                 Show(controls[first + 2], "Pressed");
                 Show(controls[first + 3], "Focused");
-                // The frame of a field shows its focus itself.
-                if (Frame(controls[first + 3]) is null) FocusRing.Show(controls[first + 3]);
+                // The frame of a field shows its focus itself, but not a plain frame, as in a Slider.
+                if (Frame(controls[first + 3]) is null or { Kind: CfFrameKind.Plain }) FocusRing.Show(controls[first + 3]);
             }
             await Settle();
             rows.Add(await Render(row));
@@ -147,16 +150,24 @@ static class Shots
         return bitmap;
     }
 
-    /// <summary>Writes pictures with the same width under each other.</summary>
+    /// <summary>Writes pictures under each other. A narrow one has transparent pixels at its end.</summary>
     static async Task Write(string path, List<RenderTargetBitmap> rows)
     {
         var bytes = new List<byte>();
-        foreach (var row in rows) bytes.AddRange((await row.GetPixelsAsync()).ToArray());
+        var width = rows.Max(row => row.PixelWidth);
+        foreach (var row in rows)
+        {
+            foreach (var line in (await row.GetPixelsAsync()).ToArray().Chunk(row.PixelWidth * 4))
+            {
+                bytes.AddRange(line);
+                bytes.AddRange(new byte[(width - row.PixelWidth) * 4]);
+            }
+        }
         using var file = File.Create(path);
         var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, file.AsRandomAccessStream());
         encoder.SetPixelData(
             BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied,
-            (uint)rows[0].PixelWidth, (uint)rows.Sum(row => row.PixelHeight), 96, 96, [.. bytes]);
+            (uint)width, (uint)rows.Sum(row => row.PixelHeight), 96, 96, [.. bytes]);
         await encoder.FlushAsync();
     }
 }

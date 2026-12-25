@@ -40,6 +40,10 @@ public record PageNames(string Name, bool Sizes = true, bool States = false, boo
         new("Textarea", States: true),
         new("PasswordInput", States: true),
         new("SearchField"),
+        new("NumberField", States: true),
+        new("DateField", States: true),
+        new("TimeField", States: true),
+        new("ColorField", States: true, Popup: true),
         new("Select", States: true, Popup: true),
         new("Checkbox", States: true),
         new("Switch", States: true),
@@ -51,6 +55,8 @@ public record PageNames(string Name, bool Sizes = true, bool States = false, boo
         new("TagsInput", States: true),
         new("SegmentedControl", States: true),
         new("ToggleGroup", States: true),
+        new("Slider", States: true),
+        new("FileUpload", States: true),
     ];
 
     /// <summary>The names of the pictures, such as text-field.cofob.light.dense.png.</summary>

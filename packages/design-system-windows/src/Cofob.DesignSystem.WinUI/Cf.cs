@@ -149,6 +149,7 @@ public static partial class Cf
             CalendarDatePicker => [$"CfDateField{size}Style"],
             TimePicker => [$"CfTimeField{size}Style"],
             ToggleSwitch => [$"CfSwitch{size}Style"],
+            CfColorField => [$"CfColorField{size}Style"],
             _ => [],
         };
     }

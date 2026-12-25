@@ -324,12 +324,12 @@
                             IsScrubEnabled="{TemplateBinding cf:Cf.IsScrubEnabled}"
                             LabelWidth="{TemplateBinding cf:CfTemplate.LabelWidth}"
                             Leading="{TemplateBinding cf:Cf.Leading}"
-                            RequiredVisibility="{TemplateBinding cf:CfTemplate.RequiredVisibility}"
-                            Trailing="{TemplateBinding cf:Cf.Trailing}">
+                            RequiredVisibility="{TemplateBinding cf:CfTemplate.RequiredVisibility}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBox
@@ -348,6 +348,15 @@
                                     Style="{StaticResource CfBareTextStyle}"
                                     TextAlignment="{TemplateBinding TextAlignment}"
                                     TextReadingOrder="{TemplateBinding TextReadingOrder}" />
+                                <!-- The unit is next to the number, before the buttons. -->
+                                <ContentPresenter
+                                    Grid.Column="2"
+                                    Margin="{ThemeResource CfInputTrailingMargin}"
+                                    VerticalAlignment="Center"
+                                    Content="{TemplateBinding cf:Cf.Trailing}"
+                                    FontSize="{TemplateBinding FontSize}"
+                                    Foreground="{ThemeResource CfTextMutedBrush}"
+                                    Visibility="{Binding Content, RelativeSource={RelativeSource Self}, Converter={StaticResource CfVisibleIfSet}}" />
                                 <RepeatButton
                                     x:Name="DownSpinButton"
                                     Grid.Column="0"
@@ -358,7 +367,7 @@
                                     Visibility="Collapsed" />
                                 <RepeatButton
                                     x:Name="UpSpinButton"
-                                    Grid.Column="2"
+                                    Grid.Column="3"
                                     AutomationProperties.Name="Increase"
                                     Content="&#xE710;"
                                     IsTabStop="False"
