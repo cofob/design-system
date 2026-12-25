@@ -129,5 +129,7 @@ pages! {
     command_palette "command-palette" "CommandPalette" plain false false,
     toast_provider "toast-provider" "ToastProvider" plain false false,
     toast_viewport "toast-viewport" "ToastViewport" plain false false,
+    navbar "navbar" "Navbar" plain false false,
+    sidebar "sidebar" "Sidebar" plain false false,
     tooltip "tooltip" "Tooltip" plain false false,
 }

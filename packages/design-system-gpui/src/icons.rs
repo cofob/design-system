@@ -24,3 +24,4 @@ pub(crate) const TREE_OPEN: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" vi
 pub(crate) const SORT: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 0 12 12"><path d="m4 0 4 5H0zM0 7h8l-4 5z"/></svg>"#;
 pub(crate) const SORT_UP: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 0 12 12"><path d="m4 3.5 4 5H0z"/></svg>"#;
 pub(crate) const SORT_DOWN: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 0 12 12"><path d="M0 3.5h8l-4 5z"/></svg>"#;
+pub(crate) const MENU: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" stroke="black" stroke-width="1.4"><path d="M2 4h12M2 8h12M2 12h12"/></svg>"#;

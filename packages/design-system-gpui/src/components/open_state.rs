@@ -4,7 +4,8 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, Bounds, Context, ElementId, Entity, FocusHandle, InteractiveElement as _,
-    IntoElement, ParentElement as _, Pixels, Styled as _, Subscription, Window, div,
+    IntoElement, MouseDownEvent, ParentElement as _, Pixels, Styled as _, Subscription, Window,
+    div,
 };
 use gpui_kit::base::ElementExt as _;
 
@@ -204,31 +205,39 @@ impl OpenState {
         }
     }
 
-    /// Follows the place of the trigger.
+    /// Follows the place of the element that opens it.
+    pub(crate) fn track(
+        state: &Entity<Self>,
+    ) -> impl Fn(Bounds<Pixels>, &mut Window, &mut App) + 'static {
+        let state = state.clone();
+        move |bounds, _, cx| {
+            if state.read(cx).trigger != bounds {
+                state.update(cx, |state, cx| {
+                    state.trigger = bounds;
+                    if state.open {
+                        cx.notify();
+                    }
+                });
+            }
+        }
+    }
+
+    /// Keeps whether it is open, because the press can already close it before the click.
+    pub(crate) fn remember_press(
+        state: &Entity<Self>,
+    ) -> impl Fn(&MouseDownEvent, &mut Window, &mut App) + 'static {
+        let state = state.clone();
+        move |_, _, cx| state.update(cx, |state, _| state.pressed = Some(state.open))
+    }
+
+    /// The trigger with its place.
     pub(crate) fn anchor(state: &Entity<Self>, trigger: impl IntoElement) -> AnyElement {
         div()
             .flex()
             .flex_none()
             .max_w_full()
-            .on_prepaint({
-                let state = state.clone();
-                move |bounds, _, cx| {
-                    if state.read(cx).trigger != bounds {
-                        state.update(cx, |state, cx| {
-                            state.trigger = bounds;
-                            if state.open {
-                                cx.notify();
-                            }
-                        });
-                    }
-                }
-            })
-            .capture_any_mouse_down({
-                let state = state.clone();
-                move |_, _, cx| {
-                    state.update(cx, |state, _| state.pressed = Some(state.open));
-                }
-            })
+            .on_prepaint(Self::track(state))
+            .capture_any_mouse_down(Self::remember_press(state))
             .child(trigger)
             .into_any_element()
     }

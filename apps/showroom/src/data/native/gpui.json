@@ -486,7 +486,9 @@
     "state": "planned"
   },
   "Sidebar": {
-    "state": "planned"
+    "state": "done",
+    "api": "Sidebar",
+    "styles": ["cofob"]
   },
   "CommandPalette": {
     "state": "done",
@@ -572,7 +574,9 @@
     "styles": ["cofob"]
   },
   "Navbar": {
-    "state": "planned"
+    "state": "done",
+    "api": "Navbar",
+    "styles": ["cofob"]
   },
   "Footer": {
     "state": "none",

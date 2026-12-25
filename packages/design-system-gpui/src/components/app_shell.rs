@@ -3,7 +3,11 @@ use gpui::{
     RenderOnce, Role, Stateful, StatefulInteractiveElement as _, Styled as _, Window, div,
 };
 
-use crate::{ScrollArea, scope::scoped, theme::ROOT_FONT_SIZE};
+use crate::{
+    ScrollArea,
+    scope::scoped,
+    theme::{ROOT_FONT_SIZE, Theme, color},
+};
 
 /// The width of the [`crate::Container`]s in an [`AppShell`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -78,7 +82,7 @@ fn landmark(id: &'static str, role: Role, content: AnyElement) -> Stateful<Div> 
 }
 
 impl RenderOnce for AppShell {
-    fn render(self, window: &mut Window, _: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let wide = window.viewport_size().width / window.rem_size() * ROOT_FONT_SIZE >= 768.;
         let main = div().id("main").role(Role::Main).min_w_0();
         let main = if self.full_height {
@@ -91,7 +95,39 @@ impl RenderOnce for AppShell {
         let footer = self
             .footer
             .map(|footer| landmark("footer", Role::ContentInfo, footer));
-        let body = match self.sidebar {
+        let (header, sidebar) = match (self.header, self.sidebar) {
+            (Some(header), Some(sidebar)) => {
+                let header = landmark(
+                    "header",
+                    Role::Banner,
+                    scoped(header, |values| values.beside_sidebar = true).into_any_element(),
+                );
+                if wide {
+                    (Some(header.into_any_element()), Some(sidebar))
+                } else {
+                    // Both share a row, and the sidebar is only a button.
+                    let sidebar = scoped(sidebar, |values| values.beside_header = true);
+                    let row = div()
+                        .flex()
+                        .flex_none()
+                        .items_center()
+                        .border_b_1()
+                        .border_color(color(Theme::current(window, cx).palette.border))
+                        .child(landmark(
+                            "sidebar",
+                            Role::Complementary,
+                            sidebar.into_any_element(),
+                        ))
+                        .child(header.flex_1().min_w_0());
+                    (Some(row.into_any_element()), None)
+                }
+            }
+            (header, sidebar) => (
+                header.map(|header| landmark("header", Role::Banner, header).into_any_element()),
+                sidebar,
+            ),
+        };
+        let body = match sidebar {
             Some(sidebar) if wide => div()
                 .flex()
                 .flex_grow(1.)
@@ -115,14 +151,7 @@ impl RenderOnce for AppShell {
                 .child(main)
                 .children(footer),
         };
-        let page = div()
-            .flex()
-            .flex_col()
-            .children(
-                self.header
-                    .map(|header| landmark("header", Role::Banner, header)),
-            )
-            .child(body);
+        let page = div().flex().flex_col().children(header).child(body);
         let shell = if self.full_height {
             div().id(self.id).size_full().child(page.size_full())
         } else {

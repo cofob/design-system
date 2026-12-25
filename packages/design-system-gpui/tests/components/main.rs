@@ -15,6 +15,7 @@ mod menus;
 mod messages;
 mod navigation;
 mod overlays;
+mod shell;
 mod switch;
 mod text_field;
 mod text_inputs;

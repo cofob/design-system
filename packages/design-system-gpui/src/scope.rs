@@ -38,6 +38,10 @@ pub(crate) struct Values {
     pub(crate) panel_body: bool,
     /// The element is at the bottom of a panel.
     pub(crate) panel_footer: bool,
+    /// The element is in the header of a shell that has a sidebar.
+    pub(crate) beside_sidebar: bool,
+    /// The sidebar has the header next to it in a narrow window.
+    pub(crate) beside_header: bool,
     /// The [`crate::TableSelection`] around the table.
     pub(crate) selection: Option<Rc<Selection>>,
 }

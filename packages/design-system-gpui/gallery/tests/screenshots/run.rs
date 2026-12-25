@@ -10,6 +10,8 @@ use gpui_kit::{platform, test::TestWindowExt as _};
 use image::RgbaImage;
 
 const WIDTH: f32 = 640.;
+/// A window that is wide enough for the links of a sidebar and a navbar.
+const WIDE: f32 = 800.;
 const HEIGHT: f32 = 3600.;
 
 /// Pages whose layer covers the window. Their open image has the height of a small window.
@@ -18,9 +20,13 @@ const LAYERS: &[&str] = &[
     "confirm-dialog",
     "dialog",
     "drawer",
+    "sidebar",
     "toast-provider",
 ];
 const LAYER_HEIGHT: f32 = 480.;
+
+/// Pages that look different in a wide window.
+const WIDE_PAGES: &[&str] = &["app-shell", "navbar", "sidebar"];
 
 /// Keys that open something on a page.
 const OPEN: &[(&str, &[&str])] = &[
@@ -54,7 +60,9 @@ const OPEN: &[(&str, &[&str])] = &[
     ),
     ("dropdown-menu", &["tab", "tab", "tab", "enter"]),
     ("menu-bar", &["tab", "tab", "enter", "down", "right"]),
+    ("navbar", &["tab", "enter"]),
     ("popover", &["tab", "enter"]),
+    ("sidebar", &["tab", "tab", "tab", "enter"]),
     ("listbox", &["tab"]),
     ("select", &["tab", "tab", "tab", "space", "down"]),
 ];
@@ -101,13 +109,17 @@ pub fn run() {
                 pictures.push(("open-dark", ColorMode::Dark, compact, keys));
             }
         }
+        if WIDE_PAGES.contains(&page.id) {
+            pictures.push(("wide", ColorMode::Light, compact, &[]));
+        }
         if page.id == CONTRAST {
             pictures.push(("contrast", ColorMode::Light, compact, &[]));
         }
         for (name, color_mode, density, keys) in pictures {
             let high_contrast = name == "contrast";
+            let width = if name == "wide" { WIDE } else { WIDTH };
             let name = format!("{}.{name}.png", page.id);
-            let actual = capture(page, color_mode, density, high_contrast, keys, scale);
+            let actual = capture(page, color_mode, density, high_contrast, width, keys, scale);
             let baseline = baselines.join(&name);
             if update {
                 save(&actual, &baseline);
@@ -137,6 +149,7 @@ fn capture(
     color_mode: ColorMode,
     density: Density,
     high_contrast: bool,
+    width: f32,
     keys: &[&str],
     scale: f32,
 ) -> RgbaImage {
@@ -157,7 +170,7 @@ fn capture(
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(gpui::Bounds {
                 origin: Default::default(),
-                size: size(px(WIDTH), px(height)),
+                size: size(px(width), px(height)),
             })),
             focus: false,
             show: false,
