@@ -38,6 +38,18 @@
       #expect(CfFontWeight.allCases.map { $0.adjusted(for: .regular) } == CfFontWeight.allCases)
     }
 
+    @MainActor @Test(arguments: [CfButtonVariant.primary, .danger])
+    func keepsTheTextOfAStockButtonWhite(_ variant: CfButtonVariant) throws {
+      func picture(_ color: Color?) throws -> Data {
+        let button = Button("Save") {}.buttonStyle(.cf(variant)).cofobTheme(CofobTheme(style: .system))
+        let renderer = ImageRenderer(
+          content: Group { if let color { button.foregroundStyle(color) } else { button } })
+        let image = try #require(renderer.cgImage)
+        return try #require(image.dataProvider?.data as Data?)
+      }
+      #expect(try picture(.black) == picture(nil))
+    }
+
     private func environment(_ density: CfDensity, _ width: UserInterfaceSizeClass) -> EnvironmentValues {
       var values = EnvironmentValues()
       values.cofobTheme.density = density

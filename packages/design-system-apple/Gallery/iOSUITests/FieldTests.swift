@@ -131,8 +131,8 @@ final class FieldTests: GalleryTestCase {
     app.buttons["Attachment"].firstMatch.tap()
     XCTAssertTrue(app.buttons["Photo library"].waitForExistence(timeout: 5))
     tap(app.buttons["Choose files"].firstMatch)
-    // The file picker is another process.
-    XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout: 10))
+    // The file picker is another process. Its first start takes more than 10 s on a CI runner.
+    XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout: 60))
     app.terminate()
     show("FileUpload")
     reveal(app.buttons["Retry video.mp4"]).tap()

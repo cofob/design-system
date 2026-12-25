@@ -66,3 +66,38 @@ final class GroupsPageTests: PageTestCase {
   func testRadio() throws { try check("Radio") }
   func testRadioGroup() throws { try check("RadioGroup") }
 }
+
+final class StatusPageTests: PageTestCase {
+  func testBadge() throws { try check("Badge") }
+  func testStatusIndicator() throws { try check("StatusIndicator") }
+  func testTag() throws { try check("Tag") }
+  func testAlert() throws { try check("Alert") }
+  func testEmptyState() throws { try check("EmptyState") }
+  func testProgress() throws { try check("Progress") }
+  func testCircularProgress() throws { try check("CircularProgress") }
+  func testMeter() throws { try check("Meter") }
+  func testSkeleton() throws { try check("Skeleton") }
+  func testToastProvider() throws { try check("ToastProvider") }
+  func testToastViewport() throws { try check("ToastViewport") }
+}
+
+final class ContentPageTests: PageTestCase {
+  func testCard() throws { try check("Card") }
+  func testAvatar() throws { try check("Avatar") }
+  func testResponsiveImage() throws { try check("ResponsiveImage") }
+  func testStat() throws { try check("Stat") }
+  func testSwatch() throws { try check("Swatch") }
+  func testTimeline() throws { try check("Timeline") }
+  func testFormatNumber() throws { try check("FormatNumber") }
+  func testFormatBytes() throws { try check("FormatBytes") }
+  func testRelativeTime() throws { try check("RelativeTime") }
+  func testLog() throws { try check("Log") }
+}
+
+final class TabsPageTests: PageTestCase {
+  func testTabs() throws { try check("Tabs") }
+  func testTabNav() throws { try check("TabNav") }
+  func testStepper() throws { try check("Stepper") }
+  func testPagination() throws { try check("Pagination") }
+  func testPageLinks() throws { try check("PageLinks") }
+}

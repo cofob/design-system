@@ -12,16 +12,15 @@ public struct CfOption<Value: Hashable & Sendable>: Identifiable, Sendable {
   public var id: Value { value }
 
   /// - Parameters:
-  ///   - description: A text under the label of a checkbox or a radio button.
+  ///   - description: A second line, for example under the label of a checkbox or in the list of `CfCombobox`.
   ///   - help: The tooltip. An option that shows only its icon has its label there by default.
   public init(
     _ label: LocalizedStringResource, value: Value, description: LocalizedStringResource? = nil,
-    systemImage: String? = nil,
-    help: LocalizedStringResource? = nil, isDisabled: Bool = false
+    systemImage: String? = nil, help: LocalizedStringResource? = nil, isDisabled: Bool = false
   ) {
     self.label = label
-    self.description = description
     self.value = value
+    self.description = description
     self.systemImage = systemImage
     self.help = help
     self.isDisabled = isDisabled

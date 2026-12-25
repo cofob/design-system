@@ -5,20 +5,29 @@ import XCTest
 class PageTestCase: GalleryTestCase {
   func check(_ page: String) throws {
     try forEachStyle { style in
+      fixedTexts = [:]
       for density in ["comfortable", "compact", "dense"] {
         show(page, style: style, density: density)
         try checkTargets("\(page) \(style) \(density)")
       }
       // The contrast audit reports black text on white. The pixels decide.
-      try audit(page, style: style, for: .all.subtracting(.contrast))
+      // For the normal text it only guesses which text the largest size clips. The check below sees it.
+      try audit(page, style: style, for: .all.subtracting([.contrast, .textClipped]))
       try forEachPart(page, style: style, isDark: true) { offset, elements, _ in
         checkContrast(of: elements, "\(page) \(style) dark at \(offset)")
       }
       try audit(page, style: style, hasLargestText: true, for: .textClipped)
+      XCTAssertEqual(fixedTexts.keys.sorted(), [], "\(page) \(style): texts with a fixed size")
       show(page, style: style, hasLargestText: true)
       try checkTargets("\(page) \(style) largest text")
     }
   }
+
+  /// The heights of the texts that do not grow. The audit reports this for texts in a list too, so the heights with
+  /// the largest text decide.
+  private var fixedTexts: [String: CGFloat] = [:]
+
+  private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
   // MARK: Targets
 
@@ -33,7 +42,10 @@ class PageTestCase: GalleryTestCase {
       let text = "\(place), \(control.label): \(control.frame)"
       // The compact date picker of the OS always has this height.
       let isDatePicker = ["Date Picker", "Time Picker"].contains(control.label)
-      XCTAssertGreaterThanOrEqual(control.frame.height, isDatePicker ? 33.9 : 43.6, text)
+      // The header of a stock table on the iPad.
+      let isTableHeader = isPad && place.hasPrefix("Table") && ["Name", "Minutes"].contains(control.label)
+      XCTAssertGreaterThanOrEqual(
+        control.frame.height, isTableHeader ? 17.9 : isDatePicker ? 33.9 : 43.6, text)
       XCTAssertGreaterThanOrEqual(control.frame.width, 43.6, text)
       for other in controls.dropFirst(index + 1) {
         let overlap = control.frame.intersection(other.frame)
@@ -64,9 +76,15 @@ class PageTestCase: GalleryTestCase {
     _ page: String, style: String, isDark: Bool = false, hasLargestText: Bool = false,
     _ body: (Int, [any XCUIElementSnapshot], CGRect) throws -> Void
   ) throws {
-    func leaves(_ element: any XCUIElementSnapshot) -> [any XCUIElementSnapshot] {
+    /// - Parameter list: The visible part of a list on the page, which hides its other rows.
+    func leaves(_ element: any XCUIElementSnapshot, in list: CGRect? = nil) -> [any XCUIElementSnapshot] {
       // The segments of a disabled picker report that they are enabled.
-      element.children.isEmpty || !element.isEnabled ? [element] : element.children.flatMap(leaves)
+      if element.children.isEmpty || !element.isEnabled {
+        return list?.contains(element.frame) ?? true ? [element] : []
+      }
+      let isList = [.scrollView, .table, .collectionView].contains(element.elementType)
+      let area = isList ? element.frame.intersection(list ?? element.frame) : list
+      return element.children.flatMap { leaves($0, in: area) }
     }
     var next = 0
     var last = -1
@@ -75,7 +93,7 @@ class PageTestCase: GalleryTestCase {
       guard offset > last else { return }
       last = offset
       let scrollView = try app.scrollViews.firstMatch.snapshot()
-      let elements = leaves(scrollView)
+      let elements = scrollView.children.flatMap { leaves($0) }
       let visible = scrollView.frame
       try body(offset, elements.filter { visible.contains($0.frame) }, visible)
       let hidden = elements.map(\.frame).filter { $0.maxY > visible.maxY + 0.5 && $0.height < visible.height }
@@ -91,16 +109,33 @@ class PageTestCase: GalleryTestCase {
   ) throws {
     var types = audit
     try forEachPart(page, style: style, hasLargestText: hasLargestText) { offset, elements, visible in
-      if !hasLargestText { checkContrast(of: elements, "\(page) \(style) light at \(offset)") }
+      if hasLargestText {
+        for element in elements where element.frame.height > 1.5 * (fixedTexts[element.label] ?? .infinity) {
+          fixedTexts[element.label] = nil
+        }
+      } else {
+        checkContrast(of: elements, "\(page) \(style) light at \(offset)")
+      }
+      let hasTableHeader =
+        isPad
+        && (page.hasPrefix("Table") || ["StatusIndicator", "ContextMenu"].contains(page))
       try runAudit(types) { issue in
         let place = "\(page) \(style)\(hasLargestText ? " largest text" : "") at \(offset)"
         guard let element = issue.element else {
           // The value next to a slider and the labels in a column are hidden, because the control has the same text.
-          if ["Slider", "FieldList", "FieldLayout", "FieldRow"].contains(page),
+          // The audit does not say which text of the description list it means. All of them are elements.
+          if ["Slider", "FieldList", "FieldLayout", "FieldRow", "DescriptionList"].contains(page),
             issue.auditType == .elementDetection
           {
             return true
           }
+          // On the iPad the same applies to the cells of a table.
+          if self.isPad, page == "Table", issue.auditType == .elementDetection { return true }
+          // The header of a stock table on the iPad.
+          if hasTableHeader, [.hitRegion, .dynamicType].contains(issue.auditType) { return true }
+          // The audit does not say which row it means. In the pictures all rows grow.
+          if page == "List", issue.auditType == .dynamicType { return true }
+          self.attach(self.app.screenshot().image, name: place)
           XCTFail("\(place): \(issue.detailedDescription)")
           return true
         }
@@ -110,6 +145,10 @@ class PageTestCase: GalleryTestCase {
           return true
         }
         if self.isAllowed(issue.auditType, element) { return true }
+        if issue.auditType == .dynamicType, !element.label.isEmpty {
+          self.fixedTexts[element.label] = frame.height
+          return true
+        }
         XCTFail(
           "\(place): \(issue.compactDescription) \(element.label) type \(element.elementType.rawValue) "
             + "\(frame) \(issue.detailedDescription)")
@@ -120,39 +159,53 @@ class PageTestCase: GalleryTestCase {
     }
   }
 
-  /// On a slow Mac the audit can end with a timeout. It then starts again.
+  /// On a slow Mac the audit can end with a timeout. The limit is for all types together, so each type then runs alone.
   private func runAudit(
     _ types: XCUIAccessibilityAuditType, _ handler: @escaping (XCUIAccessibilityAuditIssue) throws -> Bool
   ) throws {
-    for _ in 0..<2 {
-      do {
-        return try app.performAccessibilityAudit(for: types, handler)
-      } catch let error as NSError where error.code == -56 {}
+    do {
+      try app.performAccessibilityAudit(for: types, handler)
+    } catch let error as NSError where error.code == -56 {
+      // The app still works on the old audit.
+      restart()
+      let all: [XCUIAccessibilityAuditType] = [
+        .elementDetection, .hitRegion, .sufficientElementDescription, .dynamicType, .textClipped, .trait,
+      ]
+      for type in all where types.contains(type) {
+        try app.performAccessibilityAudit(for: type, handler)
+      }
     }
-    try app.performAccessibilityAudit(for: types, handler)
   }
 
   /// The findings that are not problems, each with its reason.
   private func isAllowed(_ type: XCUIAccessibilityAuditType, _ element: XCUIElement) -> Bool {
     switch type {
     case .textClipped:
-      // The text of a field with one line scrolls. The audit reports "Off" at each size, but the pictures of the
-      // largest text show it complete. The texts at the end are the examples with a number of lines.
-      // "Notes on web design", "Release notes", and "B" with the name "Bold" are complete in the pictures too.
-      [.textField, .secureTextField].contains(element.elementType)
-        || ["Off", "Bold", "Notes on web design", "Release notes"].contains(element.label)
+      // The text of a field with one line scrolls, and the name of a circular progress is not visible. The audit reports
+      // "Off" at each size, but the pictures of the largest text show it complete. The same applies to "Notes on web
+      // design", "Release notes", the rows of the sidebar, and "B" with the name "Bold". The texts at the end are the
+      // examples with a number of lines.
+      [.textField, .secureTextField, .progressIndicator, .activityIndicator].contains(element.elementType)
+        || ["Off", "Bold", "Notes on web design", "Release notes", "Overview", "Inbox", "Members"].contains(
+          element.label)
         || ["Moving a photo archive", "The new version starts faster", "The drawings are ready"].contains {
           element.label.hasPrefix($0)
         }
     case .hitRegion:
-      // A spinner is not a control.
+      // A spinner and the meter without a text are not controls.
       [.activityIndicator, .progressIndicator].contains(element.elementType)
+        || element.label.hasPrefix("Battery")
     case .dynamicType:
-      // The slider of this example sets the size.
-      element.label == "Field notes"
+      // The slider of this example sets the size. The initials of an avatar have its size.
+      // With the largest text only the last lines of a log are visible.
+      element.label == "Field notes" || element.label.count == 2
+        || ["Copied file", "Checked page", "> npm", "Built 214", "The image cover"].contains {
+          element.label.hasPrefix($0)
+        }
     case .sufficientElementDescription:
-      ["example.com/field-notes", "relay-01.example.com", "relay:2.4.0", "interview.mp3"].contains(
-        element.label)
+      // Addresses, prices, and names of files.
+      ["example.com/field-notes", "relay-01.example.com", "relay:2.4.0"].contains(element.label)
+        || element.label.wholeMatch(of: /€?[\d.,]+|[A-Za-z]+\.(csv|jpg|json|md|mp3|pdf|png|tsx)/) != nil
     default: false
     }
   }
@@ -163,13 +216,28 @@ class PageTestCase: GalleryTestCase {
   /// labels of switches.
   private func checkContrast(of elements: [any XCUIElementSnapshot], _ place: String) {
     let picture = app.screenshot().image
+    var hasProblem = false
     for element in elements where element.isEnabled && Self.hasText(element) {
       guard let part = picture.cropped(to: element.frame) else { continue }
-      XCTAssertGreaterThanOrEqual(contrast(in: part), 4.5, "\(place): \(element.label) \(element.frame)")
+      let contrast = contrast(in: part)
+      XCTAssertGreaterThanOrEqual(contrast, 4.5, "\(place): \(element.label) \(element.frame)")
+      hasProblem = hasProblem || contrast < 4.5
     }
+    if hasProblem { attach(picture, name: place) }
+  }
+
+  private func attach(_ picture: UIImage, name: String) {
+    let attachment = XCTAttachment(image: picture)
+    attachment.name = name
+    attachment.lifetime = .keepAlways
+    add(attachment)
   }
 
   private static func hasText(_ element: any XCUIElementSnapshot) -> Bool {
+    // Less than a pixel of these signs has the full color.
+    if [".", "/", "…"].contains(element.label) { return false }
+    // The OS draws the header and the number of this sidebar.
+    if ["Start", "12"].contains(element.label) { return false }
     // The color button has no text, and the button behind the selected values has none.
     if element.label.hasSuffix("Color picker") || element.label.hasSuffix("Choose a color") { return false }
     if element.elementType == .button, ["Channels", "Reviewers", "Farben"].contains(element.label) {

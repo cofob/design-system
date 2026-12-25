@@ -8,5 +8,6 @@ struct GalleryApp: App {
     WindowGroup {
       if isTest { RemotePageView() } else { GalleryView() }
     }
+    .commands { GalleryCommands() }
   }
 }

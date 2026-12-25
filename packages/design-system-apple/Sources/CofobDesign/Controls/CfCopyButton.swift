@@ -134,7 +134,7 @@ struct CfCopyAction<Content: View>: View {
     }
     .onChange(of: state) { onStateChange(state) }
     .task(id: attempt) {
-      guard attempt > 0, (try? await sleep(resetAfter)) != nil else { return }
+      guard attempt > 0, (try? await sleep.wait(resetAfter)) != nil else { return }
       state = .idle
     }
   }
@@ -149,8 +149,16 @@ final class CfClipboard: Sendable {
   init(write: @escaping @MainActor @Sendable (String) -> Bool) { self.write = write }
 }
 
+final class CfSleep: Sendable {
+  static let system = CfSleep { try await Task.sleep(for: $0) }
+
+  let wait: @Sendable (Duration) async throws -> Void
+
+  init(wait: @escaping @Sendable (Duration) async throws -> Void) { self.wait = wait }
+}
+
 extension EnvironmentValues {
   @Entry var cfClipboard = CfClipboard.system
   /// Tests replace it, so that they do not depend on the time.
-  @Entry var cfSleep: @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+  @Entry var cfSleep = CfSleep.system
 }

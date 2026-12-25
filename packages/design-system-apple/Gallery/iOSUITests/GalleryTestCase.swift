@@ -7,6 +7,7 @@ class GalleryTestCase: XCTestCase {
   private static let show = StateChannel(PageState.show)
   private static let shown = StateChannel(PageState.shown)
   private static var number = 0
+  private static var state = PageState(page: "")
 
   var app: XCUIApplication { Self.app }
 
@@ -18,23 +19,37 @@ class GalleryTestCase: XCTestCase {
     _ page: String, style: String = "cofob", isDark: Bool = false, density: String = "comfortable",
     hasLargestText: Bool = false, offset: Int = 0
   ) -> Int {
-    if app.state != .runningForeground {
-      app.launchArguments = ["-remote", "YES"]
-      app.launch()
-    }
-    Self.number = (Self.number + 1) % 2048
     var state = PageState(page: page)
     state.isSystem = style == "system"
     state.isDark = isDark
     state.density = ["comfortable", "compact", "dense"].firstIndex(of: density)!
     state.hasLargestText = hasLargestText
     state.offset = offset
-    state.number = Self.number
-    Self.show.send(state)
+    Self.state = state
+    return send()
+  }
+
+  /// Starts the app again with the same part of the page.
+  func restart() {
+    app.terminate()
+    send()
+  }
+
+  @discardableResult
+  private func send() -> Int {
+    if app.state != .runningForeground {
+      app.launchArguments = ["-remote", "YES"]
+      app.launch()
+    }
+    Self.number = (Self.number + 1) % 2048
+    Self.state.number = Self.number
+    Self.show.send(Self.state)
     let end = Date.now.addingTimeInterval(10)
-    while Self.shown.state.number != Self.number || Self.shown.state.page != state.page {
+    while Self.shown.state.number != Self.number || Self.shown.state.page != Self.state.page {
       guard Date.now < end else {
-        XCTFail("The app did not show \(page).")
+        // The next checks would see another page.
+        continueAfterFailure = false
+        XCTFail("The app did not show the page.")
         return 0
       }
       RunLoop.current.run(until: .now.addingTimeInterval(0.01))

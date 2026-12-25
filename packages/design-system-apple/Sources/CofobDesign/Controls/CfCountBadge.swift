@@ -22,6 +22,13 @@ extension View {
   }
 }
 
+/// A round view, such as an avatar, has its badge nearer to its center.
+struct CfIsRound: PreferenceKey {
+  static let defaultValue = false
+
+  static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
 private struct CfCornerBadge: ViewModifier {
   let text: String?
   let isDot: Bool
@@ -32,7 +39,8 @@ private struct CfCornerBadge: ViewModifier {
   func body(content: Content) -> some View {
     if let text {
       content
-        .overlay(alignment: .topTrailing) {
+        .overlayPreferenceValue(CfIsRound.self, alignment: .topTrailing) { isRound in
+          let inset = (isDot ? 4.0 : 8) - (isRound ? 4 : 0)
           badge(text)
             .offset(x: inset, y: -inset)
             .allowsHitTesting(false)
@@ -48,8 +56,6 @@ private struct CfCornerBadge: ViewModifier {
       content
     }
   }
-
-  private var inset: Double { isDot ? 4 : 8 }
 
   private func badge(_ text: String) -> some View {
     let size = isDot ? 10 * metrics.densityScale : metrics.icon4_5

@@ -9,7 +9,9 @@
     "reason": "There is no page paint."
   },
   "ThemeToggle": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfThemeToggle",
+    "styles": ["cofob", "system"]
   },
   "SkipLink": {
     "state": "none",
@@ -39,7 +41,9 @@
     "state": "planned"
   },
   "Code": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCode",
+    "styles": ["cofob", "system"]
   },
   "Highlight": {
     "state": "done",
@@ -83,10 +87,14 @@
     "state": "planned"
   },
   "StatusBar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfStatusBar",
+    "styles": ["cofob", "system"]
   },
   "ActionBar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfActionBar",
+    "styles": ["cofob", "system"]
   },
   "Separator": {
     "state": "done",
@@ -138,7 +146,9 @@
     "styles": ["cofob", "system"]
   },
   "FieldList": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFieldList",
+    "styles": ["cofob", "system"]
   },
   "TextField": {
     "state": "done",
@@ -167,7 +177,9 @@
     "state": "planned"
   },
   "Checkbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfCheckbox",
+    "styles": ["cofob", "system"]
   },
   "Switch": {
     "state": "done",
@@ -175,10 +187,14 @@
     "styles": ["cofob", "system"]
   },
   "Radio": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfRadioGroup",
+    "styles": ["cofob", "system"]
   },
   "RadioGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfRadioGroup",
+    "styles": ["cofob", "system"]
   },
   "Combobox": {
     "state": "planned"
@@ -198,13 +214,19 @@
     "styles": ["cofob", "system"]
   },
   "SegmentedControl": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSegmentedControl",
+    "styles": ["cofob", "system"]
   },
   "ToggleGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfToggleGroup",
+    "styles": ["cofob", "system"]
   },
   "CheckboxGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCheckboxGroup",
+    "styles": ["cofob", "system"]
   },
   "NumberField": {
     "state": "done",
@@ -215,7 +237,9 @@
     "state": "planned"
   },
   "CopyButton": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCopyButton",
+    "styles": ["cofob", "system"]
   },
   "Captcha": {
     "state": "none",
@@ -273,7 +297,9 @@
     "state": "planned"
   },
   "DescriptionList": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfDescriptionList",
+    "styles": ["cofob", "system"]
   },
   "List": {
     "state": "planned"
@@ -312,7 +338,9 @@
     "state": "planned"
   },
   "Kbd": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfKbd",
+    "styles": ["cofob", "system"]
   },
   "Progress": {
     "state": "planned"
@@ -347,7 +375,9 @@
     "state": "planned"
   },
   "Breadcrumbs": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfBreadcrumbs",
+    "styles": ["cofob", "system"]
   },
   "Stepper": {
     "state": "planned"
@@ -380,7 +410,9 @@
     "state": "planned"
   },
   "MenuBar": {
-    "state": "planned"
+    "state": "done",
+    "system": "Commands",
+    "styles": ["cofob", "system"]
   },
   "Tabs": {
     "state": "planned"
@@ -409,7 +441,9 @@
     "styles": ["cofob", "system"]
   },
   "Navbar": {
-    "state": "planned"
+    "state": "done",
+    "system": "toolbar",
+    "styles": ["cofob", "system"]
   },
   "Footer": {
     "state": "none",

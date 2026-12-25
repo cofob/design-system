@@ -8,6 +8,9 @@
     /// The package draws check boxes and radio buttons with symbols of the OS.
     static let hasStockChoices = false
     static let alignsLabelsToControls = false
+    /// iOS does not open an alert while the last one is closing.
+    static let alertClosingTime = Duration.milliseconds(600)
+    static let closesDialogsAtTheBottom = false
 
     /// The margins of a stock `TextEditor` around its text, with the opposite sign.
     static let textEditorInsets = EdgeInsets(top: -8, leading: -5, bottom: -8, trailing: -5)
@@ -116,10 +119,62 @@
 
   extension View {
     func cfResizePointer() -> some View { self }
+    func cfListRowBackground(isSelected: Bool) -> some View {
+      modifier(CfListRowBackground(isSelected: isSelected))
+    }
+    /// The OS does it.
+    func cfReturnsFocus() -> some View { self }
+    func cfDialogFrame(width: Double) -> some View { frame(maxHeight: .infinity, alignment: .top) }
+    func cfPaletteFrame() -> some View { frame(maxHeight: .infinity, alignment: .top) }
+    func cfNarrowTable() -> some View { modifier(CfNarrowTable()) }
+    func cfProminentText(_ isProminent: Bool) -> some View {
+      modifier(CfProminentText(isProminent: isProminent))
+    }
     /// The decimal pad has no minus.
     func cfNumberKeyboard() -> some View { keyboardType(.numbersAndPunctuation) }
     /// Not in use, see `hasStockChoices`.
     func cfStockCheckbox() -> some View { self }
+    /// Without it the message makes a second element around the switch.
+    func cfMergesToggle() -> some View { accessibilityElement(children: .combine) }
     func cfStockRadioGroup(isHorizontal: Bool) -> some View { self }
+  }
+
+  /// A cell of a wide table cuts a long text. The narrow table of an iPhone does not.
+  private struct CfNarrowTable: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.horizontalSizeClass) private var width
+
+    func body(content: Content) -> some View {
+      content.environment(\.horizontalSizeClass, textSize.isAccessibilitySize ? .compact : width)
+    }
+  }
+
+  /// The text of a stock button on the accent color takes the text color around the button.
+  private struct CfProminentText: ViewModifier {
+    let isProminent: Bool
+
+    @Environment(\.isEnabled) private var isEnabled
+
+    func body(content: Content) -> some View {
+      if isProminent, isEnabled { content.foregroundStyle(.cf(\.accentSolidContrast)) } else { content }
+    }
+  }
+
+  /// The OS gives each row the color of its own pages and a gray selection.
+  private struct CfListRowBackground: ViewModifier {
+    let isSelected: Bool
+
+    @Environment(\.cofobTheme) private var theme
+
+    func body(content: Content) -> some View {
+      if theme.style == .cofob {
+        content
+          // The iPad makes the text of the selection white, for its own strong background.
+          .environment(\.backgroundProminence, .standard)
+          .listRowBackground(Rectangle().fill(.cf(isSelected ? \.accentSoft : \.transparent)))
+      } else {
+        content
+      }
+    }
   }
 #endif

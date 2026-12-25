@@ -26,3 +26,31 @@ private struct CfAnimation<Value: Equatable>: ViewModifier {
     content.animation(reduceMotion ? nil : animation, value: value)
   }
 }
+
+extension EnvironmentValues {
+  /// False in a test that takes images.
+  @Entry var cfRepeats = true
+}
+
+/// Repeats the change between two states of its content. Reduce Motion shows the first state.
+///
+/// `repeatForever()` would also repeat the first move of the view to its place on the page.
+struct CfRepeating<Content: View>: View {
+  let animation: Animation
+  var autoreverses = false
+  var isActive = true
+  @ViewBuilder let content: (_ isEnd: Bool) -> Content
+
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.cfRepeats) private var repeats
+
+  var body: some View {
+    if isActive && repeats && !reduceMotion {
+      PhaseAnimator([false, true], content: content) { $0 || autoreverses ? animation : nil }
+        // A new place of the view on the page is not a part of the animation.
+        .geometryGroup()
+    } else {
+      content(false)
+    }
+  }
+}

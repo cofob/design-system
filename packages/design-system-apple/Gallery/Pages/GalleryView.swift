@@ -15,11 +15,12 @@ struct GalleryView: View {
 
   var body: some View {
     NavigationSplitView {
-      List(GalleryPage.all, selection: Binding($page)) { Text($0.name) }
+      List(GalleryPage.all, selection: Binding($page)) { Text($0.name) }.cfSidebarStyle()
     } detail: {
       if let selected = GalleryPage.all.first(where: { $0.name == page }) {
         ScrollView { selected.content() }
           .background(.cf(\.canvas))
+          .cfToasts()
           .navigationTitle(selected.name)
           .navigationSubtitle(openedLink)
           .toolbar { themeMenu }

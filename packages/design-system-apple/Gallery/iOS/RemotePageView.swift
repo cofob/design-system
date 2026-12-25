@@ -21,6 +21,7 @@ struct RemotePageView: View {
     // Outside the safe area, so that no text is behind the clock.
     .padding(.vertical, 1)
     .background(.cf(\.canvas))
+    .cfToasts()
     .cofobTheme(remote.theme)
     .onAppear { remote.start() }
   }

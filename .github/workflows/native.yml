@@ -196,6 +196,11 @@ jobs:
       - run: >-
           xcodebuild build-for-testing -project Gallery/Gallery.xcodeproj -scheme "Gallery iOS"
           -destination "generic/platform=iOS Simulator" -derivedDataPath "$RUNNER_TEMP/DerivedData"
+      # The names of all tests. Each shard runs each fourth one.
+      - run: >-
+          awk '/^final class/ {class = $3; sub(/:/, "", class)}
+          /^  func test/ {name = $2; sub(/\(.*/, "", name); print "Gallery iOS UITests/" class "/" name}'
+          Gallery/iOSUITests/*.swift > "$RUNNER_TEMP/DerivedData/Build/Products/tests.txt"
       - run: tar cf "$RUNNER_TEMP/products.tar" -C "$RUNNER_TEMP/DerivedData/Build" Products
       - uses: actions/upload-artifact@v4
         with:
@@ -212,10 +217,9 @@ jobs:
       fail-fast: false
       matrix:
         device: [iPhone 17, iPad Pro 11-inch (M5)]
-        shard: [1, 2]
+        shard: [1, 2, 3, 4]
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
-      FIRST: FoundationsPageTests LayoutPageTests ActionsPageTests FormsPageTests
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -224,10 +228,9 @@ jobs:
       - name: Test
         run: |
           cd "$RUNNER_TEMP" && tar xf products.tar
-          # The second shard has each class that is not in the first one.
-          option=$([ '${{ matrix.shard }}' = 1 ] && echo -only-testing || echo -skip-testing)
           tests=()
-          for name in $FIRST; do tests+=("$option:Gallery iOS UITests/$name"); done
+          while read -r test; do tests+=("-only-testing:$test"); done \
+            < <(awk 'NR % 4 == ${{ matrix.shard }} % 4' Products/tests.txt)
           xcodebuild test-without-building -xctestrun Products/"Gallery iOS"*.xctestrun "${tests[@]}" \
             -destination "platform=iOS Simulator,name=${{ matrix.device }},OS=27.2" -resultBundlePath ios.xcresult
       - uses: actions/upload-artifact@v4

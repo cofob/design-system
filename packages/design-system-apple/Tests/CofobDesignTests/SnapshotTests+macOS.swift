@@ -1,15 +1,16 @@
 #if os(macOS)
   import AppKit
-  import CofobDesign
   import SwiftUI
   import Testing
 
+  @testable import CofobDesign
   @testable import GalleryPages
 
   extension WindowTests {
     /// Compares each page of the gallery with an image in `Snapshots/macOS`.
     ///
     /// - `RECORD_SNAPSHOTS=1 swift test --filter SnapshotTests` and `scripts/convert-snapshots.py` write the images.
+    /// - `SNAPSHOT_PAGES=Button,Switch` limits the pages.
     /// - `SNAPSHOT_OUTPUT=<folder>` writes images with twice the size there and compares nothing.
     @MainActor
     struct SnapshotTests {
@@ -34,11 +35,59 @@
         }
       }
 
-      nonisolated static let variants = GalleryPage.all.flatMap { page in
-        [
-          Variant(page: page.name), Variant(page: page.name, scheme: .dark),
-          Variant(page: page.name, style: .system),
-        ]
+      private nonisolated static func isIncluded(_ variant: Variant) -> Bool {
+        guard let pages = ProcessInfo.processInfo.environment["SNAPSHOT_PAGES"] else { return true }
+        return pages.split(separator: ",").contains { $0 == variant.page }
+      }
+
+      /// The OS draws the parts of the first pages, and the selection of a sidebar is black in an image. The other pages
+      /// have only buttons, and the content of their overlays has its own images.
+      nonisolated private static let stockPages: Set = [
+        "Sidebar", "Navbar", "MenuBar", "Drawer", "Popover", "Tooltip", "Dialog", "ConfirmDialog",
+        "CommandPalette",
+      ]
+
+      nonisolated private static let pages =
+        GalleryPage.all.map(\.name).filter { !stockPages.contains($0) }
+        + ["DialogContent", "DrawerContent", "PopoverContent", "CommandPaletteContent", "ToastContent"]
+
+      nonisolated static let variants = pages.flatMap { page in
+        [Variant(page: page), Variant(page: page, scheme: .dark), Variant(page: page, style: .system)]
+      }
+
+      /// A page of the gallery, or the content of an overlay.
+      @ViewBuilder private func content(_ name: String) throws -> some View {
+        switch name {
+        case "DialogContent":
+          VStack(spacing: 24) {
+            CfDialog("About this site", size: .sm) { Text("Version 2.4, released on 14 July.") }
+            CfDialog("Delete this project?", description: "You cannot undo this action.") {
+              Text("All drafts and images in the project are removed.")
+            } footer: {
+              Button("Cancel") {}.buttonStyle(.cf(.secondary))
+              Button("Delete") {}.buttonStyle(.cf(.danger))
+            }
+          }
+          .fixedSize()
+        case "DrawerContent":
+          CfPanel("Filters", description: "Choose which notes to show.") {
+            Toggle("Drafts", isOn: .constant(true)).toggleStyle(.cfCheckbox())
+          } actions: {
+            Button("Close", systemImage: "xmark") {}.buttonStyle(.cfIcon(.ghost, size: .sm))
+          } footer: {
+            HStack { Button("Show results") {}.buttonStyle(.cf()) }.frame(
+              maxWidth: .infinity, alignment: .trailing)
+          }
+          .frame(width: 300, height: 320)
+        case "ToastContent": ToastSamples().frame(width: 384)
+        case "PopoverContent": Text("Search now includes archived notes.").cfPopoverContent()
+        case "CommandPaletteContent":
+          CfCommandPalette(
+            label: Text("Commands"), prompt: Text("Search commands"), emptyLabel: Text("No results found"),
+            backLabel: Text("Back"), errorLabel: Text("Error"), groups: CommandPalettePage.details,
+            search: nil)
+        default: try #require(GalleryPage.all.first { $0.name == name }).content()
+        }
       }
 
       /// Pages with controls that the package draws, in the settings that change the drawing.
@@ -55,11 +104,21 @@
             Variant(page: page, scheme: .dark, contrast: .increased),
             Variant(page: page, direction: .rightToLeft),
           ]
-        } + [Variant(page: "BlueLine", direction: .rightToLeft)]
+        }
+        + ["BlueLine", "Breadcrumbs", "CommandPaletteContent", "Disclosure", "List", "Tree"].map {
+          Variant(page: $0, direction: .rightToLeft)
+        }
+        + ["CommandPaletteContent", "Kbd"].map { Variant(page: $0, contrast: .increased) }
+        + ["List", "Tree"].map { Variant(page: $0, density: .dense) }
 
-      @Test(arguments: variants + settings) func page(_ variant: Variant) throws {
-        let page = try #require(GalleryPage.all.first { $0.name == variant.page })
-        let view = page.content()
+      @Test(arguments: (variants + settings).filter(isIncluded)) func page(_ variant: Variant) throws {
+        SampleImage.usesNetwork = false
+        let isOverlay = variant.page.hasSuffix("Content")
+        let view = try content(variant.page)
+          .cfToasts()
+          .padding(isOverlay ? 24 : 0)
+          .frame(maxWidth: .infinity)
+          .background(.cf(\.canvas).opacity(isOverlay ? 1 : 0))
           .frame(width: Self.width(variant.page))
           .cofobTheme(CofobTheme(style: variant.style, density: variant.density))
           .environment(\.colorScheme, variant.scheme)
@@ -69,8 +128,19 @@
           .environment(\.timeZone, .gmt)
           // An image must not show the middle of an animation.
           .transaction { $0.animation = nil }
+        Self.needsWindow = Self.stockLists.contains(variant.page)
+        defer { Self.needsWindow = false }
         try check(view, appearance: variant.appearance, name: variant.description)
       }
+
+      /// The rows of a stock list and the lines of a log exist only in a window.
+      private static let stockLists: Set = [
+        "ContextMenu", "Log", "Panel", "Splitter", "StatusIndicator", "Table", "TableCheckbox", "TableEmpty",
+        "TableSelection",
+        "TableSkeleton",
+        "TableSortHeader", "Tree",
+      ]
+      private static var needsWindow = false
 
       /// The layouts that change in a wide window need more width than the controls.
       private static func width(_ page: String) -> Double {
@@ -104,9 +174,17 @@
       private func draw(_ view: some View, appearance: NSAppearance?, scale: Int) throws -> SnapshotImage {
         let host = NSHostingView(rootView: view)
         host.appearance = appearance
+        let window = Self.needsWindow ? SnapshotWindow(host) : nil
+        defer { window?.close() }
+        // Known problem: with a load average of about 100, one page in about 400 has a stock control that is 1 to 4 pt
+        // higher, or the text of a field is 2 px lower. The size is wrong from the first layout on. More turns do not
+        // correct it, and measuring each stock control with each font before the first page does not prevent it.
         // A text field gets its final size and position some turns of the run loop after the first layout.
         for _ in 0..<5 {
           host.frame.size = host.fittingSize
+          // A stock list makes only the rows that are visible in the window.
+          window?.setContentSize(host.frame.size)
+          host.frame.origin = .zero
           host.layoutSubtreeIfNeeded()
           RunLoop.main.run(until: .now + 0.02)
         }
@@ -120,6 +198,24 @@
         host.cacheDisplay(in: host.bounds, to: image)
         return try SnapshotImage(try #require(image.retagging(with: .sRGB)?.cgImage))
       }
+    }
+  }
+
+  /// A window outside of the screen. Its controls look active.
+  private final class SnapshotWindow: NSWindow {
+    override var isKeyWindow: Bool { true }
+    override var isMainWindow: Bool { true }
+
+    init(_ view: NSView) {
+      super.init(
+        contentRect: NSRect(x: -4000, y: -4000, width: 688, height: 900), styleMask: [.borderless],
+        backing: .buffered, defer: false)
+      isReleasedWhenClosed = false
+      let content = NSView(frame: NSRect(x: 0, y: 0, width: 688, height: 900))
+      view.frame = content.bounds
+      content.addSubview(view)
+      contentView = content
+      orderBack(nil)
     }
   }
 #endif

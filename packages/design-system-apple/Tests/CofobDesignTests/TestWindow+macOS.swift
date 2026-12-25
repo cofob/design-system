@@ -3,8 +3,8 @@
   import SwiftUI
   import Testing
 
-  /// The tests that draw views. They run one after the other: all of them need the main actor, and a test that waits for
-  /// a view would wait for all other tests at each step.
+  /// The tests that draw views. They run one after the other: an app has only one focus, and all of them need the main
+  /// actor, so a test that waits for a view would wait for all other tests at each step.
   @Suite(.serialized) struct WindowTests {}
 
   /// A window outside of the screen for the accessibility tree of a view.
@@ -27,7 +27,7 @@
 
     /// Waits until the condition is true. The tasks of the main actor run only in an async test.
     func wait(_ condition: () -> Bool) async -> Bool {
-      let end = ContinuousClock.now + .seconds(60)
+      let end = ContinuousClock.now + .seconds(20)
       while ContinuousClock.now < end {
         if condition() { return true }
         try? await Task.sleep(for: .milliseconds(20))

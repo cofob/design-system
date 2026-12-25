@@ -1,9 +1,9 @@
 #if os(iOS)
-  import CofobDesign
   import SwiftUI
   import Testing
   import UIKit
 
+  @testable import CofobDesign
   @testable import GalleryPages
 
   /// Compares each page of the gallery with an image in `Snapshots/iOS`.
@@ -27,38 +27,58 @@
 
     /// The images are in Git, so a page has more than one only if another one can show a different problem.
     nonisolated static let variants =
-      GalleryPage.all.map { Variant(page: $0.name, style: .cofob, setting: .light) }
+      (GalleryPage.all.map(\.name) + ["ToastContent"]).map {
+        Variant(page: $0, style: .cofob, setting: .light)
+      }
       // Other parts of the OS.
       + [
         "Button", "ButtonGroup", "SegmentedControl", "Slider", "TextField", "NumberField", "Checkbox",
         "Radio",
-        "Switch", "Select", "TagsInput", "ColorField",
+        "Switch", "Select", "TagsInput", "ColorField", "Meter", "Tabs", "Pagination", "Card",
       ].map { Variant(page: $0, style: .system, setting: .light) }
       // Colors that the control draws itself.
-      + ["Button", "SegmentedControl", "Slider", "TextField", "Checkbox", "Radio", "Switch", "Listbox"]
+      + [
+        "Button", "SegmentedControl", "Slider", "TextField", "Checkbox", "Radio", "Switch", "Listbox",
+        "Badge", "Alert", "Tabs",
+        "Stepper", "Table", "ToastContent",
+      ]
       .map { Variant(page: $0, style: .cofob, setting: .dark) }
       // Another layout.
       + [
         "Heading", "Button", "TextField", "NumberField", "CheckboxGroup", "Combobox", "FieldLayout",
         "FieldRow",
         "FieldList",
-        "FileUpload", "Listbox",
+        "FileUpload", "Listbox", "CircularProgress", "ToastViewport", "Timeline", "Alert", "Card", "Stat",
+        "Log", "Tabs", "Stepper", "Pagination", "Table",
+        "ToastContent",
       ].map { Variant(page: $0, style: .cofob, setting: .largeText) }
       // The environment of the OS.
       + ["Button", "TextField", "Switch"].map { Variant(page: $0, style: .cofob, setting: .highContrast) }
       + ["Button", "Text"].map { Variant(page: $0, style: .cofob, setting: .boldText) }
 
     @Test(arguments: variants) func page(_ variant: Variant) async throws {
-      let page = try #require(GalleryPage.all.first { $0.name == variant.page })
-      let view = page.content()
+      SampleImage.usesNetwork = false
+      let view = try content(variant.page)
+        .cfToasts()
         // The height that the page has in a scroll view.
         .fixedSize(horizontal: false, vertical: true)
         .cofobTheme(CofobTheme(style: variant.style))
         .environment(\.locale, Locale(identifier: "en_US"))
         .environment(\.timeZone, .gmt)
         .environment(\.legibilityWeight, variant.setting == .boldText ? .bold : .regular)
+        // An image must not show the middle of an animation.
+        .transaction { $0.animation = nil }
+        .environment(\.cfRepeats, false)
       let image = try #require(await render(view, setting: variant.setting).cgImage)
       try SnapshotImage(image).check(variant.description, platform: "iOS")
+    }
+
+    @ViewBuilder private func content(_ name: String) throws -> some View {
+      if name == "ToastContent" {
+        ToastSamples()
+      } else {
+        try #require(GalleryPage.all.first { $0.name == name }).content()
+      }
     }
 
     /// The whole page in the width of an iPhone.

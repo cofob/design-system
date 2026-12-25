@@ -113,7 +113,7 @@ private struct CfIconButton: View {
   }
 }
 
-private struct CofobIconButtonStyle: ButtonStyle {
+struct CofobIconButtonStyle: ButtonStyle {
   let style: CfIconButtonStyle
 
   func makeBody(configuration: Configuration) -> some View {

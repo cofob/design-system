@@ -29,7 +29,11 @@ struct RadioPage: View {
       Example("Badge in the label") {
         CfRadioGroup("Billing", selection: $billing, labelHidden: true) {
           Text("Monthly").tag("monthly")
-          Text("Yearly \(Text("Save 20%").foregroundStyle(.cf(\.success)))").tag("yearly")
+          HStack {
+            Text("Yearly")
+            CfBadge("Save 20%", tone: .success)
+          }
+          .tag("yearly")
         }
       }
       Example("Sizes") {

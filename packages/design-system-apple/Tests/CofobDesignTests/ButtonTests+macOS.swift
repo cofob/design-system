@@ -102,11 +102,13 @@
                 return succeeds
               }
             )
-            .environment(\.cfSleep) { duration in
-              #expect(duration == .milliseconds(300))
-              for await _ in ends { return }
-              throw CancellationError()
-            }
+            .environment(
+              \.cfSleep,
+              CfSleep { duration in
+                #expect(duration == .milliseconds(300))
+                for await _ in ends { return }
+                throw CancellationError()
+              })
         }
         defer { window.close() }
         _ = try #require(window.element(.button, label: "Copy")).accessibilityPerformPress?()

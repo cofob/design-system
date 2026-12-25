@@ -9,6 +9,9 @@
     static let hasStockChoices = true
     /// The labels of a stock form are next to their controls.
     static let alignsLabelsToControls = true
+    static let alertClosingTime = Duration.zero
+    /// A sheet has a button at the bottom and no cross.
+    static let closesDialogsAtTheBottom = true
 
     @MainActor static func writeClipboard(_ text: String) -> Bool {
       NSPasteboard.general.clearContents()
@@ -88,8 +91,19 @@
 
   extension View {
     func cfResizePointer() -> some View { pointerStyle(.columnResize) }
+    /// The Mac draws the selection in its accent color.
+    func cfListRowBackground(isSelected: Bool) -> some View { self }
+    /// The Mac has no accessibility text sizes.
+    func cfNarrowTable() -> some View { self }
+    /// The Mac sets this color itself, also in a window in the background.
+    func cfProminentText(_ isProminent: Bool) -> some View { self }
     func cfNumberKeyboard() -> some View { self }
+    /// A sheet of the Mac gets the size of its content.
+    func cfDialogFrame(width: Double) -> some View { frame(width: width).frame(maxHeight: 640) }
+    func cfPaletteFrame() -> some View { frame(width: 560, height: 400) }
     func cfStockCheckbox() -> some View { toggleStyle(.checkbox) }
+    /// A merged element would hide the focus of the switch from assistive apps.
+    func cfMergesToggle() -> some View { self }
 
     @ViewBuilder func cfStockRadioGroup(isHorizontal: Bool) -> some View {
       if isHorizontal {

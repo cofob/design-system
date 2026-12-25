@@ -336,7 +336,7 @@ public struct CfNumberField<Leading: View>: View {
     .compositingGroup()
     .opacity(isEnabled ? 1 : 0.7)
     .cfTarget()
-    .onGeometryChange(for: Bool.self) {
+    .onGeometryChange(for: Bool.self) { [stepWidth] in
       $0.size.width < 2 * stepWidth + 32
     } action: {
       isNarrow = $0
@@ -380,7 +380,7 @@ public struct CfNumberField<Leading: View>: View {
     .cfFont(size.font)
     .controlSize(CfPlatform.controlSize(size, density: theme.density))
     .cfTarget()
-    .onGeometryChange(for: Bool.self) {
+    .onGeometryChange(for: Bool.self) { [stepWidth] in
       $0.size.width < 2 * stepWidth + 32
     } action: {
       isNarrow = $0

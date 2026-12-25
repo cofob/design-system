@@ -67,6 +67,7 @@ private struct CfButton: View {
       // On the label, because a stock button of the Mac ignores the font around it.
       .cfFont(style.size.font, weight: theme.style == .cofob ? .semibold : .medium)
       .modifier(CfSystemTone(tone: theme.style == .system && style.variant.hasTone ? tone : nil))
+      .cfProminentText(theme.style == .system && [.primary, .danger].contains(style.variant))
       .frame(maxWidth: style.fullWidth ? .infinity : nil)
     }
   }

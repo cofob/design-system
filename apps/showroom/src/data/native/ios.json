@@ -81,16 +81,23 @@
     "styles": ["cofob", "system"]
   },
   "Splitter": {
-    "state": "planned"
+    "state": "none",
+    "reason": "It is a control for the Mac."
   },
   "Panel": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPanel",
+    "styles": ["cofob", "system"]
   },
   "StatusBar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfStatusBar",
+    "styles": ["cofob", "system"]
   },
   "ActionBar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfActionBar",
+    "styles": ["cofob", "system"]
   },
   "Separator": {
     "state": "done",
@@ -264,22 +271,34 @@
     "reason": "Web check."
   },
   "Badge": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfBadge",
+    "styles": ["cofob", "system"]
   },
   "StatusIndicator": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfStatusIndicator",
+    "styles": ["cofob", "system"]
   },
   "Tag": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTag",
+    "styles": ["cofob", "system"]
   },
   "Alert": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAlert",
+    "styles": ["cofob", "system"]
   },
   "Card": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCard",
+    "styles": ["cofob", "system"]
   },
   "EmptyState": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfEmptyState",
+    "styles": ["cofob", "system"]
   },
   "CodeBlock": {
     "state": "planned"
@@ -291,37 +310,57 @@
     "state": "planned"
   },
   "Log": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLog",
+    "styles": ["cofob", "system"]
   },
   "AsciinemaPlayer": {
     "state": "planned"
   },
   "Table": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfTable",
+    "styles": ["cofob", "system"]
   },
   "TableSortHeader": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTableSortMenu",
+    "styles": ["cofob", "system"]
   },
   "TableSelection": {
-    "state": "planned"
+    "state": "done",
+    "system": "Table",
+    "styles": ["cofob", "system"]
   },
   "TableCheckbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTableCheckbox",
+    "styles": ["cofob", "system"]
   },
   "TableSkeleton": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfTableSkeleton",
+    "styles": ["cofob", "system"]
   },
   "TableEmpty": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfTableEmpty",
+    "styles": ["cofob", "system"]
   },
   "DescriptionList": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfDescriptionList",
+    "styles": ["cofob", "system"]
   },
   "List": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfList",
+    "styles": ["cofob", "system"]
   },
   "Tree": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTree",
+    "styles": ["cofob", "system"]
   },
   "Board": {
     "state": "planned"
@@ -330,7 +369,9 @@
     "state": "planned"
   },
   "Stat": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfStat",
+    "styles": ["cofob", "system"]
   },
   "Sparkline": {
     "state": "planned"
@@ -339,28 +380,44 @@
     "state": "planned"
   },
   "Swatch": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSwatch",
+    "styles": ["cofob", "system"]
   },
   "FormatNumber": {
-    "state": "planned"
+    "state": "done",
+    "system": "FormatStyle",
+    "styles": ["cofob", "system"]
   },
   "FormatBytes": {
-    "state": "planned"
+    "state": "done",
+    "system": "ByteCountFormatStyle",
+    "styles": ["cofob", "system"]
   },
   "RelativeTime": {
-    "state": "planned"
+    "state": "done",
+    "system": "Date.AnchoredRelativeFormatStyle",
+    "styles": ["cofob", "system"]
   },
   "Timeline": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTimeline",
+    "styles": ["cofob", "system"]
   },
   "Kbd": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfKbd",
+    "styles": ["cofob", "system"]
   },
   "Progress": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfProgressStyle",
+    "styles": ["cofob", "system"]
   },
   "Meter": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMeter",
+    "styles": ["cofob", "system"]
   },
   "UptimeBar": {
     "state": "planned"
@@ -371,10 +428,14 @@
     "styles": ["cofob", "system"]
   },
   "CircularProgress": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCircularProgressStyle",
+    "styles": ["cofob", "system"]
   },
   "Skeleton": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSkeleton",
+    "styles": ["cofob", "system"]
   },
   "AudioPlayer": {
     "state": "planned"
@@ -383,67 +444,109 @@
     "state": "planned"
   },
   "Pagination": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPagination",
+    "styles": ["cofob", "system"]
   },
   "PageLinks": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPageLinks",
+    "styles": ["cofob", "system"]
   },
   "Breadcrumbs": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfBreadcrumbs",
+    "styles": ["cofob", "system"]
   },
   "Stepper": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfStepper",
+    "styles": ["cofob", "system"]
   },
   "TableOfContents": {
     "state": "planned"
   },
   "Sidebar": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfSidebarStyle",
+    "styles": ["cofob", "system"]
   },
   "CommandPalette": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfCommandPalette",
+    "styles": ["cofob", "system"]
   },
   "Dialog": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfDialog",
+    "styles": ["cofob", "system"]
   },
   "ConfirmDialog": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfConfirm",
+    "styles": ["cofob", "system"]
   },
   "Drawer": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfDrawer",
+    "styles": ["cofob", "system"]
   },
   "Popover": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfPopoverContent",
+    "styles": ["cofob", "system"]
   },
   "DropdownMenu": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMenuStyle",
+    "styles": ["cofob", "system"]
   },
   "ContextMenu": {
-    "state": "planned"
+    "state": "done",
+    "system": "contextMenu",
+    "styles": ["cofob", "system"]
   },
   "MenuBar": {
-    "state": "planned"
+    "state": "done",
+    "system": "Commands",
+    "styles": ["cofob", "system"],
+    "note": "An iPad shows it. An iPhone has no menu bar."
   },
   "Tabs": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTabs",
+    "styles": ["cofob", "system"],
+    "note": "For the main navigation of an app use the stock TabView."
   },
   "TabNav": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTabNav",
+    "styles": ["cofob", "system"]
   },
   "Accordion": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAccordion",
+    "styles": ["cofob", "system"]
   },
   "Disclosure": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfDisclosureStyle",
+    "styles": ["cofob", "system"]
   },
   "Tooltip": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfTooltip",
+    "styles": ["cofob", "system"]
   },
   "ToastProvider": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfToaster",
+    "styles": ["cofob", "system"]
   },
   "ToastViewport": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfToasts",
+    "styles": ["cofob", "system"]
   },
   "BlueLine": {
     "state": "done",
@@ -451,7 +554,9 @@
     "styles": ["cofob", "system"]
   },
   "Navbar": {
-    "state": "planned"
+    "state": "done",
+    "system": "toolbar",
+    "styles": ["cofob", "system"]
   },
   "Footer": {
     "state": "none",
@@ -467,10 +572,14 @@
     "state": "planned"
   },
   "ResponsiveImage": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfResponsiveImage",
+    "styles": ["cofob", "system"]
   },
   "Avatar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAvatar",
+    "styles": ["cofob", "system"]
   },
   "InlineEmoji": {
     "state": "planned"

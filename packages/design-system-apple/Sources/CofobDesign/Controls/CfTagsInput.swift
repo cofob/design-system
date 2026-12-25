@@ -111,7 +111,9 @@ public struct CfTagsInput: View {
   private func edit(from old: String, to new: String) {
     guard new != old else { return }
     // A change that the field makes itself keeps the error.
-    if let result = rules.entry(new, isPasted: new.count > old.count + 1, to: values), result.rest != new {
+    if let result = rules.entry(new, isPasted: CfTagRules.isPaste(from: old, to: new), to: values),
+      result.rest != new
+    {
       accept(result)
     } else if isFocused && !new.isEmpty && new != rejected {
       problem = nil

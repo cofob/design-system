@@ -13,7 +13,7 @@ struct GalleryPage: Identifiable, Sendable {
     self.content = { AnyView(content()) }
   }
 
-  static let all = foundations + layout + actions + forms
+  static let all = foundations + layout + actions + forms + status + content + data + navigation + overlays
 
   static let foundations = [
     GalleryPage("ThemeProvider") { ThemeProviderPage() },
@@ -22,19 +22,29 @@ struct GalleryPage: Identifiable, Sendable {
     GalleryPage("Text") { TextPage() },
     GalleryPage("Link") { LinkPage() },
     GalleryPage("Code") { CodePage() },
+    GalleryPage("Kbd") { KbdPage() },
     GalleryPage("Highlight") { HighlightPage() },
     GalleryPage("BlueLine") { BlueLinePage() },
   ]
 
-  static let layout = [
-    GalleryPage("Container") { ContainerPage() },
-    GalleryPage("Section") { SectionPage() },
-    GalleryPage("Stack") { StackPage() },
-    GalleryPage("Inline") { InlinePage() },
-    GalleryPage("Grid") { GridPage() },
-    GalleryPage("Split") { SplitPage() },
-    GalleryPage("Separator") { SeparatorPage() },
-  ]
+  static let layout: [GalleryPage] = {
+    var pages = [
+      GalleryPage("Container") { ContainerPage() },
+      GalleryPage("Section") { SectionPage() },
+      GalleryPage("Stack") { StackPage() },
+      GalleryPage("Inline") { InlinePage() },
+      GalleryPage("Grid") { GridPage() },
+      GalleryPage("Split") { SplitPage() },
+      GalleryPage("Separator") { SeparatorPage() },
+      GalleryPage("Panel") { PanelPage() },
+      GalleryPage("StatusBar") { StatusBarPage() },
+      GalleryPage("ActionBar") { ActionBarPage() },
+    ]
+    #if os(macOS)
+      pages.append(GalleryPage("Splitter") { SplitterPage() })
+    #endif
+    return pages
+  }()
 
   static let actions = [
     GalleryPage("Button") { ButtonPage() },
@@ -72,6 +82,69 @@ struct GalleryPage: Identifiable, Sendable {
     GalleryPage("SegmentedControl") { SegmentedControlPage() },
     GalleryPage("Slider") { SliderPage() },
     GalleryPage("Switch") { SwitchPage() },
+  ]
+
+  static let status = [
+    GalleryPage("Badge") { BadgePage() },
+    GalleryPage("StatusIndicator") { StatusIndicatorPage() },
+    GalleryPage("Tag") { TagPage() },
+    GalleryPage("Alert") { AlertPage() },
+    GalleryPage("EmptyState") { EmptyStatePage() },
+    GalleryPage("Progress") { ProgressPage() },
+    GalleryPage("CircularProgress") { CircularProgressPage() },
+    GalleryPage("Meter") { MeterPage() },
+    GalleryPage("Skeleton") { SkeletonPage() },
+    GalleryPage("ToastProvider") { ToastProviderPage() },
+    GalleryPage("ToastViewport") { ToastViewportPage() },
+  ]
+
+  static let content = [
+    GalleryPage("Card") { CardPage() },
+    GalleryPage("Avatar") { AvatarPage() },
+    GalleryPage("ResponsiveImage") { ResponsiveImagePage() },
+    GalleryPage("Stat") { StatPage() },
+    GalleryPage("Swatch") { SwatchPage() },
+    GalleryPage("Timeline") { TimelinePage() },
+    GalleryPage("FormatNumber") { FormatNumberPage() },
+    GalleryPage("FormatBytes") { FormatBytesPage() },
+    GalleryPage("RelativeTime") { RelativeTimePage() },
+  ]
+
+  static let data = [
+    GalleryPage("Log") { LogPage() },
+    GalleryPage("DescriptionList") { DescriptionListPage() },
+    GalleryPage("List") { ListPage() },
+    GalleryPage("Tree") { TreePage() },
+    GalleryPage("Table") { TablePage() },
+    GalleryPage("TableSortHeader") { TableSortHeaderPage() },
+    GalleryPage("TableSelection") { TableSelectionPage() },
+    GalleryPage("TableCheckbox") { TableCheckboxPage() },
+    GalleryPage("TableSkeleton") { TableSkeletonPage() },
+    GalleryPage("TableEmpty") { TableEmptyPage() },
+    GalleryPage("Disclosure") { DisclosurePage() },
+    GalleryPage("Accordion") { AccordionPage() },
+  ]
+
+  static let overlays = [
+    GalleryPage("Popover") { PopoverPage() },
+    GalleryPage("Tooltip") { TooltipPage() },
+    GalleryPage("Dialog") { DialogPage() },
+    GalleryPage("ConfirmDialog") { ConfirmDialogPage() },
+    GalleryPage("Drawer") { DrawerPage() },
+    GalleryPage("DropdownMenu") { DropdownMenuPage() },
+    GalleryPage("ContextMenu") { ContextMenuPage() },
+    GalleryPage("CommandPalette") { CommandPalettePage() },
+  ]
+  static let navigation = [
+    GalleryPage("Navbar") { NavbarPage() },
+    GalleryPage("Breadcrumbs") { BreadcrumbsPage() },
+    GalleryPage("Tabs") { TabsPage() },
+    GalleryPage("TabNav") { TabNavPage() },
+    GalleryPage("Stepper") { StepperPage() },
+    GalleryPage("Pagination") { PaginationPage() },
+    GalleryPage("PageLinks") { PageLinksPage() },
+    GalleryPage("Sidebar") { SidebarPage() },
+    GalleryPage("MenuBar") { MenuBarPage() },
   ]
 }
 

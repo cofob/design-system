@@ -24,4 +24,19 @@ public enum CfTone: String, Sendable, CaseIterable {
     case .danger: \.dangerBorder
     }
   }
+
+  /// The background behind the color of the tone.
+  var surface: CfColor.Token {
+    switch self {
+    case .neutral: \.surfaceMuted
+    case .accent: \.accentSoft
+    case .info: \.infoSurface
+    case .success: \.successSurface
+    case .warning: \.warningSurface
+    case .danger: \.dangerSurface
+    }
+  }
+
+  /// The color of a small text on `surface`.
+  var softText: CfColor.Token { self == .neutral ? \.textMuted : text }
 }

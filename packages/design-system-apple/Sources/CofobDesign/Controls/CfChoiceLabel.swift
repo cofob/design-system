@@ -10,6 +10,7 @@ struct CfChoiceLabel<Label: View, Mark: View>: View {
 
   @Environment(\.cfMetrics) private var metrics
   @Environment(\.isEnabled) private var isEnabled
+  @Environment(\.labelsVisibility) private var labelsVisibility
   @ScaledMetric(relativeTo: .body) private var textScale = 1.0
 
   init(size: CfControlSize, label: Label, @ViewBuilder mark: @escaping (Double) -> Mark) {
@@ -19,9 +20,22 @@ struct CfChoiceLabel<Label: View, Mark: View>: View {
   }
 
   var body: some View {
+    if labelsVisibility == .hidden {
+      mark(scale)
+        .opacity(isEnabled ? 1 : 0.52)
+        .cfTarget()
+        .contentShape(.rect)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel { _ in label }
+    } else {
+      labeledMark
+    }
+  }
+
+  private var labeledMark: some View {
     // Centers the mark on the first line.
     let baselineOffset = metrics.icon4_5 * 0.28 * factor * textScale
-    HStack(alignment: .firstTextBaseline, spacing: metrics.space2) {
+    return HStack(alignment: .firstTextBaseline, spacing: metrics.space2) {
       mark(scale).alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + baselineOffset }
       VStack(alignment: .leading, spacing: metrics.space0_5) {
         Group(subviews: label) { parts in
