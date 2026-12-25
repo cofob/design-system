@@ -1,0 +1,48 @@
+<local:ServiceTab
+    x:Class="Cofob.Admin.UI.LogsTab"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Admin.UI"
+    Loaded="Open">
+    <Grid>
+        <local:LoadView x:Name="Load" />
+        <StackPanel x:Name="Body" cf:Cf.Gap="Md" Visibility="Collapsed">
+            <cf:CfInline Align="End" Justify="Between">
+                <cf:CfInline Align="End" Gap="Sm">
+                    <AutoSuggestBox
+                        x:Name="Search"
+                        Width="224"
+                        Header="Search"
+                        QueryIcon="Find"
+                        TextChanged="Filter" />
+                    <cf:CfToggleGroup
+                        x:Name="Levels"
+                        Header="Levels"
+                        IsMultiple="True"
+                        SelectionChanged="Filter" />
+                </cf:CfInline>
+                <cf:CfInline Gap="Sm">
+                    <Button
+                        x:Name="Pause"
+                        cf:Cf.Variant="Secondary"
+                        Click="PauseOrContinue"
+                        Content="Pause" />
+                    <Button
+                        x:Name="Save"
+                        cf:Cf.Variant="Secondary"
+                        Click="SaveFile"
+                        Content="Save as" />
+                </cf:CfInline>
+            </cf:CfInline>
+            <InfoBar
+                x:Name="Failure"
+                Title="No new lines"
+                IsClosable="False"
+                Severity="Error"
+                Visibility="Collapsed" />
+            <cf:CfLog x:Name="Log" />
+            <TextBlock x:Name="Count" cf:Cf.Size="Sm" cf:Cf.Tone="Muted" />
+        </StackPanel>
+    </Grid>
+</local:ServiceTab>

@@ -1,0 +1,81 @@
+<local:PageView
+    x:Class="Cofob.Admin.UI.AccountPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Admin.UI">
+    <local:PageLayout Title="Account">
+        <cf:CfGrid Columns="2" MinColumnWidth="432">
+            <StackPanel cf:Cf.Gap="Md">
+                <cf:CfCard AutomationProperties.Name="Profile">
+                    <StackPanel cf:Cf.Gap="Md">
+                        <TextBlock cf:Cf.Heading="2" cf:Cf.HeadingSize="Sm" Text="Profile" />
+                        <local:LoadView x:Name="Profile" />
+                    </StackPanel>
+                </cf:CfCard>
+                <cf:CfCard AutomationProperties.Name="Notifications">
+                    <StackPanel cf:Cf.Gap="Md">
+                        <TextBlock cf:Cf.Heading="2" cf:Cf.HeadingSize="Sm" Text="Notifications" />
+                        <cf:CfCheckboxGroup x:Name="Kinds" Header="Show notifications about">
+                            <CheckBox cf:Cf.Description="A version is live or failed" Content="Deployments" />
+                            <CheckBox cf:Cf.Description="Backups and restores are complete" Content="Backups" />
+                            <CheckBox cf:Cf.Description="A service does not answer" Content="Incidents" />
+                        </cf:CfCheckboxGroup>
+                    </StackPanel>
+                </cf:CfCard>
+            </StackPanel>
+            <StackPanel cf:Cf.Gap="Md">
+                <cf:CfCard AutomationProperties.Name="Display">
+                    <StackPanel cf:Cf.Gap="Md">
+                        <TextBlock cf:Cf.Heading="2" cf:Cf.HeadingSize="Sm" Text="Display" />
+                        <cf:CfSegmentedControl x:Name="ThemeChoice" Header="Theme">
+                            <RadioButton Content="Light" />
+                            <RadioButton Content="Dark" />
+                            <RadioButton Content="System" />
+                        </cf:CfSegmentedControl>
+                        <cf:CfSegmentedControl x:Name="DensityChoice" Header="Density">
+                            <RadioButton Content="Comfortable" />
+                            <RadioButton Content="Compact" />
+                            <RadioButton Content="Dense" />
+                        </cf:CfSegmentedControl>
+                        <cf:CfGrid
+                            Columns="2"
+                            Gap="Md"
+                            MinColumnWidth="256">
+                            <ComboBox x:Name="LocaleBox" HorizontalAlignment="Stretch" Header="Numbers and dates" />
+                            <cf:CfCombobox x:Name="ZoneBox" Header="Time zone" />
+                        </cf:CfGrid>
+                        <TextBlock
+                            x:Name="Example"
+                            cf:Cf.Size="Sm"
+                            cf:Cf.Tone="Muted"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </cf:CfCard>
+                <cf:CfCard AutomationProperties.Name="Simulated network">
+                    <StackPanel cf:Cf.Gap="Md">
+                        <StackPanel cf:Cf.Gap="Xs">
+                            <TextBlock cf:Cf.Heading="2" cf:Cf.HeadingSize="Sm" Text="Simulated network" />
+                            <TextBlock
+                                cf:Cf.Size="Sm"
+                                cf:Cf.Tone="Muted"
+                                Text="This demo has no server. The app simulates one."
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch
+                            x:Name="FailingSwitch"
+                            cf:Cf.Description="Each change goes back to the old value. Pages that are not loaded show an error."
+                            Header="All requests fail" />
+                        <Slider
+                            x:Name="Delay"
+                            cf:Cf.ValueFormat="#,##0 'ms'"
+                            Header="Time of each request"
+                            LargeChange="500"
+                            Maximum="3000"
+                            StepFrequency="100" />
+                    </StackPanel>
+                </cf:CfCard>
+            </StackPanel>
+        </cf:CfGrid>
+    </local:PageLayout>
+</local:PageView>
