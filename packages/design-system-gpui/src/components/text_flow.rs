@@ -1,25 +1,84 @@
 //! Text that contains links, code, and other small elements.
 
 use gpui::{
-    AnyElement, Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, Pixels,
-    Role, SharedString, Stateful, StatefulInteractiveElement as _, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px,
+    AnyElement, Div, ElementId, FontWeight, InteractiveElement as _, IntoElement,
+    ParentElement as _, Pixels, Role, SharedString, Stateful, StatefulInteractiveElement as _,
+    Styled, Window, div, prelude::FluentBuilder as _, px,
 };
 
-use crate::scope::{self, scoped};
+use crate::{
+    components::selectable::{Selectable, run_text, selectable},
+    scope::{self, scoped},
+};
 
 /// Text, or a small element in a text such as a [`crate::Link`], a [`crate::Badge`], or a [`crate::Kbd`].
+#[derive(Default)]
 pub struct TextPart {
     pub(crate) label: SharedString,
     pub(crate) element: Option<AnyElement>,
+    pub(crate) style: PartStyle,
+    /// The next part starts on a new line.
+    pub(crate) line_break: bool,
+}
+
+/// The style of a piece of text.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct PartStyle {
+    pub(crate) strong: bool,
+    pub(crate) emphasis: bool,
+    pub(crate) strikethrough: bool,
+}
+
+impl PartStyle {
+    fn is_plain(self) -> bool {
+        !(self.strong || self.emphasis || self.strikethrough)
+    }
+
+    fn apply<E: Styled + IntoElement>(self, element: E) -> E {
+        element
+            .when(self.strong, |this| this.font_weight(FontWeight::BOLD))
+            .when(self.emphasis, |this| this.italic())
+            .when(self.strikethrough, |this| this.line_through())
+    }
 }
 
 impl TextPart {
+    pub fn new(text: impl Into<SharedString>) -> Self {
+        Self {
+            label: text.into(),
+            ..Self::default()
+        }
+    }
+
+    /// The next part starts on a new line.
+    pub fn line_break() -> Self {
+        Self {
+            line_break: true,
+            ..Self::default()
+        }
+    }
+
+    pub fn strong(mut self) -> Self {
+        self.style.strong = true;
+        self
+    }
+
+    pub fn emphasis(mut self) -> Self {
+        self.style.emphasis = true;
+        self
+    }
+
+    pub fn strikethrough(mut self) -> Self {
+        self.style.strikethrough = true;
+        self
+    }
+
     /// Any other element. The label is its text for screen readers.
     pub fn element(label: impl Into<SharedString>, element: impl IntoElement) -> Self {
         Self {
             label: label.into(),
             element: Some(element.into_any_element()),
+            ..Self::default()
         }
     }
 }
@@ -38,10 +97,7 @@ impl From<String> for TextPart {
 
 impl From<SharedString> for TextPart {
     fn from(label: SharedString) -> Self {
-        Self {
-            label,
-            element: None,
-        }
+        Self::new(label)
     }
 }
 
@@ -86,13 +142,16 @@ pub(crate) fn raise(font_size: Pixels, line_height: f32, window: &Window) -> Pix
 ///
 /// With `accessible`, each piece of text is a node for screen readers. Otherwise the container has the label.
 pub(crate) fn flow(container: Div, parts: Vec<TextPart>, accessible: bool) -> Div {
-    if parts.len() == 1 && parts[0].element.is_none() {
+    if let [part] = parts.as_slice()
+        && part.element.is_none()
+        && part.style.is_plain()
+    {
         let text = parts.into_iter().next().expect("one part").label;
-        return container.child(if accessible {
-            gpui::Text::new(ElementId::from("text"), text)
+        return if accessible {
+            container.child(gpui::Text::new(ElementId::from("text"), text))
         } else {
-            gpui::Text::new_inaccessible(text)
-        });
+            container.child(run_text(text))
+        };
     }
     let alone = parts.len() == 1;
     let mut lines = container.flex().flex_wrap().items_baseline();
@@ -107,18 +166,31 @@ pub(crate) fn flow(container: Div, parts: Vec<TextPart>, accessible: bool) -> Di
             .children(std::mem::take(group))
     };
     for (index, part) in parts.into_iter().enumerate() {
+        if part.line_break {
+            lines = lines
+                .child(unbreakable(&mut group))
+                .child(div().w_full().h_0());
+            continue;
+        }
         if let Some(element) = part.element {
-            group.push(if alone { element } else { on_baseline(element) });
+            let element = if alone { element } else { on_baseline(element) };
+            group.push(if part.style.is_plain() {
+                element
+            } else {
+                let place = div().min_w_0().max_w_full();
+                part.style.apply(place).child(element).into_any_element()
+            });
             continue;
         }
         for (position, word) in part.label.split_inclusive(' ').enumerate() {
             group.push(
-                div()
+                part.style
+                    .apply(div())
                     .id(("text", index))
                     .when(accessible && position == 0, |this| {
                         this.role(Role::Label).aria_value(part.label.clone())
                     })
-                    .child(SharedString::from(word.to_string()))
+                    .child(run_text(word.to_string()))
                     .into_any_element(),
             );
             if word.ends_with(' ') {
@@ -130,4 +202,28 @@ pub(crate) fn flow(container: Div, parts: Vec<TextPart>, accessible: bool) -> Di
         lines = lines.child(unbreakable(&mut group));
     }
     lines
+}
+
+/// Text of any length in one paragraph that a person can select.
+pub(crate) fn paragraph(
+    id: impl Into<ElementId>,
+    container: Div,
+    parts: Vec<TextPart>,
+) -> Selectable {
+    let content = match <[TextPart; 1]>::try_from(parts) {
+        Ok([part]) if part.element.is_none() => {
+            let style = part.style;
+            container.child(
+                style
+                    .apply(div())
+                    .id("text")
+                    .role(Role::Label)
+                    .aria_value(part.label.clone())
+                    .child(run_text(part.label)),
+            )
+        }
+        Ok(parts) => flow(container, parts.into(), true),
+        Err(parts) => flow(container, parts, true),
+    };
+    selectable(id, content)
 }

@@ -5,8 +5,9 @@ use gpui::{
 use gpui_kit::base;
 
 use crate::{
-    components::text_flow::TextPart,
+    components::{selectable::run_text, text_flow::TextPart},
     focus_ring::{focus_ring, focus_visible},
+    scope,
     theme::{Theme, color, length},
 };
 
@@ -25,6 +26,7 @@ type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 pub struct Link {
     id: ElementId,
     label: SharedString,
+    accessibility_label: Option<SharedString>,
     href: Option<SharedString>,
     external: bool,
     quiet: bool,
@@ -37,12 +39,19 @@ impl Link {
         Self {
             id: id.into(),
             label: label.into(),
+            accessibility_label: None,
             href: None,
             external: false,
             quiet: false,
             underline: None,
             on_click: None,
         }
+    }
+
+    /// The name for screen readers. The default is the label.
+    pub fn accessibility_label(mut self, label: impl Into<SharedString>) -> Self {
+        self.accessibility_label = Some(label.into());
+        self
     }
 
     /// The system opens this address, usually in the browser. For a page of the application, use
@@ -99,21 +108,25 @@ impl RenderOnce for Link {
             (false, true) => color(palette.accent_hover),
             (false, false) => color(palette.accent),
         };
-        let line = match (self.underline, self.quiet) {
+        let prose = scope::values().prose.then_some(LinkUnderline::Always);
+        let line = match (self.underline.or(prose), self.quiet) {
             (Some(LinkUnderline::Always), _) => Some(text),
             (Some(LinkUnderline::None), _) => None,
             (Some(LinkUnderline::Hover), _) | (None, false) => active.then_some(text),
             (None, true) => Some(if active { text } else { text.opacity(0.45) }),
         };
+        let name = self
+            .accessibility_label
+            .unwrap_or_else(|| self.label.clone());
         let name = if self.external {
-            format!("{} (opens in the browser)", self.label).into()
+            format!("{name} (opens in the browser)").into()
         } else {
-            self.label.clone()
+            name
         };
         let href = self.href;
         let on_click = self.on_click;
         let font_size = window.text_style().font_size.to_pixels(window.rem_size());
-        let mut label = div().min_w_0().child(self.label);
+        let mut label = div().min_w_0().child(run_text(self.label));
         label.text_style().underline = line.map(|color| UnderlineStyle {
             thickness: font_size * 0.12,
             color: Some(color),

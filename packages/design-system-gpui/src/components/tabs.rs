@@ -220,7 +220,7 @@ pub(crate) fn tab_style<E: Styled + InteractiveElement + StatefulInteractiveElem
 }
 
 /// The index of the tab that an arrow key selects.
-fn step(key: &str, vertical: bool, current: usize, enabled: &[usize]) -> Option<usize> {
+pub(crate) fn step(key: &str, vertical: bool, current: usize, enabled: &[usize]) -> Option<usize> {
     let (back, forward) = if vertical {
         ("up", "down")
     } else {

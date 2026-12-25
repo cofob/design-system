@@ -2,7 +2,7 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, ClickEvent, Div, ElementId, FontWeight, InteractiveElement as _, IntoElement,
-    Length, MouseButton, ParentElement as _, RenderOnce, Role, SharedString,
+    Length, MouseButton, ParentElement as _, Pixels, RenderOnce, Role, SharedString,
     StatefulInteractiveElement as _, Styled as _, Window,
     accesskit::{Live, SortDirection},
     div,
@@ -124,6 +124,9 @@ struct ColumnLook {
     numeric: bool,
     controls: bool,
     checkbox: bool,
+    center: bool,
+    /// The width of the longest cell and of the longest word.
+    content: Option<(Pixels, Pixels)>,
 }
 
 impl TableColumn {
@@ -152,6 +155,22 @@ impl TableColumn {
     /// Aligns numbers at the end.
     pub fn numeric(mut self) -> Self {
         self.look.numeric = true;
+        self
+    }
+
+    pub(crate) fn center(mut self) -> Self {
+        self.look.center = true;
+        self
+    }
+
+    /// The columns share the width of the table in the proportion of their contents.
+    pub(crate) fn content(mut self, longest: Pixels, word: Pixels) -> Self {
+        self.look.content = Some((longest, word));
+        self
+    }
+
+    pub(crate) fn header(mut self, content: impl Into<TableCell>) -> Self {
+        self.header = content.into();
         self
     }
 
@@ -441,14 +460,26 @@ impl Look {
                     .flex_none()
                     .w(length(24. + 2. * metrics.table_cell_padding_inline)),
                 Some(width) => this.flex_none().w(width),
-                None => this.flex_1(),
+                None => match column.content {
+                    Some((longest, word)) => {
+                        let padding = length(2. * metrics.table_cell_padding_inline);
+                        let padding = padding.to_pixels(px(crate::theme::ROOT_FONT_SIZE));
+                        this.flex_basis(longest + padding)
+                            .min_w(word + padding)
+                            .flex_shrink(1.)
+                            .flex_grow((longest + padding).as_f32())
+                    }
+                    None => this.flex_1(),
+                },
             })
+            .when(column.center, |this| this.text_center())
             .when(column.numeric, |this| {
                 this.items_end()
                     .text_right()
                     .font_features(tabular_numbers())
             })
-            .when(!column.numeric, |this| this.items_start())
+            .when(column.center, |this| this.items_center())
+            .when(!column.numeric && !column.center, |this| this.items_start())
             .when(self.align == TableVerticalAlign::Middle, |this| {
                 this.justify_center()
             })
@@ -521,9 +552,10 @@ impl Look {
                                 .flex()
                                 .flex_col()
                                 .justify_center()
-                                .map(|this| match column.numeric {
-                                    true => this.items_end(),
-                                    false => this.items_start(),
+                                .map(|this| match (column.numeric, column.center) {
+                                    (true, _) => this.items_end(),
+                                    (_, true) => this.items_center(),
+                                    _ => this.items_start(),
                                 })
                                 .w_full()
                                 .min_h(length(line_height))

@@ -9,7 +9,7 @@ use gpui::{
 
 use crate::{
     components::{
-        app_shell::AppShellWidth, button_group::GroupPlace, field::FieldPlace,
+        app_shell::AppShellWidth, button_group::GroupPlace, field::FieldPlace, selectable::Runs,
         table_selection::Selection,
     },
     theme::{Density, length},
@@ -44,6 +44,10 @@ pub(crate) struct Values {
     pub(crate) beside_header: bool,
     /// The [`crate::TableSelection`] around the table.
     pub(crate) selection: Option<Rc<Selection>>,
+    /// The element is in a long text, where links have a line.
+    pub(crate) prose: bool,
+    /// The paragraph that a person can select, with all of its text.
+    pub(crate) runs: Option<Runs>,
 }
 
 thread_local! {

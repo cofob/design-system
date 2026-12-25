@@ -5,7 +5,7 @@ publish = false
 edition.workspace = true
 
 [dependencies]
-cofob-design-system.path = ".."
+cofob-design-system = { path = "..", features = ["markdown"] }
 gpui.workspace = true
 gpui-kit.workspace = true
 jiff.workspace = true

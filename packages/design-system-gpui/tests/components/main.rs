@@ -9,12 +9,14 @@ mod display;
 mod fields;
 mod focus_target;
 mod layout;
-
 mod lists;
+#[cfg(feature = "markdown")]
+mod markdown;
 mod menus;
 mod messages;
 mod navigation;
 mod overlays;
+mod prose;
 mod shell;
 mod switch;
 mod text_field;

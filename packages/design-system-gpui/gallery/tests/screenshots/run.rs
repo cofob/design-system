@@ -12,7 +12,7 @@ use image::RgbaImage;
 const WIDTH: f32 = 640.;
 /// A window that is wide enough for the links of a sidebar and a navbar.
 const WIDE: f32 = 800.;
-const HEIGHT: f32 = 3600.;
+const HEIGHT: f32 = 4000.;
 
 /// Pages whose layer covers the window. Their open image has the height of a small window.
 const LAYERS: &[&str] = &[

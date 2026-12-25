@@ -14,6 +14,11 @@ mod theme;
 pub mod tokens;
 mod window;
 
+#[cfg(feature = "markdown")]
+pub use components::markdown::{
+    Markdown, MarkdownComponents, MarkdownFeatures, MarkdownHeading, MarkdownHtml, MarkdownLabels,
+    markdown_headings,
+};
 pub use components::{
     accordion::{Accordion, AccordionItem},
     action_bar::ActionBar,
@@ -21,6 +26,7 @@ pub use components::{
     app_shell::{AppShell, AppShellWidth},
     avatar::Avatar,
     badge::{Badge, BadgeVariant},
+    bash::{CodeToken, CodeTokenKind, tokenize_bash_command},
     blue_line::BlueLine,
     breadcrumbs::Breadcrumbs,
     button::{Button, ButtonVariant},
@@ -31,11 +37,13 @@ pub use components::{
     choice::Choice,
     circular_progress::CircularProgress,
     code::{Code, CodeCopyMode},
+    code_block::{CodeBlock, CodeFile},
     color_field::{ColorField, ColorFieldLabels},
     combobox::{Combobox, ComboboxEvent, ComboboxLabels, ComboboxState},
     command_palette::{CommandGroup, CommandItem, CommandPalette},
     confirm_dialog::{ConfirmDialog, ConfirmOptions, confirm_dialog},
     container::{Container, ContainerSize},
+    contents::ContentsTracker,
     context_menu::ContextMenu,
     copy_button::CopyButton,
     corner_badge::CornerBadge,
@@ -81,6 +89,7 @@ pub use components::{
     password_input::PasswordInput,
     popover::Popover,
     progress::Progress,
+    prose::{Prose, ProseItem, ProseList, ProseSize, ProseText},
     radio::Radio,
     radio_group::RadioGroup,
     responsive_image::ResponsiveImage,
@@ -108,10 +117,12 @@ pub use components::{
         Table, TableBody, TableCell, TableColumn, TableEmpty, TableHeaderTone, TableRow,
         TableSkeleton, TableSort, TableSortHeader, TableVerticalAlign,
     },
+    table_of_contents::{ContentsItem, TableOfContents},
     table_selection::{TableCheckbox, TableSelection},
     tabs::{TabItem, Tabs, TabsActivation},
     tag::Tag,
     tags_input::{TagsInput, TagsInputChange, TagsInputLabels, TagsInputState},
+    terminal_code_block::{TerminalCodeBlock, TerminalEntry},
     text::{Text, TextTone},
     text_field::TextField,
     text_flow::TextPart,
@@ -144,11 +155,13 @@ pub const FONT_FAMILY: &str = "Manrope";
 /// Loads the fonts and sets the theme. Call it before you open a window.
 pub fn init(cx: &mut App) {
     gpui_kit::base::init(cx);
-    let fonts: [&'static [u8]; 4] = [
+    let fonts: [&'static [u8]; 6] = [
         include_bytes!("../fonts/Manrope-Regular.ttf"),
         include_bytes!("../fonts/Manrope-Medium.ttf"),
         include_bytes!("../fonts/Manrope-SemiBold.ttf"),
         include_bytes!("../fonts/Manrope-Bold.ttf"),
+        include_bytes!("../fonts/Manrope-Italic.ttf"),
+        include_bytes!("../fonts/Manrope-BoldItalic.ttf"),
     ];
     cx.text_system()
         .add_fonts(fonts.map(Cow::Borrowed).into())

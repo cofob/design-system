@@ -11,6 +11,8 @@ gpui_kit::platform::application().run(|cx| {
 
 Use `open_window` and not `cx.open_window`. It adds the theme, the focus order, and the layer for dialogs and menus.
 
+The font is Manrope, under the OFL. It has no italic, so the italic fonts here are made from the upright fonts.
+
 Large text grows with the width of the window between 320 and 1200 pixels. Controls keep their size.
 
 ## Values and focus

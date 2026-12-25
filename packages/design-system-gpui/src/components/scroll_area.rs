@@ -109,6 +109,8 @@ pub(crate) fn scrollbar<H: ScrollbarHandle + Clone>(
 pub(crate) enum Scroller {
     Area(ScrollHandle),
     Lazy(ListState),
+    /// An area that scrolls to the side.
+    Side(ScrollHandle),
 }
 
 /// How near to the end still counts as the end.
@@ -119,6 +121,7 @@ impl Scroller {
         match self {
             Self::Area(scroll) => scroll.max_offset().y,
             Self::Lazy(list) => list.max_offset_for_scrollbar().y,
+            Self::Side(scroll) => scroll.max_offset().x,
         }
     }
 
@@ -126,6 +129,7 @@ impl Scroller {
         match self {
             Self::Area(scroll) => scroll.bounds().size.height,
             Self::Lazy(list) => list.viewport_bounds().size.height,
+            Self::Side(scroll) => scroll.bounds().size.height,
         }
     }
 
@@ -137,6 +141,10 @@ impl Scroller {
                 scroll.set_offset(offset);
             }
             Self::Lazy(list) => list.scroll_by(distance),
+            Self::Side(scroll) => {
+                let x = (scroll.offset().x - distance).clamp(-self.max(), px(0.));
+                scroll.set_offset(point(x, scroll.offset().y));
+            }
         }
     }
 
@@ -144,6 +152,7 @@ impl Scroller {
         match self {
             Self::Area(scroll) => scroll.set_offset(point(scroll.offset().x, px(0.))),
             Self::Lazy(list) => list.scroll_to(ListOffset::default()),
+            Self::Side(scroll) => scroll.set_offset(point(px(0.), scroll.offset().y)),
         }
     }
 
@@ -151,12 +160,16 @@ impl Scroller {
         match self {
             Self::Area(scroll) => scroll.scroll_to_bottom(),
             Self::Lazy(list) => list.scroll_to_end(),
+            Self::Side(scroll) => {
+                scroll.set_offset(point(-scroll.max_offset().x, scroll.offset().y));
+            }
         }
     }
 
     pub(crate) fn is_at_end(&self) -> bool {
         match self {
             Self::Area(scroll) => scroll.max_offset().y + scroll.offset().y <= END,
+            Self::Side(scroll) => scroll.max_offset().x + scroll.offset().x <= END,
             // The list does not know the heights of the rows that did not render.
             Self::Lazy(list) => {
                 let count = list.item_count();
@@ -174,6 +187,16 @@ impl Scroller {
         let key = &event.keystroke;
         if key.modifiers.alt || key.modifiers.control || key.modifiers.platform {
             return false;
+        }
+        if let Self::Side(_) = self {
+            match key.key.as_str() {
+                "right" => self.scroll_by(px(40.)),
+                "left" => self.scroll_by(px(-40.)),
+                "home" => self.to_start(),
+                "end" => self.to_end(),
+                _ => return false,
+            }
+            return true;
         }
         match key.key.as_str() {
             "down" => self.scroll_by(px(40.)),
@@ -232,4 +255,45 @@ pub(crate) fn inner_ring(
             .border_color(color(theme.palette.focus))
             .rounded(length(radius))
     })
+}
+
+/// The part of a code block that scrolls to the side. It has a name for screen readers.
+pub(crate) fn side_scroll(
+    id: &ElementId,
+    area: gpui::Stateful<Div>,
+    content: impl IntoElement,
+    window: &mut Window,
+    cx: &mut App,
+) -> AnyElement {
+    let theme = Theme::current(window, cx);
+    let scroll = window
+        .use_keyed_state((id.clone(), "side-scroll"), cx, |_, _| ScrollHandle::new())
+        .read(cx)
+        .clone();
+    let ring = inner_ring(id, theme.metrics.radius_xs, &theme, window, cx);
+    let thumb = color(theme.palette.border_strong);
+    let bar = Scrollbar::horizontal(&scroll)
+        .id((id.clone(), "side-scrollbar"))
+        .styles(move |styles| {
+            styles
+                .thumb(|style| style.bg(thumb).radius(px(3.)))
+                .thumb_hover(|style| style.bg(thumb).radius(px(4.)))
+                .thumb_active(|style| style.bg(thumb).radius(px(4.)))
+        });
+    keyboard_scroll(area, id, Scroller::Side(scroll.clone()), window, cx)
+        .relative()
+        .min_w_0()
+        .child(
+            div()
+                .id((id.clone(), "side"))
+                .flex()
+                .w_full()
+                .overflow_x_scroll()
+                .restrict_scroll_to_axis()
+                .track_scroll(&scroll)
+                .child(content),
+        )
+        .child(div().absolute().inset_0().child(bar))
+        .children(ring)
+        .into_any_element()
 }

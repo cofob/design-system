@@ -1096,6 +1096,7 @@ dependencies = [
  "gpui-kit",
  "image",
  "jiff 1.1.1",
+ "markdown",
  "raw-window-handle",
  "serde_json",
  "windows-sys 0.61.2",
