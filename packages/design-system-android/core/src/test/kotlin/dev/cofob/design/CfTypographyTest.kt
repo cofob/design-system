@@ -92,6 +92,12 @@ class CfTypographyTest(style: CfStyle) : StyleTest(style) {
         assertEquals(emptyList<Pair<Int, Int>>(), marks("Nothing."))
     }
 
+    @Test
+    fun highlightAsText() {
+        setContent { Text(cfHighlight("Back up the server.", query = "server")) }
+        assertEquals(listOf(12 to 18), marks("Back up the server."))
+    }
+
     private fun marks(text: String) = rule.onNodeWithText(text).fetchSemanticsNode()
         .config[SemanticsProperties.Text].single().spanStyles.map { it.start to it.end }
 }

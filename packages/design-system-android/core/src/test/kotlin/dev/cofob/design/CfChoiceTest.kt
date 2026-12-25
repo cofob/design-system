@@ -1,15 +1,18 @@
 package dev.cofob.design
 
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
@@ -18,10 +21,12 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.doubleClick
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
@@ -135,5 +140,33 @@ class CfChoiceTest(style: CfStyle) : StyleTest(style) {
         rule.onNodeWithText("Alpha").performTouchInput { doubleClick() }
         assertEquals(listOf("b", "a"), opened)
         rule.onNodeWithText("Gamma").assertIsNotEnabled()
+    }
+
+    @Test
+    fun listboxMenuAndIcon() {
+        val chosen = mutableListOf<String>()
+        val items = listOf(
+            CfListboxItem("a", "Alpha", meta = "09:41", metaIcon = { Icon(CfIcons.Check, contentDescription = "Sent") }),
+            CfListboxItem("b", "Beta"),
+        )
+        setContent {
+            CfListbox(
+                items,
+                emptySet(),
+                {},
+                label = "Letters",
+                menu = { listOf(CfMenuItem("pin", "Pin $it")) },
+                onMenuSelect = { value, item -> chosen += "$value ${item.id}" },
+            )
+        }
+        rule.onNodeWithText("Alpha").assertContentDescriptionContains("Sent")
+        rule.onNodeWithText("Beta").performTouchInput { longClick() }
+        rule.onNodeWithText("Pin a").assertDoesNotExist()
+        rule.onNodeWithText("Pin b").performClick()
+        rule.onNodeWithText("Alpha").requestFocus().performKeyInput { pressKey(Key.Menu) }
+        rule.onNodeWithText("Pin a").performClick()
+        rule.onNodeWithText("Beta").performSemanticsAction(SemanticsActions.OnLongClick)
+        rule.onNodeWithText("Pin b").performClick()
+        assertEquals(listOf("b pin", "a pin", "b pin"), chosen)
     }
 }

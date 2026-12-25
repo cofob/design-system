@@ -126,6 +126,7 @@ public class CfMessageSuggestions(
  * @param header content above the text, such as a [CfMessageQuote] or a [CfAttachmentList].
  * @param actions buttons next to the send button.
  * @param onFiles receives files that the person pastes or drops, and pictures from the keyboard.
+ * @param focusRequester moves the focus to the text, for example after the start of an answer.
  * @param formatting shortcuts for bold, italic, strikethrough, and code add Markdown marks to the text.
  * @param resultsLabel text with the number of suggestions for screen readers.
  */
@@ -148,10 +149,10 @@ public fun CfMessageComposer(
     suggestions: List<CfMessageSuggestions> = emptyList(),
     resultsLabel: ((Int) -> String)? = null,
     inputTransformation: InputTransformation? = null,
+    focusRequester: FocusRequester = remember { FocusRequester() },
 ) {
     val metrics = CofobTheme.metrics
     val scope = rememberCoroutineScope()
-    val focus = remember { FocusRequester() }
     var sending by remember { mutableStateOf(false) }
     val busy = pending || sending
     val canSend = enabled && !busy && (allowEmpty || state.text.isNotBlank())
@@ -192,7 +193,7 @@ public fun CfMessageComposer(
                     state,
                     Modifier
                         .weight(1f)
-                        .focusRequester(focus)
+                        .focusRequester(focusRequester)
                         .then(keys)
                         .then(if (onFiles != null && enabled) Modifier.receiveFiles(receiver, onFiles) else Modifier)
                         .semantics {
@@ -333,12 +334,15 @@ private fun toggleMark(state: TextFieldState, event: KeyEvent): Boolean {
         Key.M to true -> "`"
         else -> return false
     }
-    state.toggleMark(mark)
+    state.toggleTextMark(mark)
     return true
 }
 
-/** Adds a mark such as `**` on both sides of the selection, or removes it. */
-internal fun TextFieldState.toggleMark(mark: String) {
+/**
+ * Adds a Markdown mark such as `**` on both sides of the selection, or removes it. For a button or a menu next to a
+ * [CfMessageComposer].
+ */
+public fun TextFieldState.toggleTextMark(mark: String) {
     val value = text
     var start = selection.min
     var end = selection.max
