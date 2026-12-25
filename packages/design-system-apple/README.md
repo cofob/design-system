@@ -25,7 +25,7 @@ The gallery is `Gallery/Gallery.xcodeproj`. Its pages are in `Gallery/Pages`, on
 ```sh
 swift format lint --strict --recursive Package.swift Sources Tests Gallery
 swift test
-RECORD_SNAPSHOTS=1 swift test --filter SnapshotTests
+RECORD_SNAPSHOTS=1 swift test --filter SnapshotTests && uv run scripts/convert-snapshots.py
 xcodebuild test -project Gallery/Gallery.xcodeproj -scheme Gallery -destination platform=macOS
 ```
 

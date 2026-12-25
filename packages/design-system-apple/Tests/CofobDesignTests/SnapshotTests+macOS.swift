@@ -8,10 +8,8 @@
 
   /// Compares each page of the gallery with an image in `Snapshots/macOS`.
   ///
-  /// - `RECORD_SNAPSHOTS=1 swift test --filter SnapshotTests` writes the images.
+  /// - `RECORD_SNAPSHOTS=1 swift test --filter SnapshotTests` and `scripts/convert-snapshots.py` write the images.
   /// - `SNAPSHOT_OUTPUT=<folder>` writes images with twice the size there and compares nothing.
-  ///
-  /// A page that differs is written to the temporary folder.
   @MainActor
   struct SnapshotTests {
     struct Variant: CustomStringConvertible, Sendable {
@@ -94,28 +92,15 @@
     }
 
     private func check(_ view: some View, appearance: NSAppearance?, name: String) throws {
-      let variables = ProcessInfo.processInfo.environment
-      if let output = variables["SNAPSHOT_OUTPUT"] {
-        try png(view, appearance: appearance, scale: 2).write(
+      if let output = ProcessInfo.processInfo.environment["SNAPSHOT_OUTPUT"] {
+        try draw(view, appearance: appearance, scale: 2).png.write(
           to: URL(filePath: output).appending(path: "\(name).png"))
         return
       }
-      let folder = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "Snapshots/macOS")
-      let reference = folder.appending(path: "\(name).png")
-      let png = try png(view, appearance: appearance, scale: 1)
-      if variables["RECORD_SNAPSHOTS"] == "1" {
-        try png.write(to: reference)
-        return
-      }
-      let share = try differentPixels(Data(contentsOf: reference), png)
-      if share > 0.001 {
-        let output = FileManager.default.temporaryDirectory.appending(path: "\(name).png")
-        try png.write(to: output)
-        Issue.record("\(name): \(share * 100)% of the pixels differ. See \(output.path())")
-      }
+      try draw(view, appearance: appearance, scale: 1).check(name, platform: "macOS")
     }
 
-    private func png(_ view: some View, appearance: NSAppearance?, scale: Int) throws -> Data {
+    private func draw(_ view: some View, appearance: NSAppearance?, scale: Int) throws -> SnapshotImage {
       let host = NSHostingView(rootView: view)
       host.appearance = appearance
       // A text field gets its final size and position some turns of the run loop after the first layout.
@@ -132,28 +117,7 @@
           bytesPerRow: 0, bitsPerPixel: 0))
       image.size = size
       host.cacheDisplay(in: host.bounds, to: image)
-      return try #require(image.representation(using: .png, properties: [:]))
-    }
-
-    /// The share of the pixels that differ by more than 5% in a channel.
-    private func differentPixels(_ first: Data, _ second: Data) throws -> Double {
-      let first = try #require(NSBitmapImageRep(data: first))
-      let second = try #require(NSBitmapImageRep(data: second))
-      guard
-        first.pixelsWide == second.pixelsWide, first.pixelsHigh == second.pixelsHigh,
-        first.bytesPerRow == second.bytesPerRow, let a = first.bitmapData, let b = second.bitmapData
-      else { return 1 }
-      let samples = first.samplesPerPixel
-      var count = 0
-      for row in 0..<first.pixelsHigh {
-        let start = row * first.bytesPerRow
-        if memcmp(a + start, b + start, first.bytesPerRow) == 0 { continue }
-        for offset in stride(from: start, to: start + first.pixelsWide * samples, by: samples)
-        where (0..<samples).contains(where: { abs(Int(a[offset + $0]) - Int(b[offset + $0])) > 12 }) {
-          count += 1
-        }
-      }
-      return Double(count) / Double(first.pixelsWide * first.pixelsHigh)
+      return try SnapshotImage(try #require(image.retagging(with: .sRGB)?.cgImage))
     }
   }
 #endif
