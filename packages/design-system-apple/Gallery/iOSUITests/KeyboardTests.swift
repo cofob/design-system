@@ -3,8 +3,8 @@ import XCTest
 final class KeyboardTests: GalleryTestCase {
   /// A hardware keyboard moves between the fields with Tab. iPadOS moves to buttons only with Full Keyboard Access.
   func testTabMovesBetweenFields() {
-    for style in Self.styles {
-      let app = open("TextField", style: style)
+    forEachStyle { style in
+      show("TextField", style: style)
       app.textFields["Name"].firstMatch.tap()
       app.typeKey(.tab, modifierFlags: [])
       app.typeText("me@example.com")
@@ -14,7 +14,7 @@ final class KeyboardTests: GalleryTestCase {
 
   /// The modifiers of the app reach the stock field.
   func testKeyboardTypes() {
-    let app = open("TextField")
+    show("TextField")
     app.textFields["Email, required"].tap()
     XCTAssertTrue(app.keyboards.keys["@"].waitForExistence(timeout: 5))
     let price = app.textFields["Price"]

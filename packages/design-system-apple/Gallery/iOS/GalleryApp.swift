@@ -1,9 +1,12 @@
-import CofobDesign
 import SwiftUI
 
 @main
 struct GalleryApp: App {
+  private let isTest = UserDefaults.standard.bool(forKey: "remote")
+
   var body: some Scene {
-    WindowGroup { GalleryView() }
+    WindowGroup {
+      if isTest { RemotePageView() } else { GalleryView() }
+    }
   }
 }

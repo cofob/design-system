@@ -25,7 +25,7 @@
       var description: String { "\(page).\(style.rawValue).\(setting.rawValue)" }
     }
 
-    nonisolated static let variants = ["Button", "Switch", "TextField"].flatMap { page in
+    nonisolated static let variants = GalleryPage.all.map(\.name).flatMap { page in
       Setting.allCases.map { Variant(page: page, style: .cofob, setting: $0) }
         + [.light, .dark].map { Variant(page: page, style: .system, setting: $0) }
     }
