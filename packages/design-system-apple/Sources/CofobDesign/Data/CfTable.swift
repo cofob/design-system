@@ -203,33 +203,68 @@ public struct CfTableTitle<Title: View, Details: View>: View {
     } action: {
       if let titleHeight { titleHeight.wrappedValue = max(titleHeight.wrappedValue, $0) }
     }
+    #if os(iOS)
+      // The tint of the table is the color of the selected row.
+      .tint(CfColor(token: \.accent))
+    #endif
   }
 }
 
 /// The checkbox at the start of a row. The rows that it selects are the `selection` of the `Table`, so a click on the
 /// row works too.
-public struct CfTableCheckbox<ID: Hashable>: View {
+public struct CfTableCheckbox<ID: Hashable, Title: View>: View {
   let label: LocalizedStringResource
   let isLabelVisible: Bool
   let ids: [ID]
+  let title: Title
   @Binding var selection: Set<ID>
 
-  public init(_ label: LocalizedStringResource, id: ID, selection: Binding<Set<ID>>) {
+  @Environment(\.cfMetrics) private var metrics
+  #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var width
+  #endif
+
+  /// - Parameter title: The `CfTableTitle` of the row. An iPhone shows it next to the checkbox, because a `Table` has
+  ///   only its first column there. Give the column no width there.
+  public init(
+    _ label: LocalizedStringResource, id: ID, selection: Binding<Set<ID>>, @ViewBuilder title: () -> Title
+  ) {
     self.label = label
+    self.title = title()
     isLabelVisible = false
     ids = [id]
     _selection = selection
   }
 
   /// Selects all rows. A stock `Table` has only text in its header, so put this checkbox above the table.
-  public init(_ label: LocalizedStringResource, all ids: [ID], selection: Binding<Set<ID>>) {
+  public init(_ label: LocalizedStringResource, all ids: [ID], selection: Binding<Set<ID>>)
+  where Title == EmptyView {
     self.label = label
+    title = EmptyView()
     isLabelVisible = true
     self.ids = ids
     _selection = selection
   }
 
   public var body: some View {
+    #if os(iOS)
+      if width == .compact, !isLabelVisible {
+        HStack(spacing: metrics.space2) {
+          checkbox
+          title
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+            .onTapGesture { for id in ids { source(id).wrappedValue.toggle() } }
+        }
+      } else {
+        checkbox
+      }
+    #else
+      checkbox
+    #endif
+  }
+
+  private var checkbox: some View {
     Toggle(sources: ids.map(source), isOn: \.self) { Text(label) }
       .toggleStyle(.cfCheckbox())
       .labelsVisibility(isLabelVisible ? .visible : .hidden)

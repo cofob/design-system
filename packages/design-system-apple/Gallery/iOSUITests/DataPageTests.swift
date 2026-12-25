@@ -6,7 +6,12 @@ final class DataPageTests: PageTestCase {
   func testList() throws { try check("List") }
   func testDisclosure() throws { try check("Disclosure") }
   func testAccordion() throws { try check("Accordion") }
-  func testTable() throws { try check("Table") }
+  /// With a hardware keyboard, the selected row of an iPad has the color of the tint.
+  func testTable() throws {
+    show("Table")
+    app.typeKey(.downArrow, modifierFlags: [])
+    try check("Table")
+  }
   func testTableSortHeader() throws { try check("TableSortHeader") }
   func testTableSelection() throws { try check("TableSelection") }
   func testTableCheckbox() throws { try check("TableCheckbox") }

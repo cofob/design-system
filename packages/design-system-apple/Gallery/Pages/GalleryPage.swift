@@ -27,24 +27,19 @@ struct GalleryPage: Identifiable, Sendable {
     GalleryPage("BlueLine") { BlueLinePage() },
   ]
 
-  static let layout: [GalleryPage] = {
-    var pages = [
-      GalleryPage("Container") { ContainerPage() },
-      GalleryPage("Section") { SectionPage() },
-      GalleryPage("Stack") { StackPage() },
-      GalleryPage("Inline") { InlinePage() },
-      GalleryPage("Grid") { GridPage() },
-      GalleryPage("Split") { SplitPage() },
-      GalleryPage("Separator") { SeparatorPage() },
-      GalleryPage("Panel") { PanelPage() },
-      GalleryPage("StatusBar") { StatusBarPage() },
-      GalleryPage("ActionBar") { ActionBarPage() },
-    ]
-    #if os(macOS)
-      pages.append(GalleryPage("Splitter") { SplitterPage() })
-    #endif
-    return pages
-  }()
+  static let layout = [
+    GalleryPage("Container") { ContainerPage() },
+    GalleryPage("Section") { SectionPage() },
+    GalleryPage("Stack") { StackPage() },
+    GalleryPage("Inline") { InlinePage() },
+    GalleryPage("Grid") { GridPage() },
+    GalleryPage("Split") { SplitPage() },
+    GalleryPage("Separator") { SeparatorPage() },
+    GalleryPage("Panel") { PanelPage() },
+    GalleryPage("StatusBar") { StatusBarPage() },
+    GalleryPage("ActionBar") { ActionBarPage() },
+    GalleryPage("Splitter") { SplitterPage() },
+  ]
 
   static let actions = [
     GalleryPage("Button") { ButtonPage() },

@@ -14,6 +14,7 @@ public struct CfBreadcrumbs<Content: View>: View {
 
   @Environment(\.cofobTheme) private var theme
   @Environment(\.cfMetrics) private var metrics
+  @Environment(\.dynamicTypeSize) private var textSize
 
   public init(label: LocalizedStringResource? = nil, @ViewBuilder content: () -> Content) {
     self.label = label
@@ -29,7 +30,10 @@ public struct CfBreadcrumbs<Content: View>: View {
             part
               .fontWeight(isLast ? .semibold : nil)
               .modifier(CurrentPage(isCurrent: isLast))
-            if !isLast { separator.accessibilityHidden(true) }
+              // A name that is shorter than the screen does not break.
+              .fixedSize(horizontal: !isLast && !textSize.isAccessibilitySize, vertical: false)
+              .layoutPriority(1)
+            if !isLast { separator.fixedSize().accessibilityHidden(true) }
           }
         }
       }
