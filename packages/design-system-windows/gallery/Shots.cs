@@ -41,6 +41,8 @@ static class Shots
                 {
                     await Settle();
                     var panel = window.Page.Panel;
+                    // The items of a list come in with a longer transition.
+                    if (HasList(panel)) await Task.Delay(1000);
                     panel.Background = new SolidColorBrush(theme.ColorMode == CfColorMode.Dark ? dark : Microsoft.UI.Colors.White);
                     await Task.Delay(50);
                     await Write(path, [await Render(panel)]);
@@ -139,6 +141,9 @@ static class Shots
     /// <summary>The popup of a ComboBox has the size of the window. The picture shows only the list.</summary>
     static UIElement? Border(DependencyObject element) => element is FrameworkElement { Name: "PopupBorder" } border ? border
         : Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(element)).Select(index => Border(VisualTreeHelper.GetChild(element, index))).FirstOrDefault(found => found is not null);
+
+    static bool HasList(DependencyObject element) => element is ListViewBase
+        || Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(element)).Any(index => HasList(VisualTreeHelper.GetChild(element, index)));
 
     static CfFieldFrame? Frame(DependencyObject element) => element as CfFieldFrame
         ?? Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(element)).Select(index => Frame(VisualTreeHelper.GetChild(element, index))).FirstOrDefault(found => found is not null);
