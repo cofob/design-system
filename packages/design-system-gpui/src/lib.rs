@@ -120,6 +120,10 @@ pub use components::{
     radio_group::RadioGroup,
     reactions::{Reaction, Reactions},
     responsive_image::ResponsiveImage,
+    rich_text_editor::{
+        RichTextEditor, RichTextEditorLabels, RichTextFormat, RichTextToolbarButton,
+        RichTextToolbarItem,
+    },
     scroll_area::ScrollArea,
     search_field::SearchField,
     section::{Section, SectionLayout, SectionSurface},

@@ -1,8 +1,9 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, Bounds, ElementId, InteractiveElement as _, IntoElement, KeyDownEvent,
-    ParentElement, RenderOnce, Role, StatefulInteractiveElement as _, Styled as _, Window,
+    AnyElement, App, Bounds, ElementId, FocusHandle, InteractiveElement as _, IntoElement,
+    KeyDownEvent, ParentElement, RenderOnce, Role, StatefulInteractiveElement as _, Styled as _,
+    Window,
 };
 use gpui_kit::base::actions::Cancel;
 
@@ -25,6 +26,7 @@ pub struct Popover {
     trigger: Trigger,
     opening: OpenProps,
     placement: Side,
+    first_focus: Option<FocusHandle>,
     children: Vec<AnyElement>,
 }
 
@@ -37,6 +39,7 @@ impl Popover {
             trigger: trigger.into(),
             opening: OpenProps::default(),
             placement: Side::Bottom,
+            first_focus: None,
             children: Vec::new(),
         }
     }
@@ -44,6 +47,12 @@ impl Popover {
     /// The default is below the button.
     pub fn placement(mut self, placement: Side) -> Self {
         self.placement = placement;
+        self
+    }
+
+    /// The control in the panel that gets the focus when it opens. The default is the panel.
+    pub(crate) fn first_focus(mut self, focus: FocusHandle) -> Self {
+        self.first_focus = Some(focus);
         self
     }
 }
@@ -62,7 +71,12 @@ impl RenderOnce for Popover {
         let state = OpenState::keyed(&self.id, self.opening, window, cx);
         OpenState::close_on_focus_out(&state, window, cx);
         let focus = state.read(cx).focus.clone();
-        let (open, _) = OpenState::sync(&state, &focus, window, cx);
+        let (open, _) = OpenState::sync(
+            &state,
+            self.first_focus.as_ref().unwrap_or(&focus),
+            window,
+            cx,
+        );
         let name = self.trigger.name();
         let trigger = OpenState::anchor(
             &state,

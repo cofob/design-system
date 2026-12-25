@@ -2,7 +2,7 @@
 
 use std::ops::Range;
 
-use gpui::{App, Entity, Keystroke, Modifiers, Window};
+use gpui::{App, Context, Entity, Keystroke, Modifiers, Window};
 use gpui_kit::base::input::TextareaState;
 
 /// What replaces a range of the text, and the bytes at both ends that stay outside of the selection.
@@ -55,6 +55,22 @@ fn toggle_mark(value: &str, selection: Range<usize>, mark: &str) -> Edit {
     }
 }
 
+/// Replaces a part of the text and selects another part, in one step of the history.
+pub(crate) fn apply_edit(
+    input: &mut TextareaState,
+    range: Range<usize>,
+    text: String,
+    selection: Range<usize>,
+    window: &mut Window,
+    cx: &mut Context<TextareaState>,
+) {
+    input.begin_undo_group();
+    input.set_selected_range(range, cx);
+    input.replace(text, window, cx);
+    input.set_selected_range(selection, cx);
+    input.end_undo_group();
+}
+
 /// Handles a key press in a field with formatting. Returns whether it used the key.
 pub(crate) fn formatting_key(
     input: &Entity<TextareaState>,
@@ -81,11 +97,7 @@ pub(crate) fn formatting_key(
         let edit = toggle_mark(&input.value(), input.selected_range(), mark);
         let selection =
             edit.range.start + edit.inset..edit.range.start + edit.text.len() - edit.inset;
-        input.begin_undo_group();
-        input.set_selected_range(edit.range, cx);
-        input.replace(edit.text, window, cx);
-        input.set_selected_range(selection, cx);
-        input.end_undo_group();
+        apply_edit(input, edit.range, edit.text, selection, window, cx);
     });
     true
 }

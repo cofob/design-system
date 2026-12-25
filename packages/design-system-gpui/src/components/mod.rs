@@ -101,6 +101,7 @@ pub mod radio_group;
 pub mod reactions;
 mod remove_button;
 pub mod responsive_image;
+pub mod rich_text_editor;
 mod rows;
 mod rows_area;
 pub mod scroll_area;

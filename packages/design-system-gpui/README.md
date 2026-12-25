@@ -28,6 +28,19 @@ state, such as `TextField`, has the handle in the state.
 
 The file dialog of the system cannot show only some types. `FileUpload` checks the files after the selection.
 
+## Markdown
+
+The `Markdown` component needs the feature `markdown`. The package has no code highlighter. `CodeBlock::tokens`
+takes the colors of the code, and `Markdown::highlight` takes a function that returns them.
+
+The value of a `RichTextEditor` is Markdown. The marks stay visible, and headings have the size of the text. There are
+no tables, pictures, or task boxes. They stay as text.
+
+## Media
+
+The package plays no audio and no video, and it does not use the microphone. `AudioPlayer` and `VoiceRecorder` show the
+state that the application gives them. `VideoPlayer` opens the player of the system.
+
 ## Long lists
 
 `List`, `Table`, `Tree`, and `Log` with a `max_height` render only the visible rows if there are more than 200.

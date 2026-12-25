@@ -69,6 +69,7 @@ pages! {
         field_list "field-list" "FieldList" state true false,
         text_field "text-field" "TextField" plain true true,
         textarea "textarea" "Textarea" plain true false,
+        rich_text_editor "rich-text-editor" "RichTextEditor" plain false false,
         password_input "password-input" "PasswordInput" plain true false,
         search_field "search-field" "SearchField" plain true false,
         date_field "date-field" "DateField" plain true true,

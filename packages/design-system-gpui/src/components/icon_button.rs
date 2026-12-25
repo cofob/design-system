@@ -6,6 +6,7 @@ use gpui::{
 use crate::{
     Button, ButtonVariant, Icon,
     components::{
+        button::Look,
         corner_badge::CornerBadge,
         tone::Tone,
         tooltip::{Side, TooltipText, tooltip},
@@ -66,6 +67,10 @@ impl IconButton {
 
     pub(crate) fn name(&self) -> SharedString {
         self.label.clone()
+    }
+
+    pub(crate) fn look(&mut self) -> &mut Look {
+        &mut self.build.look
     }
 
     pub(crate) fn opens(mut self, opens: Opens) -> Self {
@@ -200,19 +205,23 @@ impl RenderOnce for IconButton {
             .disabled(self.disabled)
             .accessibility_label(name);
         button.look.square = Some((side, radius));
-        button.look.text =
-            (!filled && self.tone != Tone::Neutral).then(|| self.tone.colors(palette).text);
+        let own_focus = button.look.focus.clone();
+        if !filled && self.tone != Tone::Neutral {
+            button.look.text = Some(self.tone.colors(palette).text);
+        }
         if let Some(icon) = self.icon {
             button = button.start_icon(icon.size(icon_size));
         }
         if let Some(text) = self.text {
             button = button.end_icon(text);
         }
-        let focused = window
-            .use_keyed_state((self.id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
-            .read(cx)
-            .clone();
-        let focused = crate::focus_ring::focus_visible(&focused, window);
+        let focus = own_focus.unwrap_or_else(|| {
+            window
+                .use_keyed_state((self.id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
+                .read(cx)
+                .clone()
+        });
+        let focused = crate::focus_ring::focus_visible(&focus, window);
         let button = if self.disabled {
             button.into_any_element()
         } else {

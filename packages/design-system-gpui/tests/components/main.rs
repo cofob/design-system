@@ -22,6 +22,7 @@ mod messages;
 mod navigation;
 mod overlays;
 mod prose;
+mod rich_text;
 mod shell;
 mod stickers;
 mod switch;

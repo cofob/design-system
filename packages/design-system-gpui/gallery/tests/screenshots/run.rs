@@ -21,6 +21,7 @@ const LAYERS: &[&str] = &[
     "dialog",
     "drawer",
     "lightbox",
+    "rich-text-editor",
     "sidebar",
     "toast-provider",
 ];
@@ -43,6 +44,10 @@ const OPEN: &[(&str, &[&str])] = &[
         &["tab", "tab", "enter", "tab", "tab", "enter"],
     ),
     ("tooltip", &["tab"]),
+    (
+        "rich-text-editor",
+        &["tab", "tab", "a", "ctrl-a", "ctrl-b", "ctrl-k"],
+    ),
     ("confirm-dialog", &["tab", "tab", "enter"]),
     ("dialog", &["tab", "tab", "enter"]),
     ("drawer", &["tab", "tab", "enter"]),
