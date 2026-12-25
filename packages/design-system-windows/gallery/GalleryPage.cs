@@ -12,7 +12,8 @@ public partial class GalleryPage : Page
     public GalleryPage()
     {
         Panel = new() { MaxWidth = 720, Spacing = 24, Padding = new(24), VerticalAlignment = VerticalAlignment.Top };
-        Content = new ScrollViewer { Content = Panel };
+        // The direct content of a ScrollViewer moves to the side if its MaxWidth is wider than its parts.
+        Content = new ScrollViewer { Content = new Grid { Children = { Panel } } };
         Examples.CollectionChanged += (_, args) =>
         {
             foreach (UIElement example in args.NewItems ?? Array.Empty<UIElement>()) Panel.Children.Add(example);

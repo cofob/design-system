@@ -98,7 +98,7 @@ public sealed partial class CfSplit : CfPanel
     protected override CfAlign DefaultAlign => CfAlign.Stretch;
 
     // The header of a section is closer to its content.
-    double Space => CfResources.Number(this, IsStacked || SideWidthFor is not null && ActualWidth < Narrow ? "CfSpace4" : Cf.StackGapKey(Gap));
+    double Space(bool narrow) => CfResources.Number(this, IsStacked || SideWidthFor is not null && narrow ? "CfSpace4" : Cf.StackGapKey(Gap));
 
     double Side(double width) => SideWidthFor?.Invoke(width)
         ?? (double.IsNaN(SideWidth) ? 224 * CfResources.Number(this, "CfDensityScale") : SideWidth);
@@ -117,7 +117,7 @@ public sealed partial class CfSplit : CfPanel
             width = Math.Max(width, child.DesiredSize.Width);
             height = narrow ? height + child.DesiredSize.Height : Math.Max(height, child.DesiredSize.Height);
         }
-        if (narrow && shown > 1) height += Space * (shown - 1);
+        if (narrow && shown > 1) height += Space(narrow) * (shown - 1);
         return new(double.IsInfinity(available.Width) ? width : available.Width, height);
     }
 
@@ -137,7 +137,7 @@ public sealed partial class CfSplit : CfPanel
             var width = PartWidth(child, size.Width, narrow);
             var (top, height) = narrow ? (position, child.DesiredSize.Height) : Place(child, size.Height, 0);
             child.Arrange(narrow ? new(0, top, width, height) : new(position, top, width, height));
-            position += (narrow ? child.DesiredSize.Height : width) + Space;
+            position += (narrow ? child.DesiredSize.Height : width) + Space(narrow);
         }
         return size;
     }
@@ -146,7 +146,7 @@ public sealed partial class CfSplit : CfPanel
     {
         if (narrow) return available;
         var side = Side(available);
-        return GetIsSide(child) ? side : Math.Max(0, available - Shown.Where(GetIsSide).Take(1).Sum(_ => side + Space));
+        return GetIsSide(child) ? side : Math.Max(0, available - Shown.Where(GetIsSide).Take(1).Sum(_ => side + Space(narrow)));
     }
 }
 

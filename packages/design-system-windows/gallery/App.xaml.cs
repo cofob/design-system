@@ -7,6 +7,7 @@ namespace Cofob.Gallery;
 /// <summary>
 /// Arguments: --page Button, --style System, --color Dark, --density Comfortable.
 /// --background 60 shows the window without the focus and outside the screen, and closes it after 60 seconds.
+/// --size 1024x768 sets the size of this window.
 /// --shots folder saves pictures of all pages, or of the pages from --page Button,Switch, and closes.
 /// </summary>
 public partial class App : Application
@@ -43,7 +44,8 @@ public partial class App : Application
             window.Activate();
             return;
         }
-        window.ShowInBackground();
+        var size = (Read("--size") ?? "1400x1000").Split('x').Select(int.Parse).ToArray();
+        window.ShowInBackground(size[0], size[1]);
         CfClipboard.Write = _ => { };
         if (shots is null)
         {

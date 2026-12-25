@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 
@@ -132,6 +133,16 @@ public class LayoutTests
         Assert.AreEqual("WORK", section.Part<TextBlock>("EyebrowText").Text);
         Assert.AreEqual(app.Number("CfSpace16"), section.Margin.Top);
         Assert.AreEqual(200, section.Part<StackPanel>("Header").ActualWidth);
+    });
+
+    [TestMethod]
+    public Task Side_by_side_section_has_its_space_after_the_first_layout() => Ui.Run(async app =>
+    {
+        Border side = new() { Height = 10 }, main = new() { Height = 10 };
+        CfSplit.SetIsSide(side, true);
+        var split = new CfSplit { Width = 800, SideWidthFor = _ => 200, Children = { side, main } };
+        await app.Show(split);
+        Assert.AreEqual(200 + app.Number("CfSpace8"), LayoutInformation.GetLayoutSlot(main).X, 0.6);
     });
 
     [TestMethod]

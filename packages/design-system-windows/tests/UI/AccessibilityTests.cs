@@ -34,6 +34,18 @@ public class AccessibilityTests
     }
 
     [TestMethod]
+    public void Small_window_shows_the_full_width_of_a_page()
+    {
+        using var gallery = new Gallery("Navbar", "--style", "Cofob", "--size", "1024x768");
+        var page = gallery.Find<AutomationElement>("Navbar", ControlType.Pane).BoundingRectangle;
+        foreach (var name in (string[])["Blog", "About", "Albums"])
+        {
+            var link = gallery.Find<AutomationElement>(name, ControlType.Hyperlink).BoundingRectangle;
+            Assert.IsTrue(page.Contains(link) && link.Width > 20, $"{name}: {link}");
+        }
+    }
+
+    [TestMethod]
     [DataRow("Cofob")]
     [DataRow("System")]
     public void Buttons_have_a_name_and_a_state(string style)
