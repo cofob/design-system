@@ -177,30 +177,61 @@ jobs:
             packages/design-system-android/*/build/reports
             packages/design-system-android/*/build/outputs/roborazzi
 
-  ios:
-    name: ios (${{ matrix.device }})
+  ios-build:
+    name: ios (package)
     runs-on: xcode-27
     timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        device: [iPhone 17, iPad Pro 11-inch (M5)]
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
-      DESTINATION: platform=iOS Simulator,name=${{ matrix.device }},OS=27.2
     defaults:
       run:
         working-directory: packages/design-system-apple
     steps:
       - uses: actions/checkout@v4
       - run: >-
-          xcodebuild test -scheme design-system-apple-Package -destination "$DESTINATION"
-          -derivedDataPath "$RUNNER_TEMP/DerivedData" -resultBundlePath "$RUNNER_TEMP/ios-package.xcresult"
+          xcodebuild test -scheme design-system-apple-Package
+          -destination "platform=iOS Simulator,name=iPhone 17,OS=27.2"
+          -destination "platform=iOS Simulator,name=iPad Pro 11-inch (M5),OS=27.2"
+          -derivedDataPath "$RUNNER_TEMP/DerivedData"
       - run: >-
-          xcodebuild test -project Gallery/Gallery.xcodeproj -scheme "Gallery iOS" -destination "$DESTINATION"
-          -derivedDataPath "$RUNNER_TEMP/DerivedData" -resultBundlePath "$RUNNER_TEMP/ios-gallery.xcresult"
+          xcodebuild build-for-testing -project Gallery/Gallery.xcodeproj -scheme "Gallery iOS"
+          -destination "generic/platform=iOS Simulator" -derivedDataPath "$RUNNER_TEMP/DerivedData"
+      - run: tar cf "$RUNNER_TEMP/products.tar" -C "$RUNNER_TEMP/DerivedData/Build" Products
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-products
+          path: ${{ runner.temp }}/products.tar
+          retention-days: 1
+
+  ios:
+    name: ios (${{ matrix.device }}, ${{ matrix.shard }})
+    needs: ios-build
+    runs-on: xcode-27
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone 17, iPad Pro 11-inch (M5)]
+        shard: [1, 2]
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      FIRST: FoundationsPageTests LayoutPageTests ActionsPageTests FormsPageTests
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-products
+          path: ${{ runner.temp }}
+      - name: Test
+        run: |
+          cd "$RUNNER_TEMP" && tar xf products.tar
+          # The second shard has each class that is not in the first one.
+          option=$([ '${{ matrix.shard }}' = 1 ] && echo -only-testing || echo -skip-testing)
+          tests=()
+          for name in $FIRST; do tests+=("$option:Gallery iOS UITests/$name"); done
+          xcodebuild test-without-building -xctestrun Products/*.xctestrun "${tests[@]}" \
+            -destination "platform=iOS Simulator,name=${{ matrix.device }},OS=27.2" -resultBundlePath ios.xcresult
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: ios-results-${{ strategy.job-index }}
-          path: ${{ runner.temp }}/*.xcresult
+          path: ${{ runner.temp }}/ios.xcresult
