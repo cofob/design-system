@@ -4,6 +4,8 @@ import SwiftUI
 /// The page of one component. Add a line to a group for each new page.
 struct GalleryPage: Identifiable, Sendable {
   let name: String
+  /// The page is a whole window and has its own scroll view.
+  private(set) var isWindow = false
   let content: @MainActor @Sendable () -> AnyView
 
   var id: String { name }
@@ -11,6 +13,12 @@ struct GalleryPage: Identifiable, Sendable {
   init(_ name: String, @ViewBuilder content: @escaping @MainActor @Sendable () -> some View) {
     self.name = name
     self.content = { AnyView(content()) }
+  }
+
+  func asWindow() -> Self {
+    var page = self
+    page.isWindow = true
+    return page
   }
 
   static let all =
@@ -142,7 +150,7 @@ struct GalleryPage: Identifiable, Sendable {
     GalleryPage("Tooltip") { TooltipPage() },
     GalleryPage("Dialog") { DialogPage() },
     GalleryPage("ConfirmDialog") { ConfirmDialogPage() },
-    GalleryPage("Drawer") { DrawerPage() },
+    GalleryPage("Drawer") { DrawerPage() }.asWindow(),
     GalleryPage("DropdownMenu") { DropdownMenuPage() },
     GalleryPage("ContextMenu") { ContextMenuPage() },
     GalleryPage("CommandPalette") { CommandPalettePage() },
@@ -188,13 +196,24 @@ struct Examples<Content: View>: View {
   var maxWidth = 640.0
   @ViewBuilder let content: Content
 
+  @Environment(\.isWindowPage) private var isWindowPage
+
   var body: some View {
+    if isWindowPage { ScrollView { examples }.accessibilityIdentifier("page") } else { examples }
+  }
+
+  private var examples: some View {
     VStack(alignment: .leading, spacing: 32) { content }
       .frame(maxWidth: maxWidth, alignment: .leading)
       .padding(24)
       .frame(maxWidth: .infinity, alignment: .topLeading)
       .background(.cf(\.canvas))
   }
+}
+
+extension EnvironmentValues {
+  /// The examples of the page scroll below its other parts.
+  @Entry var isWindowPage = false
 }
 
 /// A box for the examples of layouts.

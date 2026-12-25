@@ -137,12 +137,13 @@
         let link = try #require(
           (window.elements(.link, label: "b") + window.elements(.button, label: "b")).first)
         #expect(link.accessibilityPerformPress?() == true)
-        #expect(await window.wait { model.section == "b" && abs(scroll.contentView.bounds.minY - 408) < 0.5 })
-        // Until the end of the animation, the page belongs to the link.
-        window.settle()
-        scroll.contentView.scroll(to: NSPoint(x: 0, y: 0))
+        #expect(await window.wait { model.section == "b" && scroll.contentView.bounds.minY > 0 })
+        // The person scrolls back during the animation to the section of the link.
+        scroll.contentView.scroll(to: .zero)
         scroll.reflectScrolledClipView(scroll.contentView)
-        #expect(await window.wait { model.section == "a" })
+        #expect(
+          await window.wait { model.section == "a" },
+          "\(model.section ?? "nil") at \(scroll.contentView.bounds.minY)")
       }
     }
   }

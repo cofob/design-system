@@ -28,8 +28,8 @@ class GalleryTestCase: XCTestCase {
     let area = area ?? page
     let pointer = area.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
     if !element.exists { pointer.scroll(byDeltaX: 0, deltaY: 20_000) }
-    // The toolbar covers the top of the scroll view.
-    let top = area.frame.minY + 60
+    // The toolbar covers the top of a scroll view that has the height of the window.
+    let top = max(area.frame.minY, app.windows.firstMatch.frame.minY + 52) + 8
     let bottom = area.frame.maxY - 8
     for _ in 0..<40 {
       let frame = element.exists ? element.frame : .zero
@@ -58,12 +58,18 @@ class GalleryTestCase: XCTestCase {
   /// open the menu of the toolbar or change another control. With Keyboard navigation the first control can have
   /// the focus before the first Tab.
   func reaches(_ label: String, in query: XCUIElementQuery) -> Bool {
-    let focused = query.matching(NSPredicate(format: "label == %@ AND hasKeyboardFocus == true", label))
+    let focused = focused(label, in: query)
     for _ in 0..<40 {
       if focused.count > 0 { return true }
       app.typeKey(.tab, modifierFlags: [])
     }
     return false
+  }
+
+  /// The button of a menu has a title and no label.
+  func focused(_ label: String, in query: XCUIElementQuery) -> XCUIElementQuery {
+    query.matching(
+      NSPredicate(format: "(label == %@ OR title == %@) AND hasKeyboardFocus == true", label, label))
   }
 
   /// A stock text has its characters as the value.
@@ -140,8 +146,20 @@ class GalleryTestCase: XCTestCase {
     ],
   ]
 
+  /// The files on the page of the tree. Their names are the text that the person sees.
+  static let fileNames = ["App.tsx", "package.json"]
+
   func isStockIssue(_ type: XCUIAccessibilityAuditType, of element: XCUIElement, page: String) -> Bool {
     switch element.elementType {
+    // A stock `LazyVStack` is an element without a name. VoiceOver goes through its rows.
+    case .other:
+      return ["List", "Log", "Panel"].contains(page) && type == .sufficientElementDescription
+        && element.label.isEmpty
+    case .staticText:
+      // The audit takes the text "In a heading" for the name of the role.
+      return type == .sufficientElementDescription
+        && (page == "Tree" && Self.fileNames.contains(element.label)
+          || page == "Badge" && element.label == "In a heading")
     // The thumb of a stock `Slider`. The slider has the name.
     case .valueIndicator: return type == .sufficientElementDescription
     case .menuButton, .popUpButton, .link:

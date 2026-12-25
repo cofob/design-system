@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A measurement in a known range, such as disk space. It is a stock `Gauge` for assistive apps:
+/// A measurement in a known range, such as disk space:
 ///
 /// ```swift
 /// CfMeter("Media", value: 390, in: 0...500, low: 350, high: 450, optimum: 0, valueLabel: "390 of 500 GB")
@@ -55,8 +55,7 @@ public struct CfMeter: View {
       }
       bar.overlay { if showThresholds { marks } }
     }
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Text(label))
+    .cfMeterElement(Text(label), fraction: fraction(value))
     .accessibilityValue(valueText)
   }
 

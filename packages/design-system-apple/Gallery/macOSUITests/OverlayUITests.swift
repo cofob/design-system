@@ -24,9 +24,8 @@ final class OverlayUITests: GalleryTestCase {
     XCTAssertTrue(content.waitForExistence(timeout: 5), button)
     press(.escape)
     XCTAssertTrue(content.waitForNonExistence(timeout: 5), button)
-    let focused = (query ?? app.buttons).matching(
-      NSPredicate(format: "label == %@ AND hasKeyboardFocus == true", button))
-    XCTAssertTrue(focused.firstMatch.waitForExistence(timeout: 5), button)
+    XCTAssertTrue(
+      focused(button, in: query ?? app.buttons).firstMatch.waitForExistence(timeout: 5), button)
   }
 
   func testPopoverKeyboard() throws {
@@ -68,7 +67,7 @@ final class OverlayUITests: GalleryTestCase {
   func testDialogForm() {
     open("Dialog", style: "cofob")
     app.buttons["Rename"].click()
-    let field = app.sheets.textFields["Name"].firstMatch
+    let field = app.sheets.textFields["Name, required"].firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 5))
     field.doubleClick()
     app.typeText("7\r")

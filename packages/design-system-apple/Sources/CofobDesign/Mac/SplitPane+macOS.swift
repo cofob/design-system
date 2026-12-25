@@ -27,6 +27,9 @@
 
     /// The pane has this fixed size until the line is there.
     @State private var target: Double?
+    /// The size that the pane just let go.
+    @State private var released: Double?
+    @State private var tries = 0
     @State private var current = 0.0
 
     init(axis: Axis, size: Binding<Double>, range: ClosedRange<Double>) {
@@ -37,7 +40,7 @@
     }
 
     func body(content: Content) -> some View {
-      let limits = target.map { min(max($0, range.lowerBound), range.upperBound) }.map { $0...$0 } ?? range
+      let limits = target.map(clamp).map { $0...$0 } ?? range
       content
         .frame(
           minWidth: axis == .horizontal ? limits.lowerBound : nil,
@@ -49,14 +52,31 @@
           axis == .horizontal ? $0.size.width : $0.size.height
         } action: {
           current = $0
-          if target == nil { size = $0 }
+          guard target == nil else { return }
+          if let released, tries < 5, abs($0 - clamp(released)) > 1, NSEvent.pressedMouseButtons == 0 {
+            // The split view did not move its line yet and gave each pane the same size.
+            tries += 1
+            target = released
+          } else {
+            size = $0
+          }
         }
-        .onChange(of: size) { if abs(size - current) > 1 { target = size } }
+        .onChange(of: size) {
+          guard abs(size - current) > 1 else { return }
+          tries = 0
+          target = size
+        }
         .task(id: target) {
-          // The split view moves its line in the next layout.
-          guard target != nil, (try? await Task.sleep(for: .milliseconds(50))) != nil else { return }
-          target = nil
+          guard let target, (try? await Task.sleep(for: .milliseconds(50 << tries))) != nil else { return }
+          released = target
+          self.target = nil
+        }
+        .task(id: released) {
+          guard released != nil, (try? await Task.sleep(for: .milliseconds(500))) != nil else { return }
+          released = nil
         }
     }
+
+    private func clamp(_ size: Double) -> Double { min(max(size, range.lowerBound), range.upperBound) }
   }
 #endif

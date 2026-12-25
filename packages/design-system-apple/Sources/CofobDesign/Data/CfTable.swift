@@ -68,6 +68,7 @@ private struct CfTableStyle: ViewModifier {
     content
       .environment(\.cfTitleHeight, rows == nil ? nil : $titleHeight)
       .tableStyle(.inset)
+      .cfFocusOnClick()
       .cfTableStripes(isStriped)
       .scrollContentBackground(.hidden)
       .scrollBounceBehavior(.basedOnSize)
@@ -128,9 +129,7 @@ private struct CfTableSkeleton: ViewModifier {
       .overlay {
         if isLoading {
           Color.clear
-            .accessibilityElement()
-            // Only the Mac needs a role, and the audit of iOS would look for the text.
-            .accessibilityAddTraits(CfPlatform.hasPointer ? .isStaticText : [])
+            .cfTextElement()
             .accessibilityLabel(label.map { Text($0) } ?? Text("Loading", bundle: .module))
         }
       }

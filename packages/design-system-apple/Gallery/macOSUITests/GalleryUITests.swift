@@ -136,12 +136,10 @@ final class GalleryUITests: GalleryTestCase {
 
   /// Copies on one page and pastes into a field of another page.
   private func checkCopy(_ page: String, copied: String, value: String, copy: () -> Void) {
-    open(nil, style: "cofob")
-    app.outlines.staticTexts[page].firstMatch.click()
-    XCTAssertTrue(app.windows[page].waitForExistence(timeout: 5))
+    open(page, style: "cofob")
     copy()
     XCTAssertTrue(app.buttons[copied].firstMatch.waitForExistence(timeout: 2))
-    app.outlines.staticTexts["TextField"].firstMatch.click()
+    open("TextField", style: "cofob")
     let field = app.textFields["Name"].firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 5))
     field.click()
