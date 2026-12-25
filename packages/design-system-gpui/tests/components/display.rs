@@ -2,16 +2,19 @@ use std::{cell::RefCell, rc::Rc};
 
 use cofob_design_system::{
     Alert, Avatar, Badge, Card, CircularProgress, DescriptionItem, DescriptionList, EmptyState,
-    Kbd, Meter, Progress, RelativeTime, ResponsiveImage, Skeleton, Stat, StatTrend,
-    StatusIndicator, Swatch, Tag, Text, Timeline, TimelineItem, Tone, TrendDirection, TrendTone,
+    Heading, Highlight, Kbd, Link, Meter, Progress, RelativeTime, ResponsiveImage, Skeleton, Stack,
+    Stat, StatTrend, StatusIndicator, Swatch, Table, TableRow, Tag, Text, TextPart, Timeline,
+    TimelineItem, Tone, TrendDirection, TrendTone,
 };
 use gpui::{
-    Image, ImageFormat, IntoElement as _, ParentElement as _, SharedString, TestAppContext, div,
-    rgb,
+    ElementId, Image, ImageFormat, IntoElement as _, ParentElement as _, SharedString, Styled as _,
+    TestAppContext, div, px, rgb,
 };
 use jiff::{Timestamp, ToSpan as _};
 
-use crate::common::{focused, labels, nodes, press, show};
+use gpui_kit::test::TestWindowExt as _;
+
+use crate::common::{act, focused, labels, nodes, press, show};
 
 #[gpui_kit::test]
 fn small_elements_have_a_text(cx: &mut TestAppContext) {
@@ -143,7 +146,11 @@ fn descriptions_and_events_are_lists(cx: &mut TestAppContext) {
             .child(
                 Timeline::new("order", "Order")
                     .item(TimelineItem::new("Packed").time("09:00"))
-                    .item(TimelineItem::new("Sent").tone(Tone::Success)),
+                    .item(TimelineItem::new("Sent").tone(Tone::Success))
+                    .item(
+                        TimelineItem::new(Link::new("open", "Arrived").href("https://example.com"))
+                            .tone(Tone::Info),
+                    ),
             )
             .child(EmptyState::new("No comments").description("They appear here."))
             .into_any_element()
@@ -155,13 +162,15 @@ fn descriptions_and_events_are_lists(cx: &mut TestAppContext) {
     );
     assert_eq!(nodes(&mut cx, "Definition").len(), 3);
     assert_eq!(labels(&mut cx, "List"), ["Order"]);
-    assert_eq!(nodes(&mut cx, "ListItem").len(), 2);
+    assert_eq!(nodes(&mut cx, "ListItem").len(), 3);
+    assert_eq!(labels(&mut cx, "Link"), ["Arrived"]);
     assert_eq!(labels(&mut cx, "Heading"), ["No comments"]);
     assert_eq!(
         labels(&mut cx, "Label"),
         [
             "09:00",
             "Alex",
+            "Information",
             "Packed",
             "Sam",
             "Success: Sent",
@@ -246,4 +255,44 @@ fn images_have_a_name(cx: &mut TestAppContext) {
         .map(Into::into)
         .to_vec();
     assert_eq!(labels(&mut cx, "Image"), names);
+}
+
+/// A cell of a table is as wide as its column, also with several texts in it.
+#[gpui_kit::test]
+fn a_highlight_wraps_in_a_narrow_place(cx: &mut TestAppContext) {
+    const TEXT: &str = "Invoices, payment methods, and refunds";
+    let mut cx = show(cx, |_, _| {
+        let mark = |id: &'static str| Text::new(Highlight::new(TEXT, "and").id(id));
+        let part = |mark| TextPart::element(TEXT, Stack::new().min_w_0().child(mark));
+        div()
+            .child(div().w(px(150.)).child(mark("plain")))
+            .child(div().w(px(150.)).child(Stack::new().child(mark("stack"))))
+            .child(
+                div().w(px(150.)).child(
+                    Table::new("table", "Table")
+                        .min_width(px(150.))
+                        .column("Name")
+                        .body([TableRow::new().cell(part(mark("cell")))]),
+                ),
+            )
+            .into_any_element()
+    });
+    let widths = ["plain", "stack", "cell"].map(|id| {
+        act(&mut cx, |window, _| {
+            window.find(ElementId::from(id)).bounds()
+        })
+    });
+    for bounds in widths {
+        assert!(bounds.size.width <= px(150.) && bounds.size.height > px(30.));
+    }
+}
+
+/// The function of an application that makes headings is one place in the source code.
+#[gpui_kit::test]
+fn headings_of_one_place_have_their_own_names(cx: &mut TestAppContext) {
+    let mut cx = show(cx, |_, _| {
+        let panels = ["Incidents", "Quotas"].map(|title| div().child(Heading::new(title)));
+        div().children(panels).into_any_element()
+    });
+    assert_eq!(labels(&mut cx, "Heading"), ["Incidents", "Quotas"]);
 }

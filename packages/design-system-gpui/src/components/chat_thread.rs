@@ -101,7 +101,8 @@ impl ChatMessage {
         self
     }
 
-    /// Elements in place of the text. Set the text too: screen readers say it when the message arrives.
+    /// Elements in place of the text. Set the text too: screen readers say it when the message arrives. A picture, an
+    /// AudioPlayer, and a VideoPlayer need a width from you, because the bubble is as wide as its content.
     pub fn body<E: IntoElement>(
         mut self,
         body: impl Fn(&mut Window, &mut App) -> E + 'static,

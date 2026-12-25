@@ -111,6 +111,7 @@ impl RenderOnce for Accordion {
                 let content = section(
                     (self.id.clone(), item.id.to_string()).into(),
                     item.heading,
+                    None,
                     is_open,
                     true,
                     theme.metrics.space_4,

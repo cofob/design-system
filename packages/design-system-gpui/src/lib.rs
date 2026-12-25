@@ -76,8 +76,8 @@ pub use components::{
     file_upload::{FileUpload, FileUploadLabels, UploadFile, UploadState},
     form::Form,
     format::{
-        ByteUnits, NumberFormat, NumberStyle, RelativeTime, format_bytes, format_number,
-        format_relative_time,
+        ByteUnits, NumberFormat, NumberStyle, RelativeTime, format_bytes, format_duration,
+        format_number, format_relative_time,
     },
     grid::Grid,
     heading::{Heading, HeadingSize},

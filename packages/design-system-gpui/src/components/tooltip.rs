@@ -12,6 +12,7 @@ use gpui_kit::base::{self, ElementExt as _, Placement, TooltipOverlay, TooltipRe
 
 use crate::{
     components::modal::keyed_focus,
+    focus_ring::{focus_ring, focus_visible},
     scope::{self, scoped},
     shortcut,
     theme::{Theme, color, length, shadow},
@@ -167,6 +168,7 @@ pub struct Tooltip {
     content: SharedString,
     placement: Side,
     delay: Duration,
+    name: Option<SharedString>,
     child: AnyElement,
 }
 
@@ -181,6 +183,7 @@ impl Tooltip {
             content: content.into(),
             placement: Side::Top,
             delay: Duration::from_secs(1),
+            name: None,
             child: child.into_any_element(),
         }
     }
@@ -196,19 +199,29 @@ impl Tooltip {
         self.delay = delay;
         self
     }
+
+    /// Lets the keyboard reach a child that is not a control, such as a number. The label is its name for screen
+    /// readers.
+    pub fn focusable(mut self, label: impl Into<SharedString>) -> Self {
+        self.name = Some(label.into());
+        self
+    }
 }
 
 impl RenderOnce for Tooltip {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let focus = keyed_focus(&self.id, "focus", window, cx);
         let focused = focus.contains_focused(window, cx) && window.last_input_was_keyboard();
+        let theme = Theme::current(window, cx);
+        let ring = self.name.is_some() && focus_visible(&focus, window);
         let child = div()
             .id((self.id.clone(), "content"))
             .role(Role::Group)
             .aria_description(self.content.clone())
-            .track_focus(&focus)
-            .tab_stop(false)
+            .track_focus(&focus.tab_stop(self.name.is_some()))
+            .when_some(self.name, |this, name| this.aria_label(name))
             .child(scoped(self.child, |values| values.tooltip = true));
+        let child = focus_ring(child, ring, length(theme.metrics.radius_xs), &theme);
         let text = TooltipText {
             text: self.content,
             shortcut: None,
