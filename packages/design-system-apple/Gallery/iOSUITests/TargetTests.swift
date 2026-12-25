@@ -2,22 +2,22 @@ import XCTest
 
 /// The area of each control has at least 44 pt at each density, and areas of neighbors do not overlap.
 final class TargetTests: GalleryTestCase {
-  func testButton() { check("Button") }
-  func testSwitch() { check("Switch") }
-  func testTextField() { check("TextField") }
+  func testButton() throws { try check("Button") }
+  func testSwitch() throws { try check("Switch") }
+  func testTextField() throws { try check("TextField") }
 
-  private func check(_ page: String) {
+  private func check(_ page: String) throws {
     for style in Self.styles {
       for density in ["comfortable", "compact", "dense"] {
-        let controls = controls(in: open(page, style: style, density: density))
+        let controls = try controls(in: open(page, style: style, density: density))
         XCTAssertFalse(controls.isEmpty)
         for (index, control) in controls.enumerated() {
-          let place = "\(control.name), \(style), \(density): \(control.frame)"
+          let place = "\(control.label), \(style), \(density): \(control.frame)"
           XCTAssertGreaterThanOrEqual(control.frame.height, 43.9, place)
           XCTAssertGreaterThanOrEqual(control.frame.width, 43.9, place)
           for other in controls.dropFirst(index + 1) {
             let overlap = control.frame.intersection(other.frame)
-            XCTAssertFalse(overlap.width > 0.5 && overlap.height > 0.5, "\(place) covers \(other)")
+            XCTAssertFalse(overlap.width > 0.5 && overlap.height > 0.5, "\(place) covers \(other.label) \(other.frame)")
           }
         }
       }
