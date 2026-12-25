@@ -1,6 +1,5 @@
 import CoreTransferable
 import SwiftUI
-import UniformTypeIdentifiers
 
 /// Nested items, such as files or the layers of a drawing. It scrolls itself and makes only the visible rows.
 ///
@@ -26,6 +25,7 @@ public struct CfTree<ID: Hashable & Sendable>: View {
 
   @State private var ownExpansion: Set<ID>
   @State private var drop: CfTreeMove<ID>?
+  @State private var source = CfLocalDrag.Source()
   @FocusState private var focus: CfTreeFocus?
   @Environment(\.cfMetrics) private var metrics
   @Environment(\.layoutDirection) private var layoutDirection
@@ -142,7 +142,7 @@ public struct CfTree<ID: Hashable & Sendable>: View {
       .selectionDisabled(row.item.isDisabled)
       .modifier(
         CfTreeDrag(
-          id: row.id, isEnabled: move != nil && !row.item.isDisabled && rename?.id.wrappedValue == nil,
+          id: row.id, source: source, isEnabled: move != nil,
           update: { updateDrop(over: row, $0, height: $1) }, perform: performDrop)
       )
       .cfListRowBackground(isSelected: selection.contains(row.id))
@@ -153,8 +153,7 @@ public struct CfTree<ID: Hashable & Sendable>: View {
   private var chrome: some ViewModifier {
     CfTreeChrome(
       label: label, focus: $focus, isRenaming: rename?.id.wrappedValue != nil, menu: menu,
-      press: press, primaryAction: primaryAction,
-      dragged: dragged)
+      press: press, primaryAction: primaryAction, drag: startDrag)
   }
 
   // MARK: Rows
@@ -265,21 +264,25 @@ public struct CfTree<ID: Hashable & Sendable>: View {
 
   private func dropPlace(_ id: ID) -> CfTreeMove<ID>.Place? { drop?.target == id ? drop?.place : nil }
 
-  /// The first allowed place at the height of the pointer.
-  private func updateDrop(over row: CfTreeVisibleRow<ID>, _ session: DropSession, height: Double) {
-    switch session.phase {
-    case .entering, .active:
-      let ids = session.localSession?.draggedItemIDs(for: ID.self) ?? []
-      let share = session.location.y / max(height, 1)
-      // Below an open item is its first child and not the next item.
-      let isOpen = expanded.contains(row.id) && !row.item.children.isEmpty
-      let nearest: CfTreeMove<ID>.Place = share < 0.5 ? .before : isOpen ? .inside : .after
-      let places = share < 0.3 || share > 0.7 ? [nearest, .inside] : [.inside, nearest]
-      drop = places.map { CfTreeMove(ids: ids, target: row.id, place: $0) }.first(where: isAllowed)
-    case .exiting:
+  private func startDrag(_ id: ID) -> [ID] {
+    guard move != nil, rename?.id.wrappedValue == nil, let item = items.path(to: id).last, !item.isDisabled
+    else { return [] }
+    CfLocalDrag.current = (ObjectIdentifier(source), AnyHashable(id))
+    return dragged(id)
+  }
+
+  /// The first allowed place at the height of the pointer. Without a height the pointer left the row.
+  private func updateDrop(over row: CfTreeVisibleRow<ID>, _ id: AnyHashable, height share: Double?) {
+    guard let share, let id = id.base as? ID, !row.item.isDisabled else {
       if drop?.target == row.id { drop = nil }
-    default: break
+      return
     }
+    let ids = dragged(id)
+    // Below an open item is its first child and not the next item.
+    let isOpen = expanded.contains(row.id) && !row.item.children.isEmpty
+    let nearest: CfTreeMove<ID>.Place = share < 0.5 ? .before : isOpen ? .inside : .after
+    let places = share < 0.3 || share > 0.7 ? [nearest, .inside] : [.inside, nearest]
+    drop = places.map { CfTreeMove(ids: ids, target: row.id, place: $0) }.first(where: isAllowed)
   }
 
   private func performDrop() {
@@ -311,7 +314,7 @@ private struct CfTreeChrome<ID: Hashable & Sendable>: ViewModifier {
   let menu: ((Set<ID>) -> AnyView)?
   let press: (KeyPress) -> KeyPress.Result
   let primaryAction: (Set<ID>) -> Void
-  let dragged: (ID) -> [ID]
+  let drag: (ID) -> [ID]
 
   @Environment(\.cfMetrics) private var metrics
 
@@ -332,30 +335,26 @@ private struct CfTreeChrome<ID: Hashable & Sendable>: ViewModifier {
         primaryAction($0)
       }
       .onKeyPress(phases: [.down, .repeat], action: press)
-      .dragContainer(for: CfTreeDragged<ID>.self) { id in dragged(id).map { CfTreeDragged(id: $0) } }
+      .dragContainer(for: CfTreeDragged<ID>.self) { id in drag(id).map { CfTreeDragged(id: $0) } }
       .accessibilityLabel(Text(label))
   }
 }
 
-/// The drag session has the IDs, so the data is empty. It stays in the app.
 private struct CfTreeDragged<ID: Hashable & Sendable>: Transferable, Identifiable {
   let id: ID
 
+  /// The data is empty and stays in the app.
   static var transferRepresentation: some TransferRepresentation {
-    DataRepresentation(exportedContentType: .data) { _ in Data() }.visibility(.ownProcess)
-  }
-}
-
-private struct CfTreeDropped: Transferable {
-  static var transferRepresentation: some TransferRepresentation {
-    DataRepresentation(importedContentType: .data) { _ in CfTreeDropped() }
+    DataRepresentation(exportedContentType: CfLocalDrag.type) { _ in Data() }.visibility(.ownProcess)
   }
 }
 
 private struct CfTreeDrag<ID: Hashable & Sendable>: ViewModifier {
   let id: ID
+  let source: CfLocalDrag.Source
   let isEnabled: Bool
-  let update: (DropSession, Double) -> Void
+  /// The dragged item is at a part of the height of the row, or it left the row.
+  let update: (AnyHashable, Double?) -> Void
   let perform: () -> Void
 
   @State private var height = 0.0
@@ -368,8 +367,13 @@ private struct CfTreeDrag<ID: Hashable & Sendable>: ViewModifier {
         height = $0
       }
       .draggable(containerItemID: id)
-      .dropDestination(for: CfTreeDropped.self, isEnabled: isEnabled) { _, _ in perform() }
-      .onDropSessionUpdated { update($0, height) }
+      .onDrop(
+        of: [CfLocalDrag.type],
+        delegate: CfLocalDrop(source: source, isEnabled: isEnabled) { id, point in
+          update(id, point.map { $0.y / max(height, 1) })
+        } drop: {
+          perform()
+        })
   }
 }
 
@@ -507,6 +511,8 @@ private struct CfTreeNameField<ID: Hashable & Sendable>: View {
   var body: some View {
     TextField(text: $name) { Text(rename.label) }
       .textFieldStyle(.plain)
+      // A name of a file is not a word. A proposal would also take the first Escape.
+      .autocorrectionDisabled()
       .labelsHidden()
       .foregroundStyle(.cf(\.text))
       .padding(.horizontal, metrics.space1)
