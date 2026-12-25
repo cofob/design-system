@@ -397,10 +397,15 @@
     "styles": ["cofob", "system"]
   },
   "Board": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfBoard",
+    "styles": ["cofob", "system"]
   },
   "Calendar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCalendar",
+    "styles": ["cofob", "system"],
+    "note": "CalendarView of WinUI shows many months, but no content in its days."
   },
   "Stat": {
     "state": "done",
@@ -408,10 +413,14 @@
     "styles": ["cofob", "system"]
   },
   "Sparkline": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSparkline",
+    "styles": ["cofob", "system"]
   },
   "LineChart": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLineChart",
+    "styles": ["cofob", "system"]
   },
   "Swatch": {
     "state": "done",
@@ -456,7 +465,9 @@
     "styles": ["cofob", "system"]
   },
   "UptimeBar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfUptimeBar",
+    "styles": ["cofob", "system"]
   },
   "Spinner": {
     "state": "done",
@@ -637,10 +648,14 @@
     "styles": ["cofob", "system"]
   },
   "MediaGrid": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMediaGrid",
+    "styles": ["cofob", "system"]
   },
   "Lightbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLightbox",
+    "styles": ["cofob", "system"]
   },
   "Figure": {
     "state": "done",
@@ -663,10 +678,14 @@
     "state": "planned"
   },
   "LinkPreview": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLinkPreview",
+    "styles": ["cofob", "system"]
   },
   "AttachmentList": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAttachmentList",
+    "styles": ["cofob", "system"]
   },
   "EmojiPicker": {
     "state": "planned"
