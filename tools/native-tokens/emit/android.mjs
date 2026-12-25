@@ -10,10 +10,12 @@ export function emitAndroid(tokens) {
     fonts: steps.dense.fonts,
     numbers: steps.dense.numbers.map(([name, value]) => [name, tokens.denseTouch[name] ?? value]),
   };
+  const map = (names) => names.map((name) => `        "${camel(name)}" to ${camel(name)},`).join("\n");
+  const named = (type) => numbers.map(([name]) => name).filter((name) => kind(name) === type);
   const iconMaxSize = (step) => tokens.density[step === "dense-touch" ? "dense" : step].iconMaxSize;
   const isFactor = (name) => name.startsWith("line-height") || name === "density-scale";
   const isFont = (name) => name === "table-font-size";
-  const type = (name) => (isFactor(name) ? "Float" : isFont(name) ? "TextUnit" : "Dp");
+  const kind = (name) => (isFactor(name) ? "Float" : isFont(name) ? "TextUnit" : "Dp");
   const literal = (name, value) =>
     isFactor(name) ? `${value}f` : isFont(name) ? `${value}.sp` : `${value}.dp`;
   const constant = (name, value) => {
@@ -52,6 +54,11 @@ public class CfShadow internal constructor(public val x: Dp, public val y: Dp, p
 public class CfColors internal constructor(
 ${colors.map((name) => `    public val ${camel(name)}: Color,`).join("\n")}
 ) {
+    /** All colors with their names, for example for a theme editor. */
+    public fun toMap(): Map<String, Color> = mapOf(
+${map(colors)}
+    )
+
     public companion object {
 ${Object.entries(tokens.themes)
   .map(
@@ -67,10 +74,25 @@ ${colors.map((name) => `            ${camel(name)} = Color(0x${argb(values[name]
 @Immutable
 public class CfMetrics internal constructor(
 ${fonts.map(([name]) => `    public val ${camel(name)}: CfFontSize,`).join("\n")}
-${numbers.map(([name]) => `    public val ${camel(name)}: ${type(name)},`).join("\n")}
+${numbers.map(([name]) => `    public val ${camel(name)}: ${kind(name)},`).join("\n")}
     /** Largest icon in a control, or null for no limit. */
     public val iconMaxSize: Dp?,
 ) {
+    /** All font sizes with their names. */
+    public fun fontSizes(): Map<String, CfFontSize> = mapOf(
+${map(fonts.map(([name]) => name))}
+    )
+
+    /** All line heights and other factors with their names. */
+    public fun factors(): Map<String, Float> = mapOf(
+${map(named("Float"))}
+    )
+
+    /** All lengths with their names. */
+    public fun lengths(): Map<String, Dp> = mapOf(
+${map(named("Dp"))}
+    )
+
     public companion object {
 ${Object.entries(steps)
   .map(

@@ -55,6 +55,15 @@ class CofobThemeTest {
     }
 
     @Test
+    fun tokensWithNames() {
+        assertEquals(CfColors.Dark.accent, CfColors.Dark.toMap()["accent"])
+        val metrics = CfMetrics.Compact
+        assertSame(metrics.font2xl, metrics.fontSizes()["font2xl"])
+        assertEquals(metrics.lineHeightTight, metrics.factors()["lineHeightTight"])
+        assertEquals(metrics.space0_5, metrics.lengths()["space0_5"])
+    }
+
+    @Test
     fun highContrast() {
         shadowOf(RuntimeEnvironment.getApplication().getSystemService(UiModeManager::class.java)).setContrast(1f)
         theme(CfColorMode.Dark)
