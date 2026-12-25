@@ -23,6 +23,10 @@ static class CfTones
         CfTone.Danger => (CfColor.Danger, CfColor.DangerSurface, CfColor.DangerBorder),
         _ => (CfColor.TextMuted, CfColor.SurfaceMuted, CfColor.Border),
     };
+
+    /// <summary>The color of a line or a bar in a chart.</summary>
+    public static CfColor Chart(CfTone tone) =>
+        tone is CfTone.Default or CfTone.Muted or CfTone.Subtle ? CfColor.TextSubtle : Colors(tone).Text;
 }
 
 /// <summary>An animation without an end. It runs only while the element is loaded and Windows shows animations.</summary>

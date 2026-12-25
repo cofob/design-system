@@ -37,7 +37,7 @@ public static partial class Cf
         CfDialogTitle.Apply(dialog);
         var label = GetCloseLabel(dialog);
         // The dialog of WinUI has no button in the corner, and a dialog without a button closes only with the keyboard.
-        if (CfTheme.Current.Style == CfStyle.System && dialog is not CfDrawer and not CfCommandPalette && label.Length > 0
+        if (CfTheme.Current.Style == CfStyle.System && dialog is not CfDrawer and not CfCommandPalette and not CfLightbox && label.Length > 0
             && dialog.PrimaryButtonText.Length + dialog.SecondaryButtonText.Length + dialog.CloseButtonText.Length == 0)
         {
             dialog.CloseButtonText = "Close";

@@ -1,0 +1,112 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.LineChartPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfLineChart Label="Water temperature" Series="{x:Bind Kettle}" XLabel="Minutes" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Time axis">
+        <cf:CfLineChart
+            x:Name="Weather"
+            Label="Temperature on 3 December"
+            Series="{x:Bind Berlin}"
+            XType="Time" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Several series">
+        <cf:CfLineChart Label="Visits by source" Series="{x:Bind Visits}" XLabel="Week" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Area and tone">
+        <cf:CfLineChart
+            Label="Errors"
+            Series="{x:Bind Errors}"
+            TimeZone="{x:Bind Utc}"
+            XType="Time" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="References">
+        <cf:CfLineChart
+            FormatY="{x:Bind Milliseconds}"
+            Label="Response time"
+            References="{x:Bind Events}"
+            Series="{x:Bind Api}"
+            TimeZone="{x:Bind Utc}"
+            XType="Time" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Names at the lines">
+        <cf:CfLineChart
+            FormatY="{x:Bind Degrees}"
+            Label="Altitude of the planets"
+            Maximum="80"
+            Minimum="0"
+            References="{x:Bind Dark}"
+            Series="{x:Bind Planets}"
+            ShowLineLabels="True"
+            TimeZone="{x:Bind Utc}"
+            XType="Time" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Gaps">
+        <cf:CfLineChart
+            EmptyText="No measurement"
+            FormatY="{x:Bind Centimeters}"
+            Label="Water level"
+            Minimum="40"
+            Series="{x:Bind Level}"
+            TimeZone="{x:Bind Utc}"
+            XType="Time" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Shared cursor">
+        <StackPanel cf:Cf.Gap="Md">
+            <cf:CfLineChart
+                x:Name="Requests"
+                Label="Requests by hour"
+                MinAxisWidth="48"
+                Series="{x:Bind RequestsByHour}"
+                TimeZone="{x:Bind Utc}"
+                XType="Time" />
+            <cf:CfLineChart
+                Cursor="{x:Bind Requests.Cursor, Mode=TwoWay}"
+                FormatY="{x:Bind Percent}"
+                Label="Errors by hour"
+                MinAxisWidth="48"
+                PlotHeight="80"
+                Series="{x:Bind ErrorsByHour}"
+                TimeZone="{x:Bind Utc}"
+                XType="Time" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Cursor by press">
+        <StackPanel cf:Cf.Gap="Md">
+            <cf:CfLineChart
+                x:Name="Force"
+                Cursor="1.4"
+                CursorMode="Press"
+                FormatX="{x:Bind Millimeters}"
+                FormatY="{x:Bind Grams}"
+                Label="Force of a switch"
+                Maximum="100"
+                References="{x:Bind Registers}"
+                Series="{x:Bind Switches}"
+                ShowLabel="False"
+                Step="0.1"
+                XLabel="Travel"
+                YLabel="Force" />
+            <Slider
+                cf:Cf.ValueFormat="0.0 'mm'"
+                Header="Travel"
+                Maximum="4"
+                Minimum="0"
+                StepFrequency="0.1"
+                Value="{x:Bind Force.Cursor, Mode=TwoWay}" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

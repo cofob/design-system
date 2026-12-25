@@ -1,0 +1,469 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem">
+
+    <Style TargetType="cf:CfBoard">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfBoard">
+                    <ScrollViewer
+                        x:Name="Scroller"
+                        FlowDirection="{TemplateBinding FlowDirection}"
+                        Style="{StaticResource CfSideScrollStyle}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfCalendar">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfCalendar">
+                    <StackPanel Spacing="{ThemeResource CfSpace2}">
+                        <Grid ColumnSpacing="{ThemeResource CfSpace1}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                x:Name="TitleText"
+                                Margin="{ThemeResource CfListItemEndMargin}"
+                                VerticalAlignment="Center"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource CfTextStrongBrush}"
+                                LineHeight="{ThemeResource CfLineMd}"
+                                TextWrapping="Wrap" />
+                            <Button
+                                x:Name="Previous"
+                                Grid.Column="1"
+                                cf:Cf.IsIconOnly="True"
+                                cf:Cf.Size="Sm"
+                                cf:Cf.Variant="Ghost">
+                                <FontIcon Glyph="&#xE76B;" MirroredWhenRightToLeft="True" />
+                            </Button>
+                            <Button
+                                x:Name="Next"
+                                Grid.Column="2"
+                                cf:Cf.IsIconOnly="True"
+                                cf:Cf.Size="Sm"
+                                cf:Cf.Variant="Ghost">
+                                <FontIcon Glyph="&#xE76C;" MirroredWhenRightToLeft="True" />
+                            </Button>
+                        </Grid>
+                        <Grid x:Name="Days" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfCalendarDay">
+        <Setter Property="Margin" Value="1" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusMd}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfCalendarDay">
+                    <Grid Background="Transparent">
+                        <Border x:Name="Surface" CornerRadius="{TemplateBinding CornerRadius}" />
+                        <Border
+                            x:Name="Ring"
+                            BorderBrush="{ThemeResource CfAccentBrush}"
+                            BorderThickness="2"
+                            CornerRadius="{TemplateBinding CornerRadius}" />
+                        <StackPanel x:Name="Parts" Spacing="{ThemeResource CfSpace1}">
+                            <TextBlock
+                                x:Name="Number"
+                                AutomationProperties.AccessibilityView="Raw"
+                                FontSize="{ThemeResource CfFontSm}"
+                                Typography.NumeralAlignment="Tabular" />
+                            <ContentPresenter
+                                x:Name="Body"
+                                AutomationProperties.AccessibilityView="Raw"
+                                FontSize="{ThemeResource CfFontXs}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfMediaGridItem">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfMediaGridItem">
+                    <StackPanel Background="Transparent" Spacing="{ThemeResource CfSpace2}">
+                        <Grid
+                            x:Name="Frame"
+                            Background="{ThemeResource CfSurfaceMutedBrush}"
+                            Control.IsTemplateFocusTarget="True"
+                            FocusVisualMargin="0">
+                            <Image
+                                x:Name="Picture"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                AutomationProperties.AccessibilityView="Raw" />
+                            <ContentPresenter
+                                x:Name="Presenter"
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Stretch"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}" />
+                            <Border
+                                x:Name="Line"
+                                BorderBrush="{ThemeResource CfBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="{ThemeResource CfRadiusLg}"
+                                IsHitTestVisible="False" />
+                        </Grid>
+                        <TextBlock
+                            x:Name="CaptionText"
+                            Foreground="{ThemeResource CfTextMutedBrush}"
+                            Style="{StaticResource CfTextSmStyle}" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfLinkPreview">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="Background" Value="{ThemeResource CfSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CfBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusLg}" />
+        <Setter Property="MaxWidth" Value="448" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfLinkPreview">
+                    <Border
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <StackPanel>
+                            <Grid x:Name="Media" Background="{ThemeResource CfSurfaceMutedBrush}">
+                                <Image
+                                    x:Name="Picture"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    Stretch="UniformToFill" />
+                            </Grid>
+                            <StackPanel Margin="{ThemeResource CfLinkPreviewPadding}" Spacing="2">
+                                <TextBlock
+                                    x:Name="TitleText"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    FontSize="{ThemeResource CfFontSm}"
+                                    FontWeight="SemiBold"
+                                    Foreground="{ThemeResource CfTextStrongBrush}"
+                                    LineHeight="{ThemeResource CfContentsLine}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    x:Name="DescriptionText"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    FontSize="{ThemeResource CfFontSm}"
+                                    Foreground="{ThemeResource CfTextBrush}"
+                                    LineHeight="{ThemeResource CfContentsLine}"
+                                    MaxLines="2"
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    x:Name="SiteText"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    FontSize="{ThemeResource CfFontXs}"
+                                    Foreground="{ThemeResource CfTextMutedBrush}"
+                                    LineHeight="{ThemeResource CfCodeBlockLabelLine}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfAttachmentList">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfAttachmentList">
+                    <cf:CfInline x:Name="Rows" Gap="Sm" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The area of a row that opens the file -->
+    <Style x:Key="CfAttachmentOpenStyle" TargetType="Button">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusMd}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfAttachmentRow">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="Background" Value="{ThemeResource CfSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CfBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusMd}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfAttachmentRow">
+                    <Grid
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <Button x:Name="Open" Style="{StaticResource CfAttachmentOpenStyle}" />
+                        <StackPanel Margin="{ThemeResource CfAttachmentPadding}" Orientation="Horizontal">
+                            <Grid IsHitTestVisible="False">
+                                <Border
+                                    x:Name="Thumbnail"
+                                    Width="{ThemeResource CfSpace10}"
+                                    Height="{ThemeResource CfSpace10}"
+                                    CornerRadius="{ThemeResource CfRadiusSm}">
+                                    <Border.Background>
+                                        <ImageBrush x:Name="Picture" Stretch="UniformToFill" />
+                                    </Border.Background>
+                                </Border>
+                                <Border
+                                    x:Name="Type"
+                                    Height="{ThemeResource CfSpace10}"
+                                    MinWidth="{ThemeResource CfSpace10}"
+                                    Padding="2,0"
+                                    Background="{ThemeResource CfAccentSoftBrush}"
+                                    CornerRadius="{ThemeResource CfRadiusSm}">
+                                    <TextBlock
+                                        x:Name="TypeText"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        AutomationProperties.AccessibilityView="Raw"
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Foreground="{ThemeResource CfAccentBrush}" />
+                                </Border>
+                            </Grid>
+                            <Border Width="{ThemeResource CfSpace2}" />
+                            <StackPanel x:Name="Details" VerticalAlignment="Center" IsHitTestVisible="False">
+                                <TextBlock
+                                    x:Name="NameText"
+                                    FontSize="{ThemeResource CfFontSm}"
+                                    FontWeight="Medium"
+                                    Foreground="{ThemeResource CfTextStrongBrush}"
+                                    LineHeight="{ThemeResource CfContentsLine}"
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap" />
+                                <TextBlock
+                                    x:Name="DetailsText"
+                                    FontSize="{ThemeResource CfFontXs}"
+                                    LineHeight="{ThemeResource CfCodeBlockLabelLine}"
+                                    TextWrapping="Wrap" />
+                                <ProgressBar x:Name="Progress" Margin="{ThemeResource CfAttachmentProgressMargin}" />
+                            </StackPanel>
+                            <Button
+                                x:Name="Retry"
+                                VerticalAlignment="Center"
+                                cf:Cf.IsIconOnly="True"
+                                cf:Cf.Size="Sm"
+                                cf:Cf.Variant="Ghost">
+                                <FontIcon Glyph="&#xE72C;" />
+                            </Button>
+                            <Button
+                                x:Name="Remove"
+                                VerticalAlignment="Center"
+                                cf:Cf.IsIconOnly="True"
+                                cf:Cf.Size="Sm"
+                                cf:Cf.Variant="Ghost">
+                                <FontIcon Glyph="&#xE711;" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The viewer has its own buttons, so the ones of the FlipView are not there. -->
+    <Style x:Key="CfLightboxPagesStyle" BasedOn="{StaticResource DefaultFlipViewStyle}" TargetType="FlipView">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="FlipView">
+                    <ScrollViewer
+                        x:Name="ScrollingHost"
+                        AutomationProperties.AccessibilityView="Raw"
+                        Background="{TemplateBinding Background}"
+                        HorizontalScrollBarVisibility="Hidden"
+                        HorizontalScrollMode="{TemplateBinding ScrollViewer.HorizontalScrollMode}"
+                        HorizontalSnapPointsType="MandatorySingle"
+                        IsTabStop="False"
+                        VerticalScrollBarVisibility="Hidden"
+                        VerticalScrollMode="{TemplateBinding ScrollViewer.VerticalScrollMode}"
+                        VerticalSnapPointsType="MandatorySingle"
+                        ZoomMode="Disabled">
+                        <ItemsPresenter />
+                    </ScrollViewer>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfLightbox">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="Background" Value="{ThemeResource CfCanvasBrush}" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfLightbox">
+                    <Border x:Name="Container">
+                        <Grid x:Name="LayoutRoot" Visibility="Collapsed">
+                            <Rectangle x:Name="SmokeLayerBackground" Fill="{ThemeResource CfOverlayBrush}" />
+                            <Border
+                                x:Name="BackgroundElement"
+                                Background="{TemplateBinding Background}"
+                                FlowDirection="{TemplateBinding FlowDirection}">
+                                <Grid
+                                    x:Name="DialogSpace"
+                                    Padding="{ThemeResource CfLightboxPadding}"
+                                    RowSpacing="{ThemeResource CfSpace3}">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Button
+                                        x:Name="DismissButton"
+                                        Width="{ThemeResource CfControlHeightMd}"
+                                        Height="{ThemeResource CfControlHeightMd}"
+                                        HorizontalAlignment="Right"
+                                        AutomationProperties.Name="{TemplateBinding cf:Cf.CloseLabel}"
+                                        Command="{TemplateBinding cf:CfTemplate.DismissCommand}"
+                                        FontSize="{ThemeResource CfFontMd}"
+                                        Style="{ThemeResource CfDismissButtonStyle}" />
+                                    <FlipView
+                                        x:Name="Pages"
+                                        Grid.Row="1"
+                                        AutomationProperties.Name="{TemplateBinding Label}"
+                                        Style="{StaticResource CfLightboxPagesStyle}" />
+                                    <Grid Grid.Row="2" ColumnSpacing="{ThemeResource CfSpace3}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button
+                                            x:Name="Previous"
+                                            VerticalAlignment="Center"
+                                            cf:Cf.IsIconOnly="True"
+                                            cf:Cf.Variant="Ghost">
+                                            <FontIcon Glyph="&#xE76B;" MirroredWhenRightToLeft="True" />
+                                        </Button>
+                                        <ScrollViewer
+                                            x:Name="DetailsScroller"
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            VerticalScrollBarVisibility="Auto">
+                                            <StackPanel>
+                                                <TextBlock
+                                                    x:Name="CaptionText"
+                                                    FontSize="{ThemeResource CfFontMd}"
+                                                    LineHeight="{ThemeResource CfLineMd}"
+                                                    TextAlignment="Center"
+                                                    TextWrapping="Wrap" />
+                                                <TextBlock
+                                                    x:Name="CounterText"
+                                                    HorizontalAlignment="Center"
+                                                    FlowDirection="LeftToRight"
+                                                    FontSize="{ThemeResource CfFontSm}"
+                                                    Foreground="{ThemeResource CfTextMutedBrush}"
+                                                    LineHeight="{ThemeResource CfLineSm}"
+                                                    Typography.NumeralAlignment="Tabular" />
+                                            </StackPanel>
+                                        </ScrollViewer>
+                                        <Button
+                                            x:Name="Next"
+                                            Grid.Column="2"
+                                            VerticalAlignment="Center"
+                                            cf:Cf.IsIconOnly="True"
+                                            cf:Cf.Variant="Ghost">
+                                            <FontIcon Glyph="&#xE76C;" MirroredWhenRightToLeft="True" />
+                                        </Button>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="DialogShowingStates">
+                                <VisualState x:Name="DialogHidden" />
+                                <VisualState x:Name="DialogShowing">
+                                    <VisualState.Setters>
+                                        <Setter Target="LayoutRoot.Visibility" Value="Visible" />
+                                        <Setter Target="BackgroundElement.TabFocusNavigation" Value="Cycle" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="DialogShowingWithoutSmokeLayer">
+                                    <VisualState.Setters>
+                                        <Setter Target="LayoutRoot.Visibility" Value="Visible" />
+                                        <Setter Target="SmokeLayerBackground.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

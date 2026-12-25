@@ -1,0 +1,50 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.CalendarPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfCalendar FirstDayOfWeek="{x:Bind Monday}" Value="{x:Bind Selection}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Content of days">
+        <cf:CfCalendar
+            DayContent="{x:Bind Times}"
+            FirstDayOfWeek="{x:Bind Monday}"
+            Month="{x:Bind July}"
+            Today="{x:Bind Middle}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Limits and disabled days">
+        <cf:CfCalendar
+            FirstDayOfWeek="{x:Bind Monday}"
+            IsDateEnabled="{x:Bind IsWorkday}"
+            MaxDate="{x:Bind Last}"
+            MinDate="{x:Bind Earliest}"
+            Today="{x:Bind Earliest}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Controlled">
+        <StackPanel cf:Cf.Gap="Md">
+            <cf:CfCalendar
+                x:Name="Controlled"
+                FirstDayOfWeek="{x:Bind Monday}"
+                Month="{x:Bind July}"
+                MonthChanged="Show"
+                Value="{x:Bind Selection}"
+                ValueChanged="Show" />
+            <TextBlock x:Name="Selected" cf:Cf.Size="Md" Text="Day 2026-07-14, month 2026-07" />
+            <Button Click="Reset" Content="Show 14 July" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Locale">
+        <cf:CfCalendar
+            x:Name="Portuguese"
+            Month="{x:Bind July}"
+            NextLabel="Próximo mês"
+            PreviousLabel="Mês anterior" />
+    </local:Example>
+</local:GalleryPage>

@@ -1,0 +1,49 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.BoardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfBoard
+            CanMoveItems="True"
+            Columns="{x:Bind Trip}"
+            EmptyText="No tasks"
+            ItemMoved="Move" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Cards with links">
+        <StackPanel cf:Cf.Gap="Sm">
+            <cf:CfBoard
+                CanMoveItems="True"
+                Columns="{x:Bind Issues}"
+                HeadingLevel="3"
+                IsItemClickEnabled="True"
+                ItemClick="Open"
+                ItemMoved="Move">
+                <cf:CfBoard.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <TextBlock cf:Cf.Size="Sm" cf:Cf.Tone="Muted" Text="{x:Bind}" />
+                    </DataTemplate>
+                </cf:CfBoard.ItemTemplate>
+            </cf:CfBoard>
+            <TextBlock x:Name="Opened" cf:Cf.Size="Sm" cf:Cf.Tone="Muted" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Without moving">
+        <cf:CfBoard Columns="{x:Bind Meals}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Translated">
+        <cf:CfBoard
+            x:Name="Translated"
+            CanMoveItems="True"
+            Columns="{x:Bind Shopping}"
+            DownLabel="Nach unten"
+            EmptyText="Keine Aufgaben"
+            ItemMoved="Move"
+            UpLabel="Nach oben" />
+    </local:Example>
+</local:GalleryPage>

@@ -373,6 +373,11 @@ function density(values) {
       double("contents-line", round(fontSize.sm.small * lineHeight.snug)),
       thickness("contents-title-margin", 0, 0, 0, space[2]),
       double("post-picture-height", 192 * values.scale),
+      // CfLinkPreview, CfAttachmentList, and CfLightbox
+      thickness("link-preview-padding", space[3], space[2]),
+      thickness("attachment-padding", space[1]),
+      thickness("attachment-progress-margin", 0, space[1]),
+      thickness("lightbox-padding", space[3]),
       double("tree-toggle", space[1] + size[5]),
       double("tree-glyph", round(12 * values.scale)),
       thickness("tree-row-padding", space[1], 0),
