@@ -116,6 +116,8 @@
         let isOverlay = variant.page.hasSuffix("Content")
         let view = try content(variant.page)
           .cfToasts()
+          // The height that the page has in a scroll view.
+          .fixedSize(horizontal: false, vertical: true)
           .padding(isOverlay ? 24 : 0)
           .frame(maxWidth: .infinity)
           .background(.cf(\.canvas).opacity(isOverlay ? 1 : 0))
@@ -128,6 +130,7 @@
           .environment(\.timeZone, .gmt)
           // An image must not show the middle of an animation.
           .transaction { $0.animation = nil }
+          .environment(\.cfRepeats, false)
         Self.needsWindow = Self.stockLists.contains(variant.page)
         defer { Self.needsWindow = false }
         try check(view, appearance: variant.appearance, name: variant.description)
@@ -176,11 +179,15 @@
         host.appearance = appearance
         let window = Self.needsWindow ? SnapshotWindow(host) : nil
         defer { window?.close() }
-        // Known problem: with a load average of about 100, one page in about 400 has a stock control that is 1 to 4 pt
-        // higher, or the text of a field is 2 px lower. The size is wrong from the first layout on. More turns do not
-        // correct it, and measuring each stock control with each font before the first page does not prevent it.
+        // Known problem: about one page in 300 has text fields or stock controls that are 1 to 4 pt too high or too low.
+        // All of them get the same wrong height, often that of another font size, although their
+        // `intrinsicContentSize` is right. It depends on the process and not on the page or the load. More turns,
+        // `invalidateIntrinsicContentSize()`, and fonts that stay in memory do not correct it. A new view usually does.
         // A text field gets its final size and position some turns of the run loop after the first layout.
-        for _ in 0..<5 {
+        // A text area measures its text, so a page with many of them needs more turns.
+        var turns = 0
+        while turns < 5 || (host.frame.size != host.fittingSize && turns < 50) {
+          turns += 1
           host.frame.size = host.fittingSize
           // A stock list makes only the rows that are visible in the window.
           window?.setContentSize(host.frame.size)
