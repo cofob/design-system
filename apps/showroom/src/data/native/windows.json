@@ -41,7 +41,9 @@
     "styles": ["cofob", "system"]
   },
   "Prose": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfProse",
+    "styles": ["cofob", "system"]
   },
   "Code": {
     "state": "done",
@@ -324,13 +326,19 @@
     "styles": ["cofob", "system"]
   },
   "CodeBlock": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCodeBlock",
+    "styles": ["cofob", "system"]
   },
   "Markdown": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMarkdown",
+    "styles": ["cofob", "system"]
   },
   "TerminalCodeBlock": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTerminalCodeBlock",
+    "styles": ["cofob", "system"]
   },
   "Log": {
     "state": "done",
@@ -389,10 +397,15 @@
     "styles": ["cofob", "system"]
   },
   "Board": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfBoard",
+    "styles": ["cofob", "system"]
   },
   "Calendar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCalendar",
+    "styles": ["cofob", "system"],
+    "note": "CalendarView of WinUI shows many months, but no content in its days."
   },
   "Stat": {
     "state": "done",
@@ -400,10 +413,14 @@
     "styles": ["cofob", "system"]
   },
   "Sparkline": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSparkline",
+    "styles": ["cofob", "system"]
   },
   "LineChart": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLineChart",
+    "styles": ["cofob", "system"]
   },
   "Swatch": {
     "state": "done",
@@ -448,7 +465,9 @@
     "styles": ["cofob", "system"]
   },
   "UptimeBar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfUptimeBar",
+    "styles": ["cofob", "system"]
   },
   "Spinner": {
     "state": "done",
@@ -493,7 +512,9 @@
     "styles": ["cofob", "system"]
   },
   "TableOfContents": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTableOfContents",
+    "styles": ["cofob", "system"]
   },
   "Sidebar": {
     "state": "done",
@@ -595,13 +616,19 @@
     "reason": "Part of a web page."
   },
   "PostCard": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPostCard",
+    "styles": ["cofob", "system"]
   },
   "LatestPostCard": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLatestPostCard",
+    "styles": ["cofob", "system"]
   },
   "SearchResultCard": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSearchResultCard",
+    "styles": ["cofob", "system"]
   },
   "ResponsiveImage": {
     "state": "done",
@@ -616,16 +643,24 @@
     "styles": ["cofob", "system"]
   },
   "InlineEmoji": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfInlineEmoji",
+    "styles": ["cofob", "system"]
   },
   "MediaGrid": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMediaGrid",
+    "styles": ["cofob", "system"]
   },
   "Lightbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLightbox",
+    "styles": ["cofob", "system"]
   },
   "Figure": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFigure",
+    "styles": ["cofob", "system"]
   },
   "ChatThread": {
     "state": "planned"
@@ -643,10 +678,14 @@
     "state": "planned"
   },
   "LinkPreview": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLinkPreview",
+    "styles": ["cofob", "system"]
   },
   "AttachmentList": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAttachmentList",
+    "styles": ["cofob", "system"]
   },
   "EmojiPicker": {
     "state": "planned"
