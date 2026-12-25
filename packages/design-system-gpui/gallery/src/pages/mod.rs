@@ -151,5 +151,12 @@ pages! {
         navbar "navbar" "Navbar" plain false false,
         responsive_image "responsive-image" "ResponsiveImage" plain false true,
         avatar "avatar" "Avatar" plain true true,
+        inline_emoji "inline-emoji" "InlineEmoji" plain false false,
+        figure "figure" "Figure" plain false false,
+        emoji_picker "emoji-picker" "EmojiPicker" state false false,
+        sticker "sticker" "Sticker" plain false true,
+        animated_sticker "animated-sticker" "AnimatedSticker" plain false false,
+        animated_emoji "animated-emoji" "AnimatedEmoji" plain false false,
+        animated_sticker_toggle "animated-sticker-toggle" "AnimatedStickerToggle" plain false false,
     }
 }

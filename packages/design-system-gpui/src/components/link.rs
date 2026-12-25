@@ -1,11 +1,15 @@
 use gpui::{
-    App, ClickEvent, CursorStyle, ElementId, IntoElement, ParentElement as _, RenderOnce, Role,
-    SharedString, StatefulInteractiveElement as _, Styled as _, UnderlineStyle, Window, div,
+    AnyElement, App, ClickEvent, CursorStyle, ElementId, IntoElement, ParentElement as _,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, UnderlineStyle,
+    Window, div, prelude::FluentBuilder as _,
 };
 use gpui_kit::base;
 
 use crate::{
-    components::{selectable::run_text, text_flow::TextPart},
+    components::{
+        selectable::run_text,
+        text_flow::{TextPart, on_baseline},
+    },
     focus_ring::{focus_ring, focus_visible},
     scope,
     theme::{Theme, color, length},
@@ -26,6 +30,7 @@ type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 pub struct Link {
     id: ElementId,
     label: SharedString,
+    trailing: Option<AnyElement>,
     accessibility_label: Option<SharedString>,
     href: Option<SharedString>,
     external: bool,
@@ -39,6 +44,7 @@ impl Link {
         Self {
             id: id.into(),
             label: label.into(),
+            trailing: None,
             accessibility_label: None,
             href: None,
             external: false,
@@ -46,6 +52,12 @@ impl Link {
             underline: None,
             on_click: None,
         }
+    }
+
+    /// A small element after the label, such as an [`crate::InlineEmoji`].
+    pub fn trailing(mut self, trailing: impl IntoElement) -> Self {
+        self.trailing = Some(trailing.into_any_element());
+        self
     }
 
     /// The name for screen readers. The default is the label.
@@ -156,7 +168,12 @@ impl RenderOnce for Link {
                     cx.open_url(href);
                 }
             })
-            .child(label);
+            .child(label)
+            .when_some(self.trailing, |this, trailing| {
+                let place = on_baseline(trailing);
+                this.items_end()
+                    .child(div().ml(font_size * 0.25).child(place))
+            });
         focus_ring(link, ring, length(theme.metrics.radius_xs), &theme)
     }
 }

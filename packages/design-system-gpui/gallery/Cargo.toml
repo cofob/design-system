@@ -8,11 +8,11 @@ edition.workspace = true
 cofob-design-system = { path = "..", features = ["markdown"] }
 gpui.workspace = true
 gpui-kit.workspace = true
+image = { version = "0.25", default-features = false, features = ["png"] }
 jiff.workspace = true
 
 [dev-dependencies]
 gpui-kit = { workspace = true, features = ["test-support"] }
-image = { version = "0.25", default-features = false, features = ["png"] }
 oxipng = { version = "10.2.1", default-features = false, features = ["parallel"] }
 
 # macOS renders only on the main thread, so this test has its own main function.

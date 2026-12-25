@@ -18,6 +18,7 @@ mod navigation;
 mod overlays;
 mod prose;
 mod shell;
+mod stickers;
 mod switch;
 mod text_field;
 mod text_inputs;

@@ -13,6 +13,9 @@ Use `open_window` and not `cx.open_window`. It adds the theme, the focus order, 
 
 The font is Manrope, under the OFL. It has no italic, so the italic fonts here are made from the upright fonts.
 
+Pictures can come from bytes, from files, or from a URL. For URLs, the application sets an HTTP client with
+`cx.set_http_client`. The media of the stickers is at `https://sticks.cfb.wtf`. Animated stickers use the WebP files.
+
 Large text grows with the width of the window between 320 and 1200 pixels. Controls keep their size.
 
 ## Values and focus
