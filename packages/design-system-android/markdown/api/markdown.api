@@ -82,3 +82,8 @@ public final class dev/cofob/design/markdown/CfMarkdownOptionsKt {
 	public static synthetic fun cfMarkdownHeadings$default (Ljava/lang/String;Ldev/cofob/design/markdown/CfMarkdownFeatures;ILjava/lang/Object;)Ljava/util/List;
 }
 
+public final class dev/cofob/design/markdown/CfRichTextMarkdownKt {
+	public static final fun cfRichTextFromMarkdown (Ljava/lang/String;)Ldev/cofob/design/CfRichText;
+	public static final fun toMarkdown (Ldev/cofob/design/CfRichText;)Ljava/lang/String;
+}
+

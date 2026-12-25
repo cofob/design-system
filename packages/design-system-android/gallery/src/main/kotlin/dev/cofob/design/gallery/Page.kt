@@ -88,6 +88,7 @@ import dev.cofob.design.gallery.pages.RadioPage
 import dev.cofob.design.gallery.pages.ReactionsPage
 import dev.cofob.design.gallery.pages.RelativeTimePage
 import dev.cofob.design.gallery.pages.ResponsiveImagePage
+import dev.cofob.design.gallery.pages.RichTextEditorPage
 import dev.cofob.design.gallery.pages.SearchFieldPage
 import dev.cofob.design.gallery.pages.SearchResultCardPage
 import dev.cofob.design.gallery.pages.SectionPage
@@ -236,6 +237,7 @@ val pages = listOf(
     TerminalCodeBlockPage,
     AsciinemaPlayerPage,
     MarkdownPage,
+    RichTextEditorPage,
     PostCardPage,
     LatestPostCardPage,
     SearchResultCardPage,

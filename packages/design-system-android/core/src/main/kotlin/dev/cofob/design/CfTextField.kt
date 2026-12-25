@@ -173,7 +173,7 @@ internal class FieldSteps(
 internal class CfCharacterCount(val text: String, val description: String)
 
 @Composable
-private fun characterCount(state: TextFieldState, maxLength: Int): CfCharacterCount {
+internal fun characterCount(state: TextFieldState, maxLength: Int): CfCharacterCount {
     val length = state.text.length
     val left = (maxLength - length).coerceAtLeast(0)
     return CfCharacterCount("$length/$maxLength", pluralStringResource(R.plurals.cf_characters_left, left, left))

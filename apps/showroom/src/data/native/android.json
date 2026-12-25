@@ -176,7 +176,9 @@
     "styles": ["cofob", "system"]
   },
   "RichTextEditor": {
-    "state": "planned"
+    "state": "done",
+    "system": "CfRichTextEditor",
+    "styles": ["cofob", "system"]
   },
   "PasswordInput": {
     "state": "done",

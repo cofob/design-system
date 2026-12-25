@@ -1172,6 +1172,150 @@ public final class dev/cofob/design/CfResponsiveImageKt {
 	public static final fun CfResponsiveImage (Landroidx/compose/ui/graphics/painter/Painter;Ljava/lang/String;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/painter/Painter;Ljava/lang/Float;Landroidx/compose/ui/layout/ContentScale;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class dev/cofob/design/CfRichText {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun copy (Ljava/util/List;)Ldev/cofob/design/CfRichText;
+	public static synthetic fun copy$default (Ldev/cofob/design/CfRichText;Ljava/util/List;ILjava/lang/Object;)Ldev/cofob/design/CfRichText;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBlocks ()Ljava/util/List;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public final fun toHtml ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/cofob/design/CfRichTextBlock {
+	public static final field $stable I
+	public fun <init> (Ljava/util/List;Ldev/cofob/design/CfRichTextBlockType;I)V
+	public synthetic fun <init> (Ljava/util/List;Ldev/cofob/design/CfRichTextBlockType;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Ldev/cofob/design/CfRichTextBlockType;
+	public final fun component3 ()I
+	public final fun copy (Ljava/util/List;Ldev/cofob/design/CfRichTextBlockType;I)Ldev/cofob/design/CfRichTextBlock;
+	public static synthetic fun copy$default (Ldev/cofob/design/CfRichTextBlock;Ljava/util/List;Ldev/cofob/design/CfRichTextBlockType;IILjava/lang/Object;)Ldev/cofob/design/CfRichTextBlock;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLevel ()I
+	public final fun getSpans ()Ljava/util/List;
+	public final fun getType ()Ldev/cofob/design/CfRichTextBlockType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/cofob/design/CfRichTextBlockType : java/lang/Enum {
+	public static final field BulletList Ldev/cofob/design/CfRichTextBlockType;
+	public static final field Heading Ldev/cofob/design/CfRichTextBlockType;
+	public static final field OrderedList Ldev/cofob/design/CfRichTextBlockType;
+	public static final field Paragraph Ldev/cofob/design/CfRichTextBlockType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/cofob/design/CfRichTextBlockType;
+	public static fun values ()[Ldev/cofob/design/CfRichTextBlockType;
+}
+
+public final class dev/cofob/design/CfRichTextEditorKt {
+	public static final fun CfRichTextEditor-wzuqKr0 (Ldev/cofob/design/CfRichTextState;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ldev/cofob/design/CfSize;ZZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;FFLdev/cofob/design/CfRichTextEditorLabels;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+	public static final fun cfRichTextEditorLabels (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;III)Ldev/cofob/design/CfRichTextEditorLabels;
+}
+
+public final class dev/cofob/design/CfRichTextEditorLabels {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getApply ()Ljava/lang/String;
+	public final fun getBold ()Ljava/lang/String;
+	public final fun getBulletList ()Ljava/lang/String;
+	public final fun getCode ()Ljava/lang/String;
+	public final fun getHeading ()Ljava/lang/String;
+	public final fun getHeadingLevel ()Lkotlin/jvm/functions/Function1;
+	public final fun getInvalidUrl ()Ljava/lang/String;
+	public final fun getItalic ()Ljava/lang/String;
+	public final fun getLink ()Ljava/lang/String;
+	public final fun getOpen ()Ljava/lang/String;
+	public final fun getOrderedList ()Ljava/lang/String;
+	public final fun getParagraph ()Ljava/lang/String;
+	public final fun getRedo ()Ljava/lang/String;
+	public final fun getRemove ()Ljava/lang/String;
+	public final fun getToolbar ()Ljava/lang/String;
+	public final fun getUndo ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+}
+
+public final class dev/cofob/design/CfRichTextFormat : java/lang/Enum {
+	public static final field Bold Ldev/cofob/design/CfRichTextFormat;
+	public static final field Code Ldev/cofob/design/CfRichTextFormat;
+	public static final field Italic Ldev/cofob/design/CfRichTextFormat;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/cofob/design/CfRichTextFormat;
+	public static fun values ()[Ldev/cofob/design/CfRichTextFormat;
+}
+
+public final class dev/cofob/design/CfRichTextSpan {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;ZZZLjava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ZZZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;ZZZLjava/lang/String;)Ldev/cofob/design/CfRichTextSpan;
+	public static synthetic fun copy$default (Ldev/cofob/design/CfRichTextSpan;Ljava/lang/String;ZZZLjava/lang/String;ILjava/lang/Object;)Ldev/cofob/design/CfRichTextSpan;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBold ()Z
+	public final fun getCode ()Z
+	public final fun getItalic ()Z
+	public final fun getLink ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/cofob/design/CfRichTextState {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ldev/cofob/design/CfRichText;Ljava/util/Set;)V
+	public synthetic fun <init> (Ldev/cofob/design/CfRichText;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBlockType ()Ldev/cofob/design/CfRichTextBlockType;
+	public final fun getCanRedo ()Z
+	public final fun getCanUndo ()Z
+	public final fun getHeadingLevel ()Ljava/lang/Integer;
+	public final fun getLink ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public final fun getValue ()Ldev/cofob/design/CfRichText;
+	public final fun insert (Ldev/cofob/design/CfRichText;)V
+	public final fun insert (Ljava/lang/String;)V
+	public final fun isActive (Ldev/cofob/design/CfRichTextFormat;)Z
+	public final fun redo ()V
+	public final fun setBlockType (Ldev/cofob/design/CfRichTextBlockType;I)V
+	public static synthetic fun setBlockType$default (Ldev/cofob/design/CfRichTextState;Ldev/cofob/design/CfRichTextBlockType;IILjava/lang/Object;)V
+	public final fun setLink (Ljava/lang/String;)V
+	public final fun setValue (Ldev/cofob/design/CfRichText;)V
+	public final fun toggle (Ldev/cofob/design/CfRichTextFormat;)V
+	public final fun undo ()V
+}
+
+public final class dev/cofob/design/CfRichTextStateKt {
+	public static final fun rememberCfRichTextState (Ldev/cofob/design/CfRichText;Ljava/util/Set;Landroidx/compose/runtime/Composer;II)Ldev/cofob/design/CfRichTextState;
+}
+
+public final class dev/cofob/design/CfRichTextToolbarScope {
+	public static final field $stable I
+	public final fun AllTools (Landroidx/compose/runtime/Composer;I)V
+	public final fun Bold (Landroidx/compose/runtime/Composer;I)V
+	public final fun BulletList (Landroidx/compose/runtime/Composer;I)V
+	public final fun Code (Landroidx/compose/runtime/Composer;I)V
+	public final fun Headings (Ljava/util/List;Landroidx/compose/runtime/Composer;II)V
+	public final fun Italic (Landroidx/compose/runtime/Composer;I)V
+	public final fun Link (Landroidx/compose/runtime/Composer;I)V
+	public final fun OrderedList (Landroidx/compose/runtime/Composer;I)V
+	public final fun Redo (Landroidx/compose/runtime/Composer;I)V
+	public final fun Tool (Lkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/Boolean;ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public final fun Undo (Landroidx/compose/runtime/Composer;I)V
+}
+
 public final class dev/cofob/design/CfSearchFieldKt {
 	public static final fun CfSearchField (Landroidx/compose/foundation/text/input/TextFieldState;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ldev/cofob/design/CfSize;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 }

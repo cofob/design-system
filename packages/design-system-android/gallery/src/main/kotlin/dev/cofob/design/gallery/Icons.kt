@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 
 /** Lucide icons of the examples. */
 object Icons {
+    val Calendar = icon("M8 2v4", "M16 2v4", "M3 10h18", "M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z")
     val AtSign = icon("M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0", "M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8")
     val Paperclip = icon(
         "M13.234 20.252 21 12.3",

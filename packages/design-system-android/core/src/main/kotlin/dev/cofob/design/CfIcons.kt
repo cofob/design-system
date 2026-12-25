@@ -93,6 +93,25 @@ internal object CfIcons {
     val X = icon("M18 6 6 18", "m6 6 12 12")
 
     /** Points to the other side in a right-to-left layout. */
+    val Bold = icon("M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8")
+    val Italic = icon("M19 4L10 4", "M14 20L5 20", "M15 4L9 20")
+    val Code = icon("M16 18 22 12 16 6", "M8 6 2 12 8 18")
+    val Link = icon(
+        "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71",
+        "M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71",
+    )
+    val List = icon("M3 12h.01", "M3 18h.01", "M3 6h.01", "M8 12h13", "M8 18h13", "M8 6h13")
+    val ListOrdered = icon(
+        "M10 12h11",
+        "M10 18h11",
+        "M10 6h11",
+        "M4 10h2",
+        "M4 6h1v4",
+        "M6 18H4c0-1 2-2 2-3s-1-1.5-2-1",
+    )
+    val Undo2 = icon("M9 14 4 9l5-5", "M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11")
+    val Redo2 = icon("m15 14 5-5-5-5", "M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13")
+
     private fun mirrored(vararg paths: String) = icon(*paths, autoMirror = true)
 
     private fun filled(path: String) =

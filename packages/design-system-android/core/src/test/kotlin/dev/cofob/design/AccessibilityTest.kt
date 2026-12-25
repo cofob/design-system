@@ -405,4 +405,11 @@ class AccessibilityTest(style: CfStyle, colorMode: CfColorMode, density: CfDensi
         CfSticker(ColorPainter(Color.Gray), "A fox")
         CfInlineEmoji(ColorPainter(Color.Gray), "fox", tint = CofobTheme.colors.text)
     }
+
+    @Test
+    fun richTextEditor() = check {
+        val text = CfRichText(listOf(CfRichTextBlock(listOf(CfRichTextSpan("Text", bold = true)), CfRichTextBlockType.BulletList)))
+        CfRichTextEditor(rememberCfRichTextState(text), "Note", hint = "A hint", maxLength = 100)
+        CfRichTextEditor(rememberCfRichTextState(text), "Comment", error = "The comment is too short.", toolbar = null)
+    }
 }
