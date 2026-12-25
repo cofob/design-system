@@ -1,0 +1,48 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem">
+
+    <FontFamily x:Key="CfFontFamily">ms-appx:///Cofob.DesignSystem.WinUI/Assets/Fonts/Manrope-Variable.ttf#Manrope</FontFamily>
+    <!-- The font of the controls of WinUI -->
+    <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///Cofob.DesignSystem.WinUI/Assets/Fonts/Manrope-Variable.ttf#Manrope</FontFamily>
+
+    <Style TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource CfFontFamily}" />
+    </Style>
+
+    <DataTemplate x:Key="CfButtonContentTemplate">
+        <cf:CfButtonContent Content="{Binding}" />
+    </DataTemplate>
+
+    <cf:CfVisibleIfSet x:Key="CfVisibleIfSet" />
+
+    <!-- The button that clears a TextBox -->
+    <Style x:Key="CfDeleteButtonStyle" TargetType="Button">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Root" Background="Transparent">
+                        <FontIcon
+                            x:Name="Glyph"
+                            FontSize="12"
+                            Foreground="{ThemeResource CfTextMutedBrush}"
+                            Glyph="&#xE894;" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Glyph.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed" />
+                                <VisualState x:Name="Disabled" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

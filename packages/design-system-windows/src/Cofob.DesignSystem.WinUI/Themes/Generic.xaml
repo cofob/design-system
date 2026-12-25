@@ -1,0 +1,110 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem">
+
+    <Style TargetType="cf:CfButtonContent">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfButtonContent">
+                    <StackPanel
+                        AutomationProperties.AccessibilityView="Raw"
+                        Orientation="Horizontal"
+                        Spacing="{ThemeResource CfSpace2}">
+                        <StackPanel.Resources>
+                            <Storyboard x:Name="Spin" RepeatBehavior="Forever">
+                                <DoubleAnimation
+                                    Storyboard.TargetName="SpinnerRotation"
+                                    Storyboard.TargetProperty="Angle"
+                                    From="0"
+                                    To="360"
+                                    Duration="0:0:0.7" />
+                            </Storyboard>
+                        </StackPanel.Resources>
+                        <Viewbox
+                            x:Name="Spinner"
+                            Width="{Binding FontSize, RelativeSource={RelativeSource TemplatedParent}}"
+                            VerticalAlignment="Center"
+                            Visibility="Collapsed">
+                            <!-- Three quarters of a ring -->
+                            <Path
+                                Width="16"
+                                Height="16"
+                                Data="M 12.95 3.05 A 7 7 0 1 0 12.95 12.95"
+                                RenderTransformOrigin="0.5,0.5"
+                                Stroke="{TemplateBinding Foreground}"
+                                StrokeThickness="2">
+                                <Path.RenderTransform>
+                                    <RotateTransform x:Name="SpinnerRotation" />
+                                </Path.RenderTransform>
+                            </Path>
+                        </Viewbox>
+                        <Viewbox x:Name="StartIcon" Height="{ThemeResource CfIcon4_5}" VerticalAlignment="Center" />
+                        <ContentPresenter x:Name="StartText" VerticalAlignment="Center" />
+                        <ContentPresenter
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}" />
+                        <Viewbox x:Name="EndIcon" Height="{ThemeResource CfIcon4_5}" VerticalAlignment="Center" />
+                        <ContentPresenter x:Name="EndText" VerticalAlignment="Center" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup>
+                                <VisualState x:Name="Ready" />
+                                <VisualState x:Name="Loading">
+                                    <VisualState.Setters>
+                                        <Setter Target="Spinner.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfFieldMessage">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfFieldMessage">
+                    <ContentPresenter
+                        x:Name="Presenter"
+                        Content="{TemplateBinding Content}"
+                        Foreground="{TemplateBinding Foreground}"
+                        LineHeight="{ThemeResource CfLineSm}"
+                        TextWrapping="Wrap">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup>
+                                <VisualState x:Name="NoError" />
+                                <VisualState x:Name="HasError">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfDangerBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </ContentPresenter>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfSwitchHeader">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfSwitchHeader">
+                    <StackPanel>
+                        <ContentPresenter Content="{TemplateBinding Content}" TextWrapping="Wrap" />
+                        <cf:CfFieldMessage x:Name="Description" />
+                        <cf:CfFieldMessage x:Name="Error" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

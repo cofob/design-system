@@ -11,8 +11,8 @@ public static class CfExtensions
         /// <inheritdoc cref="Cf.VariantProperty"/>
         public CfVariant Variant { get => Cf.GetVariant(button); set => Cf.SetVariant(button, value); }
 
-        /// <inheritdoc cref="Cf.LoadingProperty"/>
-        public bool Loading { get => Cf.GetLoading(button); set => Cf.SetLoading(button, value); }
+        /// <inheritdoc cref="Cf.IsLoadingProperty"/>
+        public bool IsLoading { get => Cf.GetIsLoading(button); set => Cf.SetIsLoading(button, value); }
 
         /// <inheritdoc cref="Cf.StartIconProperty"/>
         public object? StartIcon { get => Cf.GetStartIcon(button); set => Cf.SetStartIcon(button, value); }
@@ -30,16 +30,16 @@ public static class CfExtensions
         public string Error { get => Cf.GetError(control); set => Cf.SetError(control, value); }
     }
 
-    extension(TextBox field)
+    extension(TextBox textBox)
     {
         /// <inheritdoc cref="Cf.LeadingProperty"/>
-        public object? Leading { get => Cf.GetLeading(field); set => Cf.SetLeading(field, value); }
+        public object? Leading { get => Cf.GetLeading(textBox); set => Cf.SetLeading(textBox, value); }
 
         /// <inheritdoc cref="Cf.TrailingProperty"/>
-        public object? Trailing { get => Cf.GetTrailing(field); set => Cf.SetTrailing(field, value); }
+        public object? Trailing { get => Cf.GetTrailing(textBox); set => Cf.SetTrailing(textBox, value); }
 
-        /// <inheritdoc cref="Cf.RequiredProperty"/>
-        public bool Required { get => Cf.GetRequired(field); set => Cf.SetRequired(field, value); }
+        /// <inheritdoc cref="Cf.IsRequiredProperty"/>
+        public bool IsRequired { get => Cf.GetIsRequired(textBox); set => Cf.SetIsRequired(textBox, value); }
     }
 
     extension(ToggleSwitch toggle)

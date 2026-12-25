@@ -54,6 +54,8 @@ function tokenColors(tokens) {
       brush(key("disabled"), mix(values, parts.tokens.foreground)),
     ]),
     '<x:Double x:Key="CfDisabledOpacity">0.55</x:Double>',
+    '<x:Double x:Key="CfFieldDisabledOpacity">0.7</x:Double>',
+    brush("CfFieldDisabledBrush", argb(values.text)),
   ];
   const system = [
     ...names.flatMap((name) => {
@@ -67,6 +69,8 @@ function tokenColors(tokens) {
       Object.entries(parts.contrast).map(([part, target]) => systemBrush(key(part), target)),
     ),
     '<x:Double x:Key="CfDisabledOpacity">1</x:Double>',
+    '<x:Double x:Key="CfFieldDisabledOpacity">1</x:Double>',
+    systemBrush("CfFieldDisabledBrush", "GrayText"),
   ];
   return themes({
     Light: theme(tokens.themes.light),

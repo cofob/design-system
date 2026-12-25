@@ -51,8 +51,8 @@ public static partial class Cf
     /// <summary>
     /// Shows a spinner and disables the button. The button keeps the focus. While it is true, do not set IsEnabled.
     /// </summary>
-    public static readonly DependencyProperty LoadingProperty =
-        Register("Loading", typeof(bool), false, OnLoadingChanged);
+    public static readonly DependencyProperty IsLoadingProperty =
+        Register("IsLoading", typeof(bool), false, OnLoadingChanged);
 
     /// <summary>An icon or a short text before the content of a Button.</summary>
     public static readonly DependencyProperty StartIconProperty = Register("StartIcon", typeof(object), null);
@@ -74,8 +74,8 @@ public static partial class Cf
     public static readonly DependencyProperty DescriptionProperty = Register("Description", typeof(string), "");
 
     /// <summary>Marks the Header of a TextBox and tells assistive technology that the field is required.</summary>
-    public static readonly DependencyProperty RequiredProperty =
-        Register("Required", typeof(bool), false, OnRequiredChanged);
+    public static readonly DependencyProperty IsRequiredProperty =
+        Register("IsRequired", typeof(bool), false, OnRequiredChanged);
 
     /// <summary>The density of an element and its children, or of a flyout. The default is the density of the application.</summary>
     public static readonly DependencyProperty DensityProperty =
@@ -86,8 +86,8 @@ public static partial class Cf
     public static void SetVariant(Button element, CfVariant value) => element.SetValue(VariantProperty, value);
     public static CfSize GetSize(Control element) => (CfSize)element.GetValue(SizeProperty);
     public static void SetSize(Control element, CfSize value) => element.SetValue(SizeProperty, value);
-    public static bool GetLoading(Button element) => (bool)element.GetValue(LoadingProperty);
-    public static void SetLoading(Button element, bool value) => element.SetValue(LoadingProperty, value);
+    public static bool GetIsLoading(Button element) => (bool)element.GetValue(IsLoadingProperty);
+    public static void SetIsLoading(Button element, bool value) => element.SetValue(IsLoadingProperty, value);
     public static object? GetStartIcon(Button element) => element.GetValue(StartIconProperty);
     public static void SetStartIcon(Button element, object? value) => element.SetValue(StartIconProperty, value);
     public static object? GetEndIcon(Button element) => element.GetValue(EndIconProperty);
@@ -100,8 +100,8 @@ public static partial class Cf
     public static void SetError(Control element, string? value) => element.SetValue(ErrorProperty, value ?? "");
     public static string GetDescription(ToggleSwitch element) => (string)element.GetValue(DescriptionProperty);
     public static void SetDescription(ToggleSwitch element, string? value) => element.SetValue(DescriptionProperty, value ?? "");
-    public static bool GetRequired(TextBox element) => (bool)element.GetValue(RequiredProperty);
-    public static void SetRequired(TextBox element, bool value) => element.SetValue(RequiredProperty, value);
+    public static bool GetIsRequired(TextBox element) => (bool)element.GetValue(IsRequiredProperty);
+    public static void SetIsRequired(TextBox element, bool value) => element.SetValue(IsRequiredProperty, value);
     public static CfDensity? GetDensity(DependencyObject element) => (CfDensity?)element.GetValue(DensityProperty);
     public static void SetDensity(DependencyObject element, CfDensity? value) => element.SetValue(DensityProperty, value);
 #pragma warning restore CS1591
@@ -144,12 +144,15 @@ public static partial class Cf
 
     static void OnErrorChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
     {
-        AutomationProperties.SetIsDataValidForForm(target, string.IsNullOrEmpty((string)args.NewValue));
+        var valid = string.IsNullOrEmpty((string)args.NewValue);
+        AutomationProperties.SetIsDataValidForForm(target, valid);
+        CfTemplate.SetErrorVisibility(target, valid ? Visibility.Collapsed : Visibility.Visible);
     }
 
     static void OnRequiredChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
     {
         AutomationProperties.SetIsRequiredForForm(target, (bool)args.NewValue);
+        CfTemplate.SetRequiredVisibility(target, (bool)args.NewValue ? Visibility.Visible : Visibility.Collapsed);
     }
 
     /// <summary>The density resources of one element. A type of its own makes it possible to find them again.</summary>

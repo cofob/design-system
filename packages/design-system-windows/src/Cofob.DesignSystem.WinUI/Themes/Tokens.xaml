@@ -233,6 +233,8 @@
             <SolidColorBrush x:Key="CfButtonDangerBorderBrush" Color="#000369A1" />
             <SolidColorBrush x:Key="CfButtonDangerDisabledBrush" Color="#FFFFFFFF" />
             <x:Double x:Key="CfDisabledOpacity">0.55</x:Double>
+            <x:Double x:Key="CfFieldDisabledOpacity">0.7</x:Double>
+            <SolidColorBrush x:Key="CfFieldDisabledBrush" Color="#FF27272A" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Default">
             <Color x:Key="CfTerminalForeground0Color">#FFFAFAFA</Color>
@@ -464,6 +466,8 @@
             <SolidColorBrush x:Key="CfButtonDangerBorderBrush" Color="#0038BDF8" />
             <SolidColorBrush x:Key="CfButtonDangerDisabledBrush" Color="#FFFFFFFF" />
             <x:Double x:Key="CfDisabledOpacity">0.55</x:Double>
+            <x:Double x:Key="CfFieldDisabledOpacity">0.7</x:Double>
+            <SolidColorBrush x:Key="CfFieldDisabledBrush" Color="#FFE4E4E7" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
             <StaticResource x:Key="CfTerminalForeground0Color" ResourceKey="SystemColorWindowTextColor" />
@@ -695,6 +699,8 @@
             <SolidColorBrush x:Key="CfButtonDangerHoverBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
             <SolidColorBrush x:Key="CfButtonDangerForegroundBrush" Color="{ThemeResource SystemColorButtonTextColor}" />
             <x:Double x:Key="CfDisabledOpacity">1</x:Double>
+            <x:Double x:Key="CfFieldDisabledOpacity">1</x:Double>
+            <SolidColorBrush x:Key="CfFieldDisabledBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
     <FontWeight x:Key="CfFontWeightNormal">400</FontWeight>

@@ -1,0 +1,48 @@
+using Cofob.DesignSystem;
+using Microsoft.UI.Xaml;
+
+namespace Cofob.Gallery;
+
+/// <summary>
+/// Arguments: --page Button, --style System, --color Dark, --density Comfortable.
+/// --background shows the window without the focus and outside the screen.
+/// --shots folder saves pictures of all pages and closes.
+/// </summary>
+public partial class App : Application
+{
+    MainWindow? window;
+
+    public App() => InitializeComponent();
+
+    public CfTheme DesignTheme => Resources.MergedDictionaries.OfType<CfTheme>().Single();
+
+    protected override async void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        var arguments = Environment.GetCommandLineArgs();
+        string? Read(string name) =>
+            Array.IndexOf(arguments, name) is var index and >= 0 && index + 1 < arguments.Length ? arguments[index + 1] : null;
+        DesignTheme.Style = Enum.Parse<CfStyle>(Read("--style") ?? nameof(CfStyle.Cofob));
+        DesignTheme.ColorMode = Enum.Parse<CfColorMode>(Read("--color") ?? nameof(CfColorMode.System));
+        DesignTheme.Density = Enum.Parse<CfDensity>(Read("--density") ?? nameof(CfDensity.Compact));
+
+        window = new MainWindow(DesignTheme, Read("--page") ?? "Button");
+        var shots = Read("--shots");
+        if (shots is null && !arguments.Contains("--background"))
+        {
+            window.Activate();
+            return;
+        }
+        window.ShowInBackground();
+        if (shots is null) return;
+        try
+        {
+            await Shots.Save(window, DesignTheme, shots);
+        }
+        catch (Exception exception)
+        {
+            File.WriteAllText(Path.Combine(shots, "error.txt"), exception.ToString());
+            Environment.ExitCode = 1;
+        }
+        Exit();
+    }
+}
