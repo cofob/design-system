@@ -76,4 +76,13 @@
     <string name="cf_popover">Details</string>
     <string name="cf_navigation">Navigation</string>
     <string name="cf_resize">Resize</string>
+    <string name="cf_move_down">Move down</string>
+    <string name="cf_move_in">Move into the item above</string>
+    <string name="cf_move_out">Move out</string>
+    <string name="cf_move_up">Move up</string>
+    <string name="cf_rename">Rename</string>
+    <string name="cf_rename_label">New name</string>
+    <string name="cf_sort">Sort</string>
+    <string name="cf_sorted_ascending">Sorted ascending</string>
+    <string name="cf_sorted_descending">Sorted descending</string>
 </resources>

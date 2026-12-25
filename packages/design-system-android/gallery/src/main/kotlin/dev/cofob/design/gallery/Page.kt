@@ -47,7 +47,9 @@ import dev.cofob.design.gallery.pages.IconButtonPage
 import dev.cofob.design.gallery.pages.InlinePage
 import dev.cofob.design.gallery.pages.KbdPage
 import dev.cofob.design.gallery.pages.LinkPage
+import dev.cofob.design.gallery.pages.ListPage
 import dev.cofob.design.gallery.pages.ListboxPage
+import dev.cofob.design.gallery.pages.LogPage
 import dev.cofob.design.gallery.pages.MeterPage
 import dev.cofob.design.gallery.pages.NavbarPage
 import dev.cofob.design.gallery.pages.NumberFieldPage
@@ -80,6 +82,12 @@ import dev.cofob.design.gallery.pages.StepperPage
 import dev.cofob.design.gallery.pages.SwatchPage
 import dev.cofob.design.gallery.pages.SwitchPage
 import dev.cofob.design.gallery.pages.TabNavPage
+import dev.cofob.design.gallery.pages.TableCheckboxPage
+import dev.cofob.design.gallery.pages.TableEmptyPage
+import dev.cofob.design.gallery.pages.TablePage
+import dev.cofob.design.gallery.pages.TableSelectionPage
+import dev.cofob.design.gallery.pages.TableSkeletonPage
+import dev.cofob.design.gallery.pages.TableSortHeaderPage
 import dev.cofob.design.gallery.pages.TabsPage
 import dev.cofob.design.gallery.pages.TagPage
 import dev.cofob.design.gallery.pages.TagsInputPage
@@ -92,6 +100,7 @@ import dev.cofob.design.gallery.pages.TimelinePage
 import dev.cofob.design.gallery.pages.ToastPage
 import dev.cofob.design.gallery.pages.ToggleGroupPage
 import dev.cofob.design.gallery.pages.TooltipPage
+import dev.cofob.design.gallery.pages.TreePage
 
 /**
  * The examples of one component.
@@ -175,6 +184,15 @@ val pages = listOf(
     StatPage,
     SwatchPage,
     DescriptionListPage,
+    TablePage,
+    TableSortHeaderPage,
+    TableSelectionPage,
+    TableCheckboxPage,
+    TableSkeletonPage,
+    TableEmptyPage,
+    ListPage,
+    TreePage,
+    LogPage,
     FormatNumberPage,
     FormatBytesPage,
     RelativeTimePage,

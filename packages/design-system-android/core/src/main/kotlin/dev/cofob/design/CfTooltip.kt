@@ -23,13 +23,14 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChangedIgnoreConsumed
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Shows [text] on hover, on keyboard focus, and after a long press. The control in [content] needs its own name,
@@ -69,22 +70,30 @@ public fun CfTooltip(
 }
 
 /** A long press on the content. The release after it is not a click. */
-internal fun Modifier.onLongPress(onRelease: () -> Unit = {}, onPress: (Offset) -> Unit): Modifier =
-    pointerInput(Unit) {
-        awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false, PointerEventPass.Initial)
-            val released = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
-                waitForUpOrCancellation(PointerEventPass.Initial)
-            }
-            if (released != null || currentEvent.changes.none { it.pressed }) return@awaitEachGesture
-            onPress(down.position)
-            do {
-                val event = awaitPointerEvent(PointerEventPass.Initial)
-                event.changes.forEach { it.consume() }
-            } while (event.changes.any { it.pressed })
-            onRelease()
+internal fun Modifier.onLongPress(
+    onRelease: () -> Unit = {},
+    onMove: (Offset) -> Unit = {},
+    onPress: (Offset) -> Unit,
+): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, PointerEventPass.Initial)
+        val isLong = try {
+            withTimeout(viewConfiguration.longPressTimeoutMillis) { waitForUpOrCancellation(PointerEventPass.Initial) }
+            // The finger went up, or a parent scrolls.
+            false
+        } catch (_: PointerEventTimeoutCancellationException) {
+            true
         }
+        if (!isLong) return@awaitEachGesture
+        onPress(down.position)
+        do {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            event.changes.forEach { it.consume() }
+            event.changes.find { it.id == down.id && it.positionChangedIgnoreConsumed() }?.let { onMove(it.position) }
+        } while (event.changes.any { it.pressed })
+        onRelease()
     }
+}
 
 @Composable
 private fun TooltipSurface(text: String) {

@@ -3,6 +3,7 @@ package dev.cofob.design.gallery.pages
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -11,10 +12,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.cofob.design.CfBadge
 import dev.cofob.design.CfCode
 import dev.cofob.design.CfLink
+import dev.cofob.design.CfList
+import dev.cofob.design.CfListItem
+import dev.cofob.design.CfListVariant
+import dev.cofob.design.CfPanel
+import dev.cofob.design.CfSearchField
+import dev.cofob.design.CfSize
 import dev.cofob.design.CfTab
 import dev.cofob.design.CfTabs
 import dev.cofob.design.CfTone
@@ -125,6 +134,32 @@ fun TabsContentExample() {
     )
 }
 
+@Composable
+fun TabsFullHeightExample() {
+    val names = listOf("Ada", "Grace", "Linus", "Margaret", "Tim")
+    val query = rememberTextFieldState()
+    CfTabs(
+        listOf(
+            CfTab("contacts", "Contacts") {
+                CfPanel(
+                    toolbar = {
+                        CfSearchField(
+                            query,
+                            Modifier.weight(1f).semantics { contentDescription = "Search contacts" },
+                            placeholder = "Search contacts",
+                            size = CfSize.Sm,
+                        )
+                    },
+                    scrollable = false,
+                ) { CfList(names.map { CfListItem(it, it) }, variant = CfListVariant.Plain) }
+            },
+            CfTab("groups", "Groups") { Text("No groups.") },
+        ),
+        Modifier.height(256.dp),
+        label = "Address book",
+    )
+}
+
 val TabsPage = Page(
     "Tabs",
     listOf(
@@ -135,6 +170,7 @@ val TabsPage = Page(
         Example("Vertical") { TabsVerticalExample() },
         Example("Fixed height") { TabsFixedHeightExample() },
         Example("Rich content") { TabsContentExample() },
+        Example("Full height") { TabsFullHeightExample() },
     ),
     control = true,
 )

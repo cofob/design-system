@@ -3,12 +3,14 @@ package dev.cofob.design
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -41,10 +43,12 @@ public fun CfEmptyState(
     val colors = CofobTheme.colors
     val metrics = CofobTheme.metrics
     val radius = metrics.radiusXl
+    val framed = LocalEmptyStateFrame.current
     Column(
         modifier
             .fillMaxWidth()
             .drawBehind {
+                if (!framed) return@drawBehind
                 val line = 1.dp.toPx()
                 val dash = PathEffect.dashPathEffect(floatArrayOf(3 * line, 3 * line))
                 drawRoundRect(
@@ -55,7 +59,7 @@ public fun CfEmptyState(
                     Stroke(line, pathEffect = dash),
                 )
             }
-            .padding(horizontal = metrics.space6, vertical = metrics.space10),
+            .padding(if (framed) PaddingValues(metrics.space6, metrics.space10) else PaddingValues()),
         Arrangement.spacedBy(metrics.space3),
         Alignment.CenterHorizontally,
     ) {
@@ -74,3 +78,6 @@ public fun CfEmptyState(
         }
     }
 }
+
+/** False in a table, which has its own frame. */
+internal val LocalEmptyStateFrame = compositionLocalOf { true }

@@ -330,28 +330,47 @@
     "state": "planned"
   },
   "Log": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLog",
+    "styles": ["cofob", "system"]
   },
   "AsciinemaPlayer": {
     "state": "planned"
   },
   "Table": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTable",
+    "styles": ["cofob", "system"],
+    "note": "A LazyColumn with a fixed header. CofobDensity makes a dense table."
   },
   "TableSortHeader": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTableColumn",
+    "styles": ["cofob", "system"],
+    "note": "With sortKey."
   },
   "TableSelection": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTableSelection",
+    "styles": ["cofob", "system"]
   },
   "TableCheckbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTableSelection",
+    "styles": ["cofob", "system"],
+    "note": "CfTable draws the checkboxes."
   },
   "TableSkeleton": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTable",
+    "styles": ["cofob", "system"],
+    "note": "With loadingRows."
   },
   "TableEmpty": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTable",
+    "styles": ["cofob", "system"],
+    "note": "With empty."
   },
   "DescriptionList": {
     "state": "done",
@@ -359,10 +378,14 @@
     "styles": ["cofob", "system"]
   },
   "List": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfList",
+    "styles": ["cofob", "system"]
   },
   "Tree": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTree",
+    "styles": ["cofob", "system"]
   },
   "Board": {
     "state": "planned"

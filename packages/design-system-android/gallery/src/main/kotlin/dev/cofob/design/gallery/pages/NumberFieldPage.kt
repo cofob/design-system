@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -24,6 +25,8 @@ import dev.cofob.design.CfButton
 import dev.cofob.design.CfButtonVariant
 import dev.cofob.design.CfNumberField
 import dev.cofob.design.CfSize
+import dev.cofob.design.CfTable
+import dev.cofob.design.CfTableColumn
 import dev.cofob.design.CofobTheme
 import dev.cofob.design.gallery.Example
 import dev.cofob.design.gallery.Icons
@@ -175,6 +178,30 @@ fun NumberFieldPropertyPanelExample() {
     }
 }
 
+@Composable
+fun NumberFieldTableRowExample() {
+    var quantity by remember { mutableStateOf<Double?>(1.0) }
+    CfTable(
+        listOf("Notebook"),
+        listOf(
+            CfTableColumn("Product", width = 112.dp) { Text(it) },
+            CfTableColumn("Quantity") {
+                CfNumberField(
+                    quantity,
+                    { quantity = it },
+                    Modifier.semantics { contentDescription = "Notebook quantity" },
+                    size = CfSize.Sm,
+                    min = 0.0,
+                    decrementLabel = "Remove one notebook",
+                    incrementLabel = "Add one notebook",
+                )
+            },
+        ),
+        label = "Cart",
+        verticalAlignment = Alignment.CenterVertically,
+    )
+}
+
 val NumberFieldPage = Page(
     "NumberField",
     listOf(
@@ -189,6 +216,7 @@ val NumberFieldPage = Page(
         Example("Different values") { NumberFieldMixedExample() },
         Example("Undo history") { NumberFieldHistoryExample() },
         Example("Property panel") { NumberFieldPropertyPanelExample() },
+        Example("In a table row") { NumberFieldTableRowExample() },
     ),
     control = true,
 )

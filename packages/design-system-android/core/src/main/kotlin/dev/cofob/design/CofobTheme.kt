@@ -75,25 +75,27 @@ public fun CofobTheme(
         dark -> CfColors.Dark
         else -> CfColors.Light
     }
+    CompositionLocalProvider(LocalCfStyle provides style, LocalCfColors provides colors, LocalCfDark provides dark) {
+        CofobDensity(density, content)
+    }
+}
+
+/** Another [density] for a part of the app, for example for a table with many rows. */
+@Composable
+public fun CofobDensity(density: CfDensity, content: @Composable () -> Unit) {
     val touch = LocalConfiguration.current.touchscreen != Configuration.TOUCHSCREEN_NOTOUCH
     val metrics = when (density) {
         CfDensity.Comfortable -> CfMetrics.Comfortable
         CfDensity.Compact -> CfMetrics.Compact
         CfDensity.Dense -> if (touch) CfMetrics.DenseTouch else CfMetrics.Dense
     }
-    CompositionLocalProvider(
-        LocalCfStyle provides style,
-        LocalCfColors provides colors,
-        LocalCfDensity provides density,
-        LocalCfMetrics provides metrics,
-        LocalCfDark provides dark,
-    ) {
-        style.renderers.Theme {
+    CompositionLocalProvider(LocalCfDensity provides density, LocalCfMetrics provides metrics) {
+        val colors = CofobTheme.colors
+        CofobTheme.style.renderers.Theme {
             CompositionLocalProvider(
                 LocalContentColor provides colors.text,
                 LocalTextStyle provides cfTextStyle(metrics.fontMd.small),
-                LocalTextSelectionColors provides
-                    TextSelectionColors(colors.accent, colors.accentSoftHover),
+                LocalTextSelectionColors provides TextSelectionColors(colors.accent, colors.accentSoftHover),
                 LocalMinimumInteractiveComponentSize provides if (touch) 48.dp else metrics.targetSize,
                 content = content,
             )

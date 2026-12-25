@@ -14,18 +14,18 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.cofob.design.CfButtonVariant
+import dev.cofob.design.CfIconButton
+import dev.cofob.design.CfNavbar
 import dev.cofob.design.CofobTheme
 
 /** The list of pages, or one [page]. */
@@ -33,7 +33,20 @@ import dev.cofob.design.CofobTheme
 fun Gallery(page: Page?, onPageChange: (Page?) -> Unit, settings: @Composable ColumnScope.() -> Unit) {
     val metrics = CofobTheme.metrics
     BackHandler(enabled = page != null) { onPageChange(null) }
-    Scaffold { insets ->
+    Scaffold(
+        topBar = {
+            CfNavbar(
+                title = { Text(page?.title ?: "Components", Modifier.semantics { heading() }) },
+                navigation = {
+                    if (page != null) {
+                        CfIconButton({ onPageChange(null) }, "Back", variant = CfButtonVariant.Ghost) {
+                            Icon(Icons.ArrowLeft, contentDescription = null)
+                        }
+                    }
+                },
+            )
+        },
+    ) { insets ->
         Column(
             Modifier
                 .consumeWindowInsets(insets)
@@ -43,11 +56,6 @@ fun Gallery(page: Page?, onPageChange: (Page?) -> Unit, settings: @Composable Co
                 .padding(metrics.space4),
             verticalArrangement = Arrangement.spacedBy(metrics.space6),
         ) {
-            Text(
-                page?.title ?: "Components",
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineMedium,
-            )
             Column(verticalArrangement = Arrangement.spacedBy(metrics.space2), content = settings)
             if (page == null) {
                 Column {
@@ -87,22 +95,6 @@ fun PageContent(page: Page) {
                         .padding(metrics.space4),
                     content = { example.content() },
                 )
-            }
-        }
-    }
-}
-
-@Composable
-fun <T> Choice(options: List<T>, selected: T, onSelect: (T) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, option ->
-            SegmentedButton(
-                selected = option == selected,
-                onClick = { onSelect(option) },
-                shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                icon = {},
-            ) {
-                Text(option.toString(), overflow = TextOverflow.Ellipsis, maxLines = 1)
             }
         }
     }

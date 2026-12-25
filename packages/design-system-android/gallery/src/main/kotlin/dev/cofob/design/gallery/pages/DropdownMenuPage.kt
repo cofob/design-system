@@ -10,15 +10,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import dev.cofob.design.CfButton
 import dev.cofob.design.CfDropdownMenu
+import dev.cofob.design.CfIconButton
 import dev.cofob.design.CfMenuEntry
 import dev.cofob.design.CfMenuGroup
 import dev.cofob.design.CfMenuItem
 import dev.cofob.design.CfMenuItemType
 import dev.cofob.design.CfPlacement
 import dev.cofob.design.CfSize
+import dev.cofob.design.CfTable
+import dev.cofob.design.CfTableColumn
 import dev.cofob.design.gallery.Example
 import dev.cofob.design.gallery.Icons
 import dev.cofob.design.gallery.Page
@@ -134,6 +138,26 @@ fun DropdownMenuSizesExample() {
     }
 }
 
+@Composable
+fun DropdownMenuTableRowExample() {
+    val actions = listOf(CfMenuItem("download", "Download"), CfMenuItem("rename", "Rename"))
+    CfTable(
+        listOf("report.pdf", "budget.csv"),
+        listOf(
+            CfTableColumn("File") { Text(it) },
+            CfTableColumn("Actions", width = 88.dp) { file ->
+                var open by remember { mutableStateOf(false) }
+                Box {
+                    CfIconButton({ open = true }, "Actions for $file") { Icon(Icons.Ellipsis, contentDescription = null) }
+                    CfDropdownMenu(open, { open = false }, actions, onSelect = {})
+                }
+            },
+        ),
+        label = "Files",
+        verticalAlignment = Alignment.CenterVertically,
+    )
+}
+
 val DropdownMenuPage = Page(
     "DropdownMenu",
     listOf(
@@ -145,5 +169,6 @@ val DropdownMenuPage = Page(
         Example("Radio items") { DropdownMenuRadioExample() },
         Example("Placement") { DropdownMenuPlacementExample() },
         Example("Sizes") { DropdownMenuSizesExample() },
+        Example("In a table row") { DropdownMenuTableRowExample() },
     ),
 )

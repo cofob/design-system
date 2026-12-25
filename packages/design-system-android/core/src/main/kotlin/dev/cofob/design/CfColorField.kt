@@ -84,36 +84,38 @@ public fun CfColorField(
         commit(color)
     }
     var focused by remember { mutableStateOf(false) }
-    Box(modifier) {
-        FieldCore(
-            state = state,
-            modifier = Modifier.onFocusChanged {
-                if (focused && !it.hasFocus) finish()
-                focused = it.hasFocus
-            },
-            label = label,
-            size = size,
-            enabled = active,
-            required = required,
-            hint = hint,
-            error = error,
-            leadingButton = { Swatch(value, size, active, pickerLabel) { open = true } },
-            leftToRight = true,
-            keyboardOptions = KeyboardOptions(
-                autoCorrectEnabled = false,
-                keyboardType = KeyboardType.Ascii,
-                imeAction = ImeAction.Done,
-            ),
-            onKeyboardAction = {
-                finish()
-                it()
-            },
-        )
-        ColorMenu(open, value, onValueChange, commit) {
-            open = false
-            commit(value)
-        }
-    }
+    FieldCore(
+        state = state,
+        modifier = modifier.onFocusChanged {
+            if (focused && !it.hasFocus) finish()
+            focused = it.hasFocus
+        },
+        label = label,
+        size = size,
+        enabled = active,
+        required = required,
+        hint = hint,
+        error = error,
+        leadingButton = {
+            Box {
+                Swatch(value, size, active, pickerLabel) { open = true }
+                ColorMenu(open, value, onValueChange, commit) {
+                    open = false
+                    commit(value)
+                }
+            }
+        },
+        leftToRight = true,
+        keyboardOptions = KeyboardOptions(
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Ascii,
+            imeAction = ImeAction.Done,
+        ),
+        onKeyboardAction = {
+            finish()
+            it()
+        },
+    )
 }
 
 /** Reads `#rgb` and `#rrggbb`, with or without `#`. Returns null for other text. */

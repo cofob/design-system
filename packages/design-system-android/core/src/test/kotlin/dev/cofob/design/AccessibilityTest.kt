@@ -333,4 +333,31 @@ class AccessibilityTest(private val style: CfStyle, private val colorMode: CfCol
         }
         CfActionBar({ CfButton(onClick = {}) { Text("Save") } }) { Text("Not saved") }
     }
+
+    @Test
+    fun table() = check {
+        val columns = listOf(CfTableColumn<String>("Name", sortKey = "name") { Text(it) }, CfTableColumn("Size") { Text("${it.length}") })
+        val selection = CfTableSelection(setOf("Ada"), {}, "All") { "Select $it" }
+        CfTable(listOf("Ada", "Grace"), columns, "Members", sort = CfTableSort("name"), selection = selection)
+        CfTable(emptyList(), columns, "Files", mutedHeader = true) { Text("No files") }
+    }
+
+    @Test
+    fun list() = check {
+        CfListVariant.entries.forEach { variant ->
+            CfList(listOf(CfListItem("a", "Open $variant", "Text $variant", trailing = { Text("Value $variant") }) {}), variant = variant)
+        }
+    }
+
+    @Test
+    fun tree() = check {
+        val hide = CfTreeAction("Hide", { Icon(CfIcons.Eye, contentDescription = null) }) {}
+        val items = listOf(CfTreeItem("a", "Folder", listOf(CfTreeItem("b", "File"), CfTreeItem("c", "Other", actions = listOf(hide)))))
+        CfTree(items, "Tree", state = CfTreeState(setOf("b"), setOf("a")))
+    }
+
+    @Test
+    fun log() = check {
+        CfLog(listOf("info", "debug", "warn", "error").map { CfLogLine(it, "Text of $it", level = it) }, "Log", query = "info")
+    }
 }

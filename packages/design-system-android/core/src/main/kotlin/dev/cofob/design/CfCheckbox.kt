@@ -32,8 +32,11 @@ public fun CfCheckbox(
     enabled: Boolean = true,
     description: String? = null,
     error: String? = null,
+    labelHidden: Boolean = false,
 ) {
-    CfCheckbox(checked, onCheckedChange, modifier, indeterminate, size, enabled, description, error) { Text(label) }
+    CfCheckbox(checked, onCheckedChange, modifier, indeterminate, size, enabled, description, error) {
+        ChoiceLabel(label, labelHidden)
+    }
 }
 
 /** A checkbox with other content in the label, for example a link. */

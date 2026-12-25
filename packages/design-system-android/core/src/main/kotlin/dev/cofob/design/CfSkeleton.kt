@@ -1,7 +1,7 @@
 package dev.cofob.design
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.CircleShape
@@ -25,7 +25,7 @@ public fun CfSkeleton(modifier: Modifier = Modifier, variant: CfSkeletonVariant 
     val colors = CofobTheme.colors
     val metrics = CofobTheme.metrics
     val lineHeight = with(LocalDensity.current) { (LocalTextStyle.current.fontSize * 0.85f).toDp() }
-    Spacer(
+    Box(
         modifier
             .defaultMinSize(minHeight = 16.dp * metrics.densityScale)
             .then(if (variant == CfSkeletonVariant.Text) Modifier.height(lineHeight) else Modifier)
