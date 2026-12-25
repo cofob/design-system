@@ -120,6 +120,13 @@ class GalleryTestCase: XCTestCase {
   /// A stock `Menu`, a stock `Picker`, and a link inside a `Text` tell the audit that they have no action, also alone in a window.
   /// The audit ignores only the elements in this list. `testStockPresses` proves that a press works for each one.
   static let stockPresses: [String: [String: Press]] = [
+    "Board": [
+      "Move Buy a tent": .menu(item: "Move to Done"), "Move Print the map": .menu(item: "Move to Done"),
+      "Move Book the train": .menu(item: "Move to Done"),
+      "Move Dark theme": .menu(item: "Move to Released"),
+      "Move Faster search": .menu(item: "Move to Released"),
+      "Move Offline mode": .menu(item: "Move to Review"),
+    ],
     "Link": ["installation guide": .link(path: "/installation/")],
     "ButtonGroup": ["More": .menu(item: "Schedule")],
     "FieldLayout": ["Room type": .picker(option: "Storage"), "Language": .picker(option: "German")],

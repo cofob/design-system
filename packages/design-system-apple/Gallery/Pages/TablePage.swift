@@ -62,24 +62,25 @@ struct TablePage: View {
       }
       Example("Details and controls") {
         Table(services) {
-          TableColumn("Service") { row in CfTableTitle(row.name, description: Text(row.value)) }
-          TableColumn("Actions") { row in
-            Button("Restart") {}.buttonStyle(.cf(.secondary, size: .sm)).accessibilityLabel(
-              "Restart \(row.name)")
+          TableColumn("Service") { row in
+            CfTableTitle(row.name, description: Text(row.value)) {
+              LabeledContent("Actions") { restart(row) }
+            }
           }
+          TableColumn("Actions") { row in restart(row) }
         }
         .cfTable("Services", rows: services.count)
       }
       Example("Status and actions") {
         Table(branches) {
-          TableColumn("Branch") { row in title(row, "Status") }
-          TableColumn("Status") { row in
-            CfBadge("\(row.value)", tone: row.value == "Live" ? .success : .danger)
+          TableColumn("Branch") { row in
+            CfTableTitle(row.name) {
+              LabeledContent("Status") { status(row) }
+              LabeledContent("Actions") { delete(row) }
+            }
           }
-          TableColumn("Actions") { row in
-            Button("Delete \(row.name)", systemImage: "trash") { branches.removeAll { $0.id == row.id } }
-              .buttonStyle(.cfIcon(.ghost, size: .sm))
-          }
+          TableColumn("Status") { row in status(row) }
+          TableColumn("Actions") { row in delete(row) }
         }
         .cfTable("Deployments", rows: branches.count)
       }
@@ -116,6 +117,19 @@ struct TablePage: View {
         }
       }
     }
+  }
+
+  private func restart(_ row: Row) -> some View {
+    Button("Restart") {}.buttonStyle(.cf(.secondary, size: .sm)).accessibilityLabel("Restart \(row.name)")
+  }
+
+  private func status(_ row: Row) -> some View {
+    CfBadge("\(row.value)", tone: row.value == "Live" ? .success : .danger)
+  }
+
+  private func delete(_ row: Row) -> some View {
+    Button("Delete \(row.name)", systemImage: "trash") { branches.removeAll { $0.id == row.id } }
+      .buttonStyle(.cfIcon(.ghost, size: .sm))
   }
 
   private func title(_ row: Row, _ column: LocalizedStringKey) -> some View {

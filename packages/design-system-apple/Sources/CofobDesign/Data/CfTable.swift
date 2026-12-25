@@ -72,7 +72,7 @@ private struct CfTableStyle: ViewModifier {
       .scrollContentBackground(.hidden)
       .scrollBounceBehavior(.basedOnSize)
       // Bars that are always visible take space, also when nothing scrolls.
-      .scrollIndicators(rows == nil ? .automatic : .never)
+      .scrollIndicators(rows == nil ? .automatic : .never, axes: .vertical)
       .environment(\.defaultMinListRowHeight, minRowHeight)
       .cfFont(\.fontSm)
       .foregroundStyle(.cfRow(\.text))

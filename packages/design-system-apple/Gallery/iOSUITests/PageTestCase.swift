@@ -102,6 +102,9 @@ class PageTestCase: GalleryTestCase {
     }
   }
 
+  /// The pages with large headings.
+  private var completeTexts: Set<String> { ["PostCard", "LatestPostCard", "SearchResultCard"] }
+
   // MARK: Audit
 
   private func audit(
@@ -122,6 +125,8 @@ class PageTestCase: GalleryTestCase {
       try runAudit(types) { issue in
         let place = "\(page) \(style)\(hasLargestText ? " largest text" : "") at \(offset)"
         guard let element = issue.element else {
+          // The slider of a chart has the values, and its axes are hidden.
+          if page == "LineChart", issue.auditType == .elementDetection { return true }
           // The value next to a slider and the labels in a column are hidden, because the control has the same text.
           // The audit does not say which text of the description list it means. All of them are elements.
           if ["Slider", "FieldList", "FieldLayout", "FieldRow", "DescriptionList"].contains(page),
@@ -145,6 +150,8 @@ class PageTestCase: GalleryTestCase {
           return true
         }
         if self.isAllowed(issue.auditType, element) { return true }
+        // The audit reports texts with several lines and an own line height. The pictures show them complete.
+        if issue.auditType == .textClipped, self.completeTexts.contains(page) { return true }
         if issue.auditType == .dynamicType, !element.label.isEmpty {
           self.fixedTexts[element.label] = frame.height
           return true
@@ -205,7 +212,7 @@ class PageTestCase: GalleryTestCase {
     case .sufficientElementDescription:
       // Addresses, prices, and names of files.
       ["example.com/field-notes", "relay-01.example.com", "relay:2.4.0"].contains(element.label)
-        || element.label.wholeMatch(of: /€?[\d.,]+|[A-Za-z]+\.(csv|jpg|json|md|mp3|pdf|png|tsx)/) != nil
+        || element.label.wholeMatch(of: /€?[\d.,]+%?|[A-Za-z]+\.(csv|jpg|json|md|mp3|pdf|png|tsx)/) != nil
     default: false
     }
   }
@@ -255,8 +262,15 @@ class PageTestCase: GalleryTestCase {
   private func contrast(in picture: UIImage) -> Double {
     guard let image = picture.cgImage else { return 0 }
     let size = CGRect(x: 0, y: 0, width: image.width, height: image.height)
-    let middle = size.insetBy(dx: min(size.width * 0.1, 8 * picture.scale), dy: size.height * 0.3)
-    guard let part = image.cropping(to: middle) else { return 0 }
+    let middle = contrast(
+      in: image, size.insetBy(dx: min(size.width * 0.1, 8 * picture.scale), dy: size.height * 0.3))
+    // The text of a high element, such as a day of a calendar, can be above its middle.
+    return middle > 1
+      ? middle : contrast(in: image, size.insetBy(dx: 4 * picture.scale, dy: 4 * picture.scale))
+  }
+
+  private func contrast(in image: CGImage, _ area: CGRect) -> Double {
+    guard let part = image.cropping(to: area) else { return 0 }
     var bytes = [UInt8](repeating: 0, count: part.width * part.height * 4)
     let isDrawn = bytes.withUnsafeMutableBytes { buffer in
       guard

@@ -131,6 +131,21 @@
         #expect(window.element(.checkBox, label: "Select Ada") != nil)
       }
 
+      /// A person with a mouse must see that columns wider than the window scroll.
+      @Test func hidesOnlyTheVerticalBarOfAShortTable() throws {
+        let window = TestWindow(
+          Table([Row(id: "Ada")]) {
+            TableColumn("Name", value: \.id).width(400)
+            TableColumn("Team", value: \.id).width(400)
+          }
+          .cfTable("Members", rows: 1).cofobTheme())
+        defer { window.close() }
+        let table = try #require(window.scrollViews.first { $0.documentView is NSTableView })
+        #expect(table.documentView?.frame.width ?? 0 > table.contentSize.width)
+        #expect(table.hasHorizontalScroller)
+        #expect(!table.hasVerticalScroller)
+      }
+
       /// Only the text and not the gray bars.
       @Test func saysThatATableLoads() {
         let window = TestWindow(

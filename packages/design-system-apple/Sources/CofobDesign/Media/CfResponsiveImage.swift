@@ -94,3 +94,33 @@ public struct CfResponsiveImage: View {
     Color.clear.aspectRatio(ratio, contentMode: .fit).frame(maxWidth: .infinity).overlay(content: content)
   }
 }
+
+/// An image without its frame. It fills the space that it gets, and has its own height without one.
+struct CfCoverImage: View {
+  let image: CfResponsiveImage
+
+  @Environment(\.colorScheme) private var scheme
+
+  var body: some View {
+    Group {
+      switch image.source {
+      case .image(let light, let dark): ((scheme == .dark ? dark : nil) ?? light).resizable().scaledToFill()
+      case .url(let url, let dark, let size):
+        Color.clear.aspectRatio(size.width / size.height, contentMode: .fill).overlay {
+          AsyncImage(url: (scheme == .dark ? dark : nil) ?? url) {
+            $0.resizable().scaledToFill()
+          } placeholder: {
+            Color.clear
+          }
+        }
+      }
+    }
+    .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+    .background(.cf(\.surfaceMuted))
+    .clipped()
+    .accessibilityElement()
+    .accessibilityLabel(image.label.map { Text($0) } ?? Text(verbatim: ""))
+    .accessibilityAddTraits(.isImage)
+    .accessibilityHidden(image.label == nil)
+  }
+}

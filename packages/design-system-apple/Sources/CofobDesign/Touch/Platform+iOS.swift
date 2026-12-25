@@ -118,6 +118,10 @@
   }
 
   extension View {
+    /// Follows a finger, also while the page scrolls. The last call has no point.
+    func cfScrub(_ action: @escaping (CGPoint?) -> Void) -> some View {
+      gesture(CfScrubGesture(action: action))
+    }
     func cfResizePointer() -> some View { self }
     func cfListRowBackground(isSelected: Bool) -> some View {
       modifier(CfListRowBackground(isSelected: isSelected))
@@ -137,6 +141,35 @@
     /// Without it the message makes a second element around the switch.
     func cfMergesToggle() -> some View { accessibilityElement(children: .combine) }
     func cfStockRadioGroup(isHorizontal: Bool) -> some View { self }
+  }
+
+  /// A `DragGesture` without a smallest distance stops the page from scrolling, also a simultaneous one.
+  private struct CfScrubGesture: UIGestureRecognizerRepresentable {
+    let action: (CGPoint?) -> Void
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+      func gestureRecognizer(
+        _ gesture: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer
+      ) -> Bool { true }
+    }
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
+      let gesture = UILongPressGestureRecognizer()
+      gesture.minimumPressDuration = 0
+      gesture.allowableMovement = .infinity
+      gesture.cancelsTouchesInView = false
+      gesture.delegate = context.coordinator
+      return gesture
+    }
+
+    func handleUIGestureRecognizerAction(_ gesture: UILongPressGestureRecognizer, context: Context) {
+      switch gesture.state {
+      case .began, .changed: action(context.converter.localLocation)
+      default: action(nil)
+      }
+    }
   }
 
   /// A cell of a wide table cuts a long text. The narrow table of an iPhone does not.

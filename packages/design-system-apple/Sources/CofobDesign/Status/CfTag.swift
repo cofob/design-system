@@ -46,7 +46,7 @@ public struct CfTag: View {
   }
 }
 
-private struct CfTagFace: ViewModifier {
+struct CfTagFace: ViewModifier {
   let tone: CfTone
   let size: CfControlSize
 
