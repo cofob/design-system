@@ -5,7 +5,10 @@
     <Version>0.1.0</Version>
     <Authors>cofob</Authors>
     <Description>WinUI 3 components and themes of the cofob design system</Description>
+    <PackageProjectUrl>https://design.cofob.dev</PackageProjectUrl>
+    <PackageTags>winui;winui3;xaml;controls;design-system</PackageTags>
     <RepositoryUrl>https://github.com/cofob/design-system</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

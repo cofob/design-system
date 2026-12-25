@@ -59,7 +59,7 @@ export async function readComponents() {
   );
 }
 
-/** The published packages, in the order of the workspaces. */
+/** The packages on npm, in the order of the workspaces. */
 export async function readPackages() {
   const { workspaces } = await readJson("package.json", repository);
   const manifests = await Promise.all(
@@ -67,14 +67,16 @@ export async function readPackages() {
       .filter((path) => path.startsWith("packages/"))
       .map(async (path) => ({ path, ...(await readJson(`${path}/package.json`, repository)) })),
   );
-  return manifests.map(({ path, name, version, description, exports = {}, peerDependencies = {} }) => ({
-    path,
-    name,
-    version,
-    description: description.replace(/\.$/, ""),
-    exports,
-    peers: Object.keys(peerDependencies),
-  }));
+  return manifests
+    .filter((manifest) => !manifest.private)
+    .map(({ path, name, version, description, exports = {}, peerDependencies = {} }) => ({
+      path,
+      name,
+      version,
+      description: description.replace(/\.$/, ""),
+      exports,
+      peers: Object.keys(peerDependencies),
+    }));
 }
 
 export const readPublicApi = async () => (await readJson("src/data/public-api.json")).packages;

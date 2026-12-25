@@ -32,6 +32,91 @@ See [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for the
 
 To test publication against a local registry, use `npm run publish:npm -- --registry=http://127.0.0.1:4873/`. This changes the registry in the prepared copies only. Run it twice to check that existing versions are skipped.
 
+## Native packages
+
+Nothing is published yet, and no workflow publishes these packages. The release workflow skips them, because their
+`package.json` is private and `.changeset/config.json` has no tags for private packages.
+
+| Package                 | Registry           | Name                                                                  |
+| ----------------------- | ------------------ | --------------------------------------------------------------------- |
+| `design-system-android` | Maven Central      | `dev.cofob.design:core`, `markdown`, `media`, `asciinema`, `stickers` |
+| `design-system-windows` | nuget.org          | `Cofob.DesignSystem.WinUI`                                            |
+| `design-system-gpui`    | crates.io          | `cofob-design-system`                                                 |
+| `design-system-apple`   | a mirror on GitHub | `design-system-apple`                                                 |
+
+A published version is permanent. Maven Central and nuget.org delete nothing on request, and crates.io deletes only a new or
+little used crate. nuget.org can hide a version, and crates.io can yank it.
+
+### License
+
+- nuget.org accepts license expressions only for licenses that the OSI or the FSF approved. For others it takes the file
+  `LICENSE` in the package.
+- crates.io takes `license-file` for a license that is not in the SPDX list.
+- Maven Central needs a name and a URL in the POM and has no list of licenses. But its
+  [terms](https://central.sonatype.org/publish/producer-terms/) call it a place for open source software, and define the free
+  use as software "under open source licenses without additional use constraints". Our license has such a constraint. Ask
+  Central Support before the first upload. Since October 2026, artifacts for a commercial product need a paid plan, see the
+  [limits](https://central.sonatype.org/publish/maven-central-publishing-limits/).
+- SwiftPM has no rule.
+
+### First-time setup
+
+Maven Central:
+
+1. Sign in at [central.sonatype.com](https://central.sonatype.com). Add the namespace `dev.cofob`, which includes
+   `dev.cofob.design`. Put the verification key into a TXT record of `cofob.dev`, and only then select Verify Namespace.
+2. Create a [GPG key](https://central.sonatype.org/publish/requirements/gpg/) without a subkey for signatures, and send the
+   public key to `keyserver.ubuntu.com` or `keys.openpgp.org`.
+
+nuget.org:
+
+1. Sign in with a Microsoft account that has two-factor authentication. The user name cannot be changed later.
+2. Optional: ask for the [prefix](https://learn.microsoft.com/en-us/nuget/nuget-org/id-prefix-reservation) `Cofob.`, so that
+   nobody else can use it.
+3. For a release from a workflow, add a
+   [trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing) policy: owner `cofob`,
+   repository `design-system`, the file name of the workflow, and its environment. It needs no API key.
+
+crates.io:
+
+1. Sign in with GitHub and confirm the email address. Create an API token. The first version needs it.
+2. For later versions from a workflow, add the same data as on nuget.org in the settings of the crate, under
+   [Trusted Publishing](https://crates.io/docs/trusted-publishing). Then delete the token.
+
+Apple: SwiftPM reads `Package.swift` only from the root of a repository. Create the public repository
+`cofob/design-system-apple`. If a workflow writes to it, add a
+[deploy key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys) with write access.
+
+### Release
+
+1. Add a changeset for the native package with `npm run changeset`, and merge the version pull request. It changes the
+   version in `package.json` and in the files of the build tool, and publishes nothing. The first release is the version
+   0.1.0 that is there now and needs no changeset.
+2. Check out this commit of `main` without local changes. Make and test the package of the platform:
+
+```sh
+# Android, in packages/design-system-android. Use publishToMavenLocal for a test in an app.
+./gradlew centralBundle -Psigning.gnupg.keyName=<key ID>
+
+# Windows, in packages/design-system-windows. The second command tests the package.
+dotnet pack src/Cofob.DesignSystem.WinUI -c Release -o artifacts
+dotnet run --project tests/Package -c Release -p:CfPackageVersion=<version>
+
+# gpui, in packages/design-system-gpui
+cargo package -p cofob-design-system --features markdown
+
+# Apple, with a clone of the mirror. The script replaces the files in it.
+node scripts/apple-mirror.mjs ../design-system-apple
+```
+
+3. Upload it:
+   - Android: select Publish Component at central.sonatype.com and upload `build/central-bundle.zip`. After the validation,
+     select Publish. Until then you can drop it.
+   - Windows: upload the file from `artifacts` at nuget.org.
+   - gpui: remove `publish = false` in a pull request, and then run `cargo publish -p cofob-design-system`.
+   - Apple: run `swift build` in the clone, commit, and push the commit with a tag such as `0.1.0`, without `v`.
+4. Tag the commit in this repository, for example `@cofob/design-system-android@0.1.0`.
+
 ## Showroom
 
 The Astro site is a static build in `apps/showroom/dist`. Cloudflare Pages is connected directly to the
