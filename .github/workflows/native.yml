@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/native.yml
       - packages/design-system-apple/**
+      - packages/design-system-gpui/**
       - packages/design-system-windows/**
       - tools/native-tokens/**
   workflow_dispatch:
@@ -12,9 +13,10 @@ on:
 permissions:
   contents: read
 
+# A new push does not stop a run that has started, because the runners for macOS can have a long queue.
 concurrency:
   group: native-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   macos:
@@ -80,3 +82,60 @@ jobs:
           path: |
             windows-shots
             packages/design-system-windows/artifacts/*.nupkg
+
+  gpui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The stored screenshots come from the Mesa version of this image.
+    container: rust:1.100.0-bookworm
+    defaults:
+      run:
+        working-directory: packages/design-system-gpui
+    env:
+      CARGO_DENY: 0.22.3
+      CARGO_DENY_SHA256: f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
+    steps:
+      - uses: actions/checkout@v4
+      - run: >-
+          apt-get update && apt-get install -y --no-install-recommends
+          libfontconfig-dev libwayland-dev libx11-xcb-dev libxcb-randr0-dev libxcb-xfixes0-dev
+          libxkbcommon-dev libxkbcommon-x11-dev mesa-vulkan-drivers
+      - run: rustup toolchain install 1.101.0 --profile minimal --component clippy,rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/design-system-gpui
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - name: Check licenses
+        run: |
+          file=cargo-deny-$CARGO_DENY-x86_64-unknown-linux-musl
+          curl -sSfLO https://github.com/EmbarkStudios/cargo-deny/releases/download/$CARGO_DENY/$file.tar.gz
+          echo "$CARGO_DENY_SHA256  $file.tar.gz" | sha256sum -c
+          tar -xzf $file.tar.gz
+          ./$file/cargo-deny check bans licenses sources
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: gpui-screenshots
+          path: packages/design-system-gpui/target/tmp/*.png
+
+  gpui-build:
+    name: gpui-build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    defaults:
+      run:
+        working-directory: packages/design-system-gpui
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.101.0 --profile minimal --component clippy,rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/design-system-gpui
+      - run: cargo build -p cofob-design-system-gallery --locked
+      - run: cargo test -p cofob-design-system --test components --locked
