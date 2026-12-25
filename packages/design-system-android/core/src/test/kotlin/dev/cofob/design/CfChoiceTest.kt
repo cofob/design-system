@@ -4,7 +4,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -14,15 +18,18 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -140,6 +147,17 @@ class CfChoiceTest(style: CfStyle) : StyleTest(style) {
         rule.onNodeWithText("Alpha").performTouchInput { doubleClick() }
         assertEquals(listOf("b", "a"), opened)
         rule.onNodeWithText("Gamma").assertIsNotEnabled()
+    }
+
+    @Test
+    fun avatarInAnOption() {
+        setContent {
+            val avatar = CfListboxItem("a", "Alpha", leading = {
+                CfAvatar("Ada", Modifier.testTag("avatar"), ColorPainter(Color.Red), contentDescription = null)
+            })
+            CfListbox(listOf(avatar), emptySet(), {}, label = "Letters")
+        }
+        rule.onNodeWithTag("avatar", useUnmergedTree = true).assertHeightIsEqualTo(40.dp).assertWidthIsEqualTo(40.dp)
     }
 
     @Test

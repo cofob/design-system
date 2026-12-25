@@ -82,6 +82,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
@@ -185,7 +186,7 @@ public fun CfMessageComposer(
         }
     }
     val receiver = remember { mutableStateOf(false) }
-    Column(modifier.widthIn(max = 704.dp).fillMaxWidth(), Arrangement.spacedBy(metrics.space1_5)) {
+    Column(modifier.widthIn(max = if (LocalPanelFooter.current) Dp.Unspecified else 704.dp).fillMaxWidth(), Arrangement.spacedBy(metrics.space1_5)) {
         Column(Modifier.composerFrame(interactionSource, enabled, error != null, receiver.value)) {
             header?.let { Box(Modifier.padding(bottom = metrics.space1)) { it() } }
             Row(verticalAlignment = Alignment.Bottom) {
@@ -214,17 +215,14 @@ public fun CfMessageComposer(
                 }
             }
             if (focused) found.Popup()
-            if (suggestions.isNotEmpty()) {
+            val count = found.items.size
+            if (count > 0) {
                 val resources = LocalResources.current
-                val count = found.items.size
                 Box(
                     Modifier.size(0.dp).requiredSize(1.dp).semantics {
                         liveRegion = LiveRegionMode.Polite
-                        contentDescription = when {
-                            count == 0 -> ""
-                            resultsLabel != null -> resultsLabel(count)
-                            else -> resources.getQuantityString(R.plurals.cf_suggestions, count, count)
-                        }
+                        contentDescription =
+                            resultsLabel?.invoke(count) ?: resources.getQuantityString(R.plurals.cf_suggestions, count, count)
                     },
                 )
             }

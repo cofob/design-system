@@ -177,7 +177,7 @@ private fun <T> ListboxRow(
         Alignment.CenterVertically,
     ) {
         CompositionLocalProvider(LocalContentColor provides content) {
-            item.leading?.let { IconBox(metrics.icon4, it) }
+            item.leading?.let { PictureBox(metrics.icon4, it) }
             Column(Modifier.weight(1f)) {
                 val strong = selected || item.meta != null
                 val maxLines = if (item.meta != null) 1 else Int.MAX_VALUE

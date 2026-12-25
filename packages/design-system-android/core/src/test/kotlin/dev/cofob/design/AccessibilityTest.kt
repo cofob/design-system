@@ -378,7 +378,12 @@ class AccessibilityTest(style: CfStyle, colorMode: CfColorMode, density: CfDensi
         )
         CfChatThread(messages, unreadFrom = "1", typing = listOf("Ada"), onRetry = {})
         CfChatThread(messages.drop(1), selected = setOf("1"))
-        CfMessageComposer({ true }, state = rememberTextFieldState("Hello"), error = "There is no connection.")
+        CfMessageComposer(
+            { true },
+            state = rememberTextFieldState("Hello"),
+            error = "There is no connection.",
+            suggestions = listOf(CfMessageSuggestions("@", "People") { emptyList() }),
+        )
     }
 
     @Test

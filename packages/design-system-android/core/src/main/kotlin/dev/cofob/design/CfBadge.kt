@@ -5,7 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,7 +45,7 @@ public fun CfBadge(
         modifier
             .then(look)
             .heightIn(min = metrics.space6)
-            .wrapContentHeight()
+            .wrapContentSize()
             .padding(padding),
         color = when {
             variant != CfBadgeVariant.Solid -> color

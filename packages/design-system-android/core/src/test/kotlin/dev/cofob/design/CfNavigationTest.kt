@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -213,6 +214,26 @@ class CfNavigationTest(style: CfStyle) : StyleTest(style) {
         rule.onNodeWithText("End").assertIsDisplayed()
         rule.onNodeWithText("Save").performClick()
         assertTrue(saved)
+    }
+
+    /** The footer has space around a composer, and a panel in a tab has none. */
+    @Test
+    fun panelInATab() {
+        setContent {
+            Box(Modifier.requiredSize(300.dp).testTag("page")) {
+                val panel = CfTab("a", "Tab") {
+                    CfPanel(Modifier.testTag("panel"), footer = { Box(Modifier.size(40.dp).testTag("footer")) }) { Text("In the panel") }
+                }
+                CfTabs(listOf(panel, CfTab("b", "Text") { Text("In the tab", Modifier.testTag("text")) }))
+            }
+        }
+        fun bounds(tag: String) = rule.onNodeWithTag(tag).getUnclippedBoundsInRoot()
+        assertEquals(bounds("page").left, bounds("panel").left)
+        assertEquals(8f, (bounds("footer").left - bounds("panel").left).value, 0.5f)
+        assertEquals(8f, (bounds("panel").bottom - bounds("footer").bottom).value, 0.5f)
+        val top = bounds("panel").top
+        rule.onNodeWithText("Text").performClick()
+        assertEquals(20f, (bounds("text").top - top).value, 0.5f)
     }
 
     @Test

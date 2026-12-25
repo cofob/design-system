@@ -11,8 +11,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import dev.cofob.design.CfAvatar
 import dev.cofob.design.CfListbox
 import dev.cofob.design.CfListboxItem
+import dev.cofob.design.CfMenuItem
+import dev.cofob.design.cfHighlight
 import dev.cofob.design.gallery.Example
 import dev.cofob.design.gallery.Icons
 import dev.cofob.design.gallery.Page
@@ -106,6 +109,29 @@ fun ListboxTwoLinesExample() {
     CfListbox(mail, selected, { selected = it }, label = "Mail")
 }
 
+@Composable
+fun ListboxMenuExample() {
+    var pinned by remember { mutableStateOf(emptySet<String>()) }
+    @Composable
+    fun chat(name: String, text: String, time: String) = CfListboxItem(
+        name,
+        name,
+        description = cfHighlight(text, "train"),
+        leading = { CfAvatar(name, contentDescription = null) },
+        trailing = if (name in pinned) ({ Icon(Icons.Pin, contentDescription = "Pinned") }) else null,
+        meta = time,
+        metaIcon = { Icon(Icons.CheckCheck, contentDescription = "Read") },
+    )
+    CfListbox(
+        listOf(chat("Ada Reyes", "The train leaves at 7:45.", "09:41"), chat("Noor Haddad", "I take the next train.", "Mon")),
+        emptySet(),
+        {},
+        label = "Chats",
+        menu = { listOf(CfMenuItem("pin", if (it in pinned) "Unpin" else "Pin")) },
+        onMenuSelect = { name, _ -> pinned = if (name in pinned) pinned - name else pinned + name },
+    )
+}
+
 val ListboxPage = Page(
     "Listbox",
     listOf(
@@ -115,6 +141,7 @@ val ListboxPage = Page(
         Example("History") { ListboxHistoryExample() },
         Example("Open an option") { ListboxOpenExample() },
         Example("Two lines") { ListboxTwoLinesExample() },
+        Example("Menu, status, and search result") { ListboxMenuExample() },
     ),
     control = true,
 )

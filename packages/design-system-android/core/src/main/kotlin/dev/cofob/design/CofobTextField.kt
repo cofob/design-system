@@ -72,6 +72,7 @@ internal fun CofobTextField(props: TextFieldProps, modifier: Modifier) {
     )
     val field = modifier.minimumInteractiveComponentSize().focusRingMargin()
     val cursor = SolidColor(colors.text)
+    val lineHeight = CofobTheme.metrics.icon4_5
     // The label and the message are inside, so that touch and screen readers take them as parts of the field.
     val decorator = TextFieldDecorator { innerTextField ->
         FieldParts(props.label, props.size, props.required, props.hint, props.error, props.count, handle = props.handle) {
@@ -118,7 +119,15 @@ internal fun CofobTextField(props: TextFieldProps, modifier: Modifier) {
                     }
                     props.unit?.let { Text(it, color = colors.textMuted) }
                     props.actions.forEach { FieldButton(it, props.size, props.enabled) }
-                    props.trailing?.let { IconSlot(content = it) }
+                    props.trailing?.let {
+                        // A button goes over the space around the text, so that the field keeps its height.
+                        val line = Modifier.layout { measurable, constraints ->
+                            val part = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+                            val height = minOf(part.height, lineHeight.roundToPx())
+                            layout(part.width, height) { part.place(0, (height - part.height) / 2) }
+                        }
+                        Box(line) { IconSlot(pictures = true, content = it) }
+                    }
                 }
             }
         }

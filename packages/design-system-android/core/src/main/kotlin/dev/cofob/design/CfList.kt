@@ -104,7 +104,7 @@ private fun CofobListRow(item: CfListItem, variant: CfListVariant) {
         Alignment.CenterVertically,
     ) {
         CompositionLocalProvider(LocalContentColor provides colors.textMuted) {
-            item.leading?.let { IconBox(metrics.icon5, it) }
+            item.leading?.let { PictureBox(metrics.icon5, it) }
         }
         Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
             Text(
@@ -126,7 +126,7 @@ private fun CofobListRow(item: CfListItem, variant: CfListVariant) {
 @Composable
 private fun SystemListRow(item: CfListItem, variant: CfListVariant) {
     val metrics = CofobTheme.metrics
-    val leading: (@Composable () -> Unit)? = item.leading?.let { { IconBox(metrics.icon6, it) } }
+    val leading: (@Composable () -> Unit)? = item.leading?.let { { PictureBox(metrics.icon6, it) } }
     val description: (@Composable () -> Unit)? = item.description?.let { { Text(it) } }
     val colors = when (variant) {
         CfListVariant.Bordered -> ListItemDefaults.colors()

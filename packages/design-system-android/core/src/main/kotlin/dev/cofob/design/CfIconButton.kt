@@ -139,7 +139,14 @@ internal fun CofobIconButton(props: IconButtonProps, modifier: Modifier) {
 @Composable
 internal fun IconBox(size: Dp, content: @Composable () -> Unit) {
     val limit = with(LocalDensity.current) { size.toSp() }
-    IconSlot(limit, content)
+    IconSlot(limit, content = content)
+}
+
+/** [IconBox] that also takes a picture or a button with its own size, for example a [CfAvatar]. */
+@Composable
+internal fun PictureBox(size: Dp, content: @Composable () -> Unit) {
+    val limit = with(LocalDensity.current) { size.toSp() }
+    IconSlot(limit, pictures = true, content)
 }
 
 @Composable
