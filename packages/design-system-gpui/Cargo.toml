@@ -1,0 +1,47 @@
+[workspace]
+members = ["gallery"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.101"
+repository = "https://github.com/cofob/design-system"
+
+[workspace.dependencies]
+gpui = "=0.3.0"
+gpui-kit = { version = "~1.1", default-features = false, features = ["gpui-pre", "x11"] }
+
+[package]
+name = "cofob-design-system"
+version = "0.1.0"
+description = "The cofob design system for gpui."
+# The license for crates.io is not decided.
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[dependencies]
+gpui.workspace = true
+gpui-kit.workspace = true
+
+[dev-dependencies]
+gpui-kit = { workspace = true, features = ["test-support"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+serde_json = "1"
+
+# macOS renders only on the main thread, so this test has its own main function.
+[[test]]
+name = "rendering"
+harness = false
+
+[target.'cfg(windows)'.dependencies]
+raw-window-handle = "0.6"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Dwm"] }
+
+# With full debug information, the tests need more than 5 GB of memory to link.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
