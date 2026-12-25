@@ -112,10 +112,10 @@ impl RootPlugin for Surface {
 /// gpui 0.3 follows only the system theme here.
 #[cfg(target_os = "windows")]
 fn set_title_bar_theme(window: &Window, dark: bool) {
-    use raw_window_handle::{HasWindowHandle as _, RawWindowHandle};
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
     use windows_sys::Win32::Graphics::Dwm::{DWMWA_USE_IMMERSIVE_DARK_MODE, DwmSetWindowAttribute};
 
-    let Ok(handle) = window.window_handle() else {
+    let Ok(handle) = HasWindowHandle::window_handle(window) else {
         return;
     };
     let RawWindowHandle::Win32(handle) = handle.as_raw() else {

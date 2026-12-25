@@ -72,7 +72,9 @@
     "reason": "Use the accessibility label of the platform."
   },
   "Button": {
-    "state": "planned"
+    "state": "done",
+    "api": "Button",
+    "styles": ["cofob"]
   },
   "IconButton": {
     "state": "planned"
@@ -99,7 +101,10 @@
     "state": "planned"
   },
   "TextField": {
-    "state": "planned"
+    "state": "done",
+    "api": "TextField",
+    "styles": ["cofob"],
+    "note": "Screen readers get the hint and the error as separate texts. They do not get the required and invalid states."
   },
   "Textarea": {
     "state": "planned"
@@ -126,7 +131,9 @@
     "state": "planned"
   },
   "Switch": {
-    "state": "planned"
+    "state": "done",
+    "api": "Switch",
+    "styles": ["cofob"]
   },
   "Radio": {
     "state": "planned"
