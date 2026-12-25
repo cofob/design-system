@@ -251,6 +251,53 @@ fn date_field_accepts_text_and_a_day_of_the_calendar(cx: &mut TestAppContext) {
 }
 
 #[gpui_kit::test]
+fn calendar_has_a_day_for_the_keyboard_and_buttons(cx: &mut TestAppContext) {
+    let dates: Log<String> = Default::default();
+    let mut cx = show(cx, {
+        let dates = dates.clone();
+        move |_, _| {
+            let dates = dates.clone();
+            DateField::new("date")
+                .label("Date")
+                .default_value("2026-08-10")
+                .on_value_change(move |value, _, _| dates.borrow_mut().push(value.to_string()))
+                .into_any_element()
+        }
+    });
+    let selected = |cx: &mut VisualTestContext| -> Vec<String> {
+        nodes(cx, "Button")
+            .iter()
+            .filter(|node| node["selected"] == true)
+            .map(|node| node["label"].as_str().unwrap().into())
+            .collect()
+    };
+    press(&mut cx, &["tab", "alt-down", "right", "down"]);
+    assert_eq!(focused(&mut cx), "2026-08-18");
+    assert_eq!(selected(&mut cx), ["2026-08-10"]);
+    press(&mut cx, &["pagedown"]);
+    assert_eq!(focused(&mut cx), "2026-09-18");
+    assert!(dates.borrow().is_empty());
+
+    press(&mut cx, &["tab"]);
+    assert_eq!(focused(&mut cx), "Previous");
+    press(&mut cx, &["enter"]);
+    assert_eq!(focused(&mut cx), "Previous");
+    assert_eq!(selected(&mut cx), ["2026-08-10"]);
+    press(&mut cx, &["tab"]);
+    assert_eq!(focused(&mut cx), "August");
+    press(&mut cx, &["pageup"]);
+    assert_eq!(focused(&mut cx), "July");
+    press(&mut cx, &["space", "tab", "tab"]);
+    assert_eq!(focused(&mut cx), "January");
+    press(&mut cx, &["space"]);
+    // The focus goes from the month, which disappears, to the days.
+    assert_eq!(focused(&mut cx), "2026-01-18");
+    press(&mut cx, &["enter"]);
+    assert_eq!(*dates.borrow(), ["2026-01-18"]);
+    assert_eq!(focused(&mut cx), "Date");
+}
+
+#[gpui_kit::test]
 fn time_field_accepts_text_and_steps(cx: &mut TestAppContext) {
     let times: Log<String> = Default::default();
     let mut cx = show(cx, {
