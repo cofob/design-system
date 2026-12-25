@@ -20,14 +20,23 @@ sealed class Gallery : IDisposable
     readonly UIA3Automation automation = new();
     readonly string report = Path.GetTempFileName();
 
-    public Gallery(string page, params string[] arguments)
+    readonly TimeSpan limit;
+
+    public Gallery(string page, params string[] arguments) : this(page, TimeSpan.FromSeconds(20), arguments)
     {
+    }
+
+    /// <summary>Starts the gallery. The limit is the time until the window is there, and until it shows a control.</summary>
+    public Gallery(string page, TimeSpan limit, params string[] arguments)
+    {
+        this.limit = limit;
+        automation.ConnectionTimeout = automation.TransactionTimeout = limit;
         process = Start(["--page", page, "--background", "900", "--report", report, .. arguments]);
         try
         {
             Window = Ask(() => Retry.WhileNull(
                 () => automation.GetDesktop().FindFirstChild(find => find.ByProcessId(process.Id))?.AsWindow(),
-                TimeSpan.FromSeconds(20)).Result ?? throw new TimeoutException("The gallery did not open."));
+                limit, ignoreException: true).Result ?? throw new TimeoutException("The gallery did not open."));
             Find(page);
         }
         catch (Exception error)
@@ -136,14 +145,14 @@ sealed class Gallery : IDisposable
 
     /// <summary>Finds a control by its accessible name.</summary>
     public AutomationElement Find(string name) => Ask(() => Retry.WhileNull(
-        () => Window.FindFirstDescendant(find => find.ByName(name)), TimeSpan.FromSeconds(10)).Result
+        () => Window.FindFirstDescendant(find => find.ByName(name)), limit).Result
         ?? throw new TimeoutException($"Not found: {name}"));
 
     public T Find<T>(string name, FlaUI.Core.Definitions.ControlType type) where T : AutomationElement => (T)Activator.CreateInstance(
         typeof(T),
         Ask(() => Retry.WhileNull(
             () => Window.FindFirstDescendant(find => find.ByName(name).And(find.ByControlType(type))),
-            TimeSpan.FromSeconds(10)).Result ?? throw new TimeoutException($"Not found: {name}")).FrameworkAutomationElement)!;
+            limit).Result ?? throw new TimeoutException($"Not found: {name}")).FrameworkAutomationElement)!;
 
     public void Dispose()
     {

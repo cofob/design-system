@@ -8,7 +8,7 @@ using Windows.Foundation;
 
 namespace Cofob.DesignSystem;
 
-/// <summary>A small line without axes, for a table or next to a number. Cf.Tone sets the color. For axes and values, use CfLineChart.</summary>
+/// <summary>A small line without axes, for a table or next to a number. Cf.Tone sets the color, which is the accent color by default. For axes and values, use CfLineChart.</summary>
 public sealed partial class CfSparkline : Control, ICfLook
 {
     static DependencyProperty Register(string name, Type type, object? value) =>
@@ -89,7 +89,7 @@ public sealed partial class CfSparkline : Control, ICfLook
         if (GetTemplateChild("Place") is not Canvas place) return;
         place.Children.Clear();
         if (Values is not { Count: > 0 } values || ActualWidth == 0) return;
-        var color = CfTones.Chart(Cf.GetTone(this));
+        var color = Cf.GetTone(this) is var tone and not CfTone.Default ? CfTones.Chart(tone) : CfColor.Accent;
         foreach (var run in Runs(values, Minimum, Maximum, new(ActualWidth, ActualHeight)))
         {
             if (run.Count == 1)

@@ -290,7 +290,8 @@ public class ContentTests
             Assert.AreEqual("Backups", peer.GetName());
             Assert.AreEqual(AutomationControlType.Hyperlink, peer.GetAutomationControlType());
             Assert.AreEqual("How I test them.", peer.GetFullDescription());
-            Assert.IsFalse(card.Descendants().OfType<Control>().Any(part => part.IsTabStop));
+            // A tag has a hidden button that removes it.
+            Assert.IsFalse(card.Descendants().OfType<Control>().Any(part => part.IsTabStop && part.Visibility == Visibility.Visible));
             var clicks = 0;
             card.Click += (_, _) => clicks++;
             Ui.Click(card);

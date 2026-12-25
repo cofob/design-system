@@ -19,7 +19,7 @@
     </local:Example>
 
     <local:Example HorizontalContentAlignment="Stretch" Title="Text color">
-        <HyperlinkButton AutomationProperties.Name="Support the project">
+        <HyperlinkButton Padding="0" AutomationProperties.Name="Support the project">
             <StackPanel Orientation="Horizontal" Spacing="4">
                 <TextBlock Text="Support the project" />
                 <cf:CfInlineEmoji IsRepainted="True" Source="ms-appx:///Assets/heart.png" />
