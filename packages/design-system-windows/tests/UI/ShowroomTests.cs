@@ -56,7 +56,9 @@ public class ShowroomTests
                 Check(page.Codes.Contains(string.Join("\n", example.GetProperty("code").EnumerateArray().Select(part => part.GetProperty("text").GetString()))), $"{name}: no code of {title}");
             }
             Check(examples.Length > 0 && page.Headings.Contains("2 Examples"), $"{name}: no examples");
-            Check(page.Headings.Contains("2 API") && page.Api == component.GetProperty("api").GetProperty("text").GetString(), $"{name}: no API");
+            // A control of WinUI without an addition of the package has no API here.
+            var api = component.TryGetProperty("api", out var code) ? code.GetProperty("text").GetString() : "";
+            Check(page.Headings.Contains("2 API") == (api != "") && page.Api == api, $"{name}: no API");
         }
         Assert.IsEmpty(errors, string.Join('\n', errors.Take(20)));
 
