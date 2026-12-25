@@ -41,7 +41,7 @@ public struct CfCode: View {
       state, copy in
       if copyable == .click {
         Button(action: copy) {
-          HStack(spacing: 4) {
+          HStack(alignment: .firstTextBaseline, spacing: 2) {
             text
             icon(state)
           }
@@ -51,7 +51,7 @@ public struct CfCode: View {
       } else {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
           text.background(.cf(\.surfaceMuted), in: .rect(cornerRadius: metrics.radiusXs))
-          Button(action: copy) { icon(state).frame(width: 24) }
+          Button(action: copy) { icon(state).frame(width: 24).padding(.leading, -4).padding(.trailing, -5) }
             .buttonStyle(
               CodeButtonStyle(
                 background: \.transparent, tone: state.tone,
@@ -69,6 +69,8 @@ public struct CfCode: View {
     Text(verbatim: code)
       .cfMonoFont(\.fontMd, scale: 0.9)
       .foregroundStyle(.cf(\.text))
+      // The line height of the sentence around it would make the box higher below the text.
+      .lineHeight(nil)
       .padding(.horizontal, metrics.space1)
       .padding(.vertical, metrics.space0_5)
   }

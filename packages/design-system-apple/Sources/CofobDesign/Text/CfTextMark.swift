@@ -9,7 +9,11 @@ struct CfTextMark: TextAttribute, Equatable {
 
 extension Text {
   /// Code in a text: `Text("Run \(Text("npm ci").cfCode()) before the build.").cfText()`.
-  public func cfCode() -> Text { monospaced().customAttribute(CfTextMark(kind: .code)) }
+  public func cfCode() -> Text {
+    // The box needs space in the line. The space does not allow a line break.
+    let space = Text(verbatim: "\u{202F}")
+    return Text("\(space)\(monospaced())\(space)").customAttribute(CfTextMark(kind: .code))
+  }
 
   /// The blue line behind a part of a heading: `Text("Notes on \(Text("web design").cfBlueLine())").cfHeading()`.
   public func cfBlueLine(rainbow: Bool = false) -> Text {
@@ -139,7 +143,7 @@ private struct CfMarkDrawing: View, Animatable {
   private func draw(_ mark: CfTextMark, in rect: CGRect, context: GraphicsContext) {
     switch mark.kind {
     case .code:
-      let shape = Path(roundedRect: rect.insetBy(dx: -2, dy: -1), cornerRadius: radius)
+      let shape = Path(roundedRect: rect.insetBy(dx: 0, dy: -1), cornerRadius: radius)
       context.fill(shape, with: .color(Color(palette.surfaceMuted)))
     case .highlight:
       context.fill(Path(roundedRect: rect, cornerRadius: radius), with: .color(Color(palette.marker)))

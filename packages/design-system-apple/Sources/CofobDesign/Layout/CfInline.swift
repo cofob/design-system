@@ -34,6 +34,8 @@ public struct CfInline<Content: View>: View {
 
 struct InlineLayout: Layout {
   let gap: Double
+  /// The space between the lines, if it is not `gap`.
+  var lineGap: Double?
   let align: CfInlineAlign
   let justify: CfJustify
 
@@ -57,7 +59,8 @@ struct InlineLayout: Layout {
     let width =
       justify == .start ? content : max(content, proposal.width.map { $0.isFinite ? $0 : content } ?? 0)
     return CGSize(
-      width: width, height: lines.map(\.height).reduce(0, +) + gap * Double(max(0, lines.count - 1)))
+      width: width,
+      height: lines.map(\.height).reduce(0, +) + (lineGap ?? gap) * Double(max(0, lines.count - 1)))
   }
 
   func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
@@ -85,7 +88,7 @@ struct InlineLayout: Layout {
         view.place(at: CGPoint(x: x, y: y + offset), proposal: item)
         x += size.width + space
       }
-      y += line.height + gap
+      y += line.height + (lineGap ?? gap)
     }
   }
 

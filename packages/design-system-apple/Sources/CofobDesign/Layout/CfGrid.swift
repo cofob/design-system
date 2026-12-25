@@ -38,13 +38,15 @@ struct GridLayout: Layout {
   let columns: Int?
   let minColumnWidth: Double
   let gap: Double
+  /// The space between the rows, if it is not `gap`.
+  var rowGap: Double?
   let align: CfAlign
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     guard !subviews.isEmpty else { return .zero }
     let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? idealWidth(subviews.count)
     let heights = rowHeights(subviews, column: column(width, subviews.count))
-    return CGSize(width: width, height: heights.reduce(0, +) + gap * Double(heights.count - 1))
+    return CGSize(width: width, height: heights.reduce(0, +) + (rowGap ?? gap) * Double(heights.count - 1))
   }
 
   func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
@@ -64,7 +66,7 @@ struct GridLayout: Layout {
         let x = bounds.minX + Double(offset) * (column.width + gap)
         view.place(at: CGPoint(x: x, y: y + shift), proposal: size)
       }
-      y += height + gap
+      y += height + (rowGap ?? gap)
     }
   }
 

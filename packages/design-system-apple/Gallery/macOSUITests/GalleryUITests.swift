@@ -7,8 +7,9 @@ final class GalleryUITests: XCTestCase {
   override func tearDown() async throws { app.terminate() }
 
   /// Without a page the sidebar works. An argument replaces the selection.
-  private func open(_ page: String?, style: String) {
-    app.launchArguments = ["-style", style, "-colorMode", "light", "-density", "compact"]
+  private func open(_ page: String?, style: String, colorMode: String? = "light") {
+    app.launchArguments = ["-style", style, "-density", "compact"]
+    if let colorMode { app.launchArguments += ["-colorMode", colorMode] }
     if let page { app.launchArguments += ["-page", page] }
     app.launch()
     XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 10))
@@ -22,16 +23,21 @@ final class GalleryUITests: XCTestCase {
       "Turn on Keyboard navigation in System Settings > Keyboard.")
   }
 
-  /// Moves with Tab and presses Space at each stop until the condition is true.
-  private func pressesWithTheKeyboard(until condition: () -> Bool) -> Bool {
+  /// Moves with Tab until an element with the label has the focus. It presses no other key, because a key can
+  /// open the menu of the toolbar or change another control. With Keyboard navigation the first control can have
+  /// the focus before the first Tab.
+  private func reaches(_ label: String, in query: XCUIElementQuery) -> Bool {
+    let focused = query.matching(NSPredicate(format: "label == %@ AND hasKeyboardFocus == true", label))
     for _ in 0..<40 {
+      if focused.count > 0 { return true }
       app.typeKey(.tab, modifierFlags: [])
-      app.typeKey(.space, modifierFlags: [])
-      if condition() { return true }
-      app.typeKey(.escape, modifierFlags: [])
     }
     return false
   }
+
+  private func press(_ key: XCUIKeyboardKey) { app.typeKey(key, modifierFlags: []) }
+
+  private func hasValue(_ value: String, _ element: XCUIElement) -> Bool { "\(element.value ?? "")" == value }
 
   /// The window of the gallery is the example of AppShell.
   func testSidebar() {
@@ -49,7 +55,9 @@ final class GalleryUITests: XCTestCase {
     try requireKeyboardNavigation()
     open("Button", style: style)
     let loading = app.buttons.matching(NSPredicate(format: "label == 'Upload' AND value == 'Loading'"))
-    XCTAssertTrue(pressesWithTheKeyboard { loading.count > 0 })
+    XCTAssertTrue(reaches("Upload", in: app.buttons))
+    press(.space)
+    XCTAssertTrue(loading.count > 0)
   }
 
   func testButtonKeyboardCofob() throws { try checkButton("cofob") }
@@ -62,7 +70,9 @@ final class GalleryUITests: XCTestCase {
     let toggle = style == "cofob" ? app.checkBoxes.firstMatch : app.switches.firstMatch
     XCTAssertTrue(toggle.waitForExistence(timeout: 5))
     let before = "\(toggle.value ?? "")"
-    XCTAssertTrue(pressesWithTheKeyboard { "\(toggle.value ?? "")" != before })
+    XCTAssertTrue(reaches(toggle.label, in: style == "cofob" ? app.checkBoxes : app.switches))
+    press(.space)
+    XCTAssertNotEqual("\(toggle.value ?? "")", before)
   }
 
   func testSwitchKeyboardCofob() throws { try checkSwitch("cofob") }
@@ -99,7 +109,7 @@ final class GalleryUITests: XCTestCase {
           allowedMismatches -= 1
           return true
         }
-        if let element = issue.element, Self.isStockIssue(issue.auditType, of: element.elementType) {
+        if let element = issue.element, self.isStockIssue(issue.auditType, of: element, page: page) {
           return true
         }
         // Ignores the split view, the sidebar, and the toolbar of the gallery.
@@ -114,14 +124,58 @@ final class GalleryUITests: XCTestCase {
     }
   }
 
-  /// The stock `Slider`, `Menu`, and a link inside a `Text` have these issues alone in a window too.
-  private static func isStockIssue(_ type: XCUIAccessibilityAuditType, of element: XCUIElement.ElementType)
-    -> Bool
+  private enum Press {
+    /// Opens the address with this path.
+    case link(path: String)
+    /// Opens a menu with this item.
+    case menu(item: String)
+    /// Opens a list with this option.
+    case picker(option: String)
+  }
+
+  /// A stock `Menu`, a stock `Picker`, and a link inside a `Text` tell the audit that they have no action, also alone in a window.
+  /// The audit ignores only the elements in this list. `testStockPresses` proves that a press works for each one.
+  private static let stockPresses: [String: [String: Press]] = [
+    "Link": ["installation guide": .link(path: "/installation/")],
+    "ButtonGroup": ["More": .menu(item: "Schedule")],
+    "FieldLayout": ["Room type": .picker(option: "Storage"), "Language": .picker(option: "German")],
+  ]
+
+  private func isStockIssue(_ type: XCUIAccessibilityAuditType, of element: XCUIElement, page: String) -> Bool
   {
-    switch element {
-    case .valueIndicator: type == .sufficientElementDescription
-    case .menuButton, .link: type == .action
-    default: false
+    switch element.elementType {
+    // The thumb of a stock `Slider`. The slider has the name.
+    case .valueIndicator: return type == .sufficientElementDescription
+    case .menuButton, .popUpButton, .link:
+      let presses = Self.stockPresses[page] ?? [:]
+      return type == .action && (presses[element.label] ?? presses[element.title]) != nil
+    default: return false
+    }
+  }
+
+  func testStockPresses() {
+    for (page, presses) in Self.stockPresses {
+      for (name, press) in presses {
+        for style in ["cofob", "system"] {
+          open(page, style: style)
+          switch press {
+          case .link(let path):
+            // The text around the link is above it for the hit test of the accessibility tree.
+            app.links[name].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).click()
+            let opened = NSPredicate(format: "value == %@", "Opened \(path)")
+            XCTAssertTrue(
+              app.staticTexts.matching(opened).firstMatch.waitForExistence(timeout: 5), "\(page) \(name)")
+          case .menu(let item):
+            app.menuButtons[name].firstMatch.click()
+            XCTAssertTrue(app.menuItems[item].waitForExistence(timeout: 5), "\(page) \(name)")
+            app.typeKey(.escape, modifierFlags: [])
+          case .picker(let option):
+            app.popUpButtons[name].firstMatch.click()
+            XCTAssertTrue(app.menuItems[option].waitForExistence(timeout: 5), "\(page) \(name)")
+            app.typeKey(.escape, modifierFlags: [])
+          }
+        }
+      }
     }
   }
 
@@ -129,11 +183,26 @@ final class GalleryUITests: XCTestCase {
     app.textFields.matching(NSPredicate(format: "hasKeyboardFocus == true")).count > 0
   }
 
+  /// The page changes the color mode of the app. A launch argument would replace each new value.
+  private func checkThemeToggle(_ change: () -> Void) {
+    open("ThemeToggle", style: "cofob", colorMode: nil)
+    let toggle = app.buttons["Theme"].firstMatch
+    var modes: [String] = []
+    for _ in 0..<3 {
+      change()
+      modes.append("\(toggle.value ?? "")")
+    }
+    XCTAssertEqual(Set(modes), ["System", "Light", "Dark"])
+  }
+
+  func testThemeToggle() { checkThemeToggle { app.buttons["Theme"].firstMatch.click() } }
+
   func testThemeToggleKeyboard() throws {
     try requireKeyboardNavigation()
-    open("ThemeToggle", style: "cofob")
-    let before = values(of: app.buttons.matching(identifier: "Theme"))
-    XCTAssertTrue(pressesWithTheKeyboard { values(of: app.buttons.matching(identifier: "Theme")) != before })
+    checkThemeToggle {
+      XCTAssertTrue(reaches("Theme", in: app.buttons))
+      press(.space)
+    }
   }
 
   private func values(of query: XCUIElementQuery) -> [String] {
@@ -153,7 +222,57 @@ final class GalleryUITests: XCTestCase {
   func testLinkKeyboard() throws {
     try requireKeyboardNavigation()
     open("Link", style: "cofob")
-    XCTAssertTrue(pressesWithTheKeyboard { openedLinks > 0 })
+    XCTAssertTrue(reaches("WCAG 2.2", in: app.links))
+    press(.space)
+    XCTAssertEqual(openedLinks, 1)
+  }
+
+  /// The clipboard belongs to the person at the Mac. CI sets the variable.
+  private func requireClipboard() throws {
+    try XCTSkipUnless(
+      ProcessInfo.processInfo.environment["CLIPBOARD_TESTS"] == "1", "Set TEST_RUNNER_CLIPBOARD_TESTS=1.")
+  }
+
+  /// Copies on one page and pastes into a field of another page.
+  private func checkCopy(_ page: String, copied: String, value: String, copy: () -> Void) {
+    open(nil, style: "cofob")
+    app.outlines.staticTexts[page].firstMatch.click()
+    XCTAssertTrue(app.windows[page].waitForExistence(timeout: 5))
+    copy()
+    XCTAssertTrue(app.buttons[copied].firstMatch.waitForExistence(timeout: 2))
+    app.outlines.staticTexts["TextField"].firstMatch.click()
+    let field = app.textFields["Name"].firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 5))
+    field.click()
+    app.menuBars.menuBarItems["Edit"].click()
+    app.menuBars.menuItems["Paste"].click()
+    XCTAssertEqual(field.value as? String, value)
+  }
+
+  func testCopyButton() throws {
+    try requireClipboard()
+    checkCopy("CopyButton", copied: "Copied", value: "npm install") {
+      app.buttons["Copy"].firstMatch.click()
+    }
+  }
+
+  func testCode() throws {
+    try requireClipboard()
+    checkCopy("Code", copied: "npm ci, Copied", value: "npm ci") {
+      app.buttons["npm ci, Copy"].firstMatch.click()
+    }
+    checkCopy("Code", copied: "Copied", value: "npm run build") { app.buttons["Copy"].firstMatch.click() }
+  }
+
+  func testCopyKeyboard() throws {
+    try requireClipboard()
+    try requireKeyboardNavigation()
+    for (page, prefix) in [("CopyButton", ""), ("Code", "npm ci, "), ("Code", "")] {
+      open(page, style: "cofob")
+      XCTAssertTrue(reaches(prefix + "Copy", in: app.buttons), page)
+      press(.space)
+      XCTAssertTrue(app.buttons[prefix + "Copied"].firstMatch.waitForExistence(timeout: 2), page)
+    }
   }
 
   func testIconButtonKeyboard() throws {
@@ -161,7 +280,9 @@ final class GalleryUITests: XCTestCase {
       try requireKeyboardNavigation()
       open("IconButton", style: style)
       let loading = app.buttons.matching(NSPredicate(format: "label == 'Refresh' AND value == 'Loading'"))
-      XCTAssertTrue(pressesWithTheKeyboard { loading.count > 0 })
+      XCTAssertTrue(reaches("Refresh", in: app.buttons))
+      press(.space)
+      XCTAssertTrue(loading.count > 0)
     }
   }
 
@@ -169,7 +290,9 @@ final class GalleryUITests: XCTestCase {
     try requireKeyboardNavigation()
     open("ButtonGroup", style: "cofob")
     let board = app.checkBoxes["Board"].firstMatch
-    XCTAssertTrue(pressesWithTheKeyboard { "\(board.value ?? "")" == "1" })
+    XCTAssertTrue(reaches("Board", in: app.checkBoxes))
+    press(.space)
+    XCTAssertTrue(hasValue("1", board))
   }
 
   func testToggleGroupKeyboard() throws {
@@ -177,10 +300,12 @@ final class GalleryUITests: XCTestCase {
     open("ToggleGroup", style: "cofob")
     let today = app.checkBoxes["Today"].firstMatch
     let month = app.checkBoxes["This month"].firstMatch
-    XCTAssertTrue(pressesWithTheKeyboard { "\(today.value ?? "")" == "1" })
-    app.typeKey(.end, modifierFlags: [])
-    app.typeKey(.space, modifierFlags: [])
-    XCTAssertEqual("\(month.value ?? "")", "1")
+    XCTAssertTrue(reaches("Today", in: app.checkBoxes))
+    press(.space)
+    XCTAssertTrue(hasValue("1", today))
+    press(.end)
+    press(.space)
+    XCTAssertTrue(hasValue("1", month))
   }
 
   func testSegmentedControlKeyboard() throws {
@@ -189,8 +314,11 @@ final class GalleryUITests: XCTestCase {
       open("SegmentedControl", style: style)
       // The first control has the options List, Board, and Calendar.
       let board = style == "cofob" ? app.buttons["Board"].firstMatch : app.radioButtons["Board"].firstMatch
-      XCTAssertTrue(
-        movesWithTheKeyboard { style == "cofob" ? board.isSelected : "\(board.value ?? "")" == "1" })
+      XCTAssertTrue(reaches("List", in: style == "cofob" ? app.buttons : app.radioButtons), style)
+      press(.rightArrow)
+      // The arrow moves only the focus of the stock control.
+      if style == "system" { press(.space) }
+      XCTAssertTrue(style == "cofob" ? board.isSelected : hasValue("1", board), style)
     }
   }
 
@@ -200,18 +328,98 @@ final class GalleryUITests: XCTestCase {
       open("Slider", style: style)
       let slider = app.sliders["Image quality"].firstMatch
       let before = "\(slider.value ?? "")"
-      XCTAssertTrue(movesWithTheKeyboard { "\(slider.value ?? "")" != before })
+      XCTAssertTrue(reaches("Image quality", in: app.sliders), style)
+      press(.rightArrow)
+      XCTAssertNotEqual("\(slider.value ?? "")", before, style)
     }
   }
 
-  /// Moves with Tab and presses the right arrow key at each stop until the condition is true.
-  private func movesWithTheKeyboard(until condition: () -> Bool) -> Bool {
-    for _ in 0..<40 {
-      app.typeKey(.tab, modifierFlags: [])
-      app.typeKey(.rightArrow, modifierFlags: [])
-      if condition() { return true }
+  private func checkCheckBox(_ page: String, _ name: String) throws {
+    try requireKeyboardNavigation()
+    for style in ["cofob", "system"] {
+      open(page, style: style)
+      let box = app.checkBoxes[name].firstMatch
+      let before = "\(box.value ?? "")"
+      XCTAssertTrue(reaches(name, in: app.checkBoxes), style)
+      press(.space)
+      XCTAssertNotEqual("\(box.value ?? "")", before, style)
     }
-    return false
+  }
+
+  func testCheckboxKeyboard() throws { try checkCheckBox("Checkbox", "Include archived notes") }
+  func testCheckboxGroupKeyboard() throws { try checkCheckBox("CheckboxGroup", "Push") }
+
+  /// The group is one stop. An arrow key selects the next choice. The stock group has the focus, not its choice.
+  private func checkRadio(_ page: String, from first: String, _ arrow: XCUIKeyboardKey, to second: String)
+    throws
+  {
+    try requireKeyboardNavigation()
+    for style in ["cofob", "system"] {
+      open(page, style: style)
+      let isStock = style == "system"
+      let radio = (isStock ? app.radioButtons : app.buttons)
+        .matching(NSPredicate(format: "label BEGINSWITH %@", second)).firstMatch
+      XCTAssertTrue(reaches(isStock ? "" : first, in: isStock ? app.groups : app.buttons), style)
+      press(arrow)
+      XCTAssertTrue(style == "cofob" ? radio.isSelected : hasValue("1", radio), style)
+    }
+  }
+
+  func testRadioKeyboard() throws { try checkRadio("Radio", from: "CSV", .downArrow, to: "JSON") }
+  func testRadioGroupKeyboard() throws { try checkRadio("RadioGroup", from: "Pro", .upArrow, to: "Starter") }
+
+  /// A link in the label opens without a change of the checkbox, and the rest of the label changes it.
+  func testCheckboxLabel() {
+    for style in ["cofob", "system"] {
+      open("Checkbox", style: style)
+      let box = app.checkBoxes.matching(NSPredicate(format: "label CONTAINS 'terms of use'")).firstMatch
+      XCTAssertTrue(box.waitForExistence(timeout: 5))
+      box.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)).click()
+      XCTAssertEqual(openedLinks, 1, style)
+      XCTAssertEqual("\(box.value ?? "")", "0", style)
+      box.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).click()
+      XCTAssertEqual("\(box.value ?? "")", "1", style)
+    }
+  }
+
+  func testFormKeyboard() {
+    for style in ["cofob", "system"] {
+      open("FieldList", style: style)
+      let field = app.groups["Guests"].textFields["Name"].firstMatch
+      XCTAssertTrue(field.waitForExistence(timeout: 5))
+      field.click()
+      app.typeText("\r")
+      let sent = app.staticTexts.matching(NSPredicate(format: "value == 'Sent: Mira'")).firstMatch
+      XCTAssertTrue(sent.waitForExistence(timeout: 5), style)
+    }
+  }
+
+  /// A new row has the focus.
+  func testFieldList() {
+    for style in ["cofob", "system"] {
+      open("FieldList", style: style)
+      app.buttons["Add link"].click()
+      let field = app.groups["Link 3"].textFields["Name"]
+      XCTAssertTrue(field.waitForExistence(timeout: 5), style)
+      let focused = NSPredicate(format: "hasKeyboardFocus == true")
+      expectation(for: focused, evaluatedWith: field)
+      waitForExpectations(timeout: 5)
+      app.typeText("7")
+      XCTAssertEqual(field.value as? String, "7", style)
+    }
+  }
+
+  func testFieldListKeyboard() throws {
+    try requireKeyboardNavigation()
+    open("FieldList", style: "cofob")
+    let row = app.groups["Link 2"].firstMatch
+    XCTAssertTrue(row.waitForExistence(timeout: 5))
+    XCTAssertTrue(reaches("Remove Link 2", in: app.buttons))
+    press(.space)
+    XCTAssertTrue(row.waitForNonExistence(timeout: 5))
+    // The remove button of the row that is left has the focus.
+    press(.space)
+    XCTAssertTrue(app.groups["Link 1"].waitForNonExistence(timeout: 5))
   }
 
   func testNumberFieldKeyboard() {
@@ -266,6 +474,16 @@ final class GalleryUITests: XCTestCase {
   func testToggleGroupAudit() throws { try audit("ToggleGroup") }
   func testSliderAudit() throws { try audit("Slider") }
   func testNumberFieldAudit() throws { try audit("NumberField") }
+  func testCheckboxAudit() throws { try audit("Checkbox") }
+  func testCheckboxGroupAudit() throws { try audit("CheckboxGroup") }
+  func testRadioAudit() throws { try audit("Radio") }
+  func testRadioGroupAudit() throws { try audit("RadioGroup") }
+  func testFieldAudit() throws { try audit("Field") }
+  func testFieldRowAudit() throws { try audit("FieldRow") }
+  func testFieldsetAudit() throws { try audit("Fieldset") }
+  func testFieldLayoutAudit() throws { try audit("FieldLayout") }
+  func testFieldListAudit() throws { try audit("FieldList") }
+  func testFormAudit() throws { try audit("Form") }
   func testFocusedTextFieldAudit() throws {
     try audit("TextField") { app.textFields["Name"].firstMatch.click() }
   }
