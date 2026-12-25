@@ -58,6 +58,10 @@ public sealed partial class CfUploadFile
         Path = file.Path,
         File = file,
     };
+
+    /// <summary>The files from the clipboard or from drag and drop, without folders.</summary>
+    internal static async Task<IReadOnlyList<CfUploadFile>> ReadAsync(DataPackageView data) =>
+        await Task.WhenAll((await data.GetStorageItemsAsync()).OfType<StorageFile>().Select(FromFileAsync));
 }
 
 /// <summary>Selects files with the dialog of Windows, with drag and drop, or from the clipboard. The application uploads them.</summary>
@@ -231,8 +235,7 @@ public sealed partial class CfFileUpload : Control, ICfField
     async Task AddItems(DataPackageView data)
     {
         if (!IsEnabled || !data.Contains(StandardDataFormats.StorageItems)) return;
-        var files = (await data.GetStorageItemsAsync()).OfType<StorageFile>().ToArray();
-        Add(await Task.WhenAll(files.Select(CfUploadFile.FromFileAsync)));
+        Add(await CfUploadFile.ReadAsync(data));
     }
 
     /// <summary>The extensions of the accepted types. An empty list is every file.</summary>

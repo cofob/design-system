@@ -1,0 +1,37 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.PollPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfPoll Options="{x:Bind Days}" Question="When do we meet?" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Several answers">
+        <cf:CfPoll
+            IsMultiple="True"
+            Options="{x:Bind Food}"
+            Question="What do you bring?"
+            Value="{x:Bind Own}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Closed">
+        <cf:CfPoll IsClosed="True" Options="{x:Bind Colors}" Question="Which color for the door?" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Controlled and translated">
+        <StackPanel cf:Cf.Gap="Sm">
+            <cf:CfPoll
+                ChangeLabel="Stimme ändern"
+                ClosedLabel="Beendet"
+                Options="{x:Bind Drinks}"
+                Question="Tee oder Kaffee?"
+                ValueChanged="Save"
+                VoteLabel="Abstimmen"
+                VotesLabel="{x:Bind GermanVotes}" />
+            <TextBlock x:Name="Vote" Text="Vote: none" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>
