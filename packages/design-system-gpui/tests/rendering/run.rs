@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use cofob_design_system::{
-    Button, ColorMode, Density, FONT_FAMILY, ScrollArea, Switch, TextField, TextFieldState, Theme,
-    ThemeProvider, color, open_window, tokens::Palette,
+    Button, ColorMode, Density, DensityExt as _, FONT_FAMILY, ScrollArea, Switch, TextField,
+    TextFieldState, Theme, ThemeProvider, color, open_window, tokens::Palette,
 };
 use gpui::{
     AnyWindowHandle, App, AppContext as _, Bounds, Context, Entity, Font, FontWeight,

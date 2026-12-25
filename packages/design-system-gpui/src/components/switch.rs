@@ -1,17 +1,17 @@
 use std::time::Duration;
 
 use gpui::{
-    App, BoxShadow, CursorStyle, ElementId, InteractiveElement as _, IntoElement,
-    ParentElement as _, RenderOnce, SharedString, StatefulInteractiveElement as _, Styled as _,
-    Window, div, point, prelude::FluentBuilder as _, px, relative,
+    App, ElementId, FocusHandle, IntoElement, ParentElement as _, RenderOnce, SharedString,
+    StatefulInteractiveElement as _, Styled as _, Window, div, prelude::FluentBuilder as _,
 };
 use gpui_kit::base::{self, Easing, Transition};
 
 use crate::{
-    components::field::FieldMessage,
+    components::choice::{ChoiceRow, choice_field, choice_opacity, mark_scale},
     focus_ring::{focus_ring, focus_visible},
-    theme::{Density, Size, Theme, color, length, mix},
-    theme_provider::scoped,
+    focus_target::{focus_target, forward_focus},
+    scope,
+    theme::{Size, Theme, color, length, mix, shadow},
     tokens::{DURATION_NORMAL, EASE_EMPHASIZED, SHADOW_XS_DARK, SHADOW_XS_LIGHT},
 };
 
@@ -28,10 +28,12 @@ pub struct Switch {
     description: Option<SharedString>,
     error: Option<SharedString>,
     size: Size,
-    density: Option<Density>,
     disabled: bool,
     on_checked_change: Option<ChangeHandler>,
+    focus_target: Option<FocusHandle>,
 }
+
+focus_target!(Switch);
 
 impl Switch {
     pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
@@ -44,9 +46,9 @@ impl Switch {
             description: None,
             error: None,
             size: Size::default(),
-            density: None,
             disabled: false,
             on_checked_change: None,
+            focus_target: None,
         }
     }
 
@@ -73,18 +75,13 @@ impl Switch {
         self
     }
 
-    pub fn error(mut self, error: impl Into<SharedString>) -> Self {
-        self.error = Some(error.into());
+    pub fn error(mut self, error: Option<impl Into<SharedString>>) -> Self {
+        self.error = error.map(Into::into);
         self
     }
 
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
-        self
-    }
-
-    pub fn density(mut self, density: Density) -> Self {
-        self.density = Some(density);
         self
     }
 
@@ -103,8 +100,9 @@ impl Switch {
 }
 
 impl RenderOnce for Switch {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let theme = Theme::current(window, cx).with_density(self.density);
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = Theme::current(window, cx);
+        self.disabled |= scope::values().disabled;
         let (palette, metrics) = (theme.palette, theme.metrics);
         let state = window.use_keyed_state((self.id.clone(), "checked"), cx, |_, _| {
             self.default_checked
@@ -115,6 +113,7 @@ impl RenderOnce for Switch {
             .use_keyed_state((self.id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
+        forward_focus(self.focus_target.as_ref(), &focus, window, cx);
         let ring = focus_visible(&focus, window);
 
         let [x1, y1, x2, y2] = EASE_EMPHASIZED;
@@ -127,22 +126,10 @@ impl RenderOnce for Switch {
             cx,
         );
 
-        let scale = match self.size {
-            Size::Sm => 0.875,
-            Size::Md => 1.,
-            Size::Lg => 1.25,
-        };
+        let scale = mark_scale(self.size);
         let unit = metrics.icon_4_5;
         let (track_width, track_height) = ((unit * 2. + 4.) * scale, (unit + 4.) * scale);
-        let font_size = theme.control_font_size(self.size);
-        let line = font_size.0 * 16. * metrics.line_height_normal;
-        let shadow = if theme.dark {
-            SHADOW_XS_DARK
-        } else {
-            SHADOW_XS_LIGHT
-        };
-
-        let opacity = if self.disabled { 0.52 } else { 1. };
+        let opacity = choice_opacity(self.disabled);
         let canvas = color(palette.canvas);
         let thumb = mix(
             color(palette.text_subtle),
@@ -155,18 +142,11 @@ impl RenderOnce for Switch {
             .ml(length(unit * 1.1 / 1.125 * scale * progress))
             .rounded_full()
             .bg(mix(canvas, thumb, opacity))
-            .shadow(
-                shadow
-                    .iter()
-                    .map(|shadow| BoxShadow {
-                        color: color(shadow.color),
-                        offset: point(px(shadow.x), px(shadow.y)),
-                        blur_radius: px(shadow.blur),
-                        spread_radius: px(0.),
-                        inset: false,
-                    })
-                    .collect::<Vec<_>>(),
-            );
+            .shadow(shadow(if theme.dark {
+                SHADOW_XS_DARK
+            } else {
+                SHADOW_XS_LIGHT
+            }));
         let track = div()
             .flex()
             .flex_none()
@@ -192,11 +172,7 @@ impl RenderOnce for Switch {
             )
             .opacity(opacity))
             .child(thumb);
-        // The track is in the middle of the first line of the label.
-        let track = div()
-            .flex_none()
-            .mt(length((line - track_height) / 2.))
-            .child(focus_ring(track, ring, length(track_height / 2.), &theme));
+        let ring = focus_ring(track, ring, length(track_height / 2.), &theme);
 
         let on_checked_change = self.on_checked_change;
         let label = self.label.clone();
@@ -218,45 +194,19 @@ impl RenderOnce for Switch {
                 if let Some(on_checked_change) = &on_checked_change {
                     on_checked_change(checked, window, cx);
                 }
-            })
-            .flex()
-            .flex_none()
-            .items_start()
-            .gap(length(metrics.space_2))
-            .py(length(((metrics.target_size - line) / 2.).max(0.)))
-            .text_size(font_size)
-            .line_height(relative(metrics.line_height_normal))
-            .cursor(if self.disabled {
-                CursorStyle::OperationNotAllowed
-            } else {
-                CursorStyle::PointingHand
-            })
-            .text_color(mix(canvas, color(palette.text), opacity))
-            .child(track)
-            .when(!self.label_hidden, |this| {
-                this.child(div().flex().flex_col().min_w_0().child(label).when_some(
-                    self.description,
-                    |this, description| {
-                        this.child(
-                            div()
-                                .text_size(length(metrics.font_sm.large))
-                                .text_color(mix(canvas, color(palette.text_muted), opacity))
-                                .child(description),
-                        )
-                    },
-                ))
             });
-
-        scoped(
-            theme.density,
-            div()
-                .id((self.id, "field"))
-                .flex()
-                .flex_col()
-                .items_start()
-                .gap(length(metrics.space_1))
-                .child(control)
-                .children(FieldMessage::new(self.error, None, &theme)),
-        )
+        let row = ChoiceRow {
+            mark: ring,
+            mark_height: track_height,
+            label: if self.label_hidden {
+                Vec::new()
+            } else {
+                vec![label.into()]
+            },
+            description: self.description,
+            size: self.size,
+            disabled: self.disabled,
+        };
+        choice_field(self.id, row.fill(control, &theme), self.error, &theme)
     }
 }

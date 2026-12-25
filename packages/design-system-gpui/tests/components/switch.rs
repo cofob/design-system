@@ -77,7 +77,7 @@ fn screen_readers_get_the_name_and_the_state(cx: &mut TestAppContext) {
                 Switch::new("off", "Off")
                     .disabled(true)
                     .label_hidden(true)
-                    .error("Connect a disk."),
+                    .error(Some("Connect a disk.")),
             )
             .into_any_element()
     });

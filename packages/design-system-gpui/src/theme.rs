@@ -1,8 +1,11 @@
-use gpui::{App, Global, Hsla, Rems, Rgba, Window, WindowAppearance, rems, rgba};
+use gpui::{
+    App, BoxShadow, Global, Hsla, Rems, Rgba, Subscription, Window, WindowAppearance, point, px,
+    rems, rgba,
+};
 
 use crate::{
-    theme_provider,
-    tokens::{Metrics, Palette},
+    scope,
+    tokens::{FontSize, Metrics, Palette, Shadow},
 };
 
 /// The root font size that the tokens use.
@@ -65,7 +68,7 @@ pub(crate) fn init(cx: &mut App) {
 }
 
 impl Theme {
-    /// The theme for the element that renders now. It follows the nearest [`crate::ThemeProvider`].
+    /// The theme for the element that renders now. It follows the nearest [`crate::DensityExt::density`].
     pub fn current(window: &Window, cx: &App) -> Self {
         let settings = cx.global::<Settings>();
         let dark = match settings.color_mode {
@@ -76,7 +79,7 @@ impl Theme {
                 WindowAppearance::Dark | WindowAppearance::VibrantDark
             ),
         };
-        let density = theme_provider::density().unwrap_or(settings.density);
+        let density = scope::values().density.unwrap_or(settings.density);
         Self {
             palette: match (dark, settings.high_contrast) {
                 (false, false) => &Palette::LIGHT,
@@ -88,15 +91,6 @@ impl Theme {
             density,
             dark,
         }
-    }
-
-    /// The same theme with another density.
-    pub fn with_density(mut self, density: Option<Density>) -> Self {
-        if let Some(density) = density {
-            self.density = density;
-            self.metrics = density.metrics();
-        }
-        self
     }
 
     pub fn color_mode(cx: &App) -> ColorMode {
@@ -114,7 +108,22 @@ impl Theme {
         cx.refresh_windows();
     }
 
-    /// The density of the application. A [`crate::ThemeProvider`] can change it for a part of a window.
+    /// Calls the handler when the color mode changes, for example to store it.
+    pub fn on_color_mode_change(
+        cx: &mut App,
+        mut handler: impl FnMut(ColorMode, &mut App) + 'static,
+    ) -> Subscription {
+        let mut last = Self::color_mode(cx);
+        cx.observe_global::<Settings>(move |cx| {
+            let color_mode = Self::color_mode(cx);
+            if color_mode != last {
+                last = color_mode;
+                handler(color_mode, cx);
+            }
+        })
+    }
+
+    /// The density of the application. A [`crate::DensityExt::density`] can change it for a part of a window.
     pub fn density(cx: &App) -> Density {
         cx.global::<Settings>().density
     }
@@ -140,6 +149,13 @@ impl Theme {
         cx.refresh_windows();
     }
 
+    /// The size of text that is not in a control. Large text grows with the width of the window.
+    pub fn font_size(&self, size: FontSize, window: &Window) -> Rems {
+        let width = window.viewport_size().width / window.rem_size() * ROOT_FONT_SIZE;
+        let amount = ((width - 320.) / (1200. - 320.)).clamp(0., 1.);
+        length(size.small + (size.large - size.small) * amount)
+    }
+
     /// The font size of a control.
     pub(crate) fn control_font_size(&self, size: Size) -> Rems {
         length(match size {
@@ -159,7 +175,7 @@ impl Theme {
 }
 
 impl Density {
-    fn metrics(self) -> &'static Metrics {
+    pub(crate) fn metrics(self) -> &'static Metrics {
         match self {
             Self::Comfortable => &Metrics::COMFORTABLE,
             Self::Compact => &Metrics::COMPACT,
@@ -176,6 +192,20 @@ pub fn color(token: u32) -> Hsla {
 /// Converts a size of [`Metrics`] for gpui. The result follows the zoom.
 pub fn length(token: f32) -> Rems {
     rems(token / ROOT_FONT_SIZE)
+}
+
+/// Converts a shadow token for gpui.
+pub(crate) fn shadow(token: &[Shadow]) -> Vec<BoxShadow> {
+    token
+        .iter()
+        .map(|shadow| BoxShadow {
+            color: color(shadow.color),
+            offset: point(px(shadow.x), px(shadow.y)),
+            blur_radius: px(shadow.blur),
+            spread_radius: px(0.),
+            inset: false,
+        })
+        .collect()
 }
 
 /// Mixes two colors like the `srgb` color space on the web. 0 is the first color.

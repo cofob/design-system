@@ -2,6 +2,7 @@
 
 mod example;
 mod gallery;
+mod icons;
 mod pages;
 
 pub use gallery::Gallery;

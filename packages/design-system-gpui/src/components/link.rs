@@ -1,0 +1,149 @@
+use gpui::{
+    App, ClickEvent, CursorStyle, ElementId, IntoElement, ParentElement as _, RenderOnce, Role,
+    SharedString, StatefulInteractiveElement as _, Styled as _, UnderlineStyle, Window, div,
+};
+use gpui_kit::base;
+
+use crate::{
+    components::text_flow::TextPart,
+    focus_ring::{focus_ring, focus_visible},
+    theme::{Theme, color, length},
+};
+
+/// When a [`Link`] has an underline.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LinkUnderline {
+    Always,
+    Hover,
+    None,
+}
+
+type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
+
+/// A link in a text or in a list.
+#[derive(IntoElement)]
+pub struct Link {
+    id: ElementId,
+    label: SharedString,
+    href: Option<SharedString>,
+    external: bool,
+    quiet: bool,
+    underline: Option<LinkUnderline>,
+    on_click: Option<ClickHandler>,
+}
+
+impl Link {
+    pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
+        Self {
+            id: id.into(),
+            label: label.into(),
+            href: None,
+            external: false,
+            quiet: false,
+            underline: None,
+            on_click: None,
+        }
+    }
+
+    /// The system opens this address, usually in the browser. For a page of the application, use
+    /// [`Link::on_click`].
+    pub fn href(mut self, href: impl Into<SharedString>) -> Self {
+        self.href = Some(href.into());
+        self
+    }
+
+    /// Tells screen readers that the link leaves the application.
+    pub fn external(mut self, external: bool) -> Self {
+        self.external = external;
+        self
+    }
+
+    /// Has the color of the text around it.
+    pub fn quiet(mut self, quiet: bool) -> Self {
+        self.quiet = quiet;
+        self
+    }
+
+    pub fn underline(mut self, underline: LinkUnderline) -> Self {
+        self.underline = Some(underline);
+        self
+    }
+
+    pub fn on_click(
+        mut self,
+        handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_click = Some(Box::new(handler));
+        self
+    }
+}
+
+impl From<Link> for TextPart {
+    fn from(link: Link) -> Self {
+        Self::element(link.label.clone(), link)
+    }
+}
+
+impl RenderOnce for Link {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let theme = Theme::current(window, cx);
+        let palette = theme.palette;
+        let state = window.use_keyed_state((self.id.clone(), "state"), cx, |_, cx| {
+            (cx.focus_handle(), false)
+        });
+        let (focus, hovered) = state.read(cx).clone();
+        let ring = focus_visible(&focus, window);
+        let active = hovered || ring;
+        let text = match (self.quiet, active) {
+            (true, _) => window.text_style().color,
+            (false, true) => color(palette.accent_hover),
+            (false, false) => color(palette.accent),
+        };
+        let line = match (self.underline, self.quiet) {
+            (Some(LinkUnderline::Always), _) => Some(text),
+            (Some(LinkUnderline::None), _) => None,
+            (Some(LinkUnderline::Hover), _) | (None, false) => active.then_some(text),
+            (None, true) => Some(if active { text } else { text.opacity(0.45) }),
+        };
+        let name = if self.external {
+            format!("{} (opens in the browser)", self.label).into()
+        } else {
+            self.label.clone()
+        };
+        let href = self.href;
+        let on_click = self.on_click;
+        let font_size = window.text_style().font_size.to_pixels(window.rem_size());
+        let mut label = div().min_w_0().child(self.label);
+        label.text_style().underline = line.map(|color| UnderlineStyle {
+            thickness: font_size * 0.12,
+            color: Some(color),
+            wavy: false,
+        });
+        let link = base::Button::new(self.id)
+            .role(Role::Link)
+            .accessibility_label(name)
+            .track_focus(&focus)
+            .line_height(window.text_style().line_height)
+            .min_w_0()
+            .max_w_full()
+            .justify_start()
+            .cursor(CursorStyle::PointingHand)
+            .text_color(text)
+            .on_hover(move |hovered, _, cx| {
+                state.update(cx, |state, cx| {
+                    state.1 = *hovered;
+                    cx.notify();
+                });
+            })
+            .on_click(move |event, window, cx| {
+                if let Some(on_click) = &on_click {
+                    on_click(event, window, cx);
+                }
+                if let Some(href) = &href {
+                    cx.open_url(href);
+                }
+            })
+            .child(label);
+        focus_ring(link, ring, length(theme.metrics.radius_xs), &theme)
+    }
+}

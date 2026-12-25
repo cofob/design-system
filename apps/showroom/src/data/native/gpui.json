@@ -1,56 +1,88 @@
 {
   "ThemeProvider": {
-    "state": "planned"
+    "state": "done",
+    "api": "ThemeProvider",
+    "styles": ["cofob"],
+    "note": "Theme has the color mode. The application stores it."
   },
   "ThemeScript": {
     "state": "none",
     "reason": "There is no page paint."
   },
   "ThemeToggle": {
-    "state": "planned"
+    "state": "done",
+    "api": "ThemeToggle",
+    "styles": ["cofob"]
   },
   "SkipLink": {
     "state": "none",
     "reason": "Screen readers move between headings and areas."
   },
   "AppShell": {
-    "state": "planned"
+    "state": "done",
+    "api": "AppShell",
+    "styles": ["cofob"]
   },
   "Heading": {
-    "state": "planned"
+    "state": "done",
+    "api": "Heading",
+    "styles": ["cofob"],
+    "note": "gpui has no letter spacing."
   },
   "Text": {
-    "state": "planned"
+    "state": "done",
+    "api": "Text",
+    "styles": ["cofob"]
   },
   "Link": {
-    "state": "planned"
+    "state": "done",
+    "api": "Link",
+    "styles": ["cofob"]
   },
   "Prose": {
     "state": "planned"
   },
   "Code": {
-    "state": "planned"
+    "state": "done",
+    "api": "Code",
+    "styles": ["cofob"],
+    "note": "gpui does not report a clipboard error."
   },
   "Highlight": {
-    "state": "planned"
+    "state": "done",
+    "api": "Highlight",
+    "styles": ["cofob"]
   },
   "Container": {
-    "state": "planned"
+    "state": "done",
+    "api": "Container",
+    "styles": ["cofob"]
   },
   "Section": {
-    "state": "planned"
+    "state": "done",
+    "api": "Section",
+    "styles": ["cofob"]
   },
   "Stack": {
-    "state": "planned"
+    "state": "done",
+    "api": "Stack",
+    "styles": ["cofob"]
   },
   "Inline": {
-    "state": "planned"
+    "state": "done",
+    "api": "Inline",
+    "styles": ["cofob"]
   },
   "Grid": {
-    "state": "planned"
+    "state": "done",
+    "api": "Grid",
+    "styles": ["cofob"]
   },
   "Split": {
-    "state": "planned"
+    "state": "done",
+    "api": "Split",
+    "styles": ["cofob"],
+    "note": "The side is not sticky. Put a ScrollArea into the content."
   },
   "Splitter": {
     "state": "planned"
@@ -65,7 +97,9 @@
     "state": "planned"
   },
   "Separator": {
-    "state": "planned"
+    "state": "done",
+    "api": "Separator",
+    "styles": ["cofob"]
   },
   "VisuallyHidden": {
     "state": "none",
@@ -77,58 +111,91 @@
     "styles": ["cofob"]
   },
   "IconButton": {
-    "state": "planned"
+    "state": "done",
+    "api": "IconButton",
+    "styles": ["cofob"]
   },
   "ButtonGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "ButtonGroup",
+    "styles": ["cofob"]
   },
   "Form": {
-    "state": "planned"
+    "state": "done",
+    "api": "Form",
+    "styles": ["cofob"],
+    "note": "The application passes the errors to the fields and to the form."
   },
   "Field": {
-    "state": "planned"
+    "state": "done",
+    "api": "Field",
+    "styles": ["cofob"]
   },
   "Fieldset": {
-    "state": "planned"
+    "state": "done",
+    "api": "Fieldset",
+    "styles": ["cofob"]
   },
   "FieldLayout": {
-    "state": "planned"
+    "state": "done",
+    "api": "FieldLayout",
+    "styles": ["cofob"]
   },
   "FieldRow": {
-    "state": "planned"
+    "state": "done",
+    "api": "FieldRow",
+    "styles": ["cofob"]
   },
   "FieldList": {
-    "state": "planned"
+    "state": "done",
+    "api": "FieldList",
+    "styles": ["cofob"],
+    "note": "The application has the rows."
   },
   "TextField": {
     "state": "done",
     "api": "TextField",
     "styles": ["cofob"],
-    "note": "Screen readers get the hint and the error as separate texts. They do not get the required and invalid states."
+    "note": "The accessible name also says required and the error, because gpui cannot expose these states."
   },
   "Textarea": {
-    "state": "planned"
+    "state": "done",
+    "api": "Textarea",
+    "styles": ["cofob"],
+    "note": "A person cannot change the height."
   },
   "RichTextEditor": {
     "state": "planned"
   },
   "PasswordInput": {
-    "state": "planned"
+    "state": "done",
+    "api": "PasswordInput",
+    "styles": ["cofob"]
   },
   "SearchField": {
-    "state": "planned"
+    "state": "done",
+    "api": "SearchField",
+    "styles": ["cofob"]
   },
   "DateField": {
-    "state": "planned"
+    "state": "done",
+    "api": "DateField",
+    "styles": ["cofob"]
   },
   "TimeField": {
-    "state": "planned"
+    "state": "done",
+    "api": "TimeField",
+    "styles": ["cofob"]
   },
   "Select": {
-    "state": "planned"
+    "state": "done",
+    "api": "Select",
+    "styles": ["cofob"]
   },
   "Checkbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "Checkbox",
+    "styles": ["cofob"]
   },
   "Switch": {
     "state": "done",
@@ -136,43 +203,71 @@
     "styles": ["cofob"]
   },
   "Radio": {
-    "state": "planned"
+    "state": "done",
+    "api": "Radio",
+    "styles": ["cofob"]
   },
   "RadioGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "RadioGroup",
+    "styles": ["cofob"]
   },
   "Combobox": {
-    "state": "planned"
+    "state": "done",
+    "api": "Combobox",
+    "styles": ["cofob"],
+    "note": "A screen reader hears the highlighted option as an announcement."
   },
   "Listbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "Listbox",
+    "styles": ["cofob"]
   },
   "TagsInput": {
-    "state": "planned"
+    "state": "done",
+    "api": "TagsInput",
+    "styles": ["cofob"]
   },
   "FileUpload": {
-    "state": "planned"
+    "state": "done",
+    "api": "FileUpload",
+    "styles": ["cofob"]
   },
   "Slider": {
-    "state": "planned"
+    "state": "done",
+    "api": "Slider",
+    "styles": ["cofob"]
   },
   "SegmentedControl": {
-    "state": "planned"
+    "state": "done",
+    "api": "SegmentedControl",
+    "styles": ["cofob"]
   },
   "ToggleGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "ToggleGroup",
+    "styles": ["cofob"]
   },
   "CheckboxGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "CheckboxGroup",
+    "styles": ["cofob"]
   },
   "NumberField": {
-    "state": "planned"
+    "state": "done",
+    "api": "NumberField",
+    "styles": ["cofob"]
   },
   "ColorField": {
-    "state": "planned"
+    "state": "done",
+    "api": "ColorField",
+    "styles": ["cofob"]
   },
   "CopyButton": {
-    "state": "planned"
+    "state": "done",
+    "api": "CopyButton",
+    "styles": ["cofob"],
+    "note": "gpui does not report a clipboard error."
   },
   "Captcha": {
     "state": "none",
@@ -282,7 +377,9 @@
     "state": "planned"
   },
   "Spinner": {
-    "state": "planned"
+    "state": "done",
+    "api": "Spinner",
+    "styles": ["cofob"]
   },
   "CircularProgress": {
     "state": "planned"
@@ -360,7 +457,9 @@
     "state": "planned"
   },
   "BlueLine": {
-    "state": "planned"
+    "state": "done",
+    "api": "BlueLine",
+    "styles": ["cofob"]
   },
   "Navbar": {
     "state": "planned"
