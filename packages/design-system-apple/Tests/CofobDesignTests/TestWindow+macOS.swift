@@ -53,8 +53,82 @@
     }
 
     private func elements(below element: Any) -> [AnyObject] {
-      let children = (element as AnyObject).accessibilityChildren?() ?? []
+      let children = (element as AnyObject).accessibilityChildren?() ?? Self.tableChildren(of: element)
       return [element as AnyObject] + children.flatMap(elements)
+    }
+  }
+
+  extension TestWindow {
+    /// The rows and cells of a stock table have only the old attributes.
+    fileprivate static func tableChildren(of element: Any) -> [Any] {
+      let selector = NSSelectorFromString("accessibilityAttributeValue:")
+      guard let element = element as? NSObject, element.responds(to: selector) else { return [] }
+      let children = element.perform(selector, with: NSAccessibility.Attribute.children.rawValue)
+      return children?.takeUnretainedValue() as? [Any] ?? []
+    }
+  }
+
+  /// A key for `TestWindow.press`.
+  enum TestKey: UInt16 {
+    case left = 123
+    case right = 124
+    case down = 125
+    case up = 126
+    case home = 115
+    case end = 119
+    case pageDown = 121
+    case tab = 48
+    case enter = 36
+    case space = 49
+    case escape = 53
+    case f2 = 120
+    case digit8 = 28
+
+    var characters: String {
+      switch self {
+      case .left: "\u{F702}"
+      case .right: "\u{F703}"
+      case .down: "\u{F701}"
+      case .up: "\u{F700}"
+      case .home: "\u{F729}"
+      case .end: "\u{F72B}"
+      case .pageDown: "\u{F72D}"
+      case .tab: "\t"
+      case .enter: "\r"
+      case .space: " "
+      case .escape: "\u{1B}"
+      case .f2: "\u{F705}"
+      case .digit8: "8"
+      }
+    }
+
+    var flags: NSEvent.ModifierFlags {
+      switch self {
+      case .left, .right, .down, .up: [.numericPad, .function]
+      case .home, .end, .pageDown, .f2: .function
+      default: []
+      }
+    }
+  }
+
+  extension TestWindow {
+    /// Presses a key in this process, without the keyboard of the Mac.
+    func press(_ key: TestKey, _ flags: NSEvent.ModifierFlags = []) {
+      let event = NSEvent.keyEvent(
+        with: .keyDown, location: .zero, modifierFlags: key.flags.union(flags),
+        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: windowNumber, context: nil,
+        characters: key.characters, charactersIgnoringModifiers: key.characters, isARepeat: false,
+        keyCode: key.rawValue)
+      // The app asks for shortcuts first.
+      if let event, !performKeyEquivalent(with: event) { sendEvent(event) }
+    }
+
+    /// The scroll views of the content, from the outside.
+    var scrollViews: [NSScrollView] {
+      func find(_ view: NSView) -> [NSScrollView] {
+        (view as? NSScrollView).map { [$0] } ?? [] + view.subviews.flatMap(find)
+      }
+      return contentView.map(find) ?? []
     }
   }
 #endif

@@ -26,7 +26,7 @@ public struct CfTree<ID: Hashable & Sendable>: View {
 
   @State private var ownExpansion: Set<ID>
   @State private var drop: CfTreeMove<ID>?
-  @FocusState private var isFocused: Bool
+  @FocusState private var focus: CfTreeFocus?
   @Environment(\.cfMetrics) private var metrics
   @Environment(\.layoutDirection) private var layoutDirection
 
@@ -137,7 +137,7 @@ public struct CfTree<ID: Hashable & Sendable>: View {
     ForEach(visibleRows) { row in
       CfTreeRow(
         row: row, isExpanded: expanded.contains(row.id), rename: rename, dropPlace: dropPlace(row.id),
-        toggle: { toggle(row.id) }, focusList: { isFocused = true }
+        toggle: { toggle(row.id) }, focus: $focus
       )
       .selectionDisabled(row.item.isDisabled)
       .modifier(
@@ -152,7 +152,8 @@ public struct CfTree<ID: Hashable & Sendable>: View {
 
   private var chrome: some ViewModifier {
     CfTreeChrome(
-      label: label, isFocused: $isFocused, menu: menu, press: press, primaryAction: primaryAction,
+      label: label, focus: $focus, isRenaming: rename?.id.wrappedValue != nil, menu: menu,
+      press: press, primaryAction: primaryAction,
       dragged: dragged)
   }
 
@@ -287,6 +288,8 @@ public struct CfTree<ID: Hashable & Sendable>: View {
   }
 }
 
+enum CfTreeFocus { case list, field }
+
 struct CfTreeRename<ID: Hashable & Sendable> {
   let id: Binding<ID?>
   let label: LocalizedStringResource
@@ -303,7 +306,8 @@ struct CfTreeVisibleRow<ID: Hashable & Sendable>: Identifiable {
 /// The look and the keys of the list.
 private struct CfTreeChrome<ID: Hashable & Sendable>: ViewModifier {
   let label: LocalizedStringResource
-  let isFocused: FocusState<Bool>.Binding
+  let focus: FocusState<CfTreeFocus?>.Binding
+  let isRenaming: Bool
   let menu: ((Set<ID>) -> AnyView)?
   let press: (KeyPress) -> KeyPress.Result
   let primaryAction: (Set<ID>) -> Void
@@ -316,7 +320,12 @@ private struct CfTreeChrome<ID: Hashable & Sendable>: ViewModifier {
       .listStyle(.inset)
       .scrollContentBackground(.hidden)
       .environment(\.defaultMinListRowHeight, max(metrics.rowHeightMd, metrics.targetSize))
-      .focused(isFocused)
+      .focused(focus, equals: .list)
+      // A click on a row that a person can drag selects it, but does not give the focus to the list of the Mac.
+      .simultaneousGesture(
+        TapGesture().onEnded { focus.wrappedValue = .list },
+        isEnabled: CfPlatform.hasPointer && !isRenaming
+      )
       .contextMenu(forSelectionType: ID.self) { ids in
         menu?(ids)
       } primaryAction: {
@@ -372,7 +381,7 @@ private struct CfTreeRow<ID: Hashable & Sendable>: View {
   let rename: CfTreeRename<ID>?
   let dropPlace: CfTreeMove<ID>.Place?
   let toggle: () -> Void
-  let focusList: () -> Void
+  let focus: FocusState<CfTreeFocus?>.Binding
 
   @Environment(\.cfMetrics) private var metrics
   @State private var isHovered = false
@@ -385,7 +394,7 @@ private struct CfTreeRow<ID: Hashable & Sendable>: View {
         Image(systemName: image).frame(width: metrics.icon4_5).accessibilityHidden(true)
       }
       if let rename, rename.id.wrappedValue == row.id {
-        CfTreeNameField(row: row, rename: rename, focusList: focusList)
+        CfTreeNameField(row: row, rename: rename, focus: focus)
       } else {
         Text(row.item.title).lineLimit(1).truncationMode(.middle)
         Spacer(minLength: 0)
@@ -402,7 +411,9 @@ private struct CfTreeRow<ID: Hashable & Sendable>: View {
     .contentShape(.rect)
     .onHover { isHovered = $0 }
     .typeSelectEquivalent(Text(row.item.title))
-    .accessibilityElement(children: rename?.id.wrappedValue == row.id ? .contain : .ignore)
+    .accessibilityElement(children: isRenaming ? .contain : .ignore)
+    // Without a trait the row has no role on the Mac.
+    .accessibilityAddTraits(isRenaming ? [] : .isStaticText)
     .accessibilityLabel(row.item.title)
     .accessibilityValue(value)
     .accessibilityActions {
@@ -416,6 +427,8 @@ private struct CfTreeRow<ID: Hashable & Sendable>: View {
       }
     }
   }
+
+  private var isRenaming: Bool { rename?.id.wrappedValue == row.id }
 
   private var value: Text {
     let level = Text("Level \(row.level + 1)", bundle: .module)
@@ -479,16 +492,15 @@ private struct CfTreeRow<ID: Hashable & Sendable>: View {
 private struct CfTreeNameField<ID: Hashable & Sendable>: View {
   let row: CfTreeVisibleRow<ID>
   let rename: CfTreeRename<ID>
-  let focusList: () -> Void
+  let focus: FocusState<CfTreeFocus?>.Binding
 
   @State private var name: String
-  @FocusState private var isFocused: Bool
   @Environment(\.cfMetrics) private var metrics
 
-  init(row: CfTreeVisibleRow<ID>, rename: CfTreeRename<ID>, focusList: @escaping () -> Void) {
+  init(row: CfTreeVisibleRow<ID>, rename: CfTreeRename<ID>, focus: FocusState<CfTreeFocus?>.Binding) {
     self.row = row
     self.rename = rename
-    self.focusList = focusList
+    self.focus = focus
     _name = State(initialValue: row.item.title)
   }
 
@@ -501,14 +513,12 @@ private struct CfTreeNameField<ID: Hashable & Sendable>: View {
       .padding(.vertical, 2)
       .background(.cf(\.surfaceRaised), in: .rect(cornerRadius: metrics.radiusXs))
       .overlay { RoundedRectangle(cornerRadius: metrics.radiusXs).strokeBorder(.cf(\.focus), lineWidth: 2) }
-      .focused($isFocused)
-      .onAppear { isFocused = true }
+      .focused(focus, equals: .field)
+      .onAppear { focus.wrappedValue = .field }
       .onSubmit { finish(saves: true) }
-      .onKeyPress(.escape) {
-        finish(saves: false)
-        return .handled
-      }
-      .onChange(of: isFocused) { if !isFocused { finish(saves: true) } }
+      // The Mac ends the editing before `onKeyPress` gets the key.
+      .cfOnEscape { finish(saves: false) }
+      .onChange(of: focus.wrappedValue) { if focus.wrappedValue != .field { finish(saves: true) } }
   }
 
   private func finish(saves: Bool) {
@@ -516,6 +526,6 @@ private struct CfTreeNameField<ID: Hashable & Sendable>: View {
     rename.id.wrappedValue = nil
     let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
     if saves, !name.isEmpty, name != row.item.title { rename.action(row.id, name) }
-    focusList()
+    focus.wrappedValue = .list
   }
 }
