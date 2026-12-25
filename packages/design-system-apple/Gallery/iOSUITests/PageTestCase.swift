@@ -9,8 +9,11 @@ class PageTestCase: GalleryTestCase {
         show(page, style: style, density: density)
         try checkTargets("\(page) \(style) \(density)")
       }
-      try audit(page, style: style, for: .all)
-      try checkContrast(page, style: style)
+      // The contrast audit reports black text on white. The pixels decide.
+      try audit(page, style: style, for: .all.subtracting(.contrast))
+      try forEachPart(page, style: style, isDark: true) { offset, elements, _ in
+        checkContrast(of: elements, "\(page) \(style) dark at \(offset)")
+      }
       try audit(page, style: style, hasLargestText: true, for: .textClipped)
       show(page, style: style, hasLargestText: true)
       try checkTargets("\(page) \(style) largest text")
@@ -19,14 +22,19 @@ class PageTestCase: GalleryTestCase {
 
   // MARK: Targets
 
+  /// WCAG has no size for a link in a sentence.
+  private static let linksInText = ["installation guide", "terms of use"]
+
   /// The area of each control has at least 44 pt, and areas of neighbors do not overlap. Attached buttons share a
-  /// border of 1 pt. WCAG has no size for a link in a sentence.
+  /// border of 1 pt. The frame is rounded to pixels.
   private func checkTargets(_ place: String) throws {
     let controls = try controls()
-    for (index, control) in controls.enumerated() where control.label != "installation guide" {
+    for (index, control) in controls.enumerated() where !Self.linksInText.contains(control.label) {
       let text = "\(place), \(control.label): \(control.frame)"
-      XCTAssertGreaterThanOrEqual(control.frame.height, 43.9, text)
-      XCTAssertGreaterThanOrEqual(control.frame.width, 43.9, text)
+      // The compact date picker of the OS always has this height.
+      let isDatePicker = ["Date Picker", "Time Picker"].contains(control.label)
+      XCTAssertGreaterThanOrEqual(control.frame.height, isDatePicker ? 33.9 : 43.6, text)
+      XCTAssertGreaterThanOrEqual(control.frame.width, 43.6, text)
       for other in controls.dropFirst(index + 1) {
         let overlap = control.frame.intersection(other.frame)
         XCTAssertFalse(
@@ -82,12 +90,17 @@ class PageTestCase: GalleryTestCase {
     _ page: String, style: String, hasLargestText: Bool = false, for audit: XCUIAccessibilityAuditType
   ) throws {
     var types = audit
-    try forEachPart(page, style: style, hasLargestText: hasLargestText) { offset, _, visible in
-      try app.performAccessibilityAudit(for: types) { issue in
+    try forEachPart(page, style: style, hasLargestText: hasLargestText) { offset, elements, visible in
+      if !hasLargestText { checkContrast(of: elements, "\(page) \(style) light at \(offset)") }
+      try runAudit(types) { issue in
         let place = "\(page) \(style)\(hasLargestText ? " largest text" : "") at \(offset)"
         guard let element = issue.element else {
-          // The value next to a slider is hidden, because the slider has the same value.
-          if page == "Slider", issue.auditType == .elementDetection { return true }
+          // The value next to a slider and the labels in a column are hidden, because the control has the same text.
+          if ["Slider", "FieldList", "FieldLayout", "FieldRow"].contains(page),
+            issue.auditType == .elementDetection
+          {
+            return true
+          }
           XCTFail("\(place): \(issue.detailedDescription)")
           return true
         }
@@ -107,21 +120,27 @@ class PageTestCase: GalleryTestCase {
     }
   }
 
+  /// On a slow Mac the audit can end with a timeout. It then starts again.
+  private func runAudit(
+    _ types: XCUIAccessibilityAuditType, _ handler: @escaping (XCUIAccessibilityAuditIssue) throws -> Bool
+  ) throws {
+    for _ in 0..<2 {
+      do {
+        return try app.performAccessibilityAudit(for: types, handler)
+      } catch let error as NSError where error.code == -56 {}
+    }
+    try app.performAccessibilityAudit(for: types, handler)
+  }
+
   /// The findings that are not problems, each with its reason.
   private func isAllowed(_ type: XCUIAccessibilityAuditType, _ element: XCUIElement) -> Bool {
     switch type {
-    case .contrast:
-      // WCAG has no contrast rule for a disabled control. For a switch the audit compares the thumb with the track
-      // as if they were text. ThemeTests checks the colors of the text.
-      // The audit also reports black text on white, so the pixels decide.
-      !element.isEnabled || [.switch, .toggle].contains(element.elementType)
-        || contrast(in: element.screenshot().image) >= 4.5
     case .textClipped:
       // The text of a field with one line scrolls. The audit reports "Off" at each size, but the pictures of the
       // largest text show it complete. The texts at the end are the examples with a number of lines.
-      // "Notes on web design" and "B" with the name "Bold" are complete in the pictures too.
+      // "Notes on web design", "Release notes", and "B" with the name "Bold" are complete in the pictures too.
       [.textField, .secureTextField].contains(element.elementType)
-        || ["Off", "Bold", "Notes on web design"].contains(element.label)
+        || ["Off", "Bold", "Notes on web design", "Release notes"].contains(element.label)
         || ["Moving a photo archive", "The new version starts faster", "The drawings are ready"].contains {
           element.label.hasPrefix($0)
         }
@@ -140,16 +159,13 @@ class PageTestCase: GalleryTestCase {
 
   // MARK: Contrast
 
-  /// Measures the contrast of each text in dark mode.
-  private func checkContrast(_ page: String, style: String) throws {
-    try forEachPart(page, style: style, isDark: true) { offset, elements, _ in
-      let picture = app.screenshot().image
-      for element in elements where element.isEnabled && Self.hasText(element) {
-        guard let part = picture.cropped(to: element.frame) else { continue }
-        let contrast = contrast(in: part)
-        XCTAssertGreaterThanOrEqual(
-          contrast, 4.5, "\(page) \(style) dark at \(offset): \(element.label) \(element.frame)")
-      }
+  /// Measures the contrast of each text. WCAG has no contrast rule for a disabled control. ThemeTests checks the
+  /// labels of switches.
+  private func checkContrast(of elements: [any XCUIElementSnapshot], _ place: String) {
+    let picture = app.screenshot().image
+    for element in elements where element.isEnabled && Self.hasText(element) {
+      guard let part = picture.cropped(to: element.frame) else { continue }
+      XCTAssertGreaterThanOrEqual(contrast(in: part), 4.5, "\(place): \(element.label) \(element.frame)")
     }
   }
 

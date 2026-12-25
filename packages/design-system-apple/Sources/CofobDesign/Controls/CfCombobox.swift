@@ -170,7 +170,11 @@ public struct CfCombobox<Value: Hashable & Sendable>: View {
       .accessibility, FieldShape(end: showsClear ? metrics.targetSize + metrics.space3 + symbolWidth : 0)
     )
     .overlay(alignment: .trailing) {
-      if showsClear { clearButton.padding(.trailing, metrics.space3 + symbolWidth) }
+      if showsClear {
+        clearButton
+          .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+          .padding(.trailing, metrics.space3 + symbolWidth)
+      }
     }
   }
 
@@ -305,6 +309,8 @@ private struct CfComboboxPopover<Value: Hashable & Sendable>: View {
         prompt: Text(placeholder ?? title)
       )
       .searchFocused($isSearching)
+      // The button that closes the sheet stays during a search.
+      .searchPresentationToolbarBehavior(.avoidHidingContent)
     #endif
     .onAppear { isSearching = true }
     .onSubmit(of: .search) { pickFirst() }
@@ -374,7 +380,13 @@ extension View {
   fileprivate func cfOptionPopover(
     isPresented: Binding<Bool>, isSheet: Bool, @ViewBuilder content: @escaping () -> some View
   ) -> some View {
-    popover(isPresented: isPresented, arrowEdge: .bottom) {
+    #if os(macOS)
+      let edge: Edge? = .bottom
+    #else
+      // The OS selects the side with enough space.
+      let edge: Edge? = nil
+    #endif
+    return popover(isPresented: isPresented, arrowEdge: edge) {
       content()
         .frame(minWidth: isSheet ? nil : 320, minHeight: isSheet ? nil : 360)
         .presentationCompactAdaptation(.sheet)

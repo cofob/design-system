@@ -58,8 +58,10 @@ private struct CfSwitch: View {
           .cfTargetTap { configuration.isOn.toggle() }
       }
     }
-    // Without it the message makes a second element around the switch.
-    .accessibilityElement(children: .combine)
+    #if os(iOS)
+      // Without it the message makes a second element around the switch.
+      .accessibilityElement(children: .combine)
+    #endif
   }
 }
 

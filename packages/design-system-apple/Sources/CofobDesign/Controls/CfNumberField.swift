@@ -38,6 +38,7 @@ public struct CfNumberField<Leading: View>: View {
   @State private var base: Double?
   @State private var change: Change?
   @State private var drag: Drag?
+  @State private var isNarrow = false
 
   /// The value before a change that `onCommit` does not know yet.
   private struct Change {
@@ -303,7 +304,7 @@ public struct CfNumberField<Leading: View>: View {
       leadingContent
       editor
         .textFieldStyle(.plain)
-        .multilineTextAlignment(showStepButtons ? .center : .leading)
+        .multilineTextAlignment(showsSteps ? .center : .leading)
         .focusEffectDisabled()
         .overlay {
           if centersPrompt && text.isEmpty {
@@ -313,7 +314,7 @@ public struct CfNumberField<Leading: View>: View {
         }
       unitText
     }
-    .padding(.horizontal, metrics.space2 + (showStepButtons ? stepWidth : 0))
+    .padding(.horizontal, metrics.space2 + (showsSteps ? stepWidth : 0))
     .padding(.vertical, size.paddingBlock(metrics))
     .cfFont(size.font)
     .foregroundStyle(.cf(\.text))
@@ -321,7 +322,7 @@ public struct CfNumberField<Leading: View>: View {
     .contentShape(.interaction, .rect)
     .onTapGesture { isFocused = true }
     .overlay {
-      if showStepButtons {
+      if showsSteps {
         HStack(spacing: 0) {
           stepButton(-1).buttonStyle(StepButtonStyle(width: stepWidth, isIncrement: false))
           Spacer(minLength: 0)
@@ -335,7 +336,15 @@ public struct CfNumberField<Leading: View>: View {
     .compositingGroup()
     .opacity(isEnabled ? 1 : 0.7)
     .cfTarget()
+    .onGeometryChange(for: Bool.self) {
+      $0.size.width < 2 * stepWidth + 32
+    } action: {
+      isNarrow = $0
+    }
   }
+
+  /// A field for a few digits has no space for the buttons.
+  private var showsSteps: Bool { showStepButtons && !isNarrow }
 
   private var stepWidth: Double { Swift.max(size.height(metrics), metrics.targetSize) }
 
@@ -344,7 +353,7 @@ public struct CfNumberField<Leading: View>: View {
       leadingContent
       editor.textFieldStyle(.bordered)
       unitText
-      if showStepButtons {
+      if showsSteps {
         #if os(macOS)
           Stepper {
             Text(label)
@@ -360,6 +369,9 @@ public struct CfNumberField<Leading: View>: View {
             stepButton(-1).buttonStyle(.bordered).cfTarget()
             stepButton(1).buttonStyle(.bordered).cfTarget()
           }
+          // Larger symbols leave too little width for the number.
+          .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+          .fixedSize()
           .tint(.secondary)
           .foregroundStyle(.cf(\.text))
         #endif
@@ -368,6 +380,11 @@ public struct CfNumberField<Leading: View>: View {
     .cfFont(size.font)
     .controlSize(CfPlatform.controlSize(size, density: theme.density))
     .cfTarget()
+    .onGeometryChange(for: Bool.self) {
+      $0.size.width < 2 * stepWidth + 32
+    } action: {
+      isNarrow = $0
+    }
   }
 
   @ViewBuilder private var leadingContent: some View {
@@ -389,6 +406,8 @@ public struct CfNumberField<Leading: View>: View {
       press(steps)
     } label: {
       Image(systemName: steps < 0 ? "minus" : "plus")
+        // The symbols have different heights, and a stock button follows its symbol.
+        .frame(minHeight: theme.style == .system ? metrics.icon4_5 : nil)
     }
     .buttonRepeatBehavior(.enabled)
     .disabled(!canMove(steps))

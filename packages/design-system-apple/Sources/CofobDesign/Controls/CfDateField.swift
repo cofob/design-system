@@ -93,7 +93,13 @@ struct CfMomentField<Picker: View>: View {
       .accessibilityValue(value)
       .cfFieldPopover(isPresented: $isOpen) {
         VStack(spacing: metrics.space2) {
-          if let selection = Binding($date) { picker(selection) }
+          // Binding($date) stops the app if the field becomes empty while the picker is still visible.
+          picker(
+            Binding {
+              date ?? start
+            } set: {
+              date = $0
+            })
           HStack {
             if !required {
               Button {

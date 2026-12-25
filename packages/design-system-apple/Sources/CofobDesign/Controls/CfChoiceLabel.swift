@@ -20,7 +20,7 @@ struct CfChoiceLabel<Label: View, Mark: View>: View {
 
   var body: some View {
     // Centers the mark on the first line.
-    let baselineOffset = metrics.icon4_5 * 0.28 * scale
+    let baselineOffset = metrics.icon4_5 * 0.28 * factor * textScale
     HStack(alignment: .firstTextBaseline, spacing: metrics.space2) {
       mark(scale).alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + baselineOffset }
       VStack(alignment: .leading, spacing: metrics.space0_5) {
@@ -43,13 +43,14 @@ struct CfChoiceLabel<Label: View, Mark: View>: View {
     .contentShape(.rect)
   }
 
-  private var scale: Double {
-    // A larger mark leaves too little width for the label.
-    let textScale = min(textScale, 1.5)
-    return switch size {
-    case .sm: 0.875 * textScale
-    case .md: textScale
-    case .lg: 1.25 * textScale
+  /// A larger mark leaves too little width for the label.
+  private var scale: Double { factor * min(textScale, 1.5) }
+
+  private var factor: Double {
+    switch size {
+    case .sm: 0.875
+    case .md: 1
+    case .lg: 1.25
     }
   }
 }

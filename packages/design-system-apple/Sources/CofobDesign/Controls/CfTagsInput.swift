@@ -97,6 +97,7 @@ public struct CfTagsInput: View {
       // The next value.
       isFocused = true
     }
+    // The text field of iOS does not report this key.
     .onKeyPress(.delete, phases: .down) { _ in
       guard text.isEmpty, let last = values.last else { return .ignored }
       remove(last)

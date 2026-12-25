@@ -11,7 +11,7 @@ final class TouchTests: GalleryTestCase {
       let points = [(track, 0.5), (track, 0.04), (track, 0.96), (style == "cofob" ? 0.9 : 0.05, 0.5)]
       for (index, point) in points.enumerated() {
         control.coordinate(withNormalizedOffset: CGVector(dx: point.0, dy: point.1)).tap()
-        XCTAssertEqual(control.value as? String, index.isMultiple(of: 2) ? "1" : "0", "\(style) \(point)")
+        expect(control, value: index.isMultiple(of: 2) ? "1" : "0", "\(style) \(point)")
       }
     }
   }
@@ -34,7 +34,7 @@ final class TouchTests: GalleryTestCase {
       let field = app.textFields["Name"].firstMatch
       field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.04)).tap()
       app.typeText("a")
-      XCTAssertEqual(field.value as? String, "a", style)
+      expect(field, value: "a", style)
     }
   }
 }

@@ -42,6 +42,16 @@ class GalleryTestCase: XCTestCase {
     return Self.shown.state.offset
   }
 
+  /// The value of a control changes some time after a tap or a key.
+  func expect(
+    _ element: XCUIElement, value: String, _ message: String = "", line: UInt = #line
+  ) {
+    let predicate = NSPredicate(format: "value == %@", value)
+    let result = XCTWaiter.wait(
+      for: [XCTNSPredicateExpectation(predicate: predicate, object: element)], timeout: 5)
+    XCTAssertEqual(result, .completed, "\(message) \(element.value ?? "")", line: line)
+  }
+
   func forEachStyle(_ body: (String) throws -> Void) rethrows {
     for style in ["cofob", "system"] { try body(style) }
   }

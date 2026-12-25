@@ -8,7 +8,7 @@ final class KeyboardTests: GalleryTestCase {
       app.textFields["Name"].firstMatch.tap()
       app.typeKey(.tab, modifierFlags: [])
       app.typeText("me@example.com")
-      XCTAssertEqual(app.textFields["Email, required"].value as? String, "me@example.com", style)
+      expect(app.textFields["Email, required"], value: "me@example.com", style)
     }
   }
 
