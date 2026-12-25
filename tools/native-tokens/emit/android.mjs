@@ -6,6 +6,14 @@ export function emitAndroid(tokens) {
     Object.entries(tokens.density).map(([name, step]) => [name, metrics(step)]),
   );
   const { fonts, numbers } = steps.comfortable;
+  // The `pointer: coarse` rule of tokens.css: dense controls and rows are as high as in compact.
+  const heights = Object.fromEntries(
+    steps.compact.numbers.filter(([name]) => /^(control|row)-height-/u.test(name)),
+  );
+  steps["dense-touch"] = {
+    fonts: steps.dense.fonts,
+    numbers: steps.dense.numbers.map(([name, value]) => [name, heights[name] ?? value]),
+  };
   const isFactor = (name) => name.startsWith("line-height") || name === "density-scale";
   const isFont = (name) => name === "table-font-size";
   const type = (name) => (isFactor(name) ? "Float" : isFont(name) ? "TextUnit" : "Dp");
@@ -67,7 +75,7 @@ ${numbers.map(([name]) => `    public val ${camel(name)}: ${type(name)},`).join(
     public companion object {
 ${Object.entries(steps)
   .map(
-    ([step, values]) => `        public val ${pascal(step)}: CfMetrics = CfMetrics(
+    ([step, values]) => `        ${step === "dense-touch" ? "internal" : "public"} val ${pascal(step)}: CfMetrics = CfMetrics(
 ${values.fonts.map(([name, { small, large }]) => `            ${camel(name)} = CfFontSize(${small}.sp, ${large}.sp),`).join("\n")}
 ${values.numbers.map(([name, value]) => `            ${camel(name)} = ${literal(name, value)},`).join("\n")}
         )`,
