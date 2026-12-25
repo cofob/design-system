@@ -1,0 +1,12 @@
+{
+  "name": "@cofob/design-system-gpui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The cofob design system for gpui.",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cofob/design-system.git",
+    "directory": "packages/design-system-gpui"
+  }
+}

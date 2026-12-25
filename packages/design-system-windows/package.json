@@ -1,0 +1,12 @@
+{
+  "name": "@cofob/design-system-windows",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WinUI 3 components and themes of the cofob design system.",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cofob/design-system.git",
+    "directory": "packages/design-system-windows"
+  }
+}
