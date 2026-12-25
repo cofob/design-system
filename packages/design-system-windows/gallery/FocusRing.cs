@@ -10,9 +10,11 @@ namespace Cofob.Gallery;
 /// </summary>
 static class FocusRing
 {
-    public static void Show(Control control)
+    /// <param name="control">The control with the focus.</param>
+    /// <param name="host">The control in the cell of the picture. It has the same size.</param>
+    public static void Show(Control control, Control host)
     {
-        var cell = (Border)control.Parent;
+        var cell = (Border)host.Parent;
         cell.Child = null;
         var margin = control.FocusVisualMargin;
         var radius = control.CornerRadius.TopLeft - margin.Left;
@@ -21,7 +23,7 @@ static class FocusRing
             HorizontalAlignment = HorizontalAlignment.Center,
             Children =
             {
-                control,
+                host,
                 new Border
                 {
                     Margin = margin,

@@ -7,6 +7,7 @@
         <ResourceDictionary Source="ms-appx:///Cofob.DesignSystem.WinUI/Themes/Display.xaml" />
         <ResourceDictionary Source="ms-appx:///Cofob.DesignSystem.WinUI/Themes/Navigation.xaml" />
         <ResourceDictionary Source="ms-appx:///Cofob.DesignSystem.WinUI/Themes/Overlays.xaml" />
+        <ResourceDictionary Source="ms-appx:///Cofob.DesignSystem.WinUI/Themes/Data.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <Style TargetType="cf:CfButtonContent">
@@ -697,6 +698,16 @@
                             VerticalAlignment="Center"
                             LineHeight="{ThemeResource CfLineMd}"
                             Text="{TemplateBinding Label}" />
+                        <TextBox
+                            x:Name="Field"
+                            Grid.Column="1"
+                            Grid.ColumnSpan="2"
+                            MinHeight="0"
+                            Padding="{ThemeResource CfRenamePadding}"
+                            VerticalAlignment="Center"
+                            FontSize="{ThemeResource CfFontMd}"
+                            FontWeight="Normal"
+                            Visibility="Collapsed" />
                         <TextBlock
                             x:Name="Description"
                             Grid.Row="1"
@@ -726,6 +737,32 @@
                             FontWeight="Normal"
                             LineHeight="{ThemeResource CfLineSm}"
                             Typography.NumeralAlignment="Tabular" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="PlaceStates">
+                                <VisualState x:Name="Choice" />
+                                <VisualState x:Name="Row">
+                                    <VisualState.Setters>
+                                        <Setter Target="LeadingIcon.Height" Value="{ThemeResource CfIcon5}" />
+                                        <Setter Target="LeadingIcon.Margin" Value="{ThemeResource CfListItemPictureMargin}" />
+                                        <Setter Target="Label.FontWeight" Value="Medium" />
+                                        <Setter Target="Trailing.FontSize" Value="{ThemeResource CfFontMd}" />
+                                        <Setter Target="Trailing.LineHeight" Value="{ThemeResource CfLineMd}" />
+                                        <Setter Target="Trailing.Margin" Value="{ThemeResource CfListRowEndMargin}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Link">
+                                    <VisualState.Setters>
+                                        <Setter Target="LeadingIcon.Height" Value="{ThemeResource CfIcon5}" />
+                                        <Setter Target="LeadingIcon.Margin" Value="{ThemeResource CfListItemPictureMargin}" />
+                                        <Setter Target="Label.FontWeight" Value="Medium" />
+                                        <Setter Target="Label.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="Trailing.FontSize" Value="{ThemeResource CfFontMd}" />
+                                        <Setter Target="Trailing.LineHeight" Value="{ThemeResource CfLineMd}" />
+                                        <Setter Target="Trailing.Margin" Value="{ThemeResource CfListRowEndMargin}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>

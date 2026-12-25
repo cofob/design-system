@@ -1200,4 +1200,248 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- CfTable. Its parts take these styles from code. -->
+    <Style x:Key="CfTableTextStyle" BasedOn="{StaticResource CfTextMdStyle}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{ThemeResource CfTableFontSize}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfTableLine}" />
+    </Style>
+    <Style x:Key="CfTableRowHeaderStyle" BasedOn="{StaticResource CfTableTextStyle}" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+    </Style>
+    <Style x:Key="CfTableHeaderTextStyle" BasedOn="{StaticResource CfTableTextStyle}" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTableHeaderTextBrush}" />
+    </Style>
+    <Style x:Key="CfTableArrowStyle" TargetType="Path">
+        <Setter Property="Width" Value="8" />
+        <Setter Property="Height" Value="12" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Fill" Value="{ThemeResource CfTableHeaderTextBrush}" />
+    </Style>
+    <Style x:Key="CfTableCellStyle" TargetType="Grid">
+        <Setter Property="Padding" Value="{ThemeResource CfTableCellPadding}" />
+    </Style>
+    <Style x:Key="CfTableSkeletonStyle" TargetType="cf:CfSkeleton">
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="CfTableSortStyle" TargetType="Button">
+        <Setter Property="Margin" Value="{ThemeResource CfTableSortMargin}" />
+        <Setter Property="Padding" Value="{ThemeResource CfTableSortPadding}" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusSm}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}">
+                        <Rectangle x:Name="Hover" Fill="{ThemeResource CfTableHeaderTextBrush}" Opacity="0" />
+                        <ContentPresenter
+                            Padding="{TemplateBinding Padding}"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Hover.Opacity" Value="0.1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Hover.Opacity" Value="0.16" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="CfTableRowStyle" TargetType="ListViewItem">
+        <Setter Property="FontFamily" Value="{StaticResource CfFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfTableFontSize}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="Background" Value="{ThemeResource CfSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CfBorderBrush}" />
+        <Setter Property="TabNavigation" Value="Local" />
+        <Setter Property="IsHoldingEnabled" Value="True" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="AllowDrop" Value="False" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListViewItem">
+                    <Grid
+                        x:Name="Root"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        Control.IsTemplateFocusTarget="True">
+                        <Rectangle x:Name="Mark" Fill="{ThemeResource CfAccentSoftBrush}" Visibility="Collapsed" />
+                        <Rectangle
+                            x:Name="MarkLine"
+                            Width="3"
+                            HorizontalAlignment="Left"
+                            Fill="{ThemeResource CfAccentBrush}"
+                            Visibility="Collapsed" />
+                        <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver" />
+                                <VisualState x:Name="Pressed" />
+                                <VisualState x:Name="Selected">
+                                    <VisualState.Setters>
+                                        <Setter Target="Mark.Visibility" Value="Visible" />
+                                        <Setter Target="MarkLine.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PointerOverSelected">
+                                    <VisualState.Setters>
+                                        <Setter Target="Mark.Visibility" Value="Visible" />
+                                        <Setter Target="MarkLine.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PressedSelected">
+                                    <VisualState.Setters>
+                                        <Setter Target="Mark.Visibility" Value="Visible" />
+                                        <Setter Target="MarkLine.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="CurrentStates">
+                                <VisualState x:Name="NotCurrent" />
+                                <VisualState x:Name="Current">
+                                    <VisualState.Setters>
+                                        <Setter Target="Mark.Visibility" Value="Visible" />
+                                        <Setter Target="MarkLine.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="CfTableListStyle" TargetType="ListView">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="IsSwipeEnabled" Value="False" />
+        <Setter Property="SingleSelectionFollowsFocus" Value="False" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+        <Setter Property="ScrollViewer.HorizontalScrollMode" Value="Enabled" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource CfTableRowStyle}" />
+        <Setter Property="ItemContainerTransitions">
+            <Setter.Value>
+                <TransitionCollection />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <cf:CfTableRow />
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A person can move the items of a tree only if the application allows it. -->
+    <Style TargetType="TreeView">
+        <Setter Property="CanDragItems" Value="False" />
+        <Setter Property="CanReorderItems" Value="False" />
+    </Style>
+
+    <!-- The rows of Cf.ListVariant -->
+    <Style x:Key="CfListRowStyle" TargetType="ListViewItem">
+        <Setter Property="FontFamily" Value="{StaticResource CfFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CfBorderBrush}" />
+        <Setter Property="Padding" Value="{ThemeResource CfListRowPaddingDivided}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="TabNavigation" Value="Local" />
+        <Setter Property="IsHoldingEnabled" Value="True" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="AllowDrop" Value="False" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListViewItem">
+                    <Grid
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        Control.IsTemplateFocusTarget="True">
+                        <Rectangle x:Name="Hover" Fill="{TemplateBinding cf:CfTemplate.HoverBackground}" Opacity="0" />
+                        <ContentPresenter
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Hover.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Hover.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="CfListRowPlainStyle" BasedOn="{StaticResource CfListRowStyle}" TargetType="ListViewItem">
+        <Setter Property="Padding" Value="{ThemeResource CfListRowPaddingPlain}" />
+    </Style>
+    <Style x:Key="CfListRowBorderedStyle" BasedOn="{StaticResource CfListRowStyle}" TargetType="ListViewItem">
+        <Setter Property="Padding" Value="{ThemeResource CfListRowPaddingBordered}" />
+    </Style>
+    <Style x:Key="CfListDividedStyle" TargetType="ListView">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="SelectionMode" Value="None" />
+        <Setter Property="IsSwipeEnabled" Value="False" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource CfListRowStyle}" />
+        <Setter Property="ItemContainerTransitions">
+            <Setter.Value>
+                <TransitionCollection />
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="CfListPlainStyle" BasedOn="{StaticResource CfListDividedStyle}" TargetType="ListView">
+        <Setter Property="ItemContainerStyle" Value="{StaticResource CfListRowPlainStyle}" />
+    </Style>
+    <Style x:Key="CfListBorderedStyle" BasedOn="{StaticResource CfListDividedStyle}" TargetType="ListView">
+        <Setter Property="BorderBrush" Value="{ThemeResource CfBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusLg}" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource CfListRowBorderedStyle}" />
+    </Style>
 </ResourceDictionary>

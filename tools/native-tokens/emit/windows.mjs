@@ -319,6 +319,32 @@ function density(values) {
       thickness("palette-status-padding", space[4], space[8]),
       thickness("disclosure-padding", 0, space[4]),
       thickness("disclosure-content-margin", 0, 0, 0, space[4]),
+      // CfTable
+      double("table-line", round(values.table["font-size"] * lineHeight.normal)),
+      thickness(
+        "table-cell-padding",
+        values.table["cell-padding-inline"],
+        values.table["cell-padding-block"],
+      ),
+      thickness(
+        "table-sort-margin",
+        -space[2],
+        round((values.table["font-size"] * lineHeight.normal - 24) / 2),
+      ),
+      thickness("table-sort-padding", space[2], 0),
+      thickness("table-check-margin", 0, round((values.table["font-size"] * lineHeight.normal - 24) / 2)),
+      thickness("table-empty-padding", space[4], space[8]),
+      // Rows of Cf.ListVariant and CfLog
+      thickness("list-row-padding-plain", 0, space[2]),
+      thickness("list-row-padding-divided", 0, space[3]),
+      thickness("list-row-padding-bordered", space[4], space[3]),
+      thickness("list-row-end-margin", space[3], 0, 0, 0),
+      thickness("log-padding", 0, space[2]),
+      thickness("log-line-padding", space[3], 0),
+      double("tree-toggle", space[1] + size[5]),
+      double("tree-glyph", round(12 * values.scale)),
+      thickness("tree-row-padding", space[1], 0),
+      thickness("rename-padding", space[1], 0),
       double("slider-value-width", round(fontSize.md.small * 1.2)),
       thickness("summary-padding", space[4], space[3]),
       // Textarea. In CSS the heights are 5, 7, and 9rem.

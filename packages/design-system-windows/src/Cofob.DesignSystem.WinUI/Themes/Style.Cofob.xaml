@@ -699,6 +699,10 @@
         <Setter Property="cf:CfTemplate.MarkMargin" Value="{ThemeResource CfChoiceMarginLg}" />
     </Style>
     <Style BasedOn="{StaticResource CfCheckboxMdStyle}" TargetType="CheckBox" />
+    <Style x:Key="CfTableCheckStyle" BasedOn="{StaticResource CfCheckboxMdStyle}" TargetType="CheckBox">
+        <Setter Property="Margin" Value="{ThemeResource CfTableCheckMargin}" />
+        <Setter Property="MinHeight" Value="24" />
+    </Style>
     <Style x:Key="CfRadioMdStyle" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
         <Setter Property="Background" Value="Transparent" />
@@ -1124,6 +1128,191 @@
         </Setter>
     </Style>
     <Style BasedOn="{StaticResource CfListItemStyle}" TargetType="ListViewItem" />
+
+    <!-- TreeView -->
+    <Style TargetType="TreeViewItem">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="GlyphBrush" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="GlyphSize" Value="{ThemeResource CfTreeGlyph}" />
+        <Setter Property="CollapsedGlyph" Value="&#xE76C;" />
+        <Setter Property="ExpandedGlyph" Value="&#xE70D;" />
+        <Setter Property="Padding" Value="{ThemeResource CfTreeRowPadding}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="TabNavigation" Value="Local" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="{ThemeResource CfRowHeightMd}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusSm}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TreeViewItem">
+                    <Grid
+                        x:Name="ContentPresenterGrid"
+                        Background="{TemplateBinding Background}"
+                        Control.IsTemplateFocusTarget="True"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <Grid x:Name="MultiSelectGrid" Padding="{Binding TreeViewItemTemplateSettings.Indentation, RelativeSource={RelativeSource TemplatedParent}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid
+                                x:Name="ExpandCollapseChevron"
+                                Width="{ThemeResource CfTreeToggle}"
+                                Background="Transparent"
+                                Opacity="{TemplateBinding GlyphOpacity}">
+                                <TextBlock
+                                    x:Name="CollapsedGlyph"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
+                                    FontSize="{TemplateBinding GlyphSize}"
+                                    Foreground="{TemplateBinding GlyphBrush}"
+                                    IsHitTestVisible="False"
+                                    IsTextScaleFactorEnabled="False"
+                                    Text="{TemplateBinding CollapsedGlyph}"
+                                    Visibility="{Binding TreeViewItemTemplateSettings.CollapsedGlyphVisibility, RelativeSource={RelativeSource TemplatedParent}}" />
+                                <TextBlock
+                                    x:Name="ExpandedGlyph"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
+                                    FontSize="{TemplateBinding GlyphSize}"
+                                    Foreground="{TemplateBinding GlyphBrush}"
+                                    IsHitTestVisible="False"
+                                    IsTextScaleFactorEnabled="False"
+                                    Text="{TemplateBinding ExpandedGlyph}"
+                                    Visibility="{Binding TreeViewItemTemplateSettings.ExpandedGlyphVisibility, RelativeSource={RelativeSource TemplatedParent}}" />
+                            </Grid>
+                            <CheckBox
+                                x:Name="MultiSelectCheckBox"
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                AutomationProperties.AccessibilityView="Raw"
+                                IsTabStop="False"
+                                Visibility="Collapsed" />
+                            <Border
+                                x:Name="MultiArrangeOverlayTextBorder"
+                                Grid.Column="1"
+                                MinWidth="20"
+                                Height="20"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Background="{ThemeResource CfAccentBrush}"
+                                CornerRadius="10"
+                                IsHitTestVisible="False"
+                                Visibility="Collapsed">
+                                <TextBlock
+                                    x:Name="MultiArrangeOverlayText"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    FontSize="{ThemeResource CfFontXs}"
+                                    Foreground="{ThemeResource CfAccentContrastBrush}"
+                                    Text="{Binding TreeViewItemTemplateSettings.DragItemsCount, RelativeSource={RelativeSource TemplatedParent}}" />
+                            </Border>
+                            <ContentPresenter
+                                x:Name="ContentPresenter"
+                                Grid.Column="2"
+                                Margin="{TemplateBinding Padding}"
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                ContentTransitions="{TemplateBinding ContentTransitions}"
+                                Foreground="{TemplateBinding Foreground}" />
+                        </Grid>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenterGrid.Background" Value="{ThemeResource CfSurfaceMutedBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenterGrid.Background" Value="{ThemeResource CfSurfaceMutedBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Selected">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenterGrid.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="ContentPresenter.FontWeight" Value="{ThemeResource CfLabelWeight}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PointerOverSelected">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenterGrid.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="ContentPresenter.FontWeight" Value="{ThemeResource CfLabelWeight}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PressedSelected">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenterGrid.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="ContentPresenter.FontWeight" Value="{ThemeResource CfLabelWeight}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenter.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="SelectedDisabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentPresenterGrid.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="ContentPresenter.FontWeight" Value="{ThemeResource CfLabelWeight}" />
+                                        <Setter Target="ContentPresenter.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="ReorderedPlaceholder" />
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="TreeViewMultiSelectStates">
+                                <VisualState x:Name="TreeViewMultiSelectDisabled" />
+                                <VisualState x:Name="TreeViewMultiSelectEnabledUnselected">
+                                    <VisualState.Setters>
+                                        <Setter Target="MultiSelectCheckBox.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="TreeViewMultiSelectEnabledSelected">
+                                    <VisualState.Setters>
+                                        <Setter Target="MultiSelectCheckBox.Visibility" Value="Visible" />
+                                        <Setter Target="MultiSelectGrid.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="ContentPresenter.FontWeight" Value="{ThemeResource CfLabelWeight}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="DragStates">
+                                <VisualState x:Name="NotDragging" />
+                                <VisualState x:Name="MultipleDraggingPrimary">
+                                    <VisualState.Setters>
+                                        <Setter Target="MultiSelectCheckBox.Opacity" Value="0" />
+                                        <Setter Target="MultiArrangeOverlayTextBorder.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
     <!-- Switch -->
     <Style x:Key="CfSwitchMdStyle" TargetType="ToggleSwitch">

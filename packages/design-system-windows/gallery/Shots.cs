@@ -169,13 +169,16 @@ static class Shots
             window.Page.Panel.Children.Clear();
             window.Page.Panel.Children.Add(row);
             await Settle();
+            // An item of a tree works only in a tree.
+            Control[] hosts = controls;
+            controls = [.. hosts.Select(host => host is TreeView ? Descendants(host).OfType<TreeViewItem>().First() : host)];
             foreach (var first in (int[])[0, 4])
             {
                 Show(controls[first + 1], "PointerOver");
                 Show(controls[first + 2], "Pressed");
                 Show(controls[first + 3], "Focused");
                 // The frame of a field shows its focus itself, but not a plain frame, as in a Slider.
-                if (Frame(controls[first + 3]) is null or { Kind: CfFrameKind.Plain }) FocusRing.Show(controls[first + 3]);
+                if (Frame(controls[first + 3]) is null or { Kind: CfFrameKind.Plain }) FocusRing.Show(controls[first + 3], hosts[first + 3]);
             }
             await Settle();
             rows.Add(await Render(row));

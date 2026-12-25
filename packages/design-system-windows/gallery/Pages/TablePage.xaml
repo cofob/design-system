@@ -1,0 +1,176 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.TablePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery"
+    xmlns:pages="using:Cofob.Gallery.Pages">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfTable
+            AutomationProperties.Name="Package sizes"
+            ItemsSource="{x:Bind Packages}">
+            <cf:CfTableColumn Header="Package" IsRowHeader="True" Path="Name" />
+            <cf:CfTableColumn Header="Size" Path="Value" />
+        </cf:CfTable>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Compact">
+        <cf:CfTable
+            AutomationProperties.Name="Server limits"
+            cf:Cf.Density="Compact"
+            IsStriped="False"
+            ItemsSource="{x:Bind Limits}">
+            <cf:CfTableColumn Header="Limit" IsRowHeader="True" Path="Name" />
+            <cf:CfTableColumn Header="Value" Path="Value" />
+        </cf:CfTable>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Muted header">
+        <cf:CfTable
+            AutomationProperties.Name="Regions"
+            IsHeaderMuted="True"
+            ItemsSource="{x:Bind Regions}">
+            <cf:CfTableColumn Header="Region" IsRowHeader="True" Path="Name" />
+            <cf:CfTableColumn Header="Latency" Path="Value" />
+        </cf:CfTable>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Caption">
+        <cf:CfTable
+            AutomationProperties.Name="Invoice"
+            Caption="Invoice for June"
+            ItemsSource="{x:Bind Invoice}">
+            <cf:CfTableColumn Header="Item" IsRowHeader="True" Path="Name" />
+            <cf:CfTableColumn Header="Price" Path="Value" />
+        </cf:CfTable>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Numbers">
+        <cf:CfTable
+            AutomationProperties.Name="Costs"
+            ItemsSource="{x:Bind Costs}">
+            <cf:CfTableColumn Header="Item" IsRowHeader="True" Path="Name" />
+            <cf:CfTableColumn Header="Price" IsNumeric="True" Path="Value" />
+        </cf:CfTable>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Minimum width">
+        <cf:CfTable
+            AutomationProperties.Name="Browser support"
+            ItemsSource="{x:Bind Support}"
+            MinTableWidth="1280">
+            <cf:CfTableColumn Header="Feature" IsRowHeader="True" Path="Feature" />
+            <cf:CfTableColumn Header="Chrome" Path="Chrome" />
+            <cf:CfTableColumn Header="Edge" Path="Edge" />
+            <cf:CfTableColumn Header="Firefox" Path="Firefox" />
+            <cf:CfTableColumn Header="Safari" Path="Safari" />
+        </cf:CfTable>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Maximum height">
+        <cf:CfTable
+            AutomationProperties.Name="Ports"
+            MaxHeight="224"
+            ItemsSource="{x:Bind Ports}">
+            <cf:CfTableColumn Header="Service" IsRowHeader="True" Path="Name" />
+            <cf:CfTableColumn Header="Port" IsNumeric="True" Path="Value" />
+        </cf:CfTable>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Status and actions">
+        <cf:CfTable
+            AutomationProperties.Name="Deployments"
+            VerticalContentAlignment="Center"
+            ItemsSource="{x:Bind Branches}">
+            <cf:CfTableColumn Header="Branch" IsRowHeader="True" Path="Name" />
+            <cf:CfTableColumn Header="Status">
+                <DataTemplate x:DataType="pages:Branch">
+                    <cf:CfBadge
+                        HorizontalAlignment="Left"
+                        cf:Cf.Tone="{x:Bind Tone}"
+                        Content="{x:Bind Status}" />
+                </DataTemplate>
+            </cf:CfTableColumn>
+            <cf:CfTableColumn Header="Actions">
+                <DataTemplate x:DataType="pages:Branch">
+                    <Button
+                        cf:Cf.IsIconOnly="True"
+                        cf:Cf.Size="Sm"
+                        cf:Cf.Variant="Ghost"
+                        AutomationProperties.Name="{x:Bind DeleteLabel}">
+                        <FontIcon Glyph="&#xE74D;" />
+                    </Button>
+                </DataTemplate>
+            </cf:CfTableColumn>
+        </cf:CfTable>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Details and controls">
+        <cf:CfTable
+            AutomationProperties.Name="Services"
+            ItemsSource="{x:Bind Services}">
+            <cf:CfTableColumn Header="Service" IsRowHeader="True">
+                <DataTemplate x:DataType="pages:Service">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource CfTableRowHeaderStyle}" Text="{x:Bind Name}" />
+                        <TextBlock
+                            cf:Cf.Size="Sm"
+                            cf:Cf.Tone="Muted"
+                            Text="{x:Bind Details}" />
+                    </StackPanel>
+                </DataTemplate>
+            </cf:CfTableColumn>
+            <cf:CfTableColumn Header="Actions">
+                <DataTemplate x:DataType="pages:Service">
+                    <Button
+                        cf:Cf.Size="Sm"
+                        cf:Cf.Variant="Secondary"
+                        AutomationProperties.Name="{x:Bind RestartLabel}"
+                        Content="Restart" />
+                </DataTemplate>
+            </cf:CfTableColumn>
+        </cf:CfTable>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Current row">
+        <cf:CfTable
+            x:Name="Current"
+            AutomationProperties.Name="Service states"
+            ItemsSource="{x:Bind ServiceStates}">
+            <cf:CfTableColumn Header="Service" IsRowHeader="True" Path="Name" />
+            <cf:CfTableColumn Header="Status" Path="Value" />
+        </cf:CfTable>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Sorting">
+        <cf:CfTable
+            x:Name="Files"
+            AutomationProperties.Name="Files"
+            ItemsSource="{x:Bind Sizes}">
+            <cf:CfTableColumn Header="Name" IsRowHeader="True" CanSort="True" SortBy="{x:Bind NameOf}" Path="Name" />
+            <cf:CfTableColumn Header="Size" IsNumeric="True" CanSort="True" SortBy="{x:Bind SizeOf}">
+                <DataTemplate x:DataType="pages:FileSize">
+                    <TextBlock Style="{StaticResource CfTableTextStyle}" Text="{x:Bind Text}" />
+                </DataTemplate>
+            </cf:CfTableColumn>
+        </cf:CfTable>
+    </local:Example>
+
+    <local:Example Title="Controlled sorting">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace2}">
+            <cf:CfTable
+                x:Name="Queue"
+                AutomationProperties.Name="Queue"
+                SortChanged="SortQueue">
+                <cf:CfTableColumn Header="Task" IsRowHeader="True" Path="Name" />
+                <cf:CfTableColumn Header="Minutes" IsNumeric="True" CanSort="True" Path="Value" />
+            </cf:CfTable>
+            <Button
+                cf:Cf.Size="Sm"
+                cf:Cf.Variant="Secondary"
+                Click="ShowQueueOrder"
+                Content="Queue order" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

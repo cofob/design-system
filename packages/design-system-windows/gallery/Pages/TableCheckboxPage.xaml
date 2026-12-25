@@ -1,0 +1,34 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.TableCheckboxPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery"
+    xmlns:pages="using:Cofob.Gallery.Pages">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfTable
+            x:Name="Members"
+            AutomationProperties.Name="Members"
+            ItemsSource="{x:Bind MemberNames}"
+            SelectAllLabel="Select all members"
+            SelectionMode="Multiple">
+            <cf:CfTableColumn Header="Name" Cell="{x:Bind Text}" IsRowHeader="True" />
+        </cf:CfTable>
+    </local:Example>
+
+    <local:Example Title="In a form">
+        <StackPanel Width="240" Spacing="{ThemeResource CfSpace2}">
+            <cf:CfTable
+                x:Name="Backups"
+                AutomationProperties.Name="Backups"
+                ItemsSource="{x:Bind Days}"
+                SelectAllLabel="Select all backups"
+                SelectionMode="Multiple">
+                <cf:CfTableColumn Header="Name" Cell="{x:Bind Text}" IsRowHeader="True" />
+            </cf:CfTable>
+            <Button Click="Download" Content="Download" />
+            <TextBlock x:Name="Submitted" cf:Cf.Size="Md" AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

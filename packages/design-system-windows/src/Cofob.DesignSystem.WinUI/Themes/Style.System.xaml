@@ -504,6 +504,11 @@
         <Setter Property="FontSize" Value="{ThemeResource CfFontLg}" />
     </Style>
     <Style BasedOn="{StaticResource CfCheckboxMdStyle}" TargetType="CheckBox" />
+    <Style x:Key="CfTableCheckStyle" BasedOn="{StaticResource CfCheckboxMdStyle}" TargetType="CheckBox">
+        <Setter Property="Margin" Value="{ThemeResource CfTableCheckMargin}" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
     <Style x:Key="CfRadioMdStyle" BasedOn="{StaticResource DefaultRadioButtonStyle}" TargetType="RadioButton">
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="ContentTemplate" Value="{StaticResource CfChoiceTemplate}" />
@@ -887,8 +892,22 @@
     <!-- end of CfTab -->
 
     <!-- Menus and dialogs. The template of the item is that of WinUI with the color for danger. -->
-    <Style x:Key="CfMenuItemStyle" BasedOn="{StaticResource DefaultMenuFlyoutItemStyle}" TargetType="MenuFlyoutItem" />
+    <!-- The items of a menu are not in the tree of the window, so they do not inherit the font. -->
+    <Style x:Key="CfMenuItemStyle" BasedOn="{StaticResource DefaultMenuFlyoutItemStyle}" TargetType="MenuFlyoutItem">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+    </Style>
+    <Style BasedOn="{StaticResource CfMenuItemStyle}" TargetType="MenuFlyoutItem" />
+    <Style BasedOn="{StaticResource DefaultToggleMenuFlyoutItemStyle}" TargetType="ToggleMenuFlyoutItem">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+    </Style>
+    <Style BasedOn="{StaticResource DefaultRadioMenuFlyoutItemStyle}" TargetType="RadioMenuFlyoutItem">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+    </Style>
+    <Style BasedOn="{StaticResource DefaultMenuFlyoutSubItemStyle}" TargetType="MenuFlyoutSubItem">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+    </Style>
     <Style TargetType="MenuFlyoutItem" x:Key="CfMenuItemDangerStyle">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
         <Setter Property="Background" Value="{ThemeResource MenuFlyoutItemBackground}" />
         <Setter Property="BorderBrush" Value="{ThemeResource MenuFlyoutItemBackgroundBrush}" />
         <Setter Property="BorderThickness" Value="{ThemeResource MenuFlyoutItemBorderThickness}" />

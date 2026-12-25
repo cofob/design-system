@@ -1,0 +1,129 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.ListPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery"
+    xmlns:pages="using:Cofob.Gallery.Pages">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <ListView cf:Cf.ListVariant="Divided" AutomationProperties.Name="Storage">
+            <cf:CfListItem Description="1,204 files" Label="Photos" Trailing="18 GB" />
+            <cf:CfListItem Description="86 files" Label="Documents" Trailing="420 MB" />
+        </ListView>
+    </local:Example>
+
+    <local:Example Title="Variants">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace6}">
+            <ListView cf:Cf.ListVariant="Plain" AutomationProperties.Name="Plain">
+                <cf:CfListItem Label="Frankfurt" Trailing="12 ms" />
+                <cf:CfListItem Label="Helsinki" Trailing="31 ms" />
+            </ListView>
+            <ListView cf:Cf.ListVariant="Divided" AutomationProperties.Name="Divided">
+                <cf:CfListItem Label="Frankfurt" Trailing="12 ms" />
+                <cf:CfListItem Label="Helsinki" Trailing="31 ms" />
+            </ListView>
+            <ListView cf:Cf.ListVariant="Bordered" AutomationProperties.Name="Bordered">
+                <cf:CfListItem Label="Frankfurt" Trailing="12 ms" />
+                <cf:CfListItem Label="Helsinki" Trailing="31 ms" />
+            </ListView>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Links">
+        <ListView cf:Cf.ListVariant="Bordered" AutomationProperties.Name="Repositories" IsItemClickEnabled="True">
+            <cf:CfListItem Description="Servers and DNS" Label="infra">
+                <cf:CfListItem.Leading>
+                    <FontIcon Glyph="&#xE8B7;" />
+                </cf:CfListItem.Leading>
+                <cf:CfListItem.Trailing>
+                    <cf:CfBadge Content="Private" />
+                </cf:CfListItem.Trailing>
+            </cf:CfListItem>
+            <cf:CfListItem Description="Blog and photos" Label="website">
+                <cf:CfListItem.Leading>
+                    <FontIcon Glyph="&#xE8B7;" />
+                </cf:CfListItem.Leading>
+                <cf:CfListItem.Trailing>
+                    <cf:CfBadge Content="Public" />
+                </cf:CfListItem.Trailing>
+            </cf:CfListItem>
+        </ListView>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="With actions">
+        <ListView
+            cf:Cf.ListVariant="Divided"
+            AutomationProperties.Name="Members"
+            IsItemClickEnabled="True"
+            ItemsSource="{x:Bind Members}">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="pages:Member">
+                    <cf:CfListItem Description="{x:Bind Role}" Label="{x:Bind Name}">
+                        <cf:CfListItem.Leading>
+                            <PersonPicture AutomationProperties.AccessibilityView="Raw" DisplayName="{x:Bind Name}" />
+                        </cf:CfListItem.Leading>
+                        <cf:CfListItem.Trailing>
+                            <Button
+                                cf:Cf.Size="Sm"
+                                cf:Cf.Variant="Secondary"
+                                AutomationProperties.Name="{x:Bind RemoveLabel}"
+                                Click="Remove"
+                                Content="Remove"
+                                Tag="{x:Bind}" />
+                        </cf:CfListItem.Trailing>
+                    </cf:CfListItem>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Settings">
+        <ListView cf:Cf.ListVariant="Divided" AutomationProperties.Name="Settings">
+            <cf:CfListItem Description="Every night at 02:00." Label="Backups">
+                <cf:CfListItem.Trailing>
+                    <ToggleSwitch
+                                MinWidth="0"
+                                AutomationProperties.Name="Backups"
+                                IsOn="True"
+                                OffContent=""
+                                OnContent="" />
+                </cf:CfListItem.Trailing>
+            </cf:CfListItem>
+            <cf:CfListItem Description="One for each pull request." Label="Preview deployments">
+                <cf:CfListItem.Trailing>
+                    <ToggleSwitch
+                                MinWidth="0"
+                                AutomationProperties.Name="Preview deployments"
+                                OffContent=""
+                                OnContent="" />
+                </cf:CfListItem.Trailing>
+            </cf:CfListItem>
+        </ListView>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Sessions">
+        <ListView cf:Cf.ListVariant="Bordered" AutomationProperties.Name="Sessions">
+            <cf:CfListItem Description="Berlin, now" Label="Firefox on Linux">
+                <cf:CfListItem.Leading>
+                    <FontIcon Glyph="&#xE7F8;" />
+                </cf:CfListItem.Leading>
+                <cf:CfListItem.Trailing>
+                    <cf:CfBadge cf:Cf.Tone="Success" Content="This device" />
+                </cf:CfListItem.Trailing>
+            </cf:CfListItem>
+            <cf:CfListItem Description="Berlin, 2 hours ago" Label="Safari on iPhone">
+                <cf:CfListItem.Leading>
+                    <FontIcon Glyph="&#xE8EA;" />
+                </cf:CfListItem.Leading>
+                <cf:CfListItem.Trailing>
+                    <Button
+                        cf:Cf.Size="Sm"
+                        cf:Cf.Variant="Secondary"
+                        AutomationProperties.Name="Sign out Safari on iPhone"
+                        Content="Sign out" />
+                </cf:CfListItem.Trailing>
+            </cf:CfListItem>
+        </ListView>
+    </local:Example>
+</local:GalleryPage>

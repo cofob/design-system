@@ -106,6 +106,15 @@ public record PageNames(
         new("CommandPalette", Sizes: false, Popup: true),
         new("Accordion", Dark: true, Rtl: true),
         new("Disclosure", Sizes: false),
+        new("Table", States: true, Dense: true),
+        new("TableSortHeader", Sizes: false),
+        new("TableSelection", Dark: true),
+        new("TableCheckbox"),
+        new("TableSkeleton", Dark: true),
+        new("TableEmpty", Sizes: false),
+        new("List", States: true, Dense: true),
+        new("Tree", States: true, Dense: true),
+        new("Log", Dark: true, Rtl: true),
     ];
 
     /// <summary>The names of the pictures, such as text-field.cofob.light.dense.png.</summary>
