@@ -1,6 +1,6 @@
 import XCTest
 
-final class MediaPageTests: PageTestCase {
+final class PlayerPageTests: PageTestCase {
   func testRichTextEditor() throws { try check("RichTextEditor") }
   func testAudioPlayer() throws { try check("AudioPlayer") }
   func testVideoPlayer() throws { try check("VideoPlayer") }

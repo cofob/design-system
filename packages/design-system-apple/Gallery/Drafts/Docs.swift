@@ -11,7 +11,9 @@ struct Docs: Decodable, Sendable {
 
   /// Nothing without `docs.json`.
   static let shared: Docs? = Bundle.main.url(forResource: "docs", withExtension: "json").map { file in
-    do { return try Docs(file: file) } catch { fatalError("docs.json does not have the format of the gallery: \(error)") }
+    do { return try Docs(file: file) } catch {
+      fatalError("docs.json does not have the format of the gallery: \(error)")
+    }
   }
 
   init(file: URL) throws { self = try JSONDecoder().decode(Docs.self, from: Data(contentsOf: file)) }

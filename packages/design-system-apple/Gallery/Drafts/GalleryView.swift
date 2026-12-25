@@ -62,8 +62,10 @@ struct GalleryView: View {
       if let page = GalleryPage.all.first(where: { $0.name == name }) {
         VStack(spacing: 0) {
           if !showsOnlyExamples {
-            Text("Run \(Text(verbatim: "npm run docs:native").cfCode()) and build the gallery again to see the documentation.")
-              .cfText().padding(24).frame(maxWidth: .infinity, alignment: .leading)
+            Text(
+              "Run \(Text(verbatim: "npm run docs:native").cfCode()) and build the gallery again to see the documentation."
+            )
+            .cfText().padding(24).frame(maxWidth: .infinity, alignment: .leading)
           }
           examples(page)
         }
