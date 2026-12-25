@@ -9,8 +9,10 @@
 /* Begin PBXBuildFile section */
 		C0F0B0000000000000000007 /* CofobDesign */ = {isa = PBXBuildFile; productRef = C0F0B0000000000000000008 /* CofobDesign */; };
 		C0F0B0000000000000000035 /* CofobMarkdown */ = {isa = PBXBuildFile; productRef = C0F0B0000000000000000036 /* CofobMarkdown */; };
+		C0F0B0000000000000000039 /* CofobAsciinema */ = {isa = PBXBuildFile; productRef = C0F0B0000000000000000040 /* CofobAsciinema */; };
 		C0F0B0000000000000000018 /* CofobDesign */ = {isa = PBXBuildFile; productRef = C0F0B0000000000000000019 /* CofobDesign */; };
 		C0F0B0000000000000000037 /* CofobMarkdown */ = {isa = PBXBuildFile; productRef = C0F0B0000000000000000038 /* CofobMarkdown */; };
+		C0F0B0000000000000000041 /* CofobAsciinema */ = {isa = PBXBuildFile; productRef = C0F0B0000000000000000042 /* CofobAsciinema */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -96,6 +98,7 @@
 			files = (
 				C0F0B0000000000000000007 /* CofobDesign */,
 				C0F0B0000000000000000035 /* CofobMarkdown */,
+				C0F0B0000000000000000039 /* CofobAsciinema */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -112,6 +115,7 @@
 			files = (
 				C0F0B0000000000000000018 /* CofobDesign */,
 				C0F0B0000000000000000037 /* CofobMarkdown */,
+				C0F0B0000000000000000041 /* CofobAsciinema */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -171,6 +175,7 @@
 			packageProductDependencies = (
 				C0F0B0000000000000000008 /* CofobDesign */,
 				C0F0B0000000000000000036 /* CofobMarkdown */,
+				C0F0B0000000000000000040 /* CofobAsciinema */,
 			);
 			productName = "Gallery";
 			productReference = C0F0B0000000000000000006 /* Gallery.app */;
@@ -219,6 +224,7 @@
 			packageProductDependencies = (
 				C0F0B0000000000000000019 /* CofobDesign */,
 				C0F0B0000000000000000038 /* CofobMarkdown */,
+				C0F0B0000000000000000042 /* CofobAsciinema */,
 			);
 			productName = "Gallery iOS";
 			productReference = C0F0B0000000000000000017 /* Gallery iOS.app */;
@@ -568,6 +574,10 @@
 			isa = XCSwiftPackageProductDependency;
 			productName = CofobMarkdown;
 		};
+		C0F0B0000000000000000040 /* CofobAsciinema */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CofobAsciinema;
+		};
 		C0F0B0000000000000000019 /* CofobDesign */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CofobDesign;
@@ -575,6 +585,10 @@
 		C0F0B0000000000000000038 /* CofobMarkdown */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CofobMarkdown;
+		};
+		C0F0B0000000000000000042 /* CofobAsciinema */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CofobAsciinema;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

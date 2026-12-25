@@ -1,0 +1,9 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Loading the terminal recording": {},
+    "Open the recording": {},
+    "The terminal recording cannot be played": {}
+  },
+  "version": "1.0"
+}

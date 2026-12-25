@@ -4,8 +4,15 @@ import SwiftUI
 public struct CfToggleButtonStyle: ToggleStyle {
   let size: CfIconSize
   let iconOnly: Bool
-  /// The lighter colors of a toggle group.
-  var isSoft = false
+  var look = Look.solid
+
+  enum Look {
+    case solid
+    /// The lighter colors of a toggle group.
+    case soft
+    /// A button of a toolbar, without a border.
+    case plain
+  }
 
   public func makeBody(configuration: Configuration) -> some View {
     CfToggleButton(style: self, configuration: configuration)
@@ -41,6 +48,7 @@ private struct CfToggleButton: View {
     case .system:
       Toggle(isOn: configuration.$isOn) { label }
         .toggleStyle(.button)
+        .cfToolbarButton(style.look == .plain)
         .tint(Color(palette.accentSolid))
         .controlSize(style.size.controlSize(density: theme.density))
         .cfTarget()
@@ -91,20 +99,26 @@ private struct CofobToggleButtonBody: View {
   }
 
   private var colors: CfButtonColors {
-    if !style.isSoft { return (isOn ? CfButtonVariant.primary : .secondary).colors(tone: nil) }
-    if isOn {
-      return CfButtonColors(
-        text: \.accent, background: \.accentSoft, hover: \.accentSoft, border: \CfPalette.accent)
+    switch style.look {
+    case .solid:
+      (isOn ? CfButtonVariant.primary : .secondary).colors(tone: nil)
+    case .soft where isOn:
+      CfButtonColors(text: \.accent, background: \.accentSoft, hover: \.accentSoft, border: \CfPalette.accent)
+    case .soft:
+      CfButtonColors(
+        text: \.text, background: \.surfaceRaised, hover: \.surfaceMuted, border: \CfPalette.border)
+    case .plain where isOn:
+      CfButtonColors(text: \.accent, background: \.accentSoft, hover: \.accentSoft)
+    case .plain:
+      CfButtonColors(text: \.textMuted, background: \.transparent, hover: \.surfaceMuted)
     }
-    return CfButtonColors(
-      text: \.text, background: \.surfaceRaised, hover: \.surfaceMuted, border: \CfPalette.border)
   }
 
   private var padding: Double {
     switch style.size {
     case .xs: metrics.space2
     case .sm: metrics.space3
-    case .md, .lg: style.isSoft ? metrics.space3 : style.size == .md ? metrics.space4 : metrics.space5
+    case .md, .lg: style.look == .soft ? metrics.space3 : style.size == .md ? metrics.space4 : metrics.space5
     }
   }
 }

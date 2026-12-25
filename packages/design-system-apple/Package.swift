@@ -9,6 +9,7 @@ let package = Package(
     .library(name: "CofobDesign", targets: ["CofobDesign"]),
     .library(name: "CofobTokens", targets: ["CofobTokens"]),
     .library(name: "CofobMarkdown", targets: ["CofobMarkdown"]),
+    .library(name: "CofobAsciinema", targets: ["CofobAsciinema"]),
   ],
   dependencies: [
     .package(url: "https://github.com/swiftlang/swift-cmark.git", exact: "0.9.0")
@@ -29,11 +30,16 @@ let package = Package(
       ],
       resources: [.process("Resources/Localizable.xcstrings")]
     ),
+    .target(
+      name: "CofobAsciinema",
+      dependencies: ["CofobDesign"],
+      resources: [.copy("Page"), .process("Resources/Localizable.xcstrings")]
+    ),
     // The pages of the gallery for the snapshot tests. The gallery app compiles the same files.
-    .target(name: "GalleryPages", dependencies: ["CofobDesign", "CofobMarkdown"], path: "Gallery/Pages"),
+    .target(name: "GalleryPages", dependencies: ["CofobAsciinema", "CofobDesign", "CofobMarkdown"], path: "Gallery/Pages"),
     .testTarget(
       name: "CofobDesignTests",
-      dependencies: ["CofobDesign", "CofobMarkdown", "GalleryPages"],
+      dependencies: ["CofobAsciinema", "CofobDesign", "CofobMarkdown", "GalleryPages"],
       exclude: ["Snapshots"]
     ),
   ],

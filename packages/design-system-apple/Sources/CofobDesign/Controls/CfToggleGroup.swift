@@ -73,7 +73,7 @@ public struct CfToggleGroup<Value: Hashable & Sendable>: View {
   private var items: some View {
     ForEach(options) { option in
       Toggle(isOn: isOn(option.value)) { option.content }
-        .toggleStyle(CfToggleButtonStyle(size: size, iconOnly: iconOnly, isSoft: true))
+        .toggleStyle(CfToggleButtonStyle(size: size, iconOnly: iconOnly, look: .soft))
         .focused($focused, equals: option.value)
         .disabled(option.isDisabled)
         .optionalHelp(option.help ?? (iconOnly ? option.label : nil))

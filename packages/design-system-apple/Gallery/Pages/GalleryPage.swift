@@ -22,14 +22,21 @@ struct GalleryPage: Identifiable, Sendable {
   }
 
   static let all =
-    foundations + layout + actions + forms + status + content + media + chat + data + records + articles
-    + navigation + overlays
+    foundations + layout + actions + forms + status + content + media + players + chat + data + records
+    + articles + navigation + overlays
 
   static let articles = [
     GalleryPage("Prose") { ProsePage() },
     GalleryPage("CodeBlock") { CodeBlockPage() },
     GalleryPage("TerminalCodeBlock") { TerminalCodeBlockPage() },
     GalleryPage("Markdown") { MarkdownPage() },
+  ]
+
+  static let players = [
+    GalleryPage("RichTextEditor") { RichTextEditorPage() },
+    GalleryPage("AudioPlayer") { AudioPlayerPage() },
+    GalleryPage("VideoPlayer") { VideoPlayerPage() },
+    GalleryPage("AsciinemaPlayer") { AsciinemaPlayerPage() },
   ]
 
   static let records = [

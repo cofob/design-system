@@ -127,6 +127,11 @@
     /// A merged element would hide the focus of the switch from assistive apps.
     func cfMergesToggle() -> some View { self }
 
+    /// The buttons of a bar inside of a window.
+    @ViewBuilder func cfToolbarButton(_ isOn: Bool) -> some View {
+      if isOn { buttonStyle(.accessoryBar) } else { self }
+    }
+
     /// A click on a row selects it, but the focus and the arrow keys stay in another list that has the focus.
     func cfFocusOnClick() -> some View { modifier(CfFocusOnClick()) }
 

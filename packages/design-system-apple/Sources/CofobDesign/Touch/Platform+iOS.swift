@@ -137,6 +137,9 @@
     }
     func cfResizePointer() -> some View { self }
     func cfFocusOnClick() -> some View { self }
+    @ViewBuilder func cfToolbarButton(_ isOn: Bool) -> some View {
+      if isOn { buttonStyle(.borderless) } else { self }
+    }
     func cfMeterElement(_ label: Text, fraction: Double) -> some View {
       accessibilityElement(children: .ignore).accessibilityLabel(label)
     }
