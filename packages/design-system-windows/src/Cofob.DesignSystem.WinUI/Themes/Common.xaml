@@ -1670,6 +1670,7 @@
                 <ControlTemplate TargetType="cf:CfTabs">
                     <Grid>
                         <ScrollViewer
+                            x:Name="StripScroller"
                             HorizontalScrollBarVisibility="Hidden"
                             HorizontalScrollMode="Auto"
                             IsTabStop="False"

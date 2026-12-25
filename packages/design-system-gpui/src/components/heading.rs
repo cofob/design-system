@@ -23,7 +23,8 @@ pub enum HeadingSize {
 /// The title of a page or a section.
 #[derive(IntoElement)]
 pub struct Heading {
-    id: ElementId,
+    id: Option<ElementId>,
+    place: ElementId,
     parts: Vec<TextPart>,
     level: usize,
     size: Option<HeadingSize>,
@@ -35,7 +36,8 @@ impl Heading {
     #[track_caller]
     pub fn new(text: impl Into<TextPart>) -> Self {
         Self {
-            id: ElementId::CodeLocation(*std::panic::Location::caller()),
+            id: None,
+            place: ElementId::CodeLocation(*std::panic::Location::caller()),
             parts: vec![text.into()],
             level: 2,
             size: None,
@@ -44,9 +46,9 @@ impl Heading {
         }
     }
 
-    /// The default is the place in the source code. Set it for headings that you make in a loop.
+    /// The default is the place in the source code with the text. Set it if one place makes headings with the same text.
     pub fn id(mut self, id: impl Into<ElementId>) -> Self {
-        self.id = id.into();
+        self.id = Some(id.into());
         self
     }
 
@@ -109,7 +111,7 @@ impl RenderOnce for Heading {
         heading.style().refine(&self.style);
         let name = label(&self.parts);
         flow(heading, self.parts, false)
-            .id(self.id)
+            .id(self.id.unwrap_or_else(|| (self.place, name.clone()).into()))
             .role(Role::Heading)
             .aria_label(name)
             .aria_level(self.level)

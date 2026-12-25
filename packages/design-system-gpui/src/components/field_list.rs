@@ -248,10 +248,15 @@ impl RenderOnce for FieldList {
                                 .when(wide, |this| match part {
                                     Some(part) => this.flex_grow(part).flex_basis(length(0.)),
                                     // A control without a label above it is at the line of the others.
-                                    None => this
-                                        .flex_none()
-                                        .pt(length(if labels_visible { label_height } else { 0. }))
-                                        .min_h(length(metrics.control_height_md)),
+                                    None => {
+                                        let top = if labels_visible { label_height } else { 0. };
+                                        this.flex()
+                                            .flex_col()
+                                            .flex_none()
+                                            .justify_center()
+                                            .pt(length(top))
+                                            .min_h(length(top + metrics.control_height_md))
+                                    }
                                 })
                                 .child(field)
                         });

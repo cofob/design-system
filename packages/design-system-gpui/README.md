@@ -12,7 +12,8 @@ gpui_kit::platform::application().run(|cx| {
 An application also needs `gpui` 0.3 and `gpui-kit` 1.1.
 
 On Linux, a finished application needs `libxkbcommon-x11` and a driver for Vulkan or OpenGL. On Debian and Ubuntu, these
-are the packages `libxkbcommon-x11-0` and `mesa-vulkan-drivers`.
+are the packages `libxkbcommon-x11-0` and `mesa-vulkan-drivers`. Emoji need a font with colors, for example the package
+`fonts-noto-color-emoji`. The few emoji that DejaVu Sans has stay without color if this font is installed too.
 
 Use `open_window` and not `cx.open_window`. It adds the theme, the focus order, and the layer for dialogs and menus.
 

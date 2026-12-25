@@ -125,7 +125,7 @@
       /// A stock check box loses its name with its label.
       @Test(arguments: CfStyle.allCases) func namesTheCheckboxOfARow(_ style: CfStyle) {
         let window = TestWindow(
-          CfTableCheckbox("Select Ada", id: "ada", selection: .constant([]))
+          CfTableCheckbox("Select Ada", id: "ada", selection: .constant([])) { CfTableTitle("Ada") }
             .cofobTheme(CofobTheme(style: style)))
         defer { window.close() }
         #expect(window.element(.checkBox, label: "Select Ada") != nil)

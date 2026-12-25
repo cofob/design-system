@@ -133,7 +133,7 @@ impl RenderOnce for TableSelection {
 /// Selects a row or all rows of the [`crate::Table`] in a [`TableSelection`].
 #[derive(IntoElement)]
 pub struct TableCheckbox {
-    label: SharedString,
+    pub(super) label: SharedString,
     row: Option<SharedString>,
     disabled: bool,
 }

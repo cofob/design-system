@@ -163,13 +163,52 @@ const RELATIVE_UNITS: [(i64, &str); 6] = [
 ];
 
 /// The time of a player: minutes and seconds, with hours from one hour.
-pub(crate) fn format_duration(value: Duration) -> String {
+pub(crate) fn format_playback(value: Duration) -> String {
     let total = value.as_secs();
     let (hours, minutes, seconds) = (total / 3600, total % 3600 / 60, total % 60);
     if hours > 0 {
         format!("{hours}:{minutes:02}:{seconds:02}")
     } else {
         format!("{minutes}:{seconds:02}")
+    }
+}
+
+/// A duration with its two largest units, for example `2h 5m`, `1.5s`, or `240ms`.
+pub fn format_duration(value: Duration) -> String {
+    const UNITS: [(u64, &str); 4] = [
+        (86_400_000, "d"),
+        (3_600_000, "h"),
+        (60_000, "m"),
+        (1_000, "s"),
+    ];
+    let round = |value: u64, unit: u64| (value + unit / 2) / unit * unit;
+    let total = u64::try_from((value.as_micros() + 500) / 1_000).unwrap_or(u64::MAX / 2);
+    if total == 0 {
+        return "0s".into();
+    }
+    if total < 1_000 {
+        return format!("{total}ms");
+    }
+    if round(total, 100) < 60_000 {
+        let tenths = round(total, 100) / 100;
+        return match tenths % 10 {
+            0 => format!("{}s", tenths / 10),
+            rest => format!("{}.{rest}s", tenths / 10),
+        };
+    }
+    // Round to the smaller of the two units first: 59 min 59.9 s is 1 hour, not 59 min 60 s.
+    let mut index = UNITS.iter().position(|(size, _)| total >= *size);
+    index = index.map(|index| index.min(2));
+    let mut index = index.unwrap_or(2);
+    let mut rounded = round(total, UNITS[index + 1].0);
+    while index > 0 && rounded >= UNITS[index - 1].0 {
+        index -= 1;
+        rounded = round(total, UNITS[index + 1].0);
+    }
+    let ((size, name), (rest_size, rest_name)) = (UNITS[index], UNITS[index + 1]);
+    match rounded % size / rest_size {
+        0 => format!("{}{name}", rounded / size),
+        rest => format!("{}{name} {rest}{rest_name}", rounded / size),
     }
 }
 
@@ -216,6 +255,7 @@ fn relative_time_delay(value: Timestamp, now: Timestamp) -> i64 {
 pub struct RelativeTime {
     id: ElementId,
     value: Timestamp,
+    now: Option<Timestamp>,
     time_zone: Option<TimeZone>,
 }
 
@@ -225,6 +265,7 @@ impl RelativeTime {
         Self {
             id: ElementId::CodeLocation(*std::panic::Location::caller()),
             value,
+            now: None,
             time_zone: None,
         }
     }
@@ -232,6 +273,12 @@ impl RelativeTime {
     /// The default is the place in the source code. Set it for times that you make in a loop.
     pub fn id(mut self, id: impl Into<ElementId>) -> Self {
         self.id = id.into();
+        self
+    }
+
+    /// Counts from this time, and the text stays the same. Use it for tests with a fixed time.
+    pub fn now(mut self, now: Timestamp) -> Self {
+        self.now = Some(now);
         self
     }
 
@@ -252,7 +299,8 @@ impl RelativeTime {
 
 impl From<RelativeTime> for TextPart {
     fn from(time: RelativeTime) -> Self {
-        Self::element(format_relative_time(time.value, Timestamp::now()), time)
+        let now = time.now.unwrap_or_else(Timestamp::now);
+        Self::element(format_relative_time(time.value, now), time)
     }
 }
 
@@ -293,14 +341,22 @@ impl RenderOnce for RelativeTime {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let exact: SharedString = self.exact().into();
         let value = self.value;
-        let state = window.use_keyed_state(
-            (self.id.clone(), SharedString::from(value.to_string())),
-            cx,
-            |_, cx| RelativeText::new(value, cx),
-        );
+        let text = match self.now {
+            Some(now) => {
+                let text = format_relative_time(value, now);
+                gpui::Text::new("text".into(), text.into()).into_any_element()
+            }
+            None => window
+                .use_keyed_state(
+                    (self.id.clone(), SharedString::from(value.to_string())),
+                    cx,
+                    |_, cx| RelativeText::new(value, cx),
+                )
+                .into_any_element(),
+        };
         tooltip(
             &self.id,
-            div().flex_none().child(state),
+            div().flex_none().child(text),
             TooltipText {
                 text: exact,
                 shortcut: None,
@@ -491,10 +547,23 @@ mod tests {
 
     #[test]
     fn a_player_shows_hours_only_when_it_needs_them() {
-        let text = |seconds| format_duration(Duration::from_secs(seconds));
+        let text = |seconds| format_playback(Duration::from_secs(seconds));
         assert_eq!(text(0), "0:00");
         assert_eq!(text(65), "1:05");
         assert_eq!(text(3_725), "1:02:05");
+    }
+
+    #[test]
+    fn durations_match_the_web() {
+        let text = |milliseconds| format_duration(Duration::from_millis(milliseconds));
+        assert_eq!(text(0), "0s");
+        assert_eq!(text(240), "240ms");
+        assert_eq!(text(1_540), "1.5s");
+        assert_eq!(text(59_960), "1m");
+        assert_eq!(text(82_000), "1m 22s");
+        assert_eq!(text(3_599_900), "1h");
+        assert_eq!(text(7_500_000), "2h 5m");
+        assert_eq!(text(180_000_000), "2d 2h");
     }
 
     #[test]

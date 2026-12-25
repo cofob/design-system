@@ -28,9 +28,9 @@ public class AppTests
         Keyboard.TypeSimultaneously(VirtualKeyShort.CONTROL, VirtualKeyShort.KEY_K);
         MessengerApp.Until(() => app.Focused.ControlType == ControlType.Edit && app.Focused.Name == "Search", "The search has no focus.");
         Keyboard.Type("bridge is new");
-        app.FindRow("Tomas Lind · ");
+        app.FindRow("Leo Marsh · Ridge walk, ");
         Keyboard.Type(VirtualKeyShort.ENTER);
-        MessengerApp.Until(() => app.Focused.Name.StartsWith("Tomas Lind · "), "The first result has no focus.");
+        MessengerApp.Until(() => app.Focused.Name.StartsWith("Leo Marsh · "), "The first result has no focus.");
         Keyboard.Type(VirtualKeyShort.ENTER);
         app.Find("Messages in Ridge walk", ControlType.List);
         MessengerApp.Until(() => app.Focused.Name.Contains("The bridge is new."), "The message has no focus.");
@@ -40,11 +40,17 @@ public class AppTests
         Keyboard.Type(VirtualKeyShort.ENTER);
         app.FindRow("Robin Vale: I bring a map.");
         Keyboard.Type(VirtualKeyShort.UP);
-        app.Find("Edit message", ControlType.Text);
+        app.Find("Edit message: I bring a map.", ControlType.Group);
         Keyboard.Type(VirtualKeyShort.END);
         Keyboard.Type(" And tea.");
         Keyboard.Type(VirtualKeyShort.ENTER);
         app.FindRow("Robin Vale: I bring a map. And tea., Edited");
+
+        // Without a search, the list has the chats again.
+        Keyboard.TypeSimultaneously(VirtualKeyShort.CONTROL, VirtualKeyShort.KEY_K);
+        MessengerApp.Until(() => app.Focused.ControlType == ControlType.Edit && app.Focused.Name == "Search", "The search has no focus.");
+        Keyboard.TypeSimultaneously(VirtualKeyShort.CONTROL, VirtualKeyShort.KEY_A);
+        Keyboard.Type(VirtualKeyShort.DELETE);
         app.FindRow("Ridge walk, You: I bring a map. And tea.");
 
         Keyboard.TypeSimultaneously(VirtualKeyShort.ALT, VirtualKeyShort.LEFT);
@@ -83,6 +89,7 @@ public class AppTests
 
         void Scan(string place)
         {
+            ElementTree.Check(app.Window);
             app.WaitUntilStill();
             var config = Config.Builder.ForProcessId(app.ProcessId).WithOutputFileFormat(OutputFileFormat.None).Build();
             var errors = ScannerFactory.CreateScanner(config).Scan(null).WindowScanOutputs.SelectMany(window => window.Errors)

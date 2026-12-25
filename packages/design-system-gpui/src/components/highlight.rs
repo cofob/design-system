@@ -2,8 +2,10 @@ use std::ops::Range;
 
 use gpui::{
     App, ElementId, HighlightStyle, InteractiveElement as _, IntoElement, ParentElement as _,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, StyledText, Window, div,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, StyledText,
+    Window, div,
 };
+use gpui_kit::base::TestSupportExt as _;
 
 use crate::{
     components::text_flow::TextPart,
@@ -88,8 +90,10 @@ impl RenderOnce for Highlight {
             .collect();
         div()
             .id(self.id)
+            .test_support()
             .role(Role::Label)
             .aria_value(self.text.clone())
+            .min_w_0()
             .child(StyledText::new(self.text).with_highlights(marks))
     }
 }

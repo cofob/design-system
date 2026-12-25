@@ -4,7 +4,7 @@ import InlineCode from "../../components/InlineCode.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import TerminalCodeBlock from "../../components/TerminalCodeBlock.astro";
 import Layout from "../../layouts/Layout.astro";
-import { cloneCommand, nativeSetup } from "../../native/setup";
+import { cloneCommand, nativeSetup, showroomCommand } from "../../native/setup";
 ---
 
 <Layout title="Native platforms" description="Packages for Windows, macOS, iOS, iPadOS, Android, and gpui.">
@@ -18,10 +18,16 @@ import { cloneCommand, nativeSetup } from "../../native/setup";
     <TerminalCodeBlock entries={[{ command: cloneCommand }]} label="Clone the repository" />
     <p>
       The code of each component is on its page, in the tabs Swift, Kotlin, C#, and Rust.{" "}
-      <a href="/native/components/">State of the components</a>
+      <a href="/native/components/">State of the components</a>,{" "}
+      <a href="/examples/#native">example applications</a>
     </p>
+    <p>
+      Each package has a showroom app with this documentation and all components. This command, in the folder
+      of the repository, writes the texts for it:
+    </p>
+    <TerminalCodeBlock entries={[{ command: showroomCommand }]} label="Write the documentation" />
     {
-      nativeSetup.map(({ title, requirements, install, theme, options, directory }) => (
+      nativeSetup.map(({ title, requirements, install, theme, options, directory, showroom }) => (
         <Fragment>
           <h2>{title}</h2>
           <p>
@@ -32,6 +38,11 @@ import { cloneCommand, nativeSetup } from "../../native/setup";
           <p>
             <InlineCode text={options} />
           </p>
+          <p>Showroom app:</p>
+          <TerminalCodeBlock
+            entries={showroom.map((command) => ({ command }))}
+            label={`${title} showroom app`}
+          />
           <p>
             <a href={`https://github.com/cofob/design-system/blob/main/${directory}/README.md`}>
               README for {title}
