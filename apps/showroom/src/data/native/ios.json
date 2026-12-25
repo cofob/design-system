@@ -81,8 +81,9 @@
     "styles": ["cofob", "system"]
   },
   "Splitter": {
-    "state": "none",
-    "reason": "It is a control for the Mac."
+    "state": "done",
+    "api": "CfSplitter",
+    "styles": ["cofob", "system"]
   },
   "Panel": {
     "state": "done",

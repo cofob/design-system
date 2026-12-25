@@ -1,80 +1,76 @@
-#if os(macOS)
-  import CofobDesign
-  import SwiftUI
+import CofobDesign
+import SwiftUI
 
-  /// `HSplitView` and `VSplitView` of the Mac. Other apps of the OS have the columns of a `NavigationSplitView`.
-  struct SplitterPage: View {
-    @State private var notes = 200.0
-    @State private var query = 112.0
-    @State private var folders = 160.0
-    @State private var message = 256.0
-    @SceneStorage("outlineWidth") private var outline = 140.0
-    @State private var chats = 160.0
-    @State private var profile = 160.0
-    @State private var tools = 200.0
+struct SplitterPage: View {
+  @State private var notes = 200.0
+  @State private var query = 112.0
+  @State private var folders = 160.0
+  @State private var message = 256.0
+  @SceneStorage("outlineWidth") private var outline = 140.0
+  @State private var chats = 160.0
+  @State private var profile = 160.0
+  @State private var tools = 200.0
 
-    var body: some View {
-      Examples {
-        Example("Basic") {
-          HSplitView {
-            pane("Notes").cfPaneWidth($notes)
-            pane("Text of the note").frame(minWidth: 40, maxWidth: .infinity)
-          }
-          .frame(height: 160)
+  var body: some View {
+    Examples {
+      Example("Basic") {
+        CfSplitter {
+          pane("Notes").cfPaneWidth($notes)
+          pane("Text of the note").cfPaneMinWidth()
         }
-        Example("Below each other") {
-          VSplitView {
-            pane("Query").cfPaneHeight($query)
-            pane("Result").frame(minHeight: 40, maxHeight: .infinity)
-          }
-          .frame(height: 224)
-        }
-        Example("Smallest and largest sizes") {
-          HSplitView {
-            pane("Folders").cfPaneWidth($folders, in: 100...240)
-            pane("Messages").frame(minWidth: 120, maxWidth: .infinity)
-            pane("Message").cfPaneWidth($message, in: 128...384)
-          }
-          .frame(height: 160)
-        }
-        Example("Saved sizes") {
-          HSplitView {
-            pane("Outline").cfPaneWidth($outline)
-            pane("Page").frame(minWidth: 40, maxWidth: .infinity)
-          }
-          .frame(height: 160)
-          Text("Saved: \(outline, format: .number.precision(.fractionLength(0)))")
-        }
-        Example("Controlled") {
-          HSplitView {
-            pane("Chats").cfPaneWidth($chats)
-            pane("Chat").frame(minWidth: 40, maxWidth: .infinity)
-            pane("Profile").cfPaneWidth($profile)
-          }
-          .frame(height: 160)
-          Button("Reset sizes") {
-            chats = 160
-            profile = 160
-          }
-          .buttonStyle(.cf(.secondary))
-        }
-        Example("Nested") {
-          HSplitView {
-            pane("Drawing").frame(minWidth: 40, maxWidth: .infinity)
-            VSplitView {
-              CfPanel("Layers") { Text("Background, Logo") }.frame(minHeight: 60)
-              CfPanel("Colors") { Text("Blue, Gray") }.frame(minHeight: 60)
-            }
-            .cfPaneWidth($tools)
-          }
-          .frame(height: 288)
-        }
+        .frame(height: 160)
       }
-    }
-
-    private func pane(_ title: LocalizedStringKey) -> some View {
-      CfPanel { Text(title) }.accessibilityElement(children: .contain).accessibilityLabel(title)
+      Example("Below each other") {
+        CfSplitter(.vertical) {
+          pane("Query").cfPaneHeight($query)
+          pane("Result").cfPaneMinHeight()
+        }
+        .frame(height: 224)
+      }
+      Example("Smallest and largest sizes") {
+        CfSplitter {
+          pane("Folders").cfPaneWidth($folders, in: 100...240)
+          pane("Messages").cfPaneMinWidth(120)
+          pane("Message").cfPaneWidth($message, in: 128...384)
+        }
+        .frame(height: 160)
+      }
+      Example("Saved sizes") {
+        CfSplitter {
+          pane("Outline").cfPaneWidth($outline)
+          pane("Page").cfPaneMinWidth()
+        }
+        .frame(height: 160)
+        Text("Saved: \(outline, format: .number.precision(.fractionLength(0)))")
+      }
+      Example("Controlled") {
+        CfSplitter {
+          pane("Chats").cfPaneWidth($chats)
+          pane("Chat").cfPaneMinWidth(72)
+          pane("Profile").cfPaneWidth($profile)
+        }
+        .frame(height: 160)
+        Button("Reset sizes") {
+          chats = 160
+          profile = 160
+        }
+        .buttonStyle(.cf(.secondary))
+      }
+      Example("Nested") {
+        CfSplitter {
+          pane("Drawing").cfPaneMinWidth()
+          CfSplitter(.vertical) {
+            CfPanel("Layers") { Text("Background, Logo") }.frame(minHeight: 60)
+            CfPanel("Colors") { Text("Blue, Gray") }.frame(minHeight: 60)
+          }
+          .cfPaneWidth($tools)
+        }
+        .frame(height: 288)
+      }
     }
   }
 
-#endif
+  private func pane(_ title: LocalizedStringResource) -> some View {
+    CfPanel { Text(title) }.cfPaneLabel(title)
+  }
+}

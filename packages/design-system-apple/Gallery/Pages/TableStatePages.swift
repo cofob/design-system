@@ -54,6 +54,9 @@ struct TableCheckboxPage: View {
   @State private var selectedBackups: Set = ["Monday"]
   @State private var submitted = ""
 
+  /// The only column of an iPhone has the whole width.
+  @Environment(\.horizontalSizeClass) private var width
+
   var body: some View {
     Examples {
       Example("Basic") {
@@ -61,10 +64,12 @@ struct TableCheckboxPage: View {
           CfTableCheckbox("Select all members", all: ["Ada", "Grace"], selection: $selectedMembers)
           Table(members) {
             TableColumn("Selected") { member in
-              CfTableCheckbox("Select \(member.id)", id: member.id, selection: $selectedMembers)
-                .disabled(member.id == "Linus")
+              CfTableCheckbox("Select \(member.id)", id: member.id, selection: $selectedMembers) {
+                CfTableTitle(member.id)
+              }
+              .disabled(member.id == "Linus")
             }
-            .width(72)
+            .width(width == .compact ? nil : 72)
             TableColumn("Name") { CfTableTitle($0.id) }
           }
           .cfTable("Members", rows: members.count)
@@ -74,9 +79,11 @@ struct TableCheckboxPage: View {
         CfForm(onSubmit: { submitted = selectedBackups.sorted().joined(separator: ", ") }) { submit in
           Table(backups) {
             TableColumn("Selected") { backup in
-              CfTableCheckbox("Select \(backup.id)", id: backup.id, selection: $selectedBackups)
+              CfTableCheckbox("Select \(backup.id)", id: backup.id, selection: $selectedBackups) {
+                CfTableTitle(backup.id)
+              }
             }
-            .width(72)
+            .width(width == .compact ? nil : 72)
             TableColumn("Name") { CfTableTitle($0.id) }
           }
           .cfTable("Backups", rows: backups.count)

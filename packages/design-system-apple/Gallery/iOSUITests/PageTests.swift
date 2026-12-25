@@ -21,6 +21,7 @@ final class LayoutPageTests: PageTestCase {
   func testGrid() throws { try check("Grid") }
   func testSplit() throws { try check("Split") }
   func testSeparator() throws { try check("Separator") }
+  func testSplitter() throws { try check("Splitter") }
 }
 
 final class ActionsPageTests: PageTestCase {

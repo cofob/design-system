@@ -43,12 +43,14 @@ class PageTestCase: GalleryTestCase {
       let text = "\(place), \(control.label): \(control.frame)"
       // The compact date picker of the OS always has this height.
       let isDatePicker = ["Date Picker", "Time Picker"].contains(control.label)
-      // The header of a stock table on the iPad.
-      let isTableHeader = isPad && place.hasPrefix("Table") && ["Name", "Minutes"].contains(control.label)
       XCTAssertGreaterThanOrEqual(
-        control.frame.height, isTableHeader ? 17.9 : isDatePicker ? 33.9 : 43.6, text)
+        control.frame.height, isDatePicker ? 33.9 : 43.6, text)
       XCTAssertGreaterThanOrEqual(control.frame.width, 43.6, text)
       for other in controls.dropFirst(index + 1) {
+        // The OS reports the complete header for each title of a table with two columns. TouchTests taps the areas.
+        if isPad, place.hasPrefix("TableSortHeader"), Set([control.label, other.label]) == ["Name", "Size"] {
+          continue
+        }
         let overlap = control.visibleFrame.intersection(other.visibleFrame)
         XCTAssertFalse(
           overlap.width > 1.1 && overlap.height > 1.1, "\(text) covers \(other.label) \(other.frame)")
@@ -154,8 +156,9 @@ class PageTestCase: GalleryTestCase {
           }
           // On the iPad the same applies to the cells of a table.
           if self.isPad, page == "Table", issue.auditType == .elementDetection { return true }
-          // The header of a stock table on the iPad.
-          if hasTableHeader, [.hitRegion, .dynamicType].contains(issue.auditType) { return true }
+          // The header of a stock table on the iPad. The audit takes the titles that do not sort for controls too.
+          if hasTableHeader, issue.auditType == .dynamicType { return true }
+          if hasTableHeader, page != "TableSortHeader", issue.auditType == .hitRegion { return true }
           // The audit does not say which row it means. In the pictures all rows grow.
           if page == "List", issue.auditType == .dynamicType { return true }
           self.attach(self.app.screenshot().image, name: place)

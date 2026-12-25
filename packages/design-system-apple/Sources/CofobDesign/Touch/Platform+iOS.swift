@@ -190,13 +190,35 @@
     }
   }
 
-  /// A cell of a wide table cuts a long text. The narrow table of an iPhone does not.
+  /// A cell of a wide table cuts a long text. The narrow table of an iPhone does not. The wide table of an iPad has
+  /// titles that sort.
   private struct CfNarrowTable: ViewModifier {
     @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.horizontalSizeClass) private var width
 
     func body(content: Content) -> some View {
       content.environment(\.horizontalSizeClass, textSize.isAccessibilitySize ? .compact : width)
+        .buttonStyle(TableHeaderStyle())
+        // With a hardware keyboard, the iPad fills the selected row with the tint and does not make its text white.
+        .tint(CfColor(token: \.accentSoft))
+    }
+  }
+
+  /// In the stock header only the line of the title takes a touch. The header reads the button style, so this makes
+  /// the area as high as the header: 44 pt. The cells get it too, for a button without a style of its own.
+  private struct TableHeaderStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+      configuration.label
+        .opacity(configuration.isPressed || !isEnabled ? 0.5 : 1)
+        // Below the title, because the titles that do not sort are at the top of the header.
+        .padding(.bottom, 4)
+        .contentShape([.interaction, .accessibility], HeaderArea())
+    }
+
+    private struct HeaderArea: Shape {
+      func path(in rect: CGRect) -> Path { Path(rect.insetBy(dx: 0, dy: -11)) }
     }
   }
 
