@@ -1,3 +1,4 @@
+using System.Globalization;
 using Cofob.DesignSystem;
 using Microsoft.UI.Xaml;
 
@@ -15,6 +16,8 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
+        // The texts of the examples are in English.
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
         ElementSoundPlayer.State = ElementSoundPlayerState.Off;
     }
 

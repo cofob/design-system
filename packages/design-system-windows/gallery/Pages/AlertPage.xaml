@@ -1,0 +1,51 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.AlertPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <InfoBar Title="Maintenance on Sunday" IsClosable="False" IsOpen="True" Message="The editor is read-only from 02:00 to 04:00." />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Tones">
+        <StackPanel cf:Cf.Gap="Sm">
+            <InfoBar cf:Cf.Tone="Muted" IsClosable="False" IsOpen="True" Message="The archive has 12 notes." />
+            <InfoBar IsClosable="False" IsOpen="True" Message="A new version is available." />
+            <InfoBar IsClosable="False" IsOpen="True" Message="Changes saved." Severity="Success" />
+            <InfoBar IsClosable="False" IsOpen="True" Message="The certificate expires in 7 days." Severity="Warning" />
+            <InfoBar IsClosable="False" IsOpen="True" Message="The upload failed." Severity="Error" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Icon">
+        <InfoBar Title="Storage is almost full" IsClosable="False" IsIconVisible="True" IsOpen="True" Message="9.6 GB of 10 GB used." Severity="Warning" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Dismissible">
+        <InfoBar Title="Changes saved" IsOpen="True" Message="The new version is live." Severity="Success" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Page banner">
+        <InfoBar IsOpen="True" Message="The editor is read-only on Sunday from 02:00 to 04:00." Severity="Warning" Style="{ThemeResource CfInfoBarBannerStyle}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="With an action">
+        <InfoBar Title="Build failed" IsClosable="False" IsOpen="True" Message="2 of 214 tests failed." Severity="Error">
+            <InfoBar.ActionButton>
+                <Button cf:Cf.Size="Sm" cf:Cf.Variant="Secondary" Content="Run again" />
+            </InfoBar.ActionButton>
+        </InfoBar>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="In a form">
+        <StackPanel cf:Cf.Gap="Md">
+            <InfoBar x:Name="Invalid" Title="The domain was not added" IsClosable="False" Severity="Error" Visibility="{x:Bind Invalid.IsOpen, Mode=OneWay}">
+                <HyperlinkButton Click="ShowDomain" Content="Enter a domain" />
+            </InfoBar>
+            <TextBox x:Name="Domain" Header="Domain" />
+            <Button Click="AddDomain" Content="Add domain" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

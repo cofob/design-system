@@ -6,9 +6,10 @@ namespace Cofob.Gallery;
 /// <param name="States">There is a picture of the states of a control with its own template.</param>
 /// <param name="Popup">There is a picture of the lists that the page opens.</param>
 /// <param name="Dark">The control draws itself and has no picture of its states, so the dark picture is a baseline.</param>
+/// <param name="Rtl">There is a right-to-left picture. A page with states always has one.</param>
 /// <param name="Dense">The layout changes with the density, so the dense picture is a baseline.</param>
 public record PageNames(
-    string Name, bool Sizes = true, bool States = false, bool Popup = false, bool Dark = false, bool Dense = false)
+    string Name, bool Sizes = true, bool States = false, bool Popup = false, bool Dark = false, bool Rtl = false, bool Dense = false)
 {
     public static readonly PageNames[] All =
     [
@@ -60,6 +61,26 @@ public record PageNames(
         new("ToggleGroup", States: true),
         new("Slider", States: true),
         new("FileUpload", States: true, Dense: true),
+        new("Badge", Dark: true),
+        new("StatusIndicator", Dark: true, Rtl: true),
+        new("Tag", Dark: true, Rtl: true),
+        new("Alert", Dark: true, Rtl: true, Dense: true),
+        new("Card", States: true),
+        new("EmptyState", Dark: true),
+        new("DescriptionList", Dark: true, Rtl: true),
+        new("Stat", Dark: true, Rtl: true),
+        new("Swatch", Rtl: true),
+        new("FormatNumber", Sizes: false),
+        new("FormatBytes", Sizes: false),
+        new("RelativeTime", Sizes: false),
+        new("Timeline", Dark: true, Rtl: true),
+        new("Kbd", Dark: true, Rtl: true),
+        new("Progress", Dark: true, Rtl: true),
+        new("Meter", Dark: true, Rtl: true),
+        new("CircularProgress", Dark: true, Rtl: true),
+        new("Skeleton", Dark: true),
+        new("ResponsiveImage", Sizes: false, Dark: true),
+        new("Avatar", Dark: true),
     ];
 
     /// <summary>The names of the pictures, such as text-field.cofob.light.dense.png.</summary>
@@ -69,7 +90,8 @@ public record PageNames(
         [
             "light", "dark",
             .. Sizes ? (string[])["light.comfortable", "light.dense"] : [],
-            .. States ? (string[])["states", "rtl"] : [],
+            .. States ? (string[])["states"] : [],
+            .. States || Rtl ? (string[])["rtl"] : [],
             .. Popup ? (string[])["popup"] : [],
         ]
         select $"{FileName}.{style}.{kind}.png";

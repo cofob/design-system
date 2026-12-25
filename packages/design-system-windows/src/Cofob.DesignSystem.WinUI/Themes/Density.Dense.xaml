@@ -134,6 +134,17 @@
     <Thickness x:Key="CfUploadActionsMargin">4,0,0,0</Thickness>
     <Thickness x:Key="CfUploadProgressMargin">0,2,0,0</Thickness>
     <x:Double x:Key="CfStepMark">9.6</x:Double>
+    <Thickness x:Key="CfAlertPadding">8,6</Thickness>
+    <Thickness x:Key="CfAlertIconMargin">0,2.1,6,0</Thickness>
+    <Thickness x:Key="CfAlertCloseMargin">-3</Thickness>
+    <Thickness x:Key="CfCardPadding">10</Thickness>
+    <Thickness x:Key="CfEmptyStatePadding">12,20</Thickness>
+    <Thickness x:Key="CfStatMetaMargin">0,2,0,0</Thickness>
+    <Thickness x:Key="CfTrendPadding">4,0.5</Thickness>
+    <x:Double x:Key="CfBarHeight">8</x:Double>
+    <Thickness x:Key="CfCaptionMargin">0,4,0,0</Thickness>
+    <Thickness x:Key="CfTimelineLineMargin">0,20,0,2</Thickness>
+    <x:Double x:Key="CfTimelineDot">8</x:Double>
     <x:Double x:Key="CfSliderValueWidth">15.6</x:Double>
     <Thickness x:Key="CfSummaryPadding">8,6</Thickness>
     <x:Double x:Key="CfTextareaHeightSm">60</x:Double>

@@ -23,12 +23,6 @@ public static class CfExtensions
 
         /// <inheritdoc cref="Cf.IsIconOnlyProperty"/>
         public bool IsIconOnly { get => Cf.GetIsIconOnly(buttonBase); set => Cf.SetIsIconOnly(buttonBase, value); }
-
-        /// <inheritdoc cref="Cf.BadgeProperty"/>
-        public object? Badge { get => Cf.GetBadge(buttonBase); set => Cf.SetBadge(buttonBase, value); }
-
-        /// <inheritdoc cref="Cf.BadgeLabelProperty"/>
-        public string BadgeLabel { get => Cf.GetBadgeLabel(buttonBase); set => Cf.SetBadgeLabel(buttonBase, value); }
     }
 
     extension(FrameworkElement frameworkElement)
@@ -59,6 +53,12 @@ public static class CfExtensions
 
         /// <inheritdoc cref="Cf.IsRequiredProperty"/>
         public bool IsRequired { get => Cf.GetIsRequired(control); set => Cf.SetIsRequired(control, value); }
+
+        /// <inheritdoc cref="Cf.BadgeProperty"/>
+        public object? Badge { get => Cf.GetBadge(control); set => Cf.SetBadge(control, value); }
+
+        /// <inheritdoc cref="Cf.BadgeLabelProperty"/>
+        public string BadgeLabel { get => Cf.GetBadgeLabel(control); set => Cf.SetBadgeLabel(control, value); }
     }
 
     extension(TextBox textBox)
@@ -74,6 +74,24 @@ public static class CfExtensions
 
         /// <inheritdoc cref="Cf.MaxRowsProperty"/>
         public int MaxRows { get => Cf.GetMaxRows(textBox); set => Cf.SetMaxRows(textBox, value); }
+    }
+
+    extension(TextBlock textBlock)
+    {
+        /// <inheritdoc cref="Cf.RelativeTimeProperty"/>
+        public DateTimeOffset? RelativeTime { get => Cf.GetRelativeTime(textBlock); set => Cf.SetRelativeTime(textBlock, value); }
+
+        /// <inheritdoc cref="Cf.HeadingProperty"/>
+        public int Heading { get => Cf.GetHeading(textBlock); set => Cf.SetHeading(textBlock, value); }
+
+        /// <inheritdoc cref="Cf.HeadingSizeProperty"/>
+        public CfHeadingSize? HeadingSize { get => Cf.GetHeadingSize(textBlock); set => Cf.SetHeadingSize(textBlock, value); }
+
+        /// <inheritdoc cref="Cf.HighlightProperty"/>
+        public string Highlight { get => Cf.GetHighlight(textBlock); set => Cf.SetHighlight(textBlock, value); }
+
+        /// <inheritdoc cref="Cf.IsHighlightCaseSensitiveProperty"/>
+        public bool IsHighlightCaseSensitive { get => Cf.GetIsHighlightCaseSensitive(textBlock); set => Cf.SetIsHighlightCaseSensitive(textBlock, value); }
     }
 
     extension(PasswordBox passwordBox)
@@ -104,21 +122,6 @@ public static class CfExtensions
     {
         /// <inheritdoc cref="Cf.GapProperty"/>
         public CfGap? Gap { get => Cf.GetGap(stackPanel); set => Cf.SetGap(stackPanel, value); }
-    }
-
-    extension(TextBlock textBlock)
-    {
-        /// <inheritdoc cref="Cf.HeadingProperty"/>
-        public int Heading { get => Cf.GetHeading(textBlock); set => Cf.SetHeading(textBlock, value); }
-
-        /// <inheritdoc cref="Cf.HeadingSizeProperty"/>
-        public CfHeadingSize? HeadingSize { get => Cf.GetHeadingSize(textBlock); set => Cf.SetHeadingSize(textBlock, value); }
-
-        /// <inheritdoc cref="Cf.HighlightProperty"/>
-        public string Highlight { get => Cf.GetHighlight(textBlock); set => Cf.SetHighlight(textBlock, value); }
-
-        /// <inheritdoc cref="Cf.IsHighlightCaseSensitiveProperty"/>
-        public bool IsHighlightCaseSensitive { get => Cf.GetIsHighlightCaseSensitive(textBlock); set => Cf.SetIsHighlightCaseSensitive(textBlock, value); }
     }
 
     extension(HyperlinkButton hyperlinkButton)

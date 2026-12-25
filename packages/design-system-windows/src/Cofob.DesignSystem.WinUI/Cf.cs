@@ -150,6 +150,7 @@ public static partial class Cf
             TimePicker => [$"CfTimeField{size}Style"],
             ToggleSwitch => [$"CfSwitch{size}Style"],
             CfColorField => [$"CfColorField{size}Style"],
+            PersonPicture => [$"CfAvatar{size}Style"],
             _ => [],
         };
     }
@@ -168,6 +169,7 @@ public static partial class Cf
 
     static void ApplyStyle(DependencyObject target)
     {
+        (target as ICfLook)?.UpdateLook();
         var keys = StyleKeys(target);
         // Only icon buttons, toggle groups, and texts have an extra small size.
         foreach (var key in keys.Concat(keys.Select(key => key.Replace("XsStyle", "SmStyle"))))

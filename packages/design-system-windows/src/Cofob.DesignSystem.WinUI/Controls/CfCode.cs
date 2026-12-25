@@ -120,10 +120,15 @@ public sealed partial class CfCode : Control
     };
 
     /// <summary>A RichTextBlock puts the bottom of an element on the line of the text. The line of the code must be there.</summary>
+    internal static void AlignInText(FrameworkElement element, TextBlock text, double top)
+    {
+        if (VisualTreeHelper.GetParent(element) is not RichTextBlock) return;
+        element.Margin = new(0, 0, 0, Math.Round(top + text.BaselineOffset - element.ActualHeight));
+    }
+
     void AlignInText()
     {
-        if (VisualTreeHelper.GetParent(this) is not RichTextBlock || GetTemplateChild("Code") is not TextBlock code) return;
-        Margin = new(0, 0, 0, Math.Round(code.Margin.Top + code.BaselineOffset - ActualHeight));
+        if (GetTemplateChild("Code") is TextBlock code) AlignInText(this, code, code.Margin.Top);
     }
 
     void ShowButton(bool active)

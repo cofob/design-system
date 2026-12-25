@@ -10,6 +10,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
+    <Content Include="Assets\*.png" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />
     <ProjectReference Condition="'$(CfPackageVersion)' == ''" Include="../src/Cofob.DesignSystem.WinUI/Cofob.DesignSystem.WinUI.csproj" />
     <PackageReference Condition="'$(CfPackageVersion)' != ''" Include="Cofob.DesignSystem.WinUI" />

@@ -21,7 +21,7 @@ public static partial class CfTemplate
     /// <summary>The background under the pointer while a button is pressed, in the system style.</summary>
     public static readonly DependencyProperty PressedBackgroundProperty = Register("PressedBackground", typeof(Brush), null);
 
-    /// <summary>The height of the track of a switch.</summary>
+    /// <summary>The height of the track of a switch or a ProgressBar.</summary>
     public static readonly DependencyProperty TrackHeightProperty = Register("TrackHeight", typeof(double), 20d);
 
     /// <summary>The width of the label at the side of a field. Without a number the label is on top. CfFieldLayout sets it.</summary>
@@ -29,6 +29,9 @@ public static partial class CfTemplate
 
     /// <summary>The largest height of the text in a TextBox.</summary>
     public static readonly DependencyProperty TextMaxHeightProperty = Register("TextMaxHeight", typeof(double), double.PositiveInfinity);
+
+    /// <summary>The largest width of the content in a banner.</summary>
+    public static readonly DependencyProperty ContentMaxWidthProperty = Register("ContentMaxWidth", typeof(double), double.PositiveInfinity);
 
     /// <summary>The label at the side is at the top of the field.</summary>
     public static readonly DependencyProperty IsTallProperty = Register("IsTall", typeof(bool), false);
@@ -63,6 +66,8 @@ public static partial class CfTemplate
     public static void SetLabelWidth(DependencyObject element, double value) => element.SetValue(LabelWidthProperty, value);
     public static double GetTextMaxHeight(DependencyObject element) => (double)element.GetValue(TextMaxHeightProperty);
     public static void SetTextMaxHeight(DependencyObject element, double value) => element.SetValue(TextMaxHeightProperty, value);
+    public static double GetContentMaxWidth(DependencyObject element) => (double)element.GetValue(ContentMaxWidthProperty);
+    public static void SetContentMaxWidth(DependencyObject element, double value) => element.SetValue(ContentMaxWidthProperty, value);
     public static bool GetIsTall(DependencyObject element) => (bool)element.GetValue(IsTallProperty);
     public static void SetIsTall(DependencyObject element, bool value) => element.SetValue(IsTallProperty, value);
     public static Visibility GetErrorVisibility(DependencyObject element) => (Visibility)element.GetValue(ErrorVisibilityProperty);

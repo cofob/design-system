@@ -1,0 +1,48 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.EmptyStatePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfEmptyState Title="No comments" Description="Comments on your notes appear here." />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Icon and action">
+        <cf:CfEmptyState Title="No posts" Description="Posts are private until you publish them.">
+            <cf:CfEmptyState.Icon>
+                <FontIcon Glyph="&#xE8A5;" />
+            </cf:CfEmptyState.Icon>
+            <cf:CfEmptyState.Action>
+                <Button cf:Cf.Size="Sm" Content="Create a post" />
+            </cf:CfEmptyState.Action>
+        </cf:CfEmptyState>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Additional content">
+        <cf:CfEmptyState Title="No notes">
+            <RichTextBlock>
+                <Paragraph>
+                    <Run Text="Press" />
+                    <InlineUIContainer>
+                        <cf:CfKbd Keys="N" />
+                    </InlineUIContainer>
+                    <Run Text="to create a note." />
+                </Paragraph>
+            </RichTextBlock>
+        </cf:CfEmptyState>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="No search results">
+        <StackPanel cf:Cf.Gap="Md">
+            <TextBox x:Name="Query" Header="Search notes" Text="Invoice" TextChanged="Search" />
+            <StackPanel x:Name="Results" cf:Cf.Gap="Md" />
+            <cf:CfEmptyState x:Name="Empty" Title="No results">
+                <cf:CfEmptyState.Action>
+                    <Button cf:Cf.Size="Sm" cf:Cf.Variant="Secondary" Click="Clear" Content="Clear search" />
+                </cf:CfEmptyState.Action>
+            </cf:CfEmptyState>
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

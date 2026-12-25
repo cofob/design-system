@@ -234,6 +234,24 @@ function density(values) {
       thickness("upload-progress-margin", 0, space[1], 0, 0),
       // The minus and the plus of NumberField. In CSS they are 0.8rem wide.
       double("step-mark", round(0.8 * 16 * values.scale)),
+      // Alert, Card, EmptyState, Stat, Progress, Meter, ResponsiveImage, and Timeline
+      thickness("alert-padding", space[4], space[3]),
+      thickness(
+        "alert-icon-margin",
+        0,
+        round((fontSize.md.small * lineHeight.normal - size["4-5"]) / 2),
+        space[3],
+        0,
+      ),
+      thickness("alert-close-margin", round((size[6] - control["height-sm"]) / 2)),
+      thickness("card-padding", space[5]),
+      thickness("empty-state-padding", space[6], space[10]),
+      thickness("stat-meta-margin", 0, space[1], 0, 0),
+      thickness("trend-padding", space[2], space["0-5"] / 2),
+      double("bar-height", size[5] / 2),
+      thickness("caption-margin", 0, space[2], 0, 0),
+      thickness("timeline-line-margin", 0, size[6] + space[1], 0, space[1]),
+      double("timeline-dot", size[5] / 2),
       double("slider-value-width", round(fontSize.md.small * 1.2)),
       thickness("summary-padding", space[4], space[3]),
       // Textarea. In CSS the heights are 5, 7, and 9rem.
