@@ -232,6 +232,8 @@ function density(values) {
       thickness("upload-action-padding", space[1], 0),
       thickness("upload-actions-margin", space[2], 0, 0, 0),
       thickness("upload-progress-margin", 0, space[1], 0, 0),
+      // The minus and the plus of NumberField. In CSS they are 0.8rem wide.
+      double("step-mark", round(0.8 * 16 * values.scale)),
       double("slider-value-width", round(fontSize.md.small * 1.2)),
       thickness("summary-padding", space[4], space[3]),
       // Textarea. In CSS the heights are 5, 7, and 9rem.

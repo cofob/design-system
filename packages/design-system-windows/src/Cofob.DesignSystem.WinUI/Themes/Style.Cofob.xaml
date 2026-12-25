@@ -360,19 +360,31 @@
                                 <RepeatButton
                                     x:Name="DownSpinButton"
                                     Grid.Column="0"
+                                    Width="{TemplateBinding MinHeight}"
                                     AutomationProperties.Name="Decrease"
-                                    Content="&#xE738;"
+                                    BorderThickness="0,0,1,0"
+                                    CornerRadius="0"
                                     IsTabStop="False"
                                     Style="{StaticResource CfStepButtonStyle}"
-                                    Visibility="Collapsed" />
+                                    Visibility="Collapsed">
+                                    <Viewbox Width="{ThemeResource CfStepMark}">
+                                        <PathIcon Data="M0,0 H12.8 V2 H0 Z" />
+                                    </Viewbox>
+                                </RepeatButton>
                                 <RepeatButton
                                     x:Name="UpSpinButton"
                                     Grid.Column="3"
+                                    Width="{TemplateBinding MinHeight}"
                                     AutomationProperties.Name="Increase"
-                                    Content="&#xE710;"
+                                    BorderThickness="1,0,0,0"
+                                    CornerRadius="0"
                                     IsTabStop="False"
                                     Style="{StaticResource CfStepButtonStyle}"
-                                    Visibility="Collapsed" />
+                                    Visibility="Collapsed">
+                                    <Viewbox Width="{ThemeResource CfStepMark}">
+                                        <PathIcon Data="M0,5.4 H5.4 V0 H7.4 V5.4 H12.8 V7.4 H7.4 V12.8 H5.4 V7.4 H0 Z" />
+                                    </Viewbox>
+                                </RepeatButton>
                             </Grid>
                         </cf:CfFieldFrame>
                         <VisualStateManager.VisualStateGroups>
