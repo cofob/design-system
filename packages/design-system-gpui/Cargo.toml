@@ -24,6 +24,7 @@ repository.workspace = true
 [dependencies]
 gpui.workspace = true
 gpui-kit.workspace = true
+jiff = "1.0"
 
 [dev-dependencies]
 gpui-kit = { workspace = true, features = ["test-support"] }

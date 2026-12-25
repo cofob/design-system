@@ -37,6 +37,8 @@ impl FieldPlace {
     }
 }
 
+pub(crate) type LabelHandle = Box<dyn FnOnce(gpui::Div) -> AnyElement>;
+
 /// Label and message for a control that has none of its own.
 #[derive(IntoElement)]
 pub struct Field {
@@ -45,6 +47,7 @@ pub struct Field {
     error: Option<SharedString>,
     required: bool,
     focus: Option<FocusHandle>,
+    label_handle: Option<LabelHandle>,
     count: Option<Count>,
     /// The label is at the first line of a tall control, with this space above it.
     tall: Option<f32>,
@@ -63,6 +66,7 @@ impl Field {
             error: None,
             required: false,
             focus: None,
+            label_handle: None,
             count: None,
             tall: None,
             children: Vec::new(),
@@ -93,6 +97,12 @@ impl Field {
 
     pub(crate) fn count(mut self, count: Option<Count>) -> Self {
         self.count = count;
+        self
+    }
+
+    /// Adds behavior to the label. Then a click on it does not move the focus.
+    pub(crate) fn label_handle(mut self, handle: Option<LabelHandle>) -> Self {
+        self.label_handle = handle;
         self
     }
 
@@ -127,12 +137,17 @@ impl RenderOnce for Field {
             .label
             .filter(|_| place != FieldPlace::NoLabel)
             .map(|label| {
-                field_label(label, self.required, &theme).when_some(self.focus, |this, focus| {
-                    this.on_mouse_down(MouseButton::Left, move |_, window, cx| {
-                        window.prevent_default();
-                        focus.focus(window, cx);
-                    })
-                })
+                let label = field_label(label, self.required, &theme);
+                match (self.label_handle, self.focus) {
+                    (Some(handle), _) => div().flex().child(handle(label)).into_any_element(),
+                    (None, Some(focus)) => label
+                        .on_mouse_down(MouseButton::Left, move |_, window, cx| {
+                            window.prevent_default();
+                            focus.focus(window, cx);
+                        })
+                        .into_any_element(),
+                    (None, None) => label.into_any_element(),
+                }
             });
         let invalid = self.error.is_some();
         let control = scoped(

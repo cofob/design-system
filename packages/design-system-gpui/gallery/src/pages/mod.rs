@@ -68,5 +68,11 @@ pages! {
     segmented_control "segmented-control" "SegmentedControl" plain true,
     toggle_group "toggle-group" "ToggleGroup" plain true,
     switch "switch" "Switch" state true,
+    slider "slider" "Slider" plain true,
+    number_field "number-field" "NumberField" plain true,
+    date_field "date-field" "DateField" plain true,
+    time_field "time-field" "TimeField" plain true,
+    color_field "color-field" "ColorField" plain true,
+    file_upload "file-upload" "FileUpload" plain true,
     spinner "spinner" "Spinner" state true,
 }

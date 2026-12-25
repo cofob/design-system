@@ -13,11 +13,16 @@ use image::{
 };
 
 const WIDTH: f32 = 640.;
-const HEIGHT: f32 = 2400.;
+const HEIGHT: f32 = 3600.;
 
 /// Keys that open something on a page.
 const OPEN: &[(&str, &[&str])] = &[
+    ("color-field", &["tab", "space", "right"]),
     ("combobox", &["tab", "tab", "tab", "tab", "down", "down"]),
+    (
+        "date-field",
+        &["tab", "tab", "tab", "tab", "space", "right"],
+    ),
     ("listbox", &["tab"]),
     ("select", &["tab", "tab", "tab", "space", "down"]),
 ];

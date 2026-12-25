@@ -178,10 +178,14 @@
     "styles": ["cofob"]
   },
   "DateField": {
-    "state": "planned"
+    "state": "done",
+    "api": "DateField",
+    "styles": ["cofob"]
   },
   "TimeField": {
-    "state": "planned"
+    "state": "done",
+    "api": "TimeField",
+    "styles": ["cofob"]
   },
   "Select": {
     "state": "done",
@@ -225,10 +229,14 @@
     "styles": ["cofob"]
   },
   "FileUpload": {
-    "state": "planned"
+    "state": "done",
+    "api": "FileUpload",
+    "styles": ["cofob"]
   },
   "Slider": {
-    "state": "planned"
+    "state": "done",
+    "api": "Slider",
+    "styles": ["cofob"]
   },
   "SegmentedControl": {
     "state": "done",
@@ -246,10 +254,14 @@
     "styles": ["cofob"]
   },
   "NumberField": {
-    "state": "planned"
+    "state": "done",
+    "api": "NumberField",
+    "styles": ["cofob"]
   },
   "ColorField": {
-    "state": "planned"
+    "state": "done",
+    "api": "ColorField",
+    "styles": ["cofob"]
   },
   "CopyButton": {
     "state": "done",

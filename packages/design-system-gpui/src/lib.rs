@@ -6,6 +6,7 @@ mod components;
 mod focus_ring;
 mod icon;
 mod icons;
+mod number;
 mod scope;
 mod shortcut;
 mod theme;
@@ -21,14 +22,17 @@ pub use components::{
     checkbox_group::CheckboxGroup,
     choice::Choice,
     code::{Code, CodeCopyMode},
+    color_field::{ColorField, ColorFieldLabels},
     combobox::{Combobox, ComboboxEvent, ComboboxLabels, ComboboxState},
     container::{Container, ContainerSize},
     copy_button::CopyButton,
+    date_field::{DateField, DateFieldLabels},
     field::Field,
     field_layout::FieldLayout,
     field_list::{FieldList, FieldListLabels, FieldListRow},
     field_row::FieldRow,
     fieldset::Fieldset,
+    file_upload::{FileUpload, FileUploadLabels, UploadFile, UploadState},
     form::Form,
     grid::Grid,
     heading::{Heading, HeadingSize},
@@ -38,6 +42,7 @@ pub use components::{
     layout::{Align, Gap},
     link::{Link, LinkUnderline},
     listbox::{Listbox, ListboxItem},
+    number_field::NumberField,
     password_input::PasswordInput,
     radio::Radio,
     radio_group::RadioGroup,
@@ -47,6 +52,7 @@ pub use components::{
     segmented_control::SegmentedControl,
     select::Select,
     separator::Separator,
+    slider::{Slider, SliderLayout},
     spinner::Spinner,
     split::{NarrowSide, SidePosition, Split},
     stack::Stack,
@@ -58,6 +64,7 @@ pub use components::{
     text_state::{TextEvent, TextFieldState, TextareaState},
     textarea::Textarea,
     theme_toggle::ThemeToggle,
+    time_field::TimeField,
     toggle_group::{ToggleGroup, ToggleGroupItem},
     tooltip::Side,
 };

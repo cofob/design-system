@@ -23,6 +23,8 @@ pub(crate) struct Values {
     pub(crate) disabled: bool,
     /// The [`crate::Field`] around the control has an error.
     pub(crate) invalid: bool,
+    /// The element is in a popup, which is above the page.
+    pub(crate) popup: bool,
 }
 
 thread_local! {

@@ -13,3 +13,9 @@ pub(crate) const CHOICE_CHECK: &str = r#"<svg xmlns="http://www.w3.org/2000/svg"
 pub(crate) const CHOICE_DASH: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path d="M4.6 8h8.8v2H4.6z"/></svg>"#;
 pub(crate) const TRIANGLE_DOWN: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M1 2.5h8.6L5.3 7.3z"/></svg>"#;
 pub(crate) const CHEVRON_DOWN: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" fill="none" stroke="black" stroke-width="2"><path d="M.7 2.2 5 6.5l4.3-4.3"/></svg>"#;
+pub(crate) const CALENDAR: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>"#;
+pub(crate) const CLOCK: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>"#;
+pub(crate) const CHEVRON_LEFT: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" fill="none" stroke="black" stroke-width="2"><path d="M6.8.7 2.5 5l4.3 4.3"/></svg>"#;
+pub(crate) const CHEVRON_RIGHT: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" fill="none" stroke="black" stroke-width="2"><path d="M3.2.7 7.5 5 3.2 9.3"/></svg>"#;
+pub(crate) const STEP_DOWN: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" stroke="black" stroke-width="2.5"><path d="M0 8h16"/></svg>"#;
+pub(crate) const STEP_UP: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" stroke="black" stroke-width="2.5"><path d="M0 8h16M8 0v16"/></svg>"#;
