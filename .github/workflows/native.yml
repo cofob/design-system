@@ -213,14 +213,19 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $PSNativeCommandUseErrorActionPreference = $true
+          $failed = @()
           foreach ($folder in Get-ChildItem examples/native/windows -Directory) {
+            $name = $folder.Name
             Set-Location $folder
-            $env:CF_SHOTS = "$env:GITHUB_WORKSPACE/windows-shots/$($folder.Name)"
-            dotnet restore "$($folder.Name).slnx" --locked-mode
-            dotnet build "$($folder.Name).slnx" --no-restore -c Release
-            dotnet test --no-build -c Release --project "$($folder.Name).Tests"
-            dotnet test --no-build -c Release --project "$($folder.Name).UITests"
+            $env:CF_SHOTS = "$env:GITHUB_WORKSPACE/windows-shots/$name"
+            dotnet restore "$name.slnx" --locked-mode
+            dotnet build "$name.slnx" --no-restore -c Release
+            # A failure of one application must not hide the results of the others.
+            foreach ($tests in "Tests", "UITests") {
+              try { dotnet test --no-build -c Release --project "$name.$tests" } catch { $failed += "$name.$tests" }
+            }
           }
+          if ($failed) { throw "Failed: $($failed -join ', ')" }
       # The applications are there to try also if a test failed.
       - name: Build the applications
         if: ${{ !cancelled() }}
