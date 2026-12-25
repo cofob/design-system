@@ -1,0 +1,85 @@
+package dev.cofob.design
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.times
+
+@Composable
+internal fun SystemTextField(props: TextFieldProps, modifier: Modifier) {
+    // Medium and comfortable is the field of Material: 16 dp of padding and 56 dp of height.
+    val padding = CofobTheme.metrics.densityScale * when (props.size) {
+        CfSize.Sm -> 12.dp
+        CfSize.Md -> 16.dp
+        CfSize.Lg -> 20.dp
+    }
+    val textStyle = when (props.size) {
+        CfSize.Sm -> MaterialTheme.typography.bodyMedium
+        CfSize.Md -> MaterialTheme.typography.bodyLarge
+        CfSize.Lg -> MaterialTheme.typography.bodyLarge.copy(fontSize = CofobTheme.metrics.fontLg.small)
+    }
+    OutlinedTextField(
+        state = props.state,
+        // Without a minimum here, Material sets 56 dp.
+        modifier = modifier.heightIn(min = 48.dp),
+        enabled = props.enabled,
+        readOnly = props.readOnly,
+        textStyle = textStyle,
+        label = props.label?.let {
+            {
+                val spoken = AnnotatedString(spokenLabel(it, props.required))
+                Text(if (props.required) "$it *" else it, Modifier.clearAndSetSemantics { text = spoken })
+            }
+        },
+        placeholder = props.placeholder?.let { { Text(it) } },
+        leadingIcon = props.leading,
+        trailingIcon = props.trailing,
+        supportingText = if (props.hint == null && props.error == null && props.count == null) {
+            null
+        } else {
+            { SupportingText(props.error ?: props.hint, props.error != null, props.count) }
+        },
+        isError = props.error != null,
+        inputTransformation = props.inputTransformation,
+        outputTransformation = props.outputTransformation,
+        keyboardOptions = props.keyboardOptions,
+        onKeyboardAction = props.onKeyboardAction,
+        lineLimits = TextFieldLineLimits.SingleLine,
+        contentPadding = OutlinedTextFieldDefaults.contentPaddingWithoutLabel(top = padding, bottom = padding),
+    )
+}
+
+@Composable
+private fun SupportingText(message: String?, isError: Boolean, count: CfCharacterCount?) {
+    Row(horizontalArrangement = Arrangement.spacedBy(CofobTheme.metrics.space2)) {
+        Box(Modifier.weight(1f)) {
+            message?.let {
+                Text(it, if (isError) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier)
+            }
+        }
+        count?.let {
+            Text(
+                it.text,
+                Modifier.semantics { contentDescription = it.description },
+                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+            )
+        }
+    }
+}

@@ -1,6 +1,8 @@
 {
   "ThemeProvider": {
-    "state": "planned"
+    "state": "done",
+    "api": "CofobTheme",
+    "styles": ["cofob", "system"]
   },
   "ThemeScript": {
     "state": "none",
@@ -72,7 +74,9 @@
     "reason": "Use the accessibility label of the platform."
   },
   "Button": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfButton",
+    "styles": ["cofob", "system"]
   },
   "IconButton": {
     "state": "planned"
@@ -99,7 +103,9 @@
     "state": "planned"
   },
   "TextField": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTextField",
+    "styles": ["cofob", "system"]
   },
   "Textarea": {
     "state": "planned"
@@ -126,7 +132,9 @@
     "state": "planned"
   },
   "Switch": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSwitch",
+    "styles": ["cofob", "system"]
   },
   "Radio": {
     "state": "planned"
