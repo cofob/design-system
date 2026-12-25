@@ -16,4 +16,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "design-system-android"
-include(":core", ":markdown", ":media", ":gallery", ":cofob-only")
+include(":core", ":markdown", ":media", ":asciinema", ":gallery", ":cofob-only")

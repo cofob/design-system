@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cf_asciinema_loading">Terminal recording</string>
+    <string name="cf_asciinema_error">Player failed to load</string>
+    <string name="cf_asciinema_open">Open recording</string>
+</resources>

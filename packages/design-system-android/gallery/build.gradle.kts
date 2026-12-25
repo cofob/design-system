@@ -12,6 +12,7 @@ roborazzi {
 }
 
 dependencies {
+    implementation(project(":asciinema"))
     implementation(project(":core"))
     implementation(project(":markdown"))
     implementation(project(":media"))

@@ -6,6 +6,7 @@ import dev.cofob.design.gallery.pages.AccordionPage
 import dev.cofob.design.gallery.pages.ActionBarPage
 import dev.cofob.design.gallery.pages.AlertPage
 import dev.cofob.design.gallery.pages.AppShellPage
+import dev.cofob.design.gallery.pages.AsciinemaPlayerPage
 import dev.cofob.design.gallery.pages.AttachmentListPage
 import dev.cofob.design.gallery.pages.AudioPlayerPage
 import dev.cofob.design.gallery.pages.AvatarPage
@@ -228,6 +229,7 @@ val pages = listOf(
     ProsePage,
     CodeBlockPage,
     TerminalCodeBlockPage,
+    AsciinemaPlayerPage,
     MarkdownPage,
     PostCardPage,
     LatestPostCardPage,

@@ -20,6 +20,7 @@ export default tseslint.config(
       "packages/design-system-stickers/.cache/**",
       "packages/design-system-stickers/src/generated/**",
       "packages/design-system-stickers/src/index.ts",
+      "packages/design-system-android/asciinema/src/main/assets/**",
     ],
   },
   js.configs.recommended,

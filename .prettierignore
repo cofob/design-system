@@ -22,3 +22,4 @@ DerivedData
 packages/design-system-gpui/target
 packages/design-system-windows/**/bin
 packages/design-system-windows/**/obj
+packages/design-system-android/asciinema/src/main/assets

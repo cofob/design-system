@@ -344,7 +344,10 @@
     "styles": ["cofob", "system"]
   },
   "AsciinemaPlayer": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAsciinemaPlayer",
+    "styles": ["cofob", "system"],
+    "note": "The web player in a web view with files of the module."
   },
   "Table": {
     "state": "done",
