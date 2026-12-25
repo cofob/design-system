@@ -70,7 +70,8 @@ export const colors = {
   ControlAAFillColorDefault: "text-subtle",
   ControlAAFillColorDisabled: "text-subtle 0.55",
   ControlSolidFillColorDefault: "surface-raised",
-  SubtleFillColorSecondary: "surface-muted",
+  // On the canvas it is surface-muted. A menu has the acrylic of Windows, which is lighter than surface-muted in dark.
+  SubtleFillColorSecondary: { light: "text-strong 0.048", dark: "text-strong 0.125" },
   SubtleFillColorTertiary: "border",
   SubtleFillColorDisabled: "surface-muted 0",
   ControlAltFillColorSecondary: "surface-muted",
@@ -217,4 +218,26 @@ export const buttons = {
     },
     contrast: { ...contrastButton, background: "ButtonFace", hover: "ButtonFace", foreground: "ButtonText" },
   },
+};
+
+/**
+ * Brushes of single WinUI controls that only the cofob look changes. In a contrast theme the controls keep the brushes
+ * of WinUI.
+ */
+export const cofobBrushes = {
+  NavigationViewContentBackground: "canvas 0",
+  NavigationViewContentGridBorderBrush: "border",
+  NavigationViewItemBackgroundPointerOver: "surface-muted",
+  NavigationViewItemBackgroundPressed: "surface-muted",
+  NavigationViewItemBackgroundSelected: "accent-soft",
+  NavigationViewItemBackgroundSelectedPointerOver: "accent-soft",
+  NavigationViewItemBackgroundSelectedPressed: "accent-soft",
+  NavigationViewItemForeground: "text",
+  NavigationViewItemForegroundPointerOver: "text",
+  NavigationViewItemForegroundPressed: "text",
+  NavigationViewItemForegroundSelected: "accent",
+  NavigationViewItemForegroundSelectedPointerOver: "accent",
+  NavigationViewItemForegroundSelectedPressed: "accent",
+  NavigationViewItemHeaderForeground: "text-muted",
+  NavigationViewSelectionIndicatorForeground: "accent 0",
 };

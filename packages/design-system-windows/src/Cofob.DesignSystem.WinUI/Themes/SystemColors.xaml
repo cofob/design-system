@@ -68,7 +68,7 @@
             <Color x:Key="ControlAAFillColorDefault">#FF71717A</Color>
             <Color x:Key="ControlAAFillColorDisabled">#8C71717A</Color>
             <Color x:Key="ControlSolidFillColorDefault">#FFFFFFFF</Color>
-            <Color x:Key="SubtleFillColorSecondary">#FFF4F4F5</Color>
+            <Color x:Key="SubtleFillColorSecondary">#0C18181B</Color>
             <Color x:Key="SubtleFillColorTertiary">#FFE4E4E7</Color>
             <Color x:Key="SubtleFillColorDisabled">#00F4F4F5</Color>
             <Color x:Key="ControlAltFillColorSecondary">#FFF4F4F5</Color>
@@ -246,7 +246,7 @@
             <SolidColorBrush x:Key="ControlStrongFillColorDefaultBrush" Color="#FF71717A" />
             <SolidColorBrush x:Key="ControlStrongFillColorDisabledBrush" Color="#8C71717A" />
             <SolidColorBrush x:Key="ControlSolidFillColorDefaultBrush" Color="#FFFFFFFF" />
-            <SolidColorBrush x:Key="SubtleFillColorSecondaryBrush" Color="#FFF4F4F5" />
+            <SolidColorBrush x:Key="SubtleFillColorSecondaryBrush" Color="#0C18181B" />
             <SolidColorBrush x:Key="SubtleFillColorTertiaryBrush" Color="#FFE4E4E7" />
             <SolidColorBrush x:Key="SubtleFillColorDisabledBrush" Color="#00F4F4F5" />
             <SolidColorBrush x:Key="ControlAltFillColorSecondaryBrush" Color="#FFF4F4F5" />
@@ -1556,7 +1556,7 @@
             <Color x:Key="ControlAAFillColorDefault">#FFA1A1AA</Color>
             <Color x:Key="ControlAAFillColorDisabled">#8CA1A1AA</Color>
             <Color x:Key="ControlSolidFillColorDefault">#FF27272A</Color>
-            <Color x:Key="SubtleFillColorSecondary">#FF27272A</Color>
+            <Color x:Key="SubtleFillColorSecondary">#20FAFAFA</Color>
             <Color x:Key="SubtleFillColorTertiary">#FF3F3F46</Color>
             <Color x:Key="SubtleFillColorDisabled">#0027272A</Color>
             <Color x:Key="ControlAltFillColorSecondary">#FF27272A</Color>
@@ -1734,7 +1734,7 @@
             <SolidColorBrush x:Key="ControlStrongFillColorDefaultBrush" Color="#FFA1A1AA" />
             <SolidColorBrush x:Key="ControlStrongFillColorDisabledBrush" Color="#8CA1A1AA" />
             <SolidColorBrush x:Key="ControlSolidFillColorDefaultBrush" Color="#FF27272A" />
-            <SolidColorBrush x:Key="SubtleFillColorSecondaryBrush" Color="#FF27272A" />
+            <SolidColorBrush x:Key="SubtleFillColorSecondaryBrush" Color="#20FAFAFA" />
             <SolidColorBrush x:Key="SubtleFillColorTertiaryBrush" Color="#FF3F3F46" />
             <SolidColorBrush x:Key="SubtleFillColorDisabledBrush" Color="#0027272A" />
             <SolidColorBrush x:Key="ControlAltFillColorSecondaryBrush" Color="#FF27272A" />

@@ -1,0 +1,52 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.StepperPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfStepper AutomationProperties.Name="Site setup" CurrentIndex="1">
+            <cf:CfStep Content="Account" />
+            <cf:CfStep Content="Domain" />
+            <cf:CfStep Content="Review" />
+        </cf:CfStepper>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Vertical">
+        <cf:CfStepper AutomationProperties.Name="Delivery" CompleteLabel="Done" CurrentIndex="1" Orientation="Vertical">
+            <cf:CfStep Content="Packed" Description="14 July" />
+            <cf:CfStep Content="Sent" Description="15 July" />
+            <cf:CfStep Content="Delivered" Description="Expected on 17 July" />
+        </cf:CfStepper>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Failed step">
+        <cf:CfStepper AutomationProperties.Name="Release" CurrentIndex="1" ErrorLabel="Not passed">
+            <cf:CfStep Content="Build" />
+            <cf:CfStep Content="Test" Description="2 tests failed" HasError="True" />
+            <cf:CfStep Content="Deploy" />
+        </cf:CfStepper>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Controlled">
+        <cf:CfContainer Size="Narrow">
+            <StackPanel cf:Cf.Gap="Md">
+                <cf:CfStepper x:Name="Checkout" AutomationProperties.Name="Checkout" IsClickEnabled="True">
+                    <cf:CfStep Content="Address" />
+                    <cf:CfStep Content="Payment" />
+                    <cf:CfStep Content="Confirm" />
+                </cf:CfStepper>
+                <TextBlock cf:Cf.Size="Md"><Run Text="Current step:" /> <Run Text="{x:Bind NameOf(Checkout.CurrentIndex), Mode=OneWay}" /></TextBlock>
+            </StackPanel>
+        </cf:CfContainer>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Links">
+        <cf:CfStepper AutomationProperties.Name="Order" CurrentIndex="1">
+            <cf:CfStep Content="Plan" NavigateUri="https://design.cofob.dev/" />
+            <cf:CfStep Content="Details" NavigateUri="https://design.cofob.dev/" />
+            <cf:CfStep Content="Summary" IsEnabled="False" />
+        </cf:CfStepper>
+    </local:Example>
+</local:GalleryPage>

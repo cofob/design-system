@@ -80,4 +80,15 @@ public class AccessibilityTests
         gallery.Find("Hidden");
         Assert.AreEqual(ToggleState.Off, online.Patterns.Toggle.Pattern.ToggleState.Value);
     }
+
+    /// <summary>A window outside the screen does not scroll, but the bar creates the items of the new place.</summary>
+    [TestMethod]
+    public void Long_tab_nav_goes_to_the_current_link()
+    {
+        using var gallery = new Gallery("TabNav");
+        var bar = gallery.Find("Account");
+        Assert.IsTrue(Retry.WhileFalse(
+            () => bar.FindFirstDescendant(find => find.ByName("Profile")) is null && bar.FindFirstDescendant(find => find.ByName("Exports")) is not null,
+            TimeSpan.FromSeconds(5)).Success);
+    }
 }

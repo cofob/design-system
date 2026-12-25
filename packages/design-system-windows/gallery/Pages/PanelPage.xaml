@@ -1,0 +1,71 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.PanelPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfPane Title="Release notes" Height="192">
+            <cf:CfPane.Actions>
+                <StackPanel Orientation="Horizontal">
+                    <Button cf:Cf.IsIconOnly="True" cf:Cf.Size="Sm" cf:Cf.Variant="Ghost" AutomationProperties.Name="Edit notes">
+                        <FontIcon Glyph="&#xE70F;" />
+                    </Button>
+                    <Button cf:Cf.IsIconOnly="True" cf:Cf.Size="Sm" cf:Cf.Variant="Ghost" AutomationProperties.Name="Delete notes">
+                        <FontIcon Glyph="&#xE74D;" />
+                    </Button>
+                </StackPanel>
+            </cf:CfPane.Actions>
+            <StackPanel>
+                <TextBlock cf:Cf.Size="Md" Text="The search finds words with typing errors." />
+                <TextBlock cf:Cf.Size="Md" Text="The export writes one file for each project." />
+                <TextBlock cf:Cf.Size="Md" Text="The archive keeps deleted projects for 30 days." />
+                <TextBlock cf:Cf.Size="Md" Text="The settings page loads two times faster." />
+            </StackPanel>
+        </cf:CfPane>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="List with a search field">
+        <cf:CfPane Height="224" AutomationProperties.Name="Pages" IsScrollable="False" Padding="0">
+            <cf:CfPane.Toolbar>
+                <AutoSuggestBox cf:Cf.Size="Sm" AutomationProperties.Name="Search pages" PlaceholderText="Search pages" QueryIcon="Find" TextChanged="Search" />
+            </cf:CfPane.Toolbar>
+            <ListView x:Name="Files" AutomationProperties.Name="Pages" SelectionMode="None" />
+            <cf:CfPane.Footer>
+                <cf:CfStatusBar>
+                    <TextBlock x:Name="Found" />
+                </cf:CfStatusBar>
+            </cf:CfPane.Footer>
+        </cf:CfPane>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Input at the bottom">
+        <cf:CfPane Title="Console" Height="192" HeadingLevel="3">
+            <StackPanel>
+                <TextBlock cf:Cf.Size="Md" Text="Server started on port 4321." />
+                <TextBlock cf:Cf.Size="Md" Text="GET /index.html 200" />
+                <TextBlock cf:Cf.Size="Md" Text="GET /styles.css 200" />
+                <TextBlock cf:Cf.Size="Md" Text="GET /photo.webp 404" />
+            </StackPanel>
+            <cf:CfPane.Footer>
+                <TextBox cf:Cf.Size="Sm" AutomationProperties.Name="Command" PlaceholderText="Command" />
+            </cf:CfPane.Footer>
+        </cf:CfPane>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Content that scrolls itself">
+        <cf:CfPane Title="Orders" Height="224" IsScrollable="False" Padding="0">
+            <ListView AutomationProperties.Name="Orders" ItemsSource="{x:Bind Orders}" SelectionMode="None" />
+        </cf:CfPane>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Avatar and state">
+        <cf:CfPane Title="Ada Reyes" Height="160" Description="Online">
+            <cf:CfPane.Leading>
+                <PersonPicture cf:Cf.Size="Sm" AutomationProperties.AccessibilityView="Raw" DisplayName="Ada Reyes" />
+            </cf:CfPane.Leading>
+            <TextBlock cf:Cf.Size="Md" Text="The next meeting is on Monday." />
+        </cf:CfPane>
+    </local:Example>
+</local:GalleryPage>

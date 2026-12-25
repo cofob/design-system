@@ -628,4 +628,282 @@
         <Setter Property="cf:CfTemplate.TrackHeight" Value="0" />
         <Setter Property="cf:CfTemplate.ContentMaxWidth" Value="0" />
     </Style>
+    <!-- The buttons of CfPagination -->
+    <Style x:Key="CfPageStyle" TargetType="cf:CfNavLink">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="MinWidth" Value="{ThemeResource CfControlHeightMd}" />
+        <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightMd}" />
+        <Setter Property="Padding" Value="{ThemeResource CfPagePadding}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusMd}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfNavLink">
+                    <Grid x:Name="Root" Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}">
+                        <Border x:Name="Fill" Background="{ThemeResource CfAccentBrush}" Visibility="Collapsed" />
+                        <ContentPresenter
+                            x:Name="Presenter"
+                            Margin="{TemplateBinding Padding}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            AutomationProperties.AccessibilityView="Raw"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Background" Value="{ThemeResource CfSurfaceMutedBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Background" Value="{ThemeResource CfSurfaceMutedBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Opacity" Value="0.5" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="CurrentStates">
+                                <VisualState x:Name="Other" />
+                                <VisualState x:Name="Current">
+                                    <VisualState.Setters>
+                                        <Setter Target="Fill.Visibility" Value="Visible" />
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfAccentContrastBrush}" />
+                                        <Setter Target="Presenter.FontWeight" Value="SemiBold" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The steps of CfStepper -->
+    <Style x:Key="CfStepStyle" TargetType="cf:CfStep">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusMd}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfStep">
+                    <Grid x:Name="Root" Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}">
+                        <Grid Height="{ThemeResource CfIcon8}" VerticalAlignment="Top">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="1" Width="{ThemeResource CfIcon8}" />
+                            <Border x:Name="LineBefore" Height="1" VerticalAlignment="Center" />
+                            <Border x:Name="LineAfter" Grid.Column="2" Height="1" VerticalAlignment="Center" />
+                        </Grid>
+                        <StackPanel x:Name="Trigger">
+                            <Grid
+                                Width="{ThemeResource CfIcon8}"
+                                Height="{ThemeResource CfIcon8}"
+                                HorizontalAlignment="Center">
+                                <Ellipse
+                                    x:Name="Indicator"
+                                    Fill="{ThemeResource CfSurfaceRaisedBrush}"
+                                    Stroke="{ThemeResource CfBorderStrongBrush}"
+                                    StrokeThickness="1" />
+                                <TextBlock
+                                    x:Name="Number"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    FontSize="{ThemeResource CfFontSm}"
+                                    FontWeight="SemiBold"
+                                    Foreground="{ThemeResource CfTextMutedBrush}" />
+                            </Grid>
+                            <StackPanel Margin="{ThemeResource CfStepLabelMargin}">
+                                <ContentPresenter
+                                    x:Name="Presenter"
+                                    HorizontalAlignment="Center"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    x:Name="DescriptionText"
+                                    MaxWidth="176"
+                                    HorizontalAlignment="Center"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    FontSize="{ThemeResource CfFontXs}"
+                                    Foreground="{ThemeResource CfTextSubtleBrush}"
+                                    TextAlignment="Center"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </StackPanel>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver" />
+                                <VisualState x:Name="Pressed" />
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Trigger.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="StepStates">
+                                <VisualState x:Name="Upcoming" />
+                                <VisualState x:Name="Complete">
+                                    <VisualState.Setters>
+                                        <Setter Target="Indicator.Fill" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="Indicator.Stroke" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="Number.Foreground" Value="{ThemeResource CfAccentContrastBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Current">
+                                    <VisualState.Setters>
+                                        <Setter Target="Indicator.Fill" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="Indicator.Stroke" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="Number.Foreground" Value="{ThemeResource CfAccentContrastBrush}" />
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                        <Setter Target="Presenter.FontWeight" Value="SemiBold" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Failed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Indicator.Fill" Value="{ThemeResource CfDangerSolidBrush}" />
+                                        <Setter Target="Indicator.Stroke" Value="{ThemeResource CfDangerSolidBrush}" />
+                                        <Setter Target="Number.Foreground" Value="{ThemeResource CfDangerContrastBrush}" />
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfDangerBrush}" />
+                                        <Setter Target="Presenter.FontWeight" Value="SemiBold" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="CfStepVerticalStyle" TargetType="cf:CfStep">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusMd}" />
+        <Setter Property="MinHeight" Value="{ThemeResource CfStepHeight}" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfStep">
+                    <Grid x:Name="Root" Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}">
+                        <Border x:Name="LineAfter" Width="1" Margin="{ThemeResource CfStepLineMargin}" HorizontalAlignment="Left" />
+                        <Grid x:Name="Trigger">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid
+                                Width="{ThemeResource CfIcon8}"
+                                Height="{ThemeResource CfIcon8}"
+                                VerticalAlignment="Top">
+                                <Ellipse
+                                    x:Name="Indicator"
+                                    Fill="{ThemeResource CfSurfaceRaisedBrush}"
+                                    Stroke="{ThemeResource CfBorderStrongBrush}"
+                                    StrokeThickness="1" />
+                                <TextBlock
+                                    x:Name="Number"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    FontSize="{ThemeResource CfFontSm}"
+                                    FontWeight="SemiBold"
+                                    Foreground="{ThemeResource CfTextMutedBrush}" />
+                            </Grid>
+                            <StackPanel Grid.Column="1" Margin="{ThemeResource CfStepSideMargin}">
+                                <ContentPresenter
+                                    x:Name="Presenter"
+                                    HorizontalAlignment="Left"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    x:Name="DescriptionText"
+                                    MaxWidth="176"
+                                    HorizontalAlignment="Left"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    FontSize="{ThemeResource CfFontXs}"
+                                    Foreground="{ThemeResource CfTextSubtleBrush}"
+                                    TextAlignment="Start"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver" />
+                                <VisualState x:Name="Pressed" />
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Trigger.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="StepStates">
+                                <VisualState x:Name="Upcoming" />
+                                <VisualState x:Name="Complete">
+                                    <VisualState.Setters>
+                                        <Setter Target="Indicator.Fill" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="Indicator.Stroke" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="Number.Foreground" Value="{ThemeResource CfAccentContrastBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Current">
+                                    <VisualState.Setters>
+                                        <Setter Target="Indicator.Fill" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="Indicator.Stroke" Value="{ThemeResource CfAccentBrush}" />
+                                        <Setter Target="Number.Foreground" Value="{ThemeResource CfAccentContrastBrush}" />
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                        <Setter Target="Presenter.FontWeight" Value="SemiBold" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Failed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Indicator.Fill" Value="{ThemeResource CfDangerSolidBrush}" />
+                                        <Setter Target="Indicator.Stroke" Value="{ThemeResource CfDangerSolidBrush}" />
+                                        <Setter Target="Number.Foreground" Value="{ThemeResource CfDangerContrastBrush}" />
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfDangerBrush}" />
+                                        <Setter Target="Presenter.FontWeight" Value="SemiBold" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

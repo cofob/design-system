@@ -21,6 +21,8 @@ public partial class App : Application
         ElementSoundPlayer.State = ElementSoundPlayerState.Off;
     }
 
+    public static bool IsSavingPictures { get; private set; }
+
     public CfTheme DesignTheme => Resources.MergedDictionaries.OfType<CfTheme>().Single();
 
     protected override async void OnLaunched(LaunchActivatedEventArgs args)
@@ -32,8 +34,9 @@ public partial class App : Application
         DesignTheme.ColorMode = Enum.Parse<CfColorMode>(Read("--color") ?? nameof(CfColorMode.System));
         DesignTheme.Density = Enum.Parse<CfDensity>(Read("--density") ?? nameof(CfDensity.Compact));
 
-        window = new MainWindow(DesignTheme, Read("--page")?.Split(',')[0] ?? "Button");
         var shots = Read("--shots");
+        IsSavingPictures = shots is not null;
+        window = new MainWindow(DesignTheme, Read("--page")?.Split(',')[0] ?? "Button");
         var seconds = Read("--background");
         if (shots is null && seconds is null)
         {

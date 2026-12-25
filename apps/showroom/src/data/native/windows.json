@@ -86,16 +86,24 @@
     "styles": ["cofob", "system"]
   },
   "Splitter": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSplitter",
+    "styles": ["cofob", "system"]
   },
   "Panel": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPane",
+    "styles": ["cofob", "system"]
   },
   "StatusBar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfStatusBar",
+    "styles": ["cofob", "system"]
   },
   "ActionBar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfActionBar",
+    "styles": ["cofob", "system"]
   },
   "Separator": {
     "state": "done",
@@ -444,22 +452,32 @@
     "state": "planned"
   },
   "Pagination": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPagination",
+    "styles": ["cofob", "system"]
   },
   "PageLinks": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPageLinks",
+    "styles": ["cofob", "system"]
   },
   "Breadcrumbs": {
-    "state": "planned"
+    "state": "done",
+    "system": "BreadcrumbBar",
+    "styles": ["cofob", "system"]
   },
   "Stepper": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfStepper",
+    "styles": ["cofob", "system"]
   },
   "TableOfContents": {
     "state": "planned"
   },
   "Sidebar": {
-    "state": "planned"
+    "state": "done",
+    "system": "NavigationView",
+    "styles": ["cofob", "system"]
   },
   "CommandPalette": {
     "state": "planned"
@@ -486,10 +504,15 @@
     "state": "planned"
   },
   "Tabs": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTabs",
+    "styles": ["cofob", "system"]
   },
   "TabNav": {
-    "state": "planned"
+    "state": "done",
+    "api": "ShowSelectedItem",
+    "system": "SelectorBar",
+    "styles": ["cofob", "system"]
   },
   "Accordion": {
     "state": "planned"
@@ -512,7 +535,9 @@
     "styles": ["cofob", "system"]
   },
   "Navbar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfNavbar",
+    "styles": ["cofob", "system"]
   },
   "Footer": {
     "state": "none",

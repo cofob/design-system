@@ -1,0 +1,106 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.TabsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfTabs AutomationProperties.Name="Build report">
+            <cf:CfTab Content="The build took 42 seconds." Header="Summary" />
+            <cf:CfTab Content="No warnings in the last build." Header="Logs" />
+            <cf:CfTab Content="One archive, 3.1 MB." Header="Artifacts" />
+        </cf:CfTabs>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Default and disabled tabs">
+        <cf:CfTabs AutomationProperties.Name="Billing" SelectedIndex="1">
+            <cf:CfTab Content="12 EUR each month." Header="Monthly" />
+            <cf:CfTab Content="120 EUR each year." Header="Yearly" />
+            <cf:CfTab Content="Not available yet." Header="Team" IsEnabled="False" />
+        </cf:CfTabs>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Controlled">
+        <StackPanel cf:Cf.Gap="Md">
+            <cf:CfTabs x:Name="Visits" AutomationProperties.Name="Visits">
+                <cf:CfTab Content="120 visits." Header="Day" />
+                <cf:CfTab Content="940 visits." Header="Week" />
+            </cf:CfTabs>
+            <TextBlock cf:Cf.Size="Md"><Run Text="Selected:" /> <Run Text="{x:Bind NameOf(Visits.SelectedIndex), Mode=OneWay}" /></TextBlock>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Same selection in several tabs">
+        <StackPanel cf:Cf.Gap="Md">
+            <cf:CfTabs AutomationProperties.Name="Install" SyncKey="package-manager">
+                <cf:CfTab Content="npm install sharp" Header="npm" />
+                <cf:CfTab Content="pnpm add sharp" Header="pnpm" />
+            </cf:CfTabs>
+            <cf:CfTabs AutomationProperties.Name="Build" SyncKey="package-manager">
+                <cf:CfTab Content="npm run build" Header="npm" />
+                <cf:CfTab Content="pnpm build" Header="pnpm" />
+            </cf:CfTabs>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Manual activation">
+        <cf:CfTabs AutomationProperties.Name="Reports" IsManual="True">
+            <cf:CfTab Content="8,400 requests." Header="Traffic" />
+            <cf:CfTab Content="12 failed requests." Header="Errors" />
+        </cf:CfTabs>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Vertical">
+        <cf:CfTabs AutomationProperties.Name="Settings" Orientation="Vertical">
+            <cf:CfTab Content="Your name and photo." Header="Profile" />
+            <cf:CfTab Content="Your password and sessions." Header="Security" />
+        </cf:CfTabs>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Fixed height">
+        <cf:CfTabs Height="192" AutomationProperties.Name="Release">
+            <cf:CfTab Header="Steps">
+                <StackPanel cf:Cf.Gap="Xs">
+                    <TextBlock cf:Cf.Size="Md" Text="1. Install the packages" />
+                    <TextBlock cf:Cf.Size="Md" Text="2. Check the types" />
+                    <TextBlock cf:Cf.Size="Md" Text="3. Build the styles" />
+                    <TextBlock cf:Cf.Size="Md" Text="4. Build the pages" />
+                    <TextBlock cf:Cf.Size="Md" Text="5. Run the tests" />
+                    <TextBlock cf:Cf.Size="Md" Text="6. Upload the files" />
+                    <TextBlock cf:Cf.Size="Md" Text="7. Clear the cache" />
+                    <TextBlock cf:Cf.Size="Md" Text="8. Send the report" />
+                </StackPanel>
+            </cf:CfTab>
+            <cf:CfTab Content="All steps passed." Header="Result" />
+        </cf:CfTabs>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Full height">
+        <cf:CfTabs Height="224" Padding="0" AutomationProperties.Name="Address book" IsScrollable="False">
+            <cf:CfTab Header="Contacts">
+                <cf:CfPane AutomationProperties.Name="Contacts" IsScrollable="False" Padding="0">
+                    <cf:CfPane.Toolbar>
+                        <AutoSuggestBox cf:Cf.Size="Sm" AutomationProperties.Name="Search contacts" PlaceholderText="Search contacts" QueryIcon="Find" />
+                    </cf:CfPane.Toolbar>
+                    <ListView AutomationProperties.Name="Contacts" ItemsSource="{x:Bind Contacts}" SelectionMode="None" />
+                </cf:CfPane>
+            </cf:CfTab>
+            <cf:CfTab Content="No groups." Header="Groups" />
+        </cf:CfTabs>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Rich content">
+        <cf:CfTabs AutomationProperties.Name="Releases">
+            <cf:CfTab Header="Stable">
+                <cf:CfInline Gap="Sm">
+                    <TextBlock cf:Cf.Size="Md" Text="Version 2.4" />
+                    <cf:CfBadge cf:Cf.Tone="Success" Content="Supported" />
+                </cf:CfInline>
+            </cf:CfTab>
+            <cf:CfTab Header="Beta">
+                <HyperlinkButton Content="Read the beta notes" />
+            </cf:CfTab>
+        </cf:CfTabs>
+    </local:Example>
+</local:GalleryPage>

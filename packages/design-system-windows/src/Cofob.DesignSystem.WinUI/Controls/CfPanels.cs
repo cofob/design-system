@@ -82,8 +82,30 @@ public abstract partial class CfPanel : Panel
         _ => (0, child.DesiredSize.Height),
     };
 
-    /// <summary>The distance from the top of a child to the line of its first text.</summary>
-    protected static double Baseline(UIElement child)
+    readonly Dictionary<UIElement, double> lines = [];
+    int attempts;
+
+    /// <summary>The distance from the top of a child to the line of its first text, at the time of the last Measure.</summary>
+    protected double Baseline(UIElement child)
+    {
+        if (!lines.TryGetValue(child, out var line)) lines[child] = line = ReadBaseline(child);
+        return line;
+    }
+
+    /// <summary>Call it at the start of Measure.</summary>
+    protected void ForgetBaselines() => lines.Clear();
+
+    /// <summary>
+    /// Call it at the end of Arrange. A text has no position in its control before the first Arrange, so the first Measure can
+    /// be wrong. The panel then does it again.
+    /// </summary>
+    protected void CheckBaselines()
+    {
+        if (lines.All(line => Math.Abs(ReadBaseline(line.Key) - line.Value) < 0.5)) attempts = 0;
+        else if (attempts++ < 3) DispatcherQueue.TryEnqueue(InvalidateMeasure);
+    }
+
+    static double ReadBaseline(UIElement child)
     {
         if (child is TextBlock text) return text.Margin.Top + text.BaselineOffset;
         var first = FirstText(child);
@@ -143,6 +165,7 @@ public sealed partial class CfInline : CfPanel
     /// <inheritdoc/>
     protected override Size MeasureOverride(Size available)
     {
+        ForgetBaselines();
         var children = Shown.ToArray();
         foreach (var child in children) child.Measure(new(IsWrapping ? available.Width : double.PositiveInfinity, double.PositiveInfinity));
         if (!IsWrapping && children.Length > 0 && !double.IsInfinity(available.Width))
@@ -181,6 +204,7 @@ public sealed partial class CfInline : CfPanel
             }
             top += height + Space;
         }
+        CheckBaselines();
         return size;
     }
 

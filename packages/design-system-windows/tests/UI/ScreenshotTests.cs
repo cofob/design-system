@@ -7,7 +7,8 @@ namespace Cofob.DesignSystem.UITests;
 
 /// <summary>
 /// Compares the pictures of the gallery with the folder Baselines. The baselines come from the GitHub runner, because
-/// another computer draws text in another way. CF_BASELINES sets another folder. CF_UPDATE=1 replaces the baselines.
+/// another computer draws text in another way. So the comparison runs only there, or with CF_BASELINES, which sets another
+/// folder. CF_UPDATE=1 replaces the baselines.
 /// CF_SHOTS sets the folder for the new pictures. Its folder baselines gets the pictures that belong in Baselines.
 /// </summary>
 [TestClass]
@@ -18,6 +19,9 @@ public class ScreenshotTests
     /// between the runner and another computer. The first one finds a weak color change on a large surface.
     /// </summary>
     static readonly (int Levels, double Share)[] limits = [(4, 0.0014), (16, 0.00025)];
+
+    static readonly bool isCompared = Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true"
+        || Environment.GetEnvironmentVariable("CF_BASELINES") is not null;
 
     static readonly string baselines = Environment.GetEnvironmentVariable("CF_BASELINES")
         ?? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../Baselines"));
@@ -53,25 +57,33 @@ public class ScreenshotTests
     public static IEnumerable<object[]> Names =>
         from page in PageNames.All from picture in page.Pictures select new object[] { picture };
 
+    public static IEnumerable<object[]> StoredNames => stored.Select(name => new object[] { name });
+
     [TestMethod]
     [DynamicData(nameof(Names))]
+    public async Task Picture_is_not_empty(string name)
+    {
+        var picture = await Read(Path.Combine(shots, name));
+        Assert.IsTrue(picture.Pixels.Chunk(4).Any(pixel => !pixel.SequenceEqual(picture.Pixels[..4])), "The picture is empty.");
+    }
+
+    [TestMethod]
+    [DynamicData(nameof(StoredNames))]
     public async Task Picture_did_not_change(string name)
     {
         var actual = Path.Combine(shots, name);
         var expected = Path.Combine(baselines, name);
-        Assert.IsTrue(File.Exists(actual), actual);
-        var after = await Read(actual);
-        Assert.IsTrue(after.Pixels.Chunk(4).Any(pixel => !pixel.SequenceEqual(after.Pixels[..4])), "The picture is empty.");
-        if (!stored.Contains(name)) return;
         if (Environment.GetEnvironmentVariable("CF_UPDATE") == "1")
         {
             Directory.CreateDirectory(baselines);
             File.Copy(actual, expected, true);
             return;
         }
+        if (!isCompared) Assert.Inconclusive("Only the GitHub runner compares with the baselines.");
         if (!File.Exists(expected)) Assert.Inconclusive($"There is no baseline {expected}.");
 
         var before = await Read(expected);
+        var after = await Read(actual);
         Assert.AreEqual((before.Width, before.Height), (after.Width, after.Height), "size");
         foreach (var (levels, allowed) in limits)
         {

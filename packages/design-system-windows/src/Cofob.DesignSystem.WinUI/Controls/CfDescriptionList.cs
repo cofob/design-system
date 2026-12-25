@@ -198,6 +198,7 @@ public sealed partial class CfTermPanel : CfPanel
     /// <inheritdoc/>
     protected override Size MeasureOverride(Size available)
     {
+        ForgetBaselines();
         if (Children is not [var term, var text]) return default;
         if (!IsSide(available.Width))
         {
@@ -233,6 +234,7 @@ public sealed partial class CfTermPanel : CfPanel
         var start = IsEndAligned ? Math.Max(0, size.Width - text.DesiredSize.Width) : TermWidth + Space;
         term.Arrange(new(0, line - Baseline(term), IsEndAligned ? term.DesiredSize.Width : TermWidth, term.DesiredSize.Height));
         text.Arrange(new(start, line - Baseline(text), Math.Max(0, size.Width - start), text.DesiredSize.Height));
+        CheckBaselines();
         return size;
     }
 }

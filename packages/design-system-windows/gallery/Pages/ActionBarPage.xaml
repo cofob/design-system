@@ -1,0 +1,46 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.ActionBarPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <Grid Height="256">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <ScrollViewer>
+                <StackPanel x:Name="Room" cf:Cf.Gap="Md">
+                    <TextBox Header="Name" TextChanged="Edit" />
+                    <TextBox Header="Place" TextChanged="Edit" />
+                    <TextBox Header="Owner" TextChanged="Edit" />
+                    <TextBox Header="Note" TextChanged="Edit" />
+                </StackPanel>
+            </ScrollViewer>
+            <cf:CfActionBar Grid.Row="1">
+                <TextBlock
+                    x:Name="State"
+                    cf:Cf.Size="Sm"
+                    cf:Cf.Tone="Muted"
+                    AutomationProperties.LiveSetting="Polite"
+                    Text="No changes" />
+                <cf:CfActionBar.Actions>
+                    <StackPanel cf:Cf.Gap="Sm" Orientation="Horizontal">
+                        <Button x:Name="Discard" cf:Cf.Variant="Secondary" Click="Reset" Content="Discard" IsEnabled="False" />
+                        <Button x:Name="Save" Content="Save" IsEnabled="False" />
+                    </StackPanel>
+                </cf:CfActionBar.Actions>
+            </cf:CfActionBar>
+        </Grid>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Only buttons">
+        <cf:CfActionBar>
+            <cf:CfActionBar.Actions>
+                <Button Content="Next step" />
+            </cf:CfActionBar.Actions>
+        </cf:CfActionBar>
+    </local:Example>
+</local:GalleryPage>

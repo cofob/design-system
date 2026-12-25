@@ -81,6 +81,18 @@ public record PageNames(
         new("Skeleton", Dark: true),
         new("ResponsiveImage", Sizes: false, Dark: true),
         new("Avatar", Dark: true),
+        new("Panel", Dark: true, Rtl: true, Dense: true),
+        new("StatusBar", Dark: true),
+        new("ActionBar"),
+        new("Splitter", Rtl: true),
+        new("Navbar", Dark: true, Rtl: true),
+        new("Sidebar", Dark: true, Rtl: true),
+        new("Breadcrumbs", Dark: true, Rtl: true),
+        new("Pagination", States: true),
+        new("PageLinks", States: true),
+        new("Stepper", Dark: true, Rtl: true),
+        new("Tabs", States: true, Dense: true),
+        new("TabNav", Dark: true, Rtl: true),
     ];
 
     /// <summary>The names of the pictures, such as text-field.cofob.light.dense.png.</summary>
