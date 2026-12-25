@@ -128,8 +128,7 @@ struct SkeletonPage: View {
             CfSkeleton(.text).frame(maxWidth: 320)
           }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Loading the profile")
+        .accessibilityRepresentation { ProgressView("Loading the profile") }
       }
       Example("Loading content") {
         VStack(alignment: .leading, spacing: 16) {

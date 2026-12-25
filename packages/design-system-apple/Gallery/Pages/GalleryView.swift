@@ -23,8 +23,7 @@ struct GalleryView: View {
       List(GalleryPage.all, selection: Binding($page)) { Text($0.name) }.cfSidebarStyle()
     } detail: {
       if let selected = GalleryPage.all.first(where: { $0.name == page }) {
-        ScrollView { selected.content() }
-          .accessibilityIdentifier("page")
+        page(selected)
           .background(.cf(\.canvas))
           .cfToasts()
           .navigationTitle(selected.name)
@@ -40,6 +39,14 @@ struct GalleryView: View {
       }
     )
     .cofobTheme(CofobTheme(style: style, colorMode: colorMode, density: density))
+  }
+
+  @ViewBuilder private func page(_ page: GalleryPage) -> some View {
+    if page.isWindow {
+      page.content().environment(\.isWindowPage, true)
+    } else {
+      ScrollView { page.content() }.accessibilityIdentifier("page")
+    }
   }
 
   private var themeMenu: some View {

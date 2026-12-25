@@ -14,7 +14,8 @@ final class ShellUITests: GalleryTestCase {
   /// The line changes the saved value, and a button restores the first sizes.
   func testSplitter() {
     open("Splitter", style: "cofob")
-    let chats = app.groups["Chats"].firstMatch
+    // The panel is one element with its scroll view.
+    let chats = app.scrollViews["Chats"].firstMatch
     XCTAssertTrue(chats.waitForExistence(timeout: 5))
     reveal(app.buttons["Reset sizes"])
     XCTAssertEqual(chats.frame.width, 160, accuracy: 1)

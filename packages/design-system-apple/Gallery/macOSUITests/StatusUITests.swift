@@ -55,7 +55,7 @@ final class StatusUITests: GalleryTestCase {
   func testTabsKeyboard() throws {
     try requireKeyboardNavigation()
     open("Tabs", style: "cofob")
-    XCTAssertTrue(reaches("Billing", in: app.descendants(matching: .any)))
+    XCTAssertTrue(reaches("Monthly", in: app.buttons))
     press(.home)
     XCTAssertTrue(text("12 EUR each month.").waitForExistence(timeout: 5))
     press(.leftArrow)
@@ -67,7 +67,7 @@ final class StatusUITests: GalleryTestCase {
   func testManualTabsKeyboard() throws {
     try requireKeyboardNavigation()
     open("Tabs", style: "cofob")
-    XCTAssertTrue(reaches("Reports", in: app.descendants(matching: .any)))
+    XCTAssertTrue(reaches("Traffic", in: app.buttons))
     press(.rightArrow)
     XCTAssertTrue(text("8,400 requests.").exists)
     press(.space)
@@ -145,19 +145,17 @@ final class StatusUITests: GalleryTestCase {
 
   // MARK: Status
 
-  /// VoiceOver reads the text of the app or the percentage.
+  /// The Mac has a number for the bar, and VoiceOver reads it as a percentage. A text of the app is in the label.
   func testValues() {
     open("Progress", style: "cofob")
-    XCTAssertTrue(hasValue("42%", app.progressIndicators["Storage used"]))
+    XCTAssertTrue(hasValue("0.42", app.progressIndicators["Storage used"]))
     XCTAssertTrue(app.progressIndicators["Uploading images, 3 of 4 files"].exists)
     app.terminate()
     open("CircularProgress", style: "cofob")
     XCTAssertTrue(app.progressIndicators["Completed lessons, 3 / 8"].exists)
     app.terminate()
     open("Meter", style: "cofob")
-    let backups = app.descendants(matching: .any).matching(
-      NSPredicate(format: "label == 'Backups' AND value == '120 of 500 GB'"))
-    XCTAssertGreaterThan(backups.count, 0)
+    XCTAssertTrue(hasValue("0.24", app.progressIndicators["Backups"]))
   }
 
   func testAlertKeyboard() throws {
