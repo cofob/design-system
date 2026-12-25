@@ -28,11 +28,20 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Grid x:Name="Root" CornerRadius="{TemplateBinding CornerRadius}">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" />
+                    <Grid>
+                        <Border
+                            x:Name="Surface"
+                            Background="{TemplateBinding Background}"
+                            BackgroundSizing="OuterBorderEdge"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}" />
                         <Border
                             x:Name="HoverLayer"
                             Background="{TemplateBinding cf:CfTemplate.HoverBackground}"
+                            BackgroundSizing="OuterBorderEdge"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="{TemplateBinding CornerRadius}"
                             Opacity="0">
                             <Border.OpacityTransition>
@@ -47,16 +56,14 @@
                             Opacity="0" />
                         <ContentPresenter
                             x:Name="ContentPresenter"
+                            Margin="{TemplateBinding BorderThickness}"
                             Padding="{TemplateBinding Padding}"
                             HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                             VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
                             AutomationProperties.AccessibilityView="Raw"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
                             Content="{TemplateBinding Content}"
                             ContentTemplate="{TemplateBinding ContentTemplate}"
                             ContentTransitions="{TemplateBinding ContentTransitions}"
-                            CornerRadius="{TemplateBinding CornerRadius}"
                             Foreground="{TemplateBinding Foreground}" />
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CommonStates">
@@ -74,7 +81,7 @@
                                 </VisualState>
                                 <VisualState x:Name="Disabled">
                                     <VisualState.Setters>
-                                        <Setter Target="Root.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                        <Setter Target="Surface.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
                                         <Setter Target="ContentPresenter.Foreground" Value="{Binding (cf:CfTemplate.DisabledForeground), RelativeSource={RelativeSource TemplatedParent}}" />
                                     </VisualState.Setters>
                                 </VisualState>
@@ -394,11 +401,7 @@
                                     x:Name="TrackOn"
                                     Background="{ThemeResource CfAccentBrush}"
                                     CornerRadius="{ThemeResource CfSwitchRadiusMd}"
-                                    Opacity="0">
-                                    <Border.OpacityTransition>
-                                        <ScalarTransition Duration="0:0:0.2" />
-                                    </Border.OpacityTransition>
-                                </Border>
+                                    Opacity="0" />
                                 <Grid
                                     x:Name="SwitchKnob"
                                     Width="{ThemeResource CfSwitchThumbMd}"
@@ -453,6 +456,7 @@
                                 </VisualState>
                             </VisualStateGroup>
                             <VisualStateGroup x:Name="ToggleStates">
+                                <!-- An OpacityTransition here crashes WinUI 2.7.2 when a switch starts in the On state. -->
                                 <VisualStateGroup.Transitions>
                                     <VisualTransition From="Dragging" GeneratedDuration="0" To="On">
                                         <Storyboard>
@@ -467,11 +471,15 @@
                                     <VisualTransition From="On" GeneratedDuration="0" To="Off">
                                         <Storyboard>
                                             <RepositionThemeAnimation FromHorizontalOffset="{Binding TemplateSettings.KnobOnToOffOffset, RelativeSource={RelativeSource TemplatedParent}}" TargetName="SwitchKnob" />
+                                            <DoubleAnimation Storyboard.TargetName="TrackOn" Storyboard.TargetProperty="Opacity" From="1" To="0" Duration="0:0:0.2" />
+                                            <DoubleAnimation Storyboard.TargetName="KnobOn" Storyboard.TargetProperty="Opacity" From="1" To="0" Duration="0:0:0.2" />
                                         </Storyboard>
                                     </VisualTransition>
                                     <VisualTransition From="Off" GeneratedDuration="0" To="On">
                                         <Storyboard>
                                             <RepositionThemeAnimation FromHorizontalOffset="{Binding TemplateSettings.KnobOffToOnOffset, RelativeSource={RelativeSource TemplatedParent}}" TargetName="SwitchKnob" />
+                                            <DoubleAnimation Storyboard.TargetName="TrackOn" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.2" />
+                                            <DoubleAnimation Storyboard.TargetName="KnobOn" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.2" />
                                         </Storyboard>
                                     </VisualTransition>
                                 </VisualStateGroup.Transitions>

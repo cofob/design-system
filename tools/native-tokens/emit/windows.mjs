@@ -31,6 +31,9 @@ const mix = (values, mapping, opacity = 1) => {
   const [red, green, blue, alpha] = values[token];
   return argb([red, green, blue, Math.round(alpha * own * opacity)]);
 };
+const disabledOpacity = 0.55;
+const fade = (front, back) =>
+  front.map((value, index) => Math.round(value * disabledOpacity + back[index] * (1 - disabledOpacity)));
 const systemBrush = (key, name) =>
   `<SolidColorBrush x:Key="${key}" Color="{ThemeResource SystemColor${name}Color}" />`;
 const thickness = (name, ...values) =>
@@ -51,9 +54,11 @@ function tokenColors(tokens) {
     ]),
     ...buttonBrushes((parts, key) => [
       ...Object.entries(parts.tokens).map(([part, mapping]) => brush(key(part), mix(values, mapping))),
-      brush(key("disabled"), mix(values, parts.tokens.foreground)),
+      // CSS fades a disabled button as one picture. XAML fades each part, so the text gets the final color.
+      brush(key("disabled"), argb(fade(values[parts.tokens.foreground], values.canvas))),
+      brush(key("disabled-background"), mix(values, parts.tokens.background, disabledOpacity)),
     ]),
-    '<x:Double x:Key="CfDisabledOpacity">0.55</x:Double>',
+    `<x:Double x:Key="CfDisabledOpacity">${disabledOpacity}</x:Double>`,
     '<x:Double x:Key="CfFieldDisabledOpacity">0.7</x:Double>',
     brush("CfFieldDisabledBrush", argb(values.text)),
   ];
@@ -65,9 +70,10 @@ function tokenColors(tokens) {
         systemBrush(`Cf${pascal(name)}Brush`, target),
       ];
     }),
-    ...buttonBrushes((parts, key) =>
-      Object.entries(parts.contrast).map(([part, target]) => systemBrush(key(part), target)),
-    ),
+    ...buttonBrushes((parts, key) => [
+      ...Object.entries(parts.contrast).map(([part, target]) => systemBrush(key(part), target)),
+      systemBrush(key("disabled-background"), "ButtonFace"),
+    ]),
     '<x:Double x:Key="CfDisabledOpacity">1</x:Double>',
     '<x:Double x:Key="CfFieldDisabledOpacity">1</x:Double>',
     systemBrush("CfFieldDisabledBrush", "GrayText"),
@@ -130,6 +136,13 @@ function density(values) {
   const { fonts, numbers } = metrics(values);
   const { space, control, size, focus, fontSize, lineHeight } = values;
   // The switch follows .cf-switch in components.css.
+  // The line height of a button is 1 in CSS. In XAML the text is as high as the font: 1.366.
+  const buttonPadding = (step, inline, block) =>
+    thickness(
+      `button-padding-${step}`,
+      inline,
+      Math.max(0, Math.floor(block - fontSize[step].small * 0.183)),
+    );
   const switchSizes = { sm: 0.875, md: 1, lg: 1.25 };
   return dictionary(
     [
@@ -148,9 +161,9 @@ function density(values) {
       thickness("focus-margin", -(focus.width + focus.offset)),
       thickness("focus-thickness", focus.width),
       `    <CornerRadius x:Key="CfFocusRadiusMd">${values.radius.md + focus.width + focus.offset}</CornerRadius>`,
-      thickness("button-padding-sm", space[3], space[1]),
-      thickness("button-padding-md", space[4], space[2]),
-      thickness("button-padding-lg", space[5], space[3]),
+      buttonPadding("sm", space[3], space[1]),
+      buttonPadding("md", space[4], space[2]),
+      buttonPadding("lg", space[5], space[3]),
       ...["sm", "md", "lg"].map((step) =>
         thickness(`input-padding-${step}`, space[3], control[`padding-block-${step}`]),
       ),

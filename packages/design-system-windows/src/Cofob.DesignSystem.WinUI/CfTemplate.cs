@@ -12,7 +12,10 @@ public static partial class CfTemplate
     /// <summary>The background under the pointer.</summary>
     public static readonly DependencyProperty HoverBackgroundProperty = Register("HoverBackground", typeof(Brush), null);
 
-    /// <summary>The text color of a disabled control. It differs from the normal color only in a contrast theme.</summary>
+    /// <summary>The background of a disabled control in the system style.</summary>
+    public static readonly DependencyProperty DisabledBackgroundProperty = Register("DisabledBackground", typeof(Brush), null);
+
+    /// <summary>The text color of a disabled control.</summary>
     public static readonly DependencyProperty DisabledForegroundProperty = Register("DisabledForeground", typeof(Brush), null);
 
     /// <summary>The height of the track of a switch.</summary>
@@ -29,6 +32,8 @@ public static partial class CfTemplate
 #pragma warning disable CS1591 // The properties have the documentation.
     public static Brush? GetHoverBackground(DependencyObject element) => (Brush?)element.GetValue(HoverBackgroundProperty);
     public static void SetHoverBackground(DependencyObject element, Brush? value) => element.SetValue(HoverBackgroundProperty, value);
+    public static Brush? GetDisabledBackground(DependencyObject element) => (Brush?)element.GetValue(DisabledBackgroundProperty);
+    public static void SetDisabledBackground(DependencyObject element, Brush? value) => element.SetValue(DisabledBackgroundProperty, value);
     public static Brush? GetDisabledForeground(DependencyObject element) => (Brush?)element.GetValue(DisabledForegroundProperty);
     public static void SetDisabledForeground(DependencyObject element, Brush? value) => element.SetValue(DisabledForegroundProperty, value);
     public static double GetTrackHeight(DependencyObject element) => (double)element.GetValue(TrackHeightProperty);

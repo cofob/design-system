@@ -1,7 +1,9 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
+using Microsoft.UI.Xaml.Shapes;
 using Windows.UI.ViewManagement;
 
 namespace Cofob.DesignSystem;
@@ -26,7 +28,15 @@ public sealed partial class CfButtonContent : ContentControl
         if (button is null)
         {
             DependencyObject? parent = this;
-            while (parent is not null and not Button) parent = VisualTreeHelper.GetParent(parent);
+            ContentPresenter? presenter = null;
+            while (parent is not null and not Button)
+            {
+                // The states of the button change the color of this presenter. A shape does not inherit it.
+                presenter = parent as ContentPresenter ?? presenter;
+                parent = VisualTreeHelper.GetParent(parent);
+            }
+            ((Shape)GetTemplateChild("SpinnerRing")).SetBinding(
+                Shape.StrokeProperty, new Binding { Source = presenter, Path = new(nameof(ContentPresenter.Foreground)) });
             button = parent as Button;
             foreach (var property in (DependencyProperty[])[Cf.IsLoadingProperty, Cf.StartIconProperty, Cf.EndIconProperty])
             {

@@ -5,14 +5,18 @@ namespace Cofob.Gallery;
 
 /// <summary>
 /// Arguments: --page Button, --style System, --color Dark, --density Comfortable.
-/// --background shows the window without the focus and outside the screen.
-/// --shots folder saves pictures of all pages and closes.
+/// --background 60 shows the window without the focus and outside the screen, and closes it after 60 seconds.
+/// --shots folder saves pictures of all pages, or of the page from --page, and closes.
 /// </summary>
 public partial class App : Application
 {
     MainWindow? window;
 
-    public App() => InitializeComponent();
+    public App()
+    {
+        InitializeComponent();
+        ElementSoundPlayer.State = ElementSoundPlayerState.Off;
+    }
 
     public CfTheme DesignTheme => Resources.MergedDictionaries.OfType<CfTheme>().Single();
 
@@ -27,16 +31,22 @@ public partial class App : Application
 
         window = new MainWindow(DesignTheme, Read("--page") ?? "Button");
         var shots = Read("--shots");
-        if (shots is null && !arguments.Contains("--background"))
+        var seconds = Read("--background");
+        if (shots is null && seconds is null)
         {
             window.Activate();
             return;
         }
         window.ShowInBackground();
-        if (shots is null) return;
+        if (shots is null)
+        {
+            await Task.Delay(TimeSpan.FromSeconds(int.Parse(seconds!)));
+            Exit();
+            return;
+        }
         try
         {
-            await Shots.Save(window, DesignTheme, shots);
+            await Shots.Save(window, DesignTheme, shots, Read("--page"));
         }
         catch (Exception exception)
         {

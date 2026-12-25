@@ -29,11 +29,11 @@
                             Visibility="Collapsed">
                             <!-- Three quarters of a ring -->
                             <Path
+                                x:Name="SpinnerRing"
                                 Width="16"
                                 Height="16"
                                 Data="M 12.95 3.05 A 7 7 0 1 0 12.95 12.95"
                                 RenderTransformOrigin="0.5,0.5"
-                                Stroke="{TemplateBinding Foreground}"
                                 StrokeThickness="2">
                                 <Path.RenderTransform>
                                     <RotateTransform x:Name="SpinnerRotation" />

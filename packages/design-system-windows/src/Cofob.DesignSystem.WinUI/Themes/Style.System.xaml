@@ -39,7 +39,7 @@
                     </VisualState>
                     <VisualState x:Name="Disabled">
                         <VisualState.Setters>
-                            <Setter Target="ContentPresenter.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                            <Setter Target="ContentPresenter.Background" Value="{Binding (cf:CfTemplate.DisabledBackground), RelativeSource={RelativeSource TemplatedParent}}" />
                             <Setter Target="ContentPresenter.Foreground" Value="{Binding (cf:CfTemplate.DisabledForeground), RelativeSource={RelativeSource TemplatedParent}}" />
                         </VisualState.Setters>
                     </VisualState>
@@ -63,6 +63,8 @@
         <Setter Property="Foreground" Value="{ThemeResource CfButtonGhostForegroundBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource CfButtonGhostBorderBrush}" />
         <Setter Property="cf:CfTemplate.DisabledForeground" Value="{ThemeResource CfButtonGhostDisabledBrush}" />
+        <Setter Property="cf:CfTemplate.DisabledBackground" Value="{ThemeResource CfButtonGhostDisabledBackgroundBrush}" />
+        <Setter Property="BackgroundSizing" Value="OuterBorderEdge" />
         <Setter Property="Template" Value="{StaticResource CfSystemButtonTemplate}" />
     </Style>
     <Style x:Key="CfButtonDangerMdStyle" BasedOn="{StaticResource CfButtonSecondaryMdStyle}" TargetType="Button">
@@ -71,6 +73,8 @@
         <Setter Property="Foreground" Value="{ThemeResource CfButtonDangerForegroundBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource CfButtonDangerBorderBrush}" />
         <Setter Property="cf:CfTemplate.DisabledForeground" Value="{ThemeResource CfButtonDangerDisabledBrush}" />
+        <Setter Property="cf:CfTemplate.DisabledBackground" Value="{ThemeResource CfButtonDangerDisabledBackgroundBrush}" />
+        <Setter Property="BackgroundSizing" Value="OuterBorderEdge" />
         <Setter Property="Template" Value="{StaticResource CfSystemButtonTemplate}" />
     </Style>
     <Style x:Key="CfButtonPrimarySmStyle" BasedOn="{StaticResource CfButtonPrimaryMdStyle}" TargetType="Button">

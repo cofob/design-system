@@ -80,9 +80,9 @@
     <Thickness x:Key="CfFocusMargin">-6</Thickness>
     <Thickness x:Key="CfFocusThickness">3</Thickness>
     <CornerRadius x:Key="CfFocusRadiusMd">14</CornerRadius>
-    <Thickness x:Key="CfButtonPaddingSm">12,4</Thickness>
-    <Thickness x:Key="CfButtonPaddingMd">16,8</Thickness>
-    <Thickness x:Key="CfButtonPaddingLg">20,12</Thickness>
+    <Thickness x:Key="CfButtonPaddingSm">12,1</Thickness>
+    <Thickness x:Key="CfButtonPaddingMd">16,5</Thickness>
+    <Thickness x:Key="CfButtonPaddingLg">20,8</Thickness>
     <Thickness x:Key="CfInputPaddingSm">12,4</Thickness>
     <Thickness x:Key="CfInputPaddingMd">12,8</Thickness>
     <Thickness x:Key="CfInputPaddingLg">12,12</Thickness>
