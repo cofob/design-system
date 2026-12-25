@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/native.yml
+      - packages/design-system-android/**
       - packages/design-system-apple/**
       - packages/design-system-gpui/**
       - packages/design-system-windows/**
@@ -139,3 +140,35 @@ jobs:
           workspaces: packages/design-system-gpui
       - run: cargo build -p cofob-design-system-gallery --locked
       - run: cargo test -p cofob-design-system --test components --locked
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      # The screenshots depend on this image. The SDK in it is not readable by other users than root.
+      image: cimg/android:2026.12.1
+      options: --user root
+    env:
+      GRADLE_USER_HOME: /tmp/gradle
+    defaults:
+      run:
+        working-directory: packages/design-system-android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/gradle/caches/modules-2
+            /tmp/gradle/wrapper
+          key: gradle-${{ hashFiles('packages/design-system-android/**/*.gradle.kts', 'packages/design-system-android/gradle/**') }}
+          restore-keys: gradle-
+      # Two runs, because the tests and R8 at the same time need more memory.
+      - run: ./gradlew testDebugUnitTest verifyRoborazziDebug checkAbi
+      - run: ./gradlew lintDebug assembleRelease :cofob-only:checkUnusedStyle
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: android-reports
+          path: |
+            packages/design-system-android/*/build/reports
+            packages/design-system-android/*/build/outputs/roborazzi
