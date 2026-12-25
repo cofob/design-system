@@ -184,9 +184,10 @@ the screenshot test compares with `tests/UI/Baselines`. On another computer it o
 text is a little different there. Take new baselines only from the folder `baselines` in the artifact of the GitHub job, and run
 `oxipng -o 4 --strip safe` on them. `PageNames.Baselines` selects the pictures, because Git keeps each one forever.
 
-Open point: once, in the style `System`, the gallery stopped answering from the page of `Dialog` on. UI Automation timed out
-while the gallery used the CPU. The cause is not known. If this happens again, the UI tests save `gallery-<id>.dmp` next to
-the pictures.
+Do not call `ItemsView.StartBringItemIntoView` for an item outside the visible part before the first scroll is done. On a busy
+computer it can stay in an endless loop, and the application does not answer. `Cf.ShowSelectedItem` had this defect and now
+scrolls the view itself. The gallery stopped once at the pages `Dialog`, `ConfirmDialog`, and `TabNav`, probably for the same
+reason. After a timeout, the UI tests save `gallery-<id>.dmp` next to the pictures.
 
 To test the package without the project:
 

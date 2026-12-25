@@ -74,10 +74,10 @@ sealed partial class MainWindow : Window
     public void ClosePage() => navigation.Content = null;
 
     /// <summary>Tests use the window without disturbing the person at the computer.</summary>
-    public void ShowInBackground(int width, int height)
+    public void ShowInBackground(int width, int height, bool isOnScreen)
     {
         AppWindow.IsShownInSwitchers = false;
-        AppWindow.MoveAndResize(new(-20000, -20000, width, height));
+        AppWindow.MoveAndResize(isOnScreen ? new(0, 0, width, height) : new(-20000, -20000, width, height));
         AppWindow.Show(activateWindow: false);
     }
 

@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI.ViewManagement;
@@ -8,13 +7,18 @@ namespace Cofob.DesignSystem;
 /// <summary>Gives a property the value of a theme resource from code, as ThemeResource does in XAML.</summary>
 public static class CfResources
 {
-    /// <summary>The bindings of one element. The table does not keep the element alive.</summary>
+    /// <summary>
+    /// The bindings of one element. The element keeps them itself. A table with the elements as keys loses them: the garbage
+    /// collector removes the .NET object of an element that only the window uses, and the next one is another key.
+    /// </summary>
     sealed class Bindings
     {
         public Dictionary<DependencyProperty, (string Key, Func<object, object>? Convert)> Values { get; } = [];
     }
 
-    static readonly ConditionalWeakTable<FrameworkElement, Bindings> table = [];
+    static readonly DependencyProperty bindingsProperty =
+        DependencyProperty.RegisterAttached("Bindings", typeof(object), typeof(CfResources), new(null));
+
     static readonly AccessibilitySettings accessibility = new();
 
     /// <summary>Windows uses a contrast theme.</summary>
@@ -30,10 +34,10 @@ public static class CfResources
     public static T SetResource<T>(
         this T element, DependencyProperty property, string key, Func<object, object>? convert = null) where T : FrameworkElement
     {
-        if (!table.TryGetValue(element, out var bindings))
+        if (element.GetValue(bindingsProperty) is not Bindings bindings)
         {
             bindings = new();
-            table.Add(element, bindings);
+            element.SetValue(bindingsProperty, bindings);
             element.ActualThemeChanged += (sender, _) => Update(sender);
             element.Loaded += (sender, _) => Update((FrameworkElement)sender);
         }
@@ -45,7 +49,7 @@ public static class CfResources
     /// <summary>Removes the resource and the value of the property.</summary>
     public static void ClearResource(this FrameworkElement element, DependencyProperty property)
     {
-        if (table.TryGetValue(element, out var bindings) && bindings.Values.Remove(property)) element.ClearValue(property);
+        if (element.GetValue(bindingsProperty) is Bindings bindings && bindings.Values.Remove(property)) element.ClearValue(property);
     }
 
     /// <summary>The current value of a resource for this element.</summary>
@@ -78,7 +82,7 @@ public static class CfResources
 
     static void Update(FrameworkElement element)
     {
-        if (!table.TryGetValue(element, out var bindings)) return;
+        if (element.GetValue(bindingsProperty) is not Bindings bindings) return;
         foreach (var (property, (key, convert)) in bindings.Values.ToArray()) element.SetValue(property, Read(element, key, convert));
     }
 }

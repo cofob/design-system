@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Axe.Windows.Automation;
 using Cofob.Gallery;
 using FlaUI.Core.AutomationElements;
@@ -105,14 +106,43 @@ public class AccessibilityTests
         Assert.AreEqual(ToggleState.Off, online.Patterns.Toggle.Pattern.ToggleState.Value);
     }
 
-    /// <summary>A window outside the screen does not scroll, but the bar creates the items of the new place.</summary>
+    /// <summary>Only a window on the screen scrolls, so this test needs a computer that nobody uses.</summary>
     [TestMethod]
     public void Long_tab_nav_goes_to_the_current_link()
     {
-        using var gallery = new Gallery("TabNav");
+        if (Environment.GetEnvironmentVariable("CI") != "true") Assert.Inconclusive("The window would be on the screen.");
+        using var gallery = new Gallery("TabNav", "--on-screen");
         var bar = gallery.Find("Account");
-        Assert.IsTrue(Retry.WhileFalse(
-            () => bar.FindFirstDescendant(find => find.ByName("Profile")) is null && bar.FindFirstDescendant(find => find.ByName("Exports")) is not null,
-            TimeSpan.FromSeconds(5)).Success);
+        Assert.IsTrue(gallery.Ask(() => Retry.WhileFalse(
+            () => bar.FindFirstDescendant(find => find.ByName("Exports")) is { } link && link.BoundingRectangle.Right <= bar.BoundingRectangle.Right
+                && !link.IsOffscreen,
+            TimeSpan.FromSeconds(10)).Success));
+    }
+
+    /// <summary>The scrolling to the current link had an endless loop on a computer with little free time.</summary>
+    [TestMethod]
+    [Timeout(120_000)]
+    public void Busy_gallery_answers()
+    {
+        var own = Process.GetCurrentProcess();
+        var (affinity, priority) = (own.ProcessorAffinity, own.PriorityClass);
+        var stop = false;
+        try
+        {
+            // The gallery gets the same processor and the same priority.
+            own.ProcessorAffinity = affinity & -affinity;
+            own.PriorityClass = ProcessPriorityClass.BelowNormal;
+            for (var thread = 0; thread < 8; thread++) new Thread(() => { while (!Volatile.Read(ref stop)) { } }) { IsBackground = true }.Start();
+            for (var run = 0; run < 3; run++)
+            {
+                using var gallery = new Gallery("TabNav");
+                gallery.Find("Account");
+            }
+        }
+        finally
+        {
+            Volatile.Write(ref stop, true);
+            (own.ProcessorAffinity, own.PriorityClass) = (affinity, priority);
+        }
     }
 }

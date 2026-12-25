@@ -21,10 +21,18 @@ sealed class Gallery : IDisposable
     public Gallery(string page, params string[] arguments)
     {
         process = Start(["--page", page, "--background", "900", .. arguments]);
-        Window = Retry.WhileNull(
-            () => automation.GetDesktop().FindFirstChild(find => find.ByProcessId(process.Id))?.AsWindow(),
-            TimeSpan.FromSeconds(20)).Result ?? throw new TimeoutException("The gallery did not open.");
-        Find(page);
+        try
+        {
+            Window = Ask(() => Retry.WhileNull(
+                () => automation.GetDesktop().FindFirstChild(find => find.ByProcessId(process.Id))?.AsWindow(),
+                TimeSpan.FromSeconds(20)).Result ?? throw new TimeoutException("The gallery did not open."));
+            Find(page);
+        }
+        catch
+        {
+            Dispose();
+            throw;
+        }
     }
 
     public int ProcessId => process.Id;
@@ -46,10 +54,16 @@ sealed class Gallery : IDisposable
     /// <summary>Opens another page.</summary>
     public void Open(string page)
     {
+        Find<AutomationElement>(page, FlaUI.Core.Definitions.ControlType.ListItem).Patterns.SelectionItem.Pattern.Select();
+        Find<AutomationElement>(page, FlaUI.Core.Definitions.ControlType.Pane);
+    }
+
+    /// <summary>Saves a dump if the gallery does not answer, or if a control does not come.</summary>
+    public T Ask<T>(Func<T> question)
+    {
         try
         {
-            Find<AutomationElement>(page, FlaUI.Core.Definitions.ControlType.ListItem).Patterns.SelectionItem.Pattern.Select();
-            Find<AutomationElement>(page, FlaUI.Core.Definitions.ControlType.Pane);
+            return question();
         }
         catch (Exception error) when (error is COMException or TimeoutException)
         {
@@ -73,13 +87,13 @@ sealed class Gallery : IDisposable
     static extern bool MiniDumpWriteDump(nint process, int id, SafeHandle file, int type, nint exception, nint user, nint callback);
 
     /// <summary>Finds a control by its accessible name.</summary>
-    public AutomationElement Find(string name) => Retry.WhileNull(
+    public AutomationElement Find(string name) => Ask(() => Retry.WhileNull(
         () => Window.FindFirstDescendant(find => find.ByName(name)), TimeSpan.FromSeconds(10)).Result
-        ?? throw new TimeoutException($"Not found: {name}");
+        ?? throw new TimeoutException($"Not found: {name}"));
 
     public T Find<T>(string name, FlaUI.Core.Definitions.ControlType type) where T : AutomationElement => (T)Activator.CreateInstance(
         typeof(T),
-        (Retry.WhileNull(
+        Ask(() => Retry.WhileNull(
             () => Window.FindFirstDescendant(find => find.ByName(name).And(find.ByControlType(type))),
             TimeSpan.FromSeconds(10)).Result ?? throw new TimeoutException($"Not found: {name}")).FrameworkAutomationElement)!;
 
