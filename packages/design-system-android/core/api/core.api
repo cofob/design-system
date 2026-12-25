@@ -645,6 +645,11 @@ public final class dev/cofob/design/CfIconButtonSize : java/lang/Enum {
 	public static fun values ()[Ldev/cofob/design/CfIconButtonSize;
 }
 
+public final class dev/cofob/design/CfInlineEmojiKt {
+	public static final fun CfInlineEmoji-ww6aTOc (Landroidx/compose/ui/graphics/painter/Painter;Ljava/lang/String;Landroidx/compose/ui/Modifier;JLandroidx/compose/runtime/Composer;II)V
+	public static final fun cfEmojiContent (Lkotlin/jvm/functions/Function2;)Landroidx/compose/foundation/text/InlineTextContent;
+}
+
 public final class dev/cofob/design/CfKbdKt {
 	public static final fun CfKbd ([Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
@@ -1117,8 +1122,8 @@ public final class dev/cofob/design/CfProseScope {
 	public final fun Definitions (Ljava/util/List;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 	public final fun Divider (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 	public final fun Figure (Ljava/lang/String;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
-	public final fun Heading (Landroidx/compose/ui/text/AnnotatedString;ILandroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
-	public final fun Heading (Ljava/lang/String;ILandroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+	public final fun Heading (Landroidx/compose/ui/text/AnnotatedString;Landroidx/compose/ui/Modifier;ILandroidx/compose/runtime/Composer;II)V
+	public final fun Heading (Ljava/lang/String;Landroidx/compose/ui/Modifier;ILandroidx/compose/runtime/Composer;II)V
 	public final fun NumberedList (Landroidx/compose/ui/Modifier;ILkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public final fun Paragraph (Landroidx/compose/ui/text/AnnotatedString;Landroidx/compose/ui/Modifier;Ljava/util/Map;Landroidx/compose/runtime/Composer;II)V
 	public final fun Paragraph (Ljava/lang/String;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
@@ -1337,6 +1342,11 @@ public final class dev/cofob/design/CfStepState : java/lang/Enum {
 
 public final class dev/cofob/design/CfStepperKt {
 	public static final fun CfStepper (Ljava/util/List;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ldev/cofob/design/CfOrientation;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class dev/cofob/design/CfStickerKt {
+	public static final fun CfSticker (Landroidx/compose/ui/graphics/painter/Painter;Ljava/lang/String;Landroidx/compose/ui/Modifier;FLandroidx/compose/runtime/Composer;II)V
+	public static final fun CfSticker (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ldev/cofob/design/CfTone;FLandroidx/compose/runtime/Composer;II)V
 }
 
 public abstract class dev/cofob/design/CfStyle {

@@ -73,3 +73,16 @@ fun heart(): Painter {
     }
     return rememberVectorPainter(image)
 }
+
+/** A drawing of a mouse, for the examples with stickers. */
+@Composable
+fun mouse(): Painter {
+    val image = remember {
+        val ear = "a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0"
+        ImageVector.Builder(defaultWidth = 192.dp, defaultHeight = 192.dp, viewportWidth = 8f, viewportHeight = 8f)
+            .addPath(addPathNodes("M.5 2$ear M4.5 2$ear"), fill = SolidColor(Color(0xFFFFC0CB)))
+            .addPath(addPathNodes("M1 8V5l3-3 3 3v3"), fill = SolidColor(Color.Gray))
+            .build()
+    }
+    return rememberVectorPainter(image)
+}

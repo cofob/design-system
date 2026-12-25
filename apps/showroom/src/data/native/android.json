@@ -651,7 +651,9 @@
     "styles": ["cofob", "system"]
   },
   "InlineEmoji": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfInlineEmoji",
+    "styles": ["cofob", "system"]
   },
   "MediaGrid": {
     "state": "done",
@@ -714,15 +716,23 @@
     "styles": ["cofob", "system"]
   },
   "Sticker": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSticker",
+    "styles": ["cofob", "system"]
   },
   "AnimatedSticker": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAnimatedSticker",
+    "styles": ["cofob", "system"]
   },
   "AnimatedEmoji": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAnimatedEmoji",
+    "styles": ["cofob", "system"]
   },
   "AnimatedStickerToggle": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAnimatedStickerToggle",
+    "styles": ["cofob", "system"]
   }
 }

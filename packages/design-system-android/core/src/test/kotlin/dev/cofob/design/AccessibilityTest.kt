@@ -398,4 +398,11 @@ class AccessibilityTest(style: CfStyle, colorMode: CfColorMode, density: CfDensi
             labels = cfVoiceRecorderLabels(cancel = "Close", send = "Send it"),
         )
     }
+
+    @Test
+    fun stickers() = check {
+        for (tone in CfTone.entries) CfSticker(tone.name, tone = tone)
+        CfSticker(ColorPainter(Color.Gray), "A fox")
+        CfInlineEmoji(ColorPainter(Color.Gray), "fox", tint = CofobTheme.colors.text)
+    }
 }

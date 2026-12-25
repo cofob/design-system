@@ -5,6 +5,9 @@ import dev.cofob.design.CfSize
 import dev.cofob.design.gallery.pages.AccordionPage
 import dev.cofob.design.gallery.pages.ActionBarPage
 import dev.cofob.design.gallery.pages.AlertPage
+import dev.cofob.design.gallery.pages.AnimatedEmojiPage
+import dev.cofob.design.gallery.pages.AnimatedStickerPage
+import dev.cofob.design.gallery.pages.AnimatedStickerTogglePage
 import dev.cofob.design.gallery.pages.AppShellPage
 import dev.cofob.design.gallery.pages.AsciinemaPlayerPage
 import dev.cofob.design.gallery.pages.AttachmentListPage
@@ -53,6 +56,7 @@ import dev.cofob.design.gallery.pages.GridPage
 import dev.cofob.design.gallery.pages.HeadingPage
 import dev.cofob.design.gallery.pages.HighlightPage
 import dev.cofob.design.gallery.pages.IconButtonPage
+import dev.cofob.design.gallery.pages.InlineEmojiPage
 import dev.cofob.design.gallery.pages.InlinePage
 import dev.cofob.design.gallery.pages.KbdPage
 import dev.cofob.design.gallery.pages.LatestPostCardPage
@@ -102,6 +106,7 @@ import dev.cofob.design.gallery.pages.StatPage
 import dev.cofob.design.gallery.pages.StatusBarPage
 import dev.cofob.design.gallery.pages.StatusIndicatorPage
 import dev.cofob.design.gallery.pages.StepperPage
+import dev.cofob.design.gallery.pages.StickerPage
 import dev.cofob.design.gallery.pages.SwatchPage
 import dev.cofob.design.gallery.pages.SwitchPage
 import dev.cofob.design.gallery.pages.TabNavPage
@@ -242,6 +247,11 @@ val pages = listOf(
     LinkPreviewPage,
     AttachmentListPage,
     EmojiPickerPage,
+    StickerPage,
+    InlineEmojiPage,
+    AnimatedStickerPage,
+    AnimatedEmojiPage,
+    AnimatedStickerTogglePage,
     ChatThreadPage,
     MessageComposerPage,
     AudioPlayerPage,

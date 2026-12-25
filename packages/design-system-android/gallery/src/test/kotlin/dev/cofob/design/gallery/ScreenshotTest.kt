@@ -1,6 +1,10 @@
 package dev.cofob.design.gallery
 
 import android.app.UiModeManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -14,6 +18,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.PathParser
+import androidx.core.graphics.createBitmap
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.LosslessWebPImageIoFormat
 import com.github.takahirom.roborazzi.RoborazziOptions
@@ -47,6 +53,9 @@ import dev.cofob.design.gallery.pages.TagsInputPage
 import dev.cofob.design.gallery.pages.TextFieldPage
 import dev.cofob.design.gallery.pages.ToastPage
 import dev.cofob.design.gallery.pages.TooltipPage
+import dev.cofob.design.stickers.CfStickerLoader
+import dev.cofob.design.stickers.LocalCfStickerLoader
+import java.io.ByteArrayOutputStream
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -68,6 +77,9 @@ class ScreenshotTest(private val page: Page, private val look: Look) {
     @get:Rule
     val rule = createComposeRule()
 
+    /** The tests do not use the network. */
+    private val stickers = CfStickerLoader { url -> stickerPicture(if ("2764" in url) heartPath else mousePath) }
+
     @Test
     fun page() {
         RuntimeEnvironment.setFontScale(look.fontScale)
@@ -77,7 +89,7 @@ class ScreenshotTest(private val page: Page, private val look: Look) {
         rule.setContent {
             CofobTheme(look.style, look.colorMode, look.density) {
                 val direction = if (look.rightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr
-                CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                CompositionLocalProvider(LocalLayoutDirection provides direction, LocalCfStickerLoader provides stickers) {
                     Box(Modifier.testTag("page").background(CofobTheme.colors.canvas).padding(16.dp)) { PageContent(page) }
                 }
             }
@@ -156,4 +168,15 @@ class ScreenshotTest(private val page: Page, private val look: Look) {
         fun parameters() = pages.flatMap { page -> (if (page.control) controlLooks else looks).map { arrayOf(page, it) } } +
             listOf(arrayOf(ButtonPage, contrast), arrayOf(TextFieldPage, contrast))
     }
+}
+
+private const val mousePath = "M.5 2a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M4.5 2a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0M1 8V5l3-3 3 3v3z"
+private const val heartPath = "M4 7.5 1 4.5A2 2 0 0 1 4 1.8 2 2 0 0 1 7 4.5z"
+
+/** Draws a sticker, because its file is not in the repository. */
+private fun stickerPicture(path: String): ByteArray {
+    val bitmap = createBitmap(192, 192)
+    val canvas = Canvas(bitmap).apply { scale(24f, 24f) }
+    canvas.drawPath(PathParser.createPathFromPathData(path), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(225, 29, 72) })
+    return ByteArrayOutputStream().also { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }.toByteArray()
 }

@@ -1,0 +1,41 @@
+public final class dev/cofob/design/stickers/CfAnimatedStickerKt {
+	public static final fun CfAnimatedEmoji-yrwZFoE (Ldev/cofob/design/stickers/CfAnimatedStickerModel;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ldev/cofob/design/stickers/CfStickerPlayback;JLandroidx/compose/runtime/Composer;II)V
+	public static final fun CfAnimatedSticker (Ldev/cofob/design/stickers/CfAnimatedStickerModel;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ldev/cofob/design/stickers/CfStickerPlayback;Landroidx/compose/ui/graphics/painter/Painter;Landroidx/compose/runtime/Composer;II)V
+	public static final fun CfAnimatedStickerToggle (Landroidx/compose/ui/Modifier;Ljava/lang/String;Ldev/cofob/design/CfSize;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class dev/cofob/design/stickers/CfAnimatedStickerModel {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getFirstFrameSrc ()Ljava/lang/String;
+	public final fun getSrc ()Ljava/lang/String;
+}
+
+public final class dev/cofob/design/stickers/CfAnimatedStickers {
+	public static final field $stable I
+	public static final field INSTANCE Ldev/cofob/design/stickers/CfAnimatedStickers;
+	public final fun getEnabled ()Z
+	public final fun setEnabled (Z)V
+}
+
+public abstract interface class dev/cofob/design/stickers/CfStickerLoader {
+	public abstract fun load (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class dev/cofob/design/stickers/CfStickerLoaderKt {
+	public static final fun getLocalCfStickerLoader ()Landroidx/compose/runtime/ProvidableCompositionLocal;
+}
+
+public final class dev/cofob/design/stickers/CfStickerPlayback : java/lang/Enum {
+	public static final field Auto Ldev/cofob/design/stickers/CfStickerPlayback;
+	public static final field Static Ldev/cofob/design/stickers/CfStickerPlayback;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/cofob/design/stickers/CfStickerPlayback;
+	public static fun values ()[Ldev/cofob/design/stickers/CfStickerPlayback;
+}
+
+public final class dev/cofob/design/stickers/StickerImageKt {
+	public static final fun rememberCfStickerPainter (Ljava/lang/String;Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/graphics/painter/Painter;
+}
+
