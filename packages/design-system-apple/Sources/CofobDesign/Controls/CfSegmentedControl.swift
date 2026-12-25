@@ -28,7 +28,7 @@ public struct CfSegmentedControl<Value: Hashable & Sendable>: View {
   }
 
   public var body: some View {
-    CfFieldScaffold(hint: nil, error: nil) {
+    CfFieldScaffold(hint: nil, error: nil, labelHidden: labelHidden) {
       switch theme.style {
       case .cofob:
         CofobSegments(
@@ -51,7 +51,7 @@ public struct CfSegmentedControl<Value: Hashable & Sendable>: View {
         .cfTarget()
       }
     } label: {
-      if !labelHidden { CfFieldLabel(text: label) }
+      CfFieldLabel(text: label)
     }
   }
 }

@@ -4,7 +4,7 @@
 
   /// A window outside of the screen for the accessibility tree of a view.
   @MainActor
-  final class TestWindow: NSWindow {
+  class TestWindow: NSWindow {
     init(_ view: some View) {
       super.init(
         contentRect: NSRect(x: -4000, y: -4000, width: 480, height: 400), styleMask: [.titled],
@@ -20,12 +20,28 @@
       settle()
     }
 
+    /// Waits until the condition is true. The tasks of the main actor run only in an async test.
+    func wait(_ condition: () -> Bool) async -> Bool {
+      let end = ContinuousClock.now + .seconds(60)
+      while ContinuousClock.now < end {
+        if condition() { return true }
+        try? await Task.sleep(for: .milliseconds(20))
+      }
+      return false
+    }
+
     func settle() { RunLoop.main.run(until: .now + 0.1) }
 
     func element(
       _ role: NSAccessibility.Role, subrole: NSAccessibility.Subrole? = nil, label: String? = nil
     ) -> AnyObject? {
-      elements(below: contentView as Any).first {
+      elements(role, subrole: subrole, label: label).first
+    }
+
+    func elements(
+      _ role: NSAccessibility.Role, subrole: NSAccessibility.Subrole? = nil, label: String? = nil
+    ) -> [AnyObject] {
+      elements(below: contentView as Any).filter {
         $0.accessibilityRole?() == role && (subrole == nil || $0.accessibilitySubrole?() == subrole)
           && (label == nil || $0.accessibilityLabel?() == label)
       }

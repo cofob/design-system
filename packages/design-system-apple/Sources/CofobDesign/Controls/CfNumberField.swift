@@ -13,7 +13,7 @@ public struct CfNumberField<Leading: View>: View {
   let unit: String?
   let size: CfControlSize
   let hint: LocalizedStringResource?
-  let error: LocalizedStringResource?
+  @CfFieldError var error: LocalizedStringResource?
   let required: Bool
   let labelHidden: Bool
   let showStepButtons: Bool
@@ -95,7 +95,7 @@ public struct CfNumberField<Leading: View>: View {
     self.unit = unit
     self.size = size
     self.hint = hint
-    self.error = error
+    _error = CfFieldError(error)
     self.required = required
     self.labelHidden = labelHidden
     self.showStepButtons = showStepButtons
@@ -111,13 +111,13 @@ public struct CfNumberField<Leading: View>: View {
   }
 
   public var body: some View {
-    CfFieldScaffold(hint: hint, error: error) {
+    CfFieldScaffold(hint: hint, error: error, labelHidden: labelHidden) {
       switch theme.style {
       case .cofob: cofobField
       case .system: systemField
       }
     } label: {
-      if !labelHidden { handle(CfFieldLabel(text: label, required: required)) }
+      handle(CfFieldLabel(text: label, required: required))
     }
     .onChange(of: value, initial: true) { showValue() }
     .onChange(of: mixed) { showValue() }
@@ -331,7 +331,7 @@ public struct CfNumberField<Leading: View>: View {
     }
     .background(.cf(isEnabled ? \.surfaceRaised : \.surfaceMuted))
     .clipShape(shape)
-    .overlay { shape.strokeBorder(.cf(error == nil ? \.borderStrong : \.danger)) }
+    .overlay { shape.strokeBorder(.cf($error ? \.danger : \.borderStrong)) }
     .cfFocusRing(isFocused, cornerRadius: metrics.radiusMd)
     .compositingGroup()
     .opacity(isEnabled ? 1 : 0.7)

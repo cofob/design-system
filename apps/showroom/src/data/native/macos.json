@@ -31,7 +31,9 @@
     "styles": ["cofob", "system"]
   },
   "Link": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLinkStyle",
+    "styles": ["cofob", "system"]
   },
   "Prose": {
     "state": "planned"
@@ -101,25 +103,39 @@
     "styles": ["cofob", "system"]
   },
   "IconButton": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfIconButtonStyle",
+    "styles": ["cofob", "system"]
   },
   "ButtonGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfButtonGroup",
+    "styles": ["cofob", "system"]
   },
   "Form": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfForm",
+    "styles": ["cofob", "system"]
   },
   "Field": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfField",
+    "styles": ["cofob", "system"]
   },
   "Fieldset": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFieldset",
+    "styles": ["cofob", "system"]
   },
   "FieldLayout": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFieldLayout",
+    "styles": ["cofob", "system"]
   },
   "FieldRow": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFieldRow",
+    "styles": ["cofob", "system"]
   },
   "FieldList": {
     "state": "planned"
@@ -177,7 +193,9 @@
     "state": "planned"
   },
   "Slider": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSlider",
+    "styles": ["cofob", "system"]
   },
   "SegmentedControl": {
     "state": "planned"

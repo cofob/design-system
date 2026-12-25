@@ -2,6 +2,7 @@
   "sourceLanguage": "en",
   "strings": {
     "%@, required": {},
+    "Add": {},
     "Characters left": {},
     "Copied": {},
     "Copied to clipboard.": {},
@@ -14,6 +15,9 @@
     "Light": {},
     "Loading": {},
     "New": {},
+    "Remove %@": {},
+    "Removed %@": {},
+    "Row %lld": {},
     "System": {},
     "Theme": {},
     "Try again": {}

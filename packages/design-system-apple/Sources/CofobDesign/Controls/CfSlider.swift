@@ -19,6 +19,7 @@ public struct CfSlider: View {
   @Environment(\.cofobTheme) private var theme
   @Environment(\.cfMetrics) private var metrics
   @Environment(\.cfPalette) private var palette
+  @Environment(\.cfFieldColumns) private var columns
   @Environment(\.layoutDirection) private var layoutDirection
 
   /// - Parameters:
@@ -42,10 +43,14 @@ public struct CfSlider: View {
   }
 
   public var body: some View {
-    CfFieldScaffold(hint: hint, error: nil, hidesMessage: false) {
-      if layout == .inline {
+    let isInline = layout == .inline || columns != nil
+    // `CfFieldLayout` shows the label in its column.
+    CfFieldScaffold(
+      hint: hint, error: nil, hidesMessage: false, labelHidden: isInline && columns == nil
+    ) {
+      if isInline {
         HStack(spacing: metrics.space3) {
-          CfFieldLabel(text: label)
+          if columns == nil { CfFieldLabel(text: label) }
           slider
           if showValue { valueText.frame(minWidth: 4 * metrics.space2, alignment: .trailing) }
         }
@@ -53,9 +58,9 @@ public struct CfSlider: View {
         slider
       }
     } label: {
-      if layout == .stacked {
-        HStack(alignment: .firstTextBaseline, spacing: metrics.space3) {
-          CfFieldLabel(text: label)
+      HStack(alignment: .firstTextBaseline, spacing: metrics.space3) {
+        CfFieldLabel(text: label)
+        if !isInline {
           Spacer(minLength: 0)
           if showValue { valueText }
         }
