@@ -183,6 +183,30 @@ function density(values) {
       ...["sm", "md", "lg"].map((step) =>
         thickness(`input-padding-${step}`, space[3], control[`padding-block-${step}`]),
       ),
+      // The marks of CheckBox and RadioButton. In CSS the mark is in the middle of the first line.
+      ...Object.entries(switchSizes).flatMap(([step, scale]) => {
+        const mark = round(size["4-5"] * scale);
+        const line = fontSize[step].small * lineHeight.normal;
+        return [
+          double(`choice-${step}`, mark),
+          thickness(`choice-margin-${step}`, 0, round((Math.max(values.targetSize, line) - mark) / 2), 0, 0),
+        ];
+      }),
+      thickness(
+        "choice-content-margin",
+        0,
+        round(Math.max(0, values.targetSize - fontSize.md.small * lineHeight.normal) / 2),
+      ),
+      double("choice-gap", round(Math.max(0, space[2] - Math.max(0, values.targetSize - fontSize.md.small * lineHeight.normal)))),
+      double("slider-value-width", round(fontSize.md.small * 1.2)),
+      thickness("summary-padding", space[4], space[3]),
+      // Textarea. In CSS the heights are 5, 7, and 9rem.
+      ...Object.entries({ sm: [5, space[1]], md: [7, space[2]], lg: [9, space[3]] }).flatMap(
+        ([step, [height, block]]) => [
+          double(`textarea-height-${step}`, round(height * 16 * values.scale)),
+          thickness(`textarea-padding-${step}`, space[3], block),
+        ],
+      ),
       thickness("input-leading-margin", space[3], 0, space[2] - space[3], 0),
       thickness("input-trailing-margin", space[2] - space[3], 0, space[3], 0),
       thickness("field-label-margin", 0, 0, 0, space["1-5"]),
@@ -219,6 +243,12 @@ function density(values) {
       }),
       // Sizes of WinUI
       `    <x:Double x:Key="ControlContentThemeFontSize">${fontSize.md.small}</x:Double>`,
+      ...["Pre", "Post"].map(
+        (side) =>
+          `    <GridLength x:Key="Slider${side}ContentMargin">${(control["height-md"] - 4) / 2}</GridLength>`,
+      ),
+      `    <x:Double x:Key="SliderHorizontalHeight">${control["height-md"]}</x:Double>`,
+      `    <x:Double x:Key="SliderVerticalWidth">${control["height-md"]}</x:Double>`,
       `    <x:Double x:Key="TextControlThemeMinHeight">${control["height-md"]}</x:Double>`,
     ].join("\n"),
   );

@@ -1,0 +1,70 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.FieldLayoutPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <cf:CfFieldLayout Width="480">
+            <TextBox Header="Name" Text="Kitchen" />
+            <ComboBox HorizontalAlignment="Stretch" Header="Room type" SelectedIndex="0">
+                <x:String>Living</x:String>
+                <x:String>Storage</x:String>
+            </ComboBox>
+            <NumberBox Header="Windows" Minimum="0" Value="2" />
+            <ToggleSwitch Header="Heating" IsOn="True" />
+        </cf:CfFieldLayout>
+    </local:Example>
+
+    <local:Example Title="Label width">
+        <cf:CfFieldLayout Width="480" LabelWidth="70">
+            <CalendarDatePicker x:Name="Date" HorizontalAlignment="Stretch" Header="Date" />
+            <TimePicker x:Name="Time" HorizontalAlignment="Stretch" Header="Time" />
+        </cf:CfFieldLayout>
+    </local:Example>
+
+    <local:Example Title="Hints and errors">
+        <cf:CfFieldLayout Width="480">
+            <TextBox Description="Part of the URL." Header="Address" Text="guide" />
+            <TextBox cf:Cf.Error="Enter an email address." Header="Email" Text="ada@" />
+            <ComboBox HorizontalAlignment="Stretch" Description="The language of the text." Header="Language">
+                <x:String>German</x:String>
+                <x:String>English</x:String>
+            </ComboBox>
+            <TextBox cf:Cf.Rows="2" cf:Cf.ShowCount="True" Description="For search results." Header="Summary" MaxLength="160" />
+            <CheckBox cf:Cf.Error="Read the rules first." Content="I read the rules" />
+        </cf:CfFieldLayout>
+    </local:Example>
+
+    <local:Example Title="In a form">
+        <cf:CfForm Width="480">
+            <cf:CfFieldLayout>
+                <TextBox cf:Cf.IsRequired="True" Header="Company" />
+                <cf:CfFieldset Header="Invoice address">
+                    <TextBox Header="Street" />
+                    <TextBox Header="City" />
+                </cf:CfFieldset>
+                <Button cf:CfForm.IsSubmit="True" Content="Save" />
+            </cf:CfFieldLayout>
+        </cf:CfForm>
+    </local:Example>
+
+    <local:Example Title="Property panel">
+        <cf:CfFieldLayout Width="320" cf:Cf.Density="Dense">
+            <cf:CfFieldRow Header="Size">
+                <NumberBox cf:Cf.Size="Sm" AutomationProperties.Name="Width" Value="320" />
+                <NumberBox cf:Cf.Size="Sm" AutomationProperties.Name="Height" Value="80" />
+            </cf:CfFieldRow>
+            <ComboBox HorizontalAlignment="Stretch" cf:Cf.Size="Sm" Header="Align" SelectedIndex="0">
+                <x:String>Start</x:String>
+            </ComboBox>
+            <Slider Header="Opacity" Value="80" />
+            <Slider Header="Shadow" Value="5" />
+            <cf:CfFieldRow Header="State">
+                <CheckBox cf:Cf.Size="Sm" Content="Visible" IsChecked="True" />
+                <CheckBox cf:Cf.Size="Sm" Content="Locked" />
+            </cf:CfFieldRow>
+        </cf:CfFieldLayout>
+    </local:Example>
+</local:GalleryPage>

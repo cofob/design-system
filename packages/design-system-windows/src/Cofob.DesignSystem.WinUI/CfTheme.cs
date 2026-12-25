@@ -59,6 +59,7 @@ public sealed partial class CfTheme : ResourceDictionary
         MergedDictionaries.Add(Load("SystemColors"));
         MergedDictionaries.Add(Load($"Density.{Density}"));
         MergedDictionaries.Add(Load("Common"));
+        MergedDictionaries.Add(Load("Fields"));
         MergedDictionaries.Add(Load($"Style.{Style}"));
         MergedDictionaries.Add(Load($"Buttons.{Style}"));
     }
@@ -71,8 +72,8 @@ public sealed partial class CfTheme : ResourceDictionary
         {
             if (field == value) return;
             field = value;
-            MergedDictionaries[4] = Load($"Style.{value}");
-            MergedDictionaries[5] = Load($"Buttons.{value}");
+            MergedDictionaries[5] = Load($"Style.{value}");
+            MergedDictionaries[6] = Load($"Buttons.{value}");
         }
     }
 

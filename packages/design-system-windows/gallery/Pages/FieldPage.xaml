@@ -1,0 +1,34 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.FieldPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <cf:CfField Width="320" Header="Release date">
+            <DatePicker HorizontalAlignment="Stretch" />
+        </cf:CfField>
+    </local:Example>
+
+    <local:Example Title="Hint">
+        <cf:CfField Width="300" cf:Cf.IsRequired="True" Description="In your time zone." Header="Start time">
+            <TimePicker HorizontalAlignment="Stretch" />
+        </cf:CfField>
+    </local:Example>
+
+    <local:Example Title="With an error">
+        <cf:CfField Width="220" cf:Cf.Error="Enter a number from 1 to 8." Header="Guests">
+            <NumberBox Maximum="8" Minimum="1" SpinButtonPlacementMode="Hidden" ValidationMode="Disabled" Value="12" />
+        </cf:CfField>
+    </local:Example>
+
+    <local:Example Title="With a button">
+        <cf:CfField Width="400" Header="Invite link">
+            <cf:CfInline Gap="Sm" IsWrapping="False">
+                <TextBox x:Name="Link" cf:CfInline.Grow="True" IsReadOnly="True" Text="https://example.com/i/4f2a" />
+                <Button cf:Cf.Variant="Secondary" Click="SelectLink" Content="Select" />
+            </cf:CfInline>
+        </cf:CfField>
+    </local:Example>
+</local:GalleryPage>

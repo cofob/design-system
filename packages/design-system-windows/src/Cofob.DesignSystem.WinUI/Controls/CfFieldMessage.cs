@@ -57,7 +57,11 @@ public sealed partial class CfFieldMessage : ContentControl
     void Describe()
     {
         DependencyObject? parent = this;
-        while (parent is not null and not TextBox and not ToggleSwitch) parent = VisualTreeHelper.GetParent(parent);
+        // The parts of a template are not elements for assistive technology.
+        while (parent is not null and not Control || parent is CfFieldMessage or CfFieldFrame or CfSwitchHeader or CfChoiceContent)
+        {
+            parent = VisualTreeHelper.GetParent(parent);
+        }
         if (parent is null) return;
         var described = AutomationProperties.GetDescribedBy(parent);
         if (!described.Contains(this)) described.Add(this);

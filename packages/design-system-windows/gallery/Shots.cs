@@ -80,13 +80,17 @@ static class Shots
                 VisualStateManager.GoToState(controls[first + 1], "PointerOver", false);
                 VisualStateManager.GoToState(controls[first + 2], "Pressed", false);
                 VisualStateManager.GoToState(controls[first + 3], "Focused", false);
-                if (controls[first + 3] is not TextBox) FocusRing.Show(controls[first + 3]);
+                // The frame of a field shows its focus itself.
+                if (!HasFrame(controls[first + 3])) FocusRing.Show(controls[first + 3]);
             }
             await Settle();
             rows.Add(await Render(row));
         }
         await Write(path, rows);
     }
+
+    static bool HasFrame(DependencyObject element) => element is CfFieldFrame
+        || Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(element)).Any(index => HasFrame(VisualTreeHelper.GetChild(element, index)));
 
     static async Task<RenderTargetBitmap> Render(UIElement element)
     {

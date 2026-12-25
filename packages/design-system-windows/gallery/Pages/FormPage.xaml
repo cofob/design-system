@@ -1,0 +1,33 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.FormPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <cf:CfForm x:Name="Project" Width="400" Submitted="CheckAddress">
+            <TextBox x:Name="Slug" cf:Cf.IsRequired="True" Header="Project address" Text="field notes" />
+            <Button cf:CfForm.IsSubmit="True" Content="Create" />
+        </cf:CfForm>
+    </local:Example>
+
+    <local:Example Title="Errors from a server">
+        <cf:CfForm x:Name="Account" Width="400" Submitted="Register">
+            <TextBox x:Name="Email" cf:Cf.IsRequired="True" Header="Email" InputScope="EmailSmtpAddress" Text="mira@example.com" />
+            <Button x:Name="Create" cf:CfForm.IsSubmit="True" Content="Create account" />
+        </cf:CfForm>
+    </local:Example>
+
+    <local:Example Title="Error summary">
+        <cf:CfForm x:Name="Join" Width="400" Summary="Correct these fields">
+            <TextBox x:Name="Nickname" Header="Nickname" Text="mira" />
+            <ComboBox x:Name="Plan" HorizontalAlignment="Stretch" Header="Plan" PlaceholderText="Select a plan">
+                <x:String>Free</x:String>
+                <x:String>Team</x:String>
+            </ComboBox>
+            <CheckBox x:Name="Terms" Content="I accept the terms" />
+            <Button cf:CfForm.IsSubmit="True" Content="Join" />
+        </cf:CfForm>
+    </local:Example>
+</local:GalleryPage>

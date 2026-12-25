@@ -434,4 +434,211 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <Style TargetType="cf:CfField">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfField">
+                    <cf:CfFieldFrame
+                        Content="{TemplateBinding Content}"
+                        ContentTemplate="{TemplateBinding ContentTemplate}"
+                        Error="{TemplateBinding cf:Cf.Error}"
+                        Header="{TemplateBinding Header}"
+                        Hint="{TemplateBinding Description}"
+                        Kind="Plain"
+                        LabelWidth="{TemplateBinding cf:CfTemplate.LabelWidth}"
+                        RequiredVisibility="{TemplateBinding cf:CfTemplate.RequiredVisibility}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfGroup">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfGroup">
+                    <StackPanel x:Name="Parts" Spacing="{ThemeResource CfSpace2}">
+                        <cf:CfGroupLabel
+                            Description="{TemplateBinding Description}"
+                            Header="{TemplateBinding Header}"
+                            RequiredVisibility="{TemplateBinding cf:CfTemplate.RequiredVisibility}" />
+                        <ContentPresenter HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" Content="{TemplateBinding Content}" />
+                        <cf:CfFieldMessage x:Name="Error" Error="{TemplateBinding cf:Cf.Error}" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfGroupLabel">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfGroupLabel">
+                    <StackPanel Spacing="{ThemeResource CfSpace1}">
+                        <StackPanel x:Name="Label" Orientation="Horizontal">
+                            <TextBlock
+                                AutomationProperties.AccessibilityView="Raw"
+                                FontFamily="{TemplateBinding FontFamily}"
+                                FontSize="{ThemeResource CfFontMd}"
+                                FontWeight="{ThemeResource CfLabelWeight}"
+                                Foreground="{ThemeResource CfTextStrongBrush}"
+                                LineHeight="{ThemeResource CfLineMd}"
+                                Text="{TemplateBinding Header}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                Margin="4,0,0,0"
+                                AutomationProperties.AccessibilityView="Raw"
+                                FontFamily="{TemplateBinding FontFamily}"
+                                FontSize="{ThemeResource CfFontMd}"
+                                FontWeight="{ThemeResource CfLabelWeight}"
+                                Foreground="{ThemeResource CfTextStrongBrush}"
+                                LineHeight="{ThemeResource CfLineMd}"
+                                Text="*"
+                                Visibility="{TemplateBinding RequiredVisibility}" />
+                        </StackPanel>
+                        <cf:CfFieldMessage Hint="{TemplateBinding Description}" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfFormSummary">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="IsTabStop" Value="True" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusLg}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfFormSummary">
+                    <Border
+                        Padding="{ThemeResource CfSummaryPadding}"
+                        Background="{ThemeResource CfDangerSurfaceBrush}"
+                        BorderBrush="{ThemeResource CfDangerBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <ContentPresenter Content="{TemplateBinding Content}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfRevealButton">
+        <Setter Property="Width" Value="{ThemeResource CfControlHeightXs}" />
+        <Setter Property="Height" Value="{ThemeResource CfControlHeightXs}" />
+        <Setter Property="Margin" Value="0,0,4,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="0" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusSm}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfRevealButton">
+                    <Grid x:Name="Root" Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}">
+                        <Viewbox Height="{ThemeResource CfIcon4_5}">
+                            <FontIcon x:Name="Glyph" Foreground="{TemplateBinding Foreground}" Glyph="&#xE7B3;" />
+                        </Viewbox>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="Glyph.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed" />
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Glyph.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Target="Glyph.Glyph" Value="&#xED1A;" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedPointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Glyph.Glyph" Value="&#xED1A;" />
+                                        <Setter Target="Root.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="Glyph.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedPressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Glyph.Glyph" Value="&#xED1A;" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedDisabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Glyph.Glyph" Value="&#xED1A;" />
+                                        <Setter Target="Glyph.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfSliderValue">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfSliderValue">
+                    <TextBlock
+                        x:Name="Text"
+                        MinWidth="{ThemeResource CfSliderValueWidth}"
+                        AutomationProperties.AccessibilityView="Raw"
+                        FontFamily="{TemplateBinding FontFamily}"
+                        FontSize="{ThemeResource CfFontMd}"
+                        Foreground="{ThemeResource CfTextMutedBrush}"
+                        LineHeight="{ThemeResource CfLineMd}"
+                        TextAlignment="End"
+                        Typography.NumeralAlignment="Tabular" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The content, the description, and the error of a choice -->
+    <Style TargetType="cf:CfChoiceContent">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfChoiceContent">
+                    <StackPanel>
+                        <ContentPresenter x:Name="Label" LineHeight="{ThemeResource CfLineMd}" TextWrapping="Wrap" />
+                        <cf:CfFieldMessage x:Name="Description" />
+                        <cf:CfFieldMessage x:Name="Error" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

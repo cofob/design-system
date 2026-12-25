@@ -17,6 +17,12 @@ public partial class GalleryPage : Page
         {
             foreach (UIElement example in args.NewItems ?? Array.Empty<UIElement>()) Panel.Children.Add(example);
         };
+        Loaded += (_, _) => Ready();
+    }
+
+    /// <summary>The values that XAML cannot set.</summary>
+    protected virtual void Ready()
+    {
     }
 
     /// <summary>Pages with a layout for a wide window need more than the default of 720.</summary>

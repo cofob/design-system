@@ -29,7 +29,16 @@ public record PageNames(string Name, bool Sizes = true, bool States = false)
         new("CopyButton"),
         new("BlueLine", Sizes: false),
         new("Spinner"),
+        new("Form"),
+        new("Field"),
+        new("Fieldset"),
+        new("FieldLayout"),
+        new("FieldRow"),
+        new("FieldList"),
         new("TextField", States: true),
+        new("Textarea", States: true),
+        new("PasswordInput", States: true),
+        new("SearchField"),
         new("Switch", States: true),
     ];
 

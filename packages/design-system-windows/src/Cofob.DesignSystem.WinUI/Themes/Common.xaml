@@ -219,21 +219,93 @@
         <Setter Property="cf:Cf.Highlight" Value="" />
         <Setter Property="cf:Cf.IsHighlightCaseSensitive" Value="False" />
     </Style>
-    <Style x:Key="CfTextFieldProperties" TargetType="TextBox">
+    <Style x:Key="CfFieldProperties" TargetType="Control">
         <Setter Property="cf:Cf.Leading" Value="{x:Null}" />
         <Setter Property="cf:Cf.Trailing" Value="{x:Null}" />
+        <Setter Property="cf:Cf.Description" Value="" />
         <Setter Property="cf:Cf.Error" Value="" />
         <Setter Property="cf:Cf.IsRequired" Value="False" />
+        <Setter Property="cf:CfTemplate.LabelWidth" Value="0" />
+        <Setter Property="cf:CfTemplate.TextMaxHeight" Value="0" />
+        <Setter Property="cf:CfTemplate.IsTall" Value="False" />
+        <Setter Property="cf:CfTemplate.GroupErrorVisibility" Value="Collapsed" />
+        <Setter Property="cf:CfTemplate.MarkMargin" Value="0" />
+    </Style>
+    <Style x:Key="CfPasswordInputProperties" TargetType="PasswordBox">
+        <Setter Property="cf:Cf.RevealLabel" Value="" />
+    </Style>
+    <Style x:Key="CfSliderProperties" TargetType="Slider">
+        <Setter Property="cf:Cf.ShowValue" Value="True" />
+        <Setter Property="cf:Cf.ValueFormat" Value="" />
+    </Style>
+    <Style x:Key="CfNumberFieldProperties" TargetType="NumberBox">
+        <Setter Property="cf:Cf.IsScrubEnabled" Value="False" />
+    </Style>
+    <Style x:Key="CfTextFieldProperties" TargetType="TextBox">
+        <Setter Property="cf:Cf.Rows" Value="0" />
+        <Setter Property="cf:Cf.MaxRows" Value="0" />
         <Setter Property="cf:Cf.ShowCount" Value="False" />
         <Setter Property="cf:Cf.CountLabel" Value="" />
         <Setter Property="cf:CfTemplate.ErrorVisibility" Value="Collapsed" />
         <Setter Property="cf:CfTemplate.RequiredVisibility" Value="Collapsed" />
     </Style>
-    <Style x:Key="CfSwitchProperties" TargetType="ToggleSwitch">
-        <Setter Property="cf:Cf.Description" Value="" />
-    </Style>
+
+    <!-- The same for the types that have the style of their base type -->
+    <Style x:Key="CfFieldRowType" TargetType="cf:CfFieldRow" />
+    <Style x:Key="CfFieldsetType" TargetType="cf:CfFieldset" />
+    <Style x:Key="CfFieldListType" TargetType="cf:CfFieldList" />
+    <Style x:Key="CfFieldListRowType" TargetType="cf:CfFieldListRow" />
 
     <cf:CfVisibleIfSet x:Key="CfVisibleIfSet" />
+
+    <!-- The buttons at the ends of a NumberBox -->
+    <Style x:Key="CfStepButtonStyle" TargetType="RepeatButton">
+        <Setter Property="MinWidth" Value="{ThemeResource CfTargetSize}" />
+        <Setter Property="Width" Value="{ThemeResource CfControlHeightMd}" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="FontFamily" Value="{ThemeResource SymbolThemeFontFamily}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Grid x:Name="Root" Background="Transparent" CornerRadius="{ThemeResource CfRadiusSm}">
+                        <ContentPresenter
+                            x:Name="Glyph"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}"
+                            FontFamily="{TemplateBinding FontFamily}"
+                            FontSize="{TemplateBinding FontSize}"
+                            Foreground="{TemplateBinding Foreground}" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="Glyph.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="Glyph.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Glyph.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                        <Setter Target="Glyph.Foreground" Value="{ThemeResource CfTextSubtleBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
     <!-- The button that clears a TextBox -->
     <Style x:Key="CfDeleteButtonStyle" TargetType="Button">

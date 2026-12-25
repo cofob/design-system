@@ -43,34 +43,58 @@ public static class CfExtensions
         public CfDensity? Density { get => Cf.GetDensity(frameworkElement); set => Cf.SetDensity(frameworkElement, value); }
     }
 
-    extension(TextBox textBox)
+    extension(Control control)
     {
         /// <inheritdoc cref="Cf.LeadingProperty"/>
-        public object? Leading { get => Cf.GetLeading(textBox); set => Cf.SetLeading(textBox, value); }
+        public object? Leading { get => Cf.GetLeading(control); set => Cf.SetLeading(control, value); }
 
         /// <inheritdoc cref="Cf.TrailingProperty"/>
-        public object? Trailing { get => Cf.GetTrailing(textBox); set => Cf.SetTrailing(textBox, value); }
+        public object? Trailing { get => Cf.GetTrailing(control); set => Cf.SetTrailing(control, value); }
 
+        /// <inheritdoc cref="Cf.ErrorProperty"/>
+        public string Error { get => Cf.GetError(control); set => Cf.SetError(control, value); }
+
+        /// <inheritdoc cref="Cf.DescriptionProperty"/>
+        public string Description { get => Cf.GetDescription(control); set => Cf.SetDescription(control, value); }
+
+        /// <inheritdoc cref="Cf.IsRequiredProperty"/>
+        public bool IsRequired { get => Cf.GetIsRequired(control); set => Cf.SetIsRequired(control, value); }
+    }
+
+    extension(TextBox textBox)
+    {
         /// <inheritdoc cref="Cf.ShowCountProperty"/>
         public bool ShowCount { get => Cf.GetShowCount(textBox); set => Cf.SetShowCount(textBox, value); }
 
         /// <inheritdoc cref="Cf.CountLabelProperty"/>
         public string CountLabel { get => Cf.GetCountLabel(textBox); set => Cf.SetCountLabel(textBox, value); }
 
-        /// <inheritdoc cref="Cf.IsRequiredProperty"/>
-        public bool IsRequired { get => Cf.GetIsRequired(textBox); set => Cf.SetIsRequired(textBox, value); }
+        /// <inheritdoc cref="Cf.RowsProperty"/>
+        public int Rows { get => Cf.GetRows(textBox); set => Cf.SetRows(textBox, value); }
+
+        /// <inheritdoc cref="Cf.MaxRowsProperty"/>
+        public int MaxRows { get => Cf.GetMaxRows(textBox); set => Cf.SetMaxRows(textBox, value); }
     }
 
-    extension(Control control)
+    extension(PasswordBox passwordBox)
     {
-        /// <inheritdoc cref="Cf.ErrorProperty"/>
-        public string Error { get => Cf.GetError(control); set => Cf.SetError(control, value); }
+        /// <inheritdoc cref="Cf.RevealLabelProperty"/>
+        public string RevealLabel { get => Cf.GetRevealLabel(passwordBox); set => Cf.SetRevealLabel(passwordBox, value); }
     }
 
-    extension(ToggleSwitch toggleSwitch)
+    extension(Slider slider)
     {
-        /// <inheritdoc cref="Cf.DescriptionProperty"/>
-        public string Description { get => Cf.GetDescription(toggleSwitch); set => Cf.SetDescription(toggleSwitch, value); }
+        /// <inheritdoc cref="Cf.ShowValueProperty"/>
+        public bool ShowValue { get => Cf.GetShowValue(slider); set => Cf.SetShowValue(slider, value); }
+
+        /// <inheritdoc cref="Cf.ValueFormatProperty"/>
+        public string ValueFormat { get => Cf.GetValueFormat(slider); set => Cf.SetValueFormat(slider, value); }
+    }
+
+    extension(NumberBox numberBox)
+    {
+        /// <inheritdoc cref="Cf.IsScrubEnabledProperty"/>
+        public bool IsScrubEnabled { get => Cf.GetIsScrubEnabled(numberBox); set => Cf.SetIsScrubEnabled(numberBox, value); }
     }
 
     extension(StackPanel stackPanel)

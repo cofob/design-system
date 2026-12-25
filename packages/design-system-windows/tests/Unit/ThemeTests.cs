@@ -90,7 +90,7 @@ public class ThemeTests
         var check = await app.Show(new CheckBox { IsChecked = true, Content = "Check" });
         var toggle = await app.Show(new ToggleButton { IsChecked = true, Content = "Toggle" });
         Assert.AreEqual(app.Token("SurfaceRaised", theme), combo.Background.Color());
-        Assert.AreEqual(app.Token("Accent", theme), check.Part<Grid>("RootGrid").Descendants().OfType<Microsoft.UI.Xaml.Shapes.Rectangle>().First().Fill.Color());
+        Assert.AreEqual(app.Token("Accent", theme), check.Part<Border>("CheckedBox").Background.Color());
         Assert.AreEqual(app.Token("Accent", theme), toggle.Part<ContentPresenter>("ContentPresenter").Background.Color());
         Assert.AreEqual((FontFamily)app.Resources["CfFontFamily"] is { } font ? font.Source : "", combo.FontFamily.Source);
     });
