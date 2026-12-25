@@ -29,9 +29,32 @@ struct MarkdownParagraph: View {
           MarkdownImage(image: image).cfProseBlock()
         }
       } else if part.contains(where: { $0.kind != .softBreak && $0.kind != .lineBreak }) {
-        MarkdownLine(nodes: part, options: options).modifier(
-          MarkdownReference(number: part.lazy.compactMap(\.reference).first))
+        if case .backLink(let number) = part.last?.kind {
+          MarkdownBackLink(number: number, text: part.dropLast(), options: options)
+        } else {
+          MarkdownLine(nodes: part, options: options).modifier(
+            MarkdownReference(number: part.lazy.compactMap(\.reference).first))
+        }
       }
+    }
+  }
+}
+
+/// The end of a footnote with the link back to the text. The link is a view, because SwiftUI throws an exception when an
+/// assistive app reads a link inside of a `Text` that has an `accessibilityLabel`.
+private struct MarkdownBackLink: View {
+  let number: Int
+  let text: [MarkdownNode]
+  let options: MarkdownOptions
+
+  @Environment(\.cfMetrics) private var metrics
+
+  var body: some View {
+    HStack(alignment: .lastTextBaseline, spacing: metrics.space1) {
+      if !text.isEmpty { MarkdownLine(nodes: text, options: options) }
+      Link(destination: MarkdownTarget.url(MarkdownTarget.reference(number))) { Text(verbatim: "↩\u{FE0E}") }
+        .buttonStyle(.cfLink())
+        .accessibilityLabel(Text("Back to the text", bundle: .module))
     }
   }
 }
@@ -114,9 +137,6 @@ extension MarkdownNode {
       return leaf("\(number)", style, nil)
         .font(.cf(\.fontXs, weight: .normal, in: environment))
         .baselineOffset(5)
-    case .backLink(let number):
-      style.link = MarkdownTarget.url(MarkdownTarget.reference(number))
-      return leaf("↩\u{FE0E}", style, nil).accessibilityLabel(Text("Back to the text", bundle: .module))
     default: break
     }
     return children.text(options, style, environment)

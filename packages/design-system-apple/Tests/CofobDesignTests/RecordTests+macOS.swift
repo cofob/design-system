@@ -115,8 +115,37 @@
       }
 
       @Test func scrollsToASection() async throws {
+        let window = openSections()
+        defer { window.close() }
+        let clip = try #require(window.contentView.flatMap(scrollView)?.contentView)
+        try pressSection("b", in: window)
+        #expect(await window.wait { model.section == "b" && clip.bounds.minY > 0 })
+        // The app scrolls back. The animation can go on after that and move the page again.
+        #expect(
+          await window.wait {
+            clip.scroll(to: .zero)
+            return model.section == "a"
+          }, "\(model.section ?? "nil") at \(clip.bounds.minY)")
+      }
+
+      @Test func followsAPersonWhoScrollsDuringTheAnimation() async throws {
+        let window = openSections()
+        defer { window.close() }
+        let scroll = try #require(window.contentView.flatMap(scrollView))
+        try pressSection("c", in: window)
+        #expect(await window.wait { model.section == "c" && scroll.contentView.bounds.minY > 0 })
+        let event = try #require(
+          CGEvent(
+            scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: 2000, wheel2: 0, wheel3: 0))
+        scroll.scrollWheel(with: try #require(NSEvent(cgEvent: event)))
+        #expect(
+          await window.wait { model.section == "a" && scroll.contentView.bounds.minY == 0 },
+          "\(model.section ?? "nil") at \(scroll.contentView.bounds.minY)")
+      }
+
+      private func openSections() -> TestWindow {
         let section = Binding(get: { model.section }, set: { model.section = $0 })
-        let window = open {
+        return open {
           CfTableOfContents(
             items: ["a", "b", "c"].map { CfTableOfContentsItem($0, id: $0) }, activeId: section)
           ScrollView {
@@ -129,21 +158,15 @@
           .cfSections(activeId: section)
           .frame(height: 200)
         }
-        defer { window.close() }
-        func scrollView(_ view: NSView) -> NSScrollView? {
-          view as? NSScrollView ?? view.subviews.lazy.compactMap(scrollView).first
-        }
-        let scroll = try #require(window.contentView.flatMap(scrollView))
-        let link = try #require(
-          (window.elements(.link, label: "b") + window.elements(.button, label: "b")).first)
-        #expect(link.accessibilityPerformPress?() == true)
-        #expect(await window.wait { model.section == "b" && scroll.contentView.bounds.minY > 0 })
-        // The person scrolls back during the animation to the section of the link.
-        scroll.contentView.scroll(to: .zero)
-        scroll.reflectScrolledClipView(scroll.contentView)
-        #expect(
-          await window.wait { model.section == "a" },
-          "\(model.section ?? "nil") at \(scroll.contentView.bounds.minY)")
+      }
+
+      private func scrollView(_ view: NSView) -> NSScrollView? {
+        view as? NSScrollView ?? view.subviews.lazy.compactMap(scrollView).first
+      }
+
+      private func pressSection(_ label: String, in window: TestWindow) throws {
+        let links = window.elements(.link, label: label) + window.elements(.button, label: label)
+        #expect(try #require(links.first).accessibilityPerformPress?() == true)
       }
     }
   }

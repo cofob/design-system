@@ -45,7 +45,9 @@ final class StatusUITests: GalleryTestCase {
   func testTabs() {
     for style in ["cofob", "system"] {
       open("Tabs", style: style)
-      (style == "cofob" ? app.buttons["Logs"] : app.radioButtons["Logs"]).firstMatch.click()
+      let logs = (style == "cofob" ? app.buttons["Logs"] : app.radioButtons["Logs"]).firstMatch
+      reveal(logs)
+      logs.click()
       XCTAssertTrue(text("No warnings in the last build.").waitForExistence(timeout: 5), style)
       XCTAssertFalse(text("The build took 42 seconds.").exists, style)
     }

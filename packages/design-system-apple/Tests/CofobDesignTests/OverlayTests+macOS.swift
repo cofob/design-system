@@ -15,6 +15,11 @@
         var events: [String] = []
       }
 
+      @Observable final class Drawers {
+        var history = true
+        var cart = false
+      }
+
       enum Key {
         case escape, enter, up, down
 
@@ -169,6 +174,24 @@
         press(.escape, in: window)
         #expect(await window.wait { !model.isOpen })
         #expect(Self.hasFocus(try #require(Self.field(in: window))))
+      }
+
+      /// Several stock inspectors inside of each other can lay out the window without end.
+      @Test func showsOneOfSeveralDrawers() async throws {
+        let drawers = Bindable(Drawers())
+        let window = TestWindow(
+          Text("Page")
+            .cfDrawer("History", isPresented: drawers.history) { Text("Text") }
+            .cfDrawer("Cart", isPresented: drawers.cart) { Text("Text") }
+            .cofobTheme())
+        defer { window.close() }
+        #expect(await window.wait { window.element(.group, label: "History") != nil })
+        drawers.wrappedValue.cart = true
+        #expect(await window.wait { window.element(.group, label: "Cart") != nil })
+        #expect(await window.wait { !drawers.wrappedValue.history && drawers.wrappedValue.cart })
+        #expect(window.element(.group, label: "History") == nil)
+        press(.escape, in: window)
+        #expect(await window.wait { !drawers.wrappedValue.cart })
       }
 
       @Test func closesAPopoverWithEscape() async throws {

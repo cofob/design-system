@@ -194,7 +194,7 @@ public struct CfTerminalCodeBlock: View {
   private func output(_ output: String, number: Int) -> some View {
     CfSideScroll {
       Text(terminalOutput: output)
-        .modifier(CfCodeFont())
+        .modifier(CfLinkedCodeFont())
         .modifier(CfTextMarks())
         .foregroundStyle(.cf(\.textMuted))
         .tint(CfColor(token: \.accent))
@@ -209,6 +209,8 @@ public struct CfTerminalCodeBlock: View {
         .stroke(.cf(\.border), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
         .frame(height: 1)
         .clipped()
+        // The frame of the group would have the width of the line.
+        .accessibilityHidden(true)
     }
     .cfArea(Text("\(outputLabel) \(number)"))
   }
@@ -260,6 +262,21 @@ struct CfCodeFont: ViewModifier {
 
   func body(content: Content) -> some View {
     content.cfMonoFont(\.fontSm).lineHeight(.multiple(factor: metrics.lineHeightNormal + 0.1))
+  }
+}
+
+/// The lines of `CfCodeFont` for a text with links. SwiftUI does not count `lineHeight(_:)` in the frame of a link, so
+/// VoiceOver, which clicks there, would miss a link that is not in the first line.
+private struct CfLinkedCodeFont: ViewModifier {
+  @Environment(\.self) private var environment
+
+  func body(content: Content) -> some View {
+    let metrics = environment.cfMetrics
+    let size = CfPlatform.scaled(
+      CfPlatform.size(metrics.fontSm, in: environment), relativeTo: .body, in: environment)
+    // The height of a line of the monospaced font is 1.18 of its size.
+    let spacing = (metrics.lineHeightNormal + 0.1 - 1.18) * size
+    content.cfMonoFont(\.fontSm).lineSpacing(spacing).padding(.vertical, spacing / 2)
   }
 }
 

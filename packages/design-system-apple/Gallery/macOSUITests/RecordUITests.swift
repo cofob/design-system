@@ -18,6 +18,7 @@ final class RecordUITests: GalleryTestCase {
     open("LineChart", style: "cofob")
     let chart = app.sliders["Water temperature"]
     reveal(chart)
+    chart.coordinate(withNormalizedOffset: CGVector(dx: 0.99, dy: 0.5)).hover()
     XCTAssertTrue(hasValue("8", chart))
     chart.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5)).hover()
     XCTAssertTrue(hasValue("0", chart))
@@ -27,6 +28,7 @@ final class RecordUITests: GalleryTestCase {
     open("UptimeBar", style: "cofob")
     let bar = app.sliders["API"]
     reveal(bar)
+    bar.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.8)).hover()
     XCTAssertTrue(hasValue("6", bar))
     bar.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.8)).hover()
     XCTAssertTrue(hasValue("2", bar))
