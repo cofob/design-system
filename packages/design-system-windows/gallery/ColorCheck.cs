@@ -21,10 +21,9 @@ static class ColorCheck
         var differences = new List<string>();
         foreach (var name in PageNames.All.Select(names => names.Name).Where(name => page is null || page.Split(',').Contains(name)))
         {
+            Report.Page(name);
             foreach (var style in Enum.GetValues<CfStyle>())
             {
-                // If the gallery stops, the file has the name of the page.
-                File.WriteAllLines(file, [.. differences, $"{name} {style}: stopped"]);
                 window.ClosePage();
                 theme.Style = style;
                 foreach (var (first, second) in ((CfColorMode, CfColorMode)[])[(CfColorMode.Light, CfColorMode.Dark), (CfColorMode.Dark, CfColorMode.Light)])
@@ -47,8 +46,9 @@ static class ColorCheck
                         .Select(brush => $"{name} {style} {second}: {brush.Key} is {actual[brush.Key]} and not {brush.Value}"));
                 }
             }
+            // The next page can stop the gallery.
+            File.WriteAllLines(file, differences);
         }
-        File.WriteAllLines(file, differences);
 
         async Task<Dictionary<string, string>> Open(string name)
         {

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Axe.Windows.Automation;
+using Axe.Windows.Automation.Data;
 using Cofob.Gallery;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Definitions;
@@ -26,10 +27,32 @@ public class AccessibilityTests
     public void Axe_finds_no_errors(string page, string style)
     {
         if (!galleries.TryGetValue(style, out var gallery)) galleries[style] = gallery = new(page, "--style", style);
-        gallery.Open(page);
+        ScanOutput output;
+        try
+        {
+            gallery.Open(page);
+            output = Scan(gallery);
+        }
+        catch (Exception error)
+        {
+            // The next page gets a new gallery.
+            galleries.Remove(style);
+            var reason = gallery.Error;
+            gallery.Dispose();
+            if (reason is null) throw;
+            throw new InvalidOperationException(reason, error);
+        }
+        var errors = output.WindowScanOutputs
+            .SelectMany(window => window.Errors)
+            .Select(error => $"{error.Rule.ID}: {error.Element.Properties.GetValueOrDefault("ClassName")} {error.Element.Properties.GetValueOrDefault("Name")}");
+        Assert.AreEqual("", string.Join("\n", errors));
+    }
+
+    static ScanOutput Scan(Gallery gallery)
+    {
         var config = Config.Builder.ForProcessId(gallery.ProcessId).WithOutputFileFormat(OutputFileFormat.None).Build();
         // For a moment, the desktop can have no element for the window. The scanner then has nothing to scan.
-        var output = Retry.WhileNull(() =>
+        return Retry.WhileNull(() =>
         {
             try
             {
@@ -40,10 +63,6 @@ public class AccessibilityTests
                 return null;
             }
         }, TimeSpan.FromSeconds(5)).Result ?? throw new TimeoutException("Axe found no window.");
-        var errors = output.WindowScanOutputs
-            .SelectMany(window => window.Errors)
-            .Select(error => $"{error.Rule.ID}: {error.Element.Properties.GetValueOrDefault("ClassName")} {error.Element.Properties.GetValueOrDefault("Name")}");
-        Assert.AreEqual("", string.Join("\n", errors));
     }
 
     [TestMethod]

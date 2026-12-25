@@ -107,8 +107,14 @@ public sealed partial class CfProseText : Panel
             var size = Math.Round(text.FontSize * 0.9, 2);
             if (Math.Abs(run.FontSize - size) > 0.01) run.FontSize = size;
         }
+        // With lines of one height, a picture in the text would cover the lines above it.
+        var hasElements = text.Blocks.OfType<Paragraph>().Any(paragraph => HasElement(paragraph.Inlines));
+        var stacking = hasElements ? LineStackingStrategy.MaxHeight : LineStackingStrategy.BaselineToBaseline;
+        if (text.LineStackingStrategy != stacking) text.LineStackingStrategy = stacking;
         marks.Measure(available);
         text.Measure(available);
+        top = 0;
+        if (hasElements) return text.DesiredSize;
         // The font of the code is higher than the font of the text. Each line keeps its distance to the line before, so only the
         // place of the first one is different. This puts it where a line without code would be.
         plain.FontSize = text.FontSize;
@@ -118,9 +124,12 @@ public sealed partial class CfProseText : Panel
         var under = text.DesiredSize.Height - text.BaselineOffset;
         // The last line can have code, too.
         var height = text.Blocks.Count == 1 ? Math.Floor(under / text.LineHeight + 0.01) * text.LineHeight + text.LineHeight : text.DesiredSize.Height + top;
-        // A text without a line has no height, and the height from its baseline can then be below zero.
-        return new(text.DesiredSize.Width, double.IsFinite(height) ? Math.Max(0, height) : text.DesiredSize.Height);
+        // Without a paragraph the text has no height, but it can have a baseline.
+        return new(text.DesiredSize.Width, Math.Max(0, height));
     }
+
+    static bool HasElement(IEnumerable<Inline> inlines) =>
+        inlines.Any(inline => inline is InlineUIContainer || inline is Span span && HasElement(span.Inlines));
 
     readonly TextBlock plain = new() { Text = "x", Style = (Style)Application.Current.Resources["CfTextMdStyle"] };
     double top;
