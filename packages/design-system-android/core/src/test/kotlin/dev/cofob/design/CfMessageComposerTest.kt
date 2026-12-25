@@ -2,9 +2,11 @@ package dev.cofob.design
 
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasSetTextAction
@@ -86,16 +88,24 @@ class CfMessageComposerTest(style: CfStyle) : StyleTest(style) {
     }
 
     @Test
+    fun focusFromTheApplication() {
+        val focus = FocusRequester()
+        setContent { CfMessageComposer({ true }, focusRequester = focus) }
+        rule.runOnIdle { focus.requestFocus() }
+        field.assertIsFocused()
+    }
+
+    @Test
     fun marks() {
         val state = TextFieldState("We start now", TextRange(3, 9))
-        state.toggleMark("**")
+        state.toggleTextMark("**")
         assertEquals("We **start** now", state.text.toString())
         assertEquals(TextRange(5, 10), state.selection)
-        state.toggleMark("*")
+        state.toggleTextMark("*")
         assertEquals("We ***start*** now", state.text.toString())
-        state.toggleMark("**")
+        state.toggleTextMark("**")
         assertEquals("We *start* now", state.text.toString())
-        state.toggleMark("**")
+        state.toggleTextMark("**")
         assertEquals("We ***start*** now", state.text.toString())
     }
 }

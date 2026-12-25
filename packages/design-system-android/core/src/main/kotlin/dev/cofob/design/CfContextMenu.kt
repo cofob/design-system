@@ -3,6 +3,7 @@ package dev.cofob.design
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,29 +42,63 @@ public fun CfContextMenu(
     size: CfSize = CfSize.Md,
     content: @Composable () -> Unit,
 ) {
-    var position by remember { mutableStateOf<Offset?>(null) }
-    val haptic = LocalHapticFeedback.current
-    Box(
-        modifier
-            .onLongPress {
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                position = it
-            }
-            .onRightClick { position = it }
-            .onPreviewKeyEvent { event ->
-                val opens = event.key == Key.Menu || (event.key == Key.F10 && event.isShiftPressed)
-                if (opens && event.type == KeyEventType.KeyDown) position = Offset.Zero
-                opens
-            }
-            .semantics {
-                onLongClick(label) {
-                    position = Offset.Zero
-                    true
-                }
-            },
-    ) {
+    val position = remember { mutableStateOf<Offset?>(null) }
+    Box(modifier.opensMenu(position).menuSemantics(label, position)) {
         content()
-        CfContextMenu(position, { position = null }, items, onSelect, label, size = size)
+        CfContextMenu(position.value, { position.value = null }, items, onSelect, label, size = size)
+    }
+}
+
+/**
+ * Menu of a row in a list.
+ *
+ * @param items is only called while the menu is open.
+ * @param content puts its modifier on the element that screen readers focus.
+ */
+@Composable
+internal fun RowMenu(
+    items: (() -> List<CfMenuEntry>)?,
+    onSelect: (CfMenuItem) -> Unit,
+    label: String,
+    content: @Composable (Modifier) -> Unit,
+) {
+    if (items == null) {
+        content(Modifier)
+        return
+    }
+    val position = remember { mutableStateOf<Offset?>(null) }
+    // The menu keeps its items while it closes.
+    val shown = remember { mutableListOf<CfMenuEntry>() }
+    if (position.value != null) {
+        shown.clear()
+        shown += items()
+    }
+    Box(Modifier.opensMenu(position)) {
+        content(Modifier.menuSemantics(label, position))
+        CfContextMenu(position.value, { position.value = null }, shown.toList(), onSelect, label)
+    }
+}
+
+@Composable
+private fun Modifier.opensMenu(position: MutableState<Offset?>): Modifier {
+    val haptic = LocalHapticFeedback.current
+    return this
+        .onLongPress {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            position.value = it
+        }
+        .onRightClick { position.value = it }
+        .onPreviewKeyEvent { event ->
+            val opens = event.key == Key.Menu || (event.key == Key.F10 && event.isShiftPressed)
+            if (opens && event.type == KeyEventType.KeyDown) position.value = Offset.Zero
+            opens
+        }
+}
+
+private fun Modifier.menuSemantics(label: String, position: MutableState<Offset?>) = semantics {
+    onLongClick(label) {
+        position.value = Offset.Zero
+        true
     }
 }
 

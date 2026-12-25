@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.time.Duration
@@ -89,7 +90,7 @@ public fun CfVoiceRecorder(
     LaunchedEffect(Unit) { focus.requestFocus() }
     Row(
         modifier
-            .widthIn(max = 704.dp)
+            .widthIn(max = if (LocalPanelFooter.current) Dp.Unspecified else 704.dp)
             .fillMaxWidth()
             .onKeyEvent {
                 val cancels = it.key == Key.Escape && it.type == KeyEventType.KeyDown

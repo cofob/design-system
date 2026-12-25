@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
@@ -28,7 +29,7 @@ import dev.cofob.design.tokens.CfConstants
  *
  * @param leading an avatar or a back button before the title.
  * @param toolbar controls between the title and the [actions].
- * @param footer stays at the bottom.
+ * @param footer stays at the bottom. It has space around it, except around a [CfStatusBar].
  * @param padded turn it off for a table or a list that fills the panel.
  * @param scrollable turn it off for a content that scrolls itself.
  */
@@ -48,7 +49,7 @@ public fun CfPanel(
     val colors = CofobTheme.colors
     val metrics = CofobTheme.metrics
     BarLayout(
-        modifier.background(colors.surface),
+        modifier.fillsSlot().background(colors.surface),
         top = {
             if (title != null || leading != null || actions != null || toolbar != null) {
                 PanelBar(title, description, leading, actions, toolbar)
@@ -57,8 +58,9 @@ public fun CfPanel(
         },
         bottom = {
             footer?.let {
-                HorizontalDivider(color = colors.border)
-                it()
+                CompositionLocalProvider(LocalPanelFooter provides true) {
+                    Slot(Modifier.fillMaxWidth(), metrics.space2, metrics.space2, divider = true, it)
+                }
             }
         },
     ) {

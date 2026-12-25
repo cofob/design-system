@@ -1,7 +1,6 @@
 package dev.cofob.design.gallery.pages
 
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -56,7 +55,7 @@ fun PanelInputExample() {
         Modifier.height(224.dp),
         title = "Console",
         footer = {
-            CfTextField(command, Modifier.padding(8.dp), placeholder = "Command", size = CfSize.Sm)
+            CfTextField(command, placeholder = "Command", size = CfSize.Sm)
         },
     ) {
         Text("Server started on port 4321.")

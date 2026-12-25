@@ -63,7 +63,7 @@ public class CfTab(
  *
  * A tap, Enter, or Space opens a tab. The arrow keys only move the focus.
  *
- * With a limited height, the content gets the height under the tabs.
+ * With a limited height, the content gets the height under the tabs. A [CfPanel] in a tab has no space around it.
  *
  * @param orientation with [CfOrientation.Vertical], the tabs are at the side of the content.
  */
@@ -80,19 +80,19 @@ public fun CfTabs(
     val items = tabs.map { TabItem(it.label, it.id == selected, it.enabled) { onSelectedChange(it.id) } }
     val group = Modifier.semantics { label?.let { contentDescription = it } }
     val states = rememberSaveableStateHolder()
-    val panel: @Composable (Modifier) -> Unit = { place ->
-        Box(place) {
+    val panel: @Composable (Modifier, Dp) -> Unit = { place, space ->
+        Slot(place, horizontal = 0.dp, vertical = space) {
             tabs.find { it.id == selected }?.let { states.SaveableStateProvider(it.id, it.content) }
         }
     }
     if (orientation == CfOrientation.Vertical) {
         Row(modifier.fillMaxWidth(), Arrangement.spacedBy(metrics.space5)) {
             VerticalTabs(items, group.weight(0.4f, fill = false))
-            panel(Modifier.weight(0.6f).padding(vertical = metrics.space2))
+            panel(Modifier.weight(0.6f), metrics.space2)
         }
     } else {
         BarLayout(modifier, top = { TabStrip(items, primary = false, group) }, fill = false) {
-            panel(Modifier.padding(vertical = metrics.space5))
+            panel(Modifier, metrics.space5)
         }
     }
 }
@@ -202,11 +202,18 @@ private fun SystemTabStrip(tabs: List<TabItem>, index: Int, primary: Boolean, mo
         }
     }
     val row = modifier.fillMaxWidth()
+    // The color of the parent, for example of a panel.
+    val container = Color.Transparent
     when {
-        tabs.size > 3 && primary -> PrimaryScrollableTabRow(selected, row, edgePadding = 0.dp, indicator = indicator, tabs = content)
-        tabs.size > 3 -> SecondaryScrollableTabRow(selected, row, edgePadding = 0.dp, indicator = indicator, tabs = content)
-        primary -> PrimaryTabRow(selected, row, indicator = indicator, tabs = content)
-        else -> SecondaryTabRow(selected, row, indicator = indicator, tabs = content)
+        tabs.size > 3 && primary ->
+            PrimaryScrollableTabRow(selected, row, containerColor = container, edgePadding = 0.dp, indicator = indicator, tabs = content)
+
+        tabs.size > 3 ->
+            SecondaryScrollableTabRow(selected, row, containerColor = container, edgePadding = 0.dp, indicator = indicator, tabs = content)
+
+        primary -> PrimaryTabRow(selected, row, containerColor = container, indicator = indicator, tabs = content)
+
+        else -> SecondaryTabRow(selected, row, containerColor = container, indicator = indicator, tabs = content)
     }
 }
 

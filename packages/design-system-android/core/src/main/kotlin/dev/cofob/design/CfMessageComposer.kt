@@ -82,6 +82,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
@@ -126,6 +127,7 @@ public class CfMessageSuggestions(
  * @param header content above the text, such as a [CfMessageQuote] or a [CfAttachmentList].
  * @param actions buttons next to the send button.
  * @param onFiles receives files that the person pastes or drops, and pictures from the keyboard.
+ * @param focusRequester moves the focus to the text, for example after the start of an answer.
  * @param formatting shortcuts for bold, italic, strikethrough, and code add Markdown marks to the text.
  * @param resultsLabel text with the number of suggestions for screen readers.
  */
@@ -148,10 +150,10 @@ public fun CfMessageComposer(
     suggestions: List<CfMessageSuggestions> = emptyList(),
     resultsLabel: ((Int) -> String)? = null,
     inputTransformation: InputTransformation? = null,
+    focusRequester: FocusRequester = remember { FocusRequester() },
 ) {
     val metrics = CofobTheme.metrics
     val scope = rememberCoroutineScope()
-    val focus = remember { FocusRequester() }
     var sending by remember { mutableStateOf(false) }
     val busy = pending || sending
     val canSend = enabled && !busy && (allowEmpty || state.text.isNotBlank())
@@ -184,7 +186,7 @@ public fun CfMessageComposer(
         }
     }
     val receiver = remember { mutableStateOf(false) }
-    Column(modifier.widthIn(max = 704.dp).fillMaxWidth(), Arrangement.spacedBy(metrics.space1_5)) {
+    Column(modifier.widthIn(max = if (LocalPanelFooter.current) Dp.Unspecified else 704.dp).fillMaxWidth(), Arrangement.spacedBy(metrics.space1_5)) {
         Column(Modifier.composerFrame(interactionSource, enabled, error != null, receiver.value)) {
             header?.let { Box(Modifier.padding(bottom = metrics.space1)) { it() } }
             Row(verticalAlignment = Alignment.Bottom) {
@@ -192,7 +194,7 @@ public fun CfMessageComposer(
                     state,
                     Modifier
                         .weight(1f)
-                        .focusRequester(focus)
+                        .focusRequester(focusRequester)
                         .then(keys)
                         .then(if (onFiles != null && enabled) Modifier.receiveFiles(receiver, onFiles) else Modifier)
                         .semantics {
@@ -213,17 +215,14 @@ public fun CfMessageComposer(
                 }
             }
             if (focused) found.Popup()
-            if (suggestions.isNotEmpty()) {
+            val count = found.items.size
+            if (count > 0) {
                 val resources = LocalResources.current
-                val count = found.items.size
                 Box(
                     Modifier.size(0.dp).requiredSize(1.dp).semantics {
                         liveRegion = LiveRegionMode.Polite
-                        contentDescription = when {
-                            count == 0 -> ""
-                            resultsLabel != null -> resultsLabel(count)
-                            else -> resources.getQuantityString(R.plurals.cf_suggestions, count, count)
-                        }
+                        contentDescription =
+                            resultsLabel?.invoke(count) ?: resources.getQuantityString(R.plurals.cf_suggestions, count, count)
                     },
                 )
             }
@@ -333,12 +332,15 @@ private fun toggleMark(state: TextFieldState, event: KeyEvent): Boolean {
         Key.M to true -> "`"
         else -> return false
     }
-    state.toggleMark(mark)
+    state.toggleTextMark(mark)
     return true
 }
 
-/** Adds a mark such as `**` on both sides of the selection, or removes it. */
-internal fun TextFieldState.toggleMark(mark: String) {
+/**
+ * Adds a Markdown mark such as `**` on both sides of the selection, or removes it. For a button or a menu next to a
+ * [CfMessageComposer].
+ */
+public fun TextFieldState.toggleTextMark(mark: String) {
     val value = text
     var start = selection.min
     var end = selection.max

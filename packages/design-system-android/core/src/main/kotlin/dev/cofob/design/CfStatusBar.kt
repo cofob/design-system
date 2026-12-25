@@ -31,7 +31,7 @@ public fun CfStatusBar(
     val colors = CofobTheme.colors
     val metrics = CofobTheme.metrics
     val gap = Arrangement.spacedBy(metrics.space4)
-    Column(modifier.fillMaxWidth().background(colors.surface)) {
+    Column(modifier.fillsSlot().fillMaxWidth().background(colors.surface)) {
         HorizontalDivider(color = colors.border)
         CompositionLocalProvider(
             LocalContentColor provides colors.textMuted,

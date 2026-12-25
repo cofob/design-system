@@ -2,23 +2,31 @@ package dev.cofob.design
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
@@ -64,6 +72,27 @@ class CfTextFieldTest(style: CfStyle) : StyleTest(style) {
         field.performTextInput("ef")
         assertEquals("abcde", state.text.toString())
         rule.onNodeWithText("5/5", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun buttonInTheField() {
+        var added = 0
+        setContent {
+            Column {
+                CfTextField(TextFieldState(), Modifier.testTag("plain"))
+                CfTextField(
+                    state,
+                    Modifier.testTag("field"),
+                    trailing = {
+                        CfIconButton({ added++ }, "Add", size = CfIconButtonSize.Sm) { Icon(CfIcons.Check, contentDescription = null) }
+                    },
+                )
+            }
+        }
+        val height = rule.onNodeWithTag("plain").getUnclippedBoundsInRoot().height
+        rule.onNodeWithTag("field").assertHeightIsEqualTo(height)
+        rule.onNodeWithContentDescription("Add").performClick()
+        assertEquals(1, added)
     }
 
     @Test

@@ -103,6 +103,7 @@ public enum class CfChatAuthors { All, Others, None }
  * @param timestamp replaces the text of [time].
  * @param own the user wrote it.
  * @param edited the text was changed after it was sent.
+ * @param summary what screen readers say when the message arrives. Set it for a [content] without [text].
  * @param content parts below the text, such as a [CfLinkPreview] or a [CfPoll].
  */
 @Immutable
@@ -117,6 +118,7 @@ public class CfChatMessage(
     public val variant: CfChatMessageVariant = CfChatMessageVariant.Bubble,
     public val edited: Boolean = false,
     public val avatar: Painter? = null,
+    public val summary: String = text.text,
     public val content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     public constructor(
@@ -130,12 +132,13 @@ public class CfChatMessage(
         variant: CfChatMessageVariant = CfChatMessageVariant.Bubble,
         edited: Boolean = false,
         avatar: Painter? = null,
+        summary: String = text,
         content: (@Composable ColumnScope.() -> Unit)? = null,
-    ) : this(id, author, AnnotatedString(text), time, timestamp, own, status, variant, edited, avatar, content)
+    ) : this(id, author, AnnotatedString(text), time, timestamp, own, status, variant, edited, avatar, summary, content)
 
     /** The same message with another status. */
     public fun withStatus(status: CfChatMessageStatus?): CfChatMessage =
-        CfChatMessage(id, author, text, time, timestamp, own, status, variant, edited, avatar, content)
+        CfChatMessage(id, author, text, time, timestamp, own, status, variant, edited, avatar, summary, content)
 }
 
 /** Texts of a [CfChatThread]. */
@@ -193,6 +196,7 @@ public fun cfChatThreadLabels(
  * @param onRetry adds a button to messages with the status Failed.
  * @param fullHeight fills a container with a height, such as a [CfPanel].
  * @param actions content next to each message, such as a button that opens a menu.
+ * @param menu actions of a message. The menu opens as a [CfContextMenu].
  */
 @Composable
 public fun CfChatThread(
@@ -216,6 +220,8 @@ public fun CfChatThread(
     fullHeight: Boolean = false,
     labels: CfChatThreadLabels = cfChatThreadLabels(),
     actions: (@Composable (CfChatMessage) -> Unit)? = null,
+    menu: ((CfChatMessage) -> List<CfMenuEntry>)? = null,
+    onMenuSelect: (CfChatMessage, CfMenuItem) -> Unit = { _, _ -> },
 ) {
     val metrics = CofobTheme.metrics
     val scope = rememberCoroutineScope()
@@ -260,7 +266,9 @@ public fun CfChatThread(
                         val select = selected?.let {
                             { onSelectedChange(if (message.id in selected) selected - message.id else selected + message.id) }
                         }
-                        MessageRow(row, labels, focusableMessages, select, onRetry, actions)
+                        RowMenu(menu?.let { { it(message) } }, { onMenuSelect(message, it) }, message.author) { menuModifier ->
+                            MessageRow(row, labels, focusableMessages, select, onRetry, actions, menuModifier)
+                        }
                     }
                 }
             }
@@ -399,6 +407,7 @@ private fun UnreadLine(text: String) {
     )
 }
 
+/** @param modifier for the bubble, which opens the menu. */
 @Composable
 private fun MessageRow(
     row: ChatRow,
@@ -407,6 +416,7 @@ private fun MessageRow(
     onSelect: (() -> Unit)?,
     onRetry: ((CfChatMessage) -> Unit)?,
     actions: (@Composable (CfChatMessage) -> Unit)?,
+    modifier: Modifier,
 ) {
     val colors = CofobTheme.colors
     val metrics = CofobTheme.metrics
@@ -430,7 +440,7 @@ private fun MessageRow(
         val parts = buildList<@Composable RowScope.() -> Unit> {
             if (row.showsAuthor) add { MessageAvatar(row) }
             add {
-                Bubble(row, labels, onRetry, Modifier.weight(1f, fill = false))
+                Bubble(row, labels, onRetry, modifier.weight(1f, fill = false))
             }
             if (actions != null) add { Box(Modifier.align(Alignment.Top)) { actions(message) } }
         }

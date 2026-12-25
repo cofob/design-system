@@ -1,6 +1,7 @@
 package dev.cofob.design
 
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -8,16 +9,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.unit.dp
@@ -152,6 +157,32 @@ class CfChatThreadTest(style: CfStyle) : StyleTest(style) {
         rule.onAllNodes(isToggleable())[0].performClick()
         rule.onAllNodes(isToggleable())[1].performClick()
         assertEquals(1, selected.size)
+    }
+
+    @Test
+    fun menuOfAMessage() {
+        val chosen = mutableListOf<String>()
+        setContent {
+            CfChatThread(
+                messages(1..2),
+                menu = { listOf(CfMenuItem("copy", "Copy ${it.id}")) },
+                onMenuSelect = { message, item -> chosen += "${message.id} ${item.id}" },
+            )
+        }
+        rule.onNodeWithText("Message 1", substring = true).performTouchInput { longClick() }
+        rule.onNodeWithText("Copy 2").assertDoesNotExist()
+        rule.onNodeWithText("Copy 1").performClick()
+        rule.onNodeWithText("Message 2", substring = true).performSemanticsAction(SemanticsActions.OnLongClick)
+        rule.onNodeWithText("Copy 2").performClick()
+        assertEquals(listOf("1 copy", "2 copy"), chosen)
+    }
+
+    @Test
+    fun announcesTheSummary() {
+        val photo = CfChatMessage("3", "Mira", summary = "Photo") { Text("Image") }
+        val set = thread(messages(1..2)) { CfChatThread(it, Modifier.height(300.dp)) }
+        set(messages(1..2) + photo)
+        rule.onNodeWithContentDescription("Mira: Photo").assertExists()
     }
 
     @Test

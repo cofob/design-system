@@ -171,7 +171,7 @@ public class CfChatThreadState internal constructor(internal val list: LazyListS
                 }
             }
         }
-        if (!paging && received.isNotEmpty()) announcement = received.joinToString("\n") { "${it.author}: ${it.text}" }
+        if (!paging && received.isNotEmpty()) announcement = received.joinToString("\n") { "${it.author}: ${it.summary}" }
     }
 
     /** Asks for more messages one view before the reader comes to the last one. */

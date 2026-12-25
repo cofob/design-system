@@ -50,6 +50,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
@@ -203,14 +204,24 @@ internal fun buttonColors(variant: CfButtonVariant, highlighted: Boolean): Cofob
 @ReadOnlyComposable
 internal fun iconLimit(): TextUnit = CofobTheme.metrics.iconMaxSize?.value?.sp ?: TextUnit.Unspecified
 
-/** Limits the height of an icon. The limit follows the font scale. Text has a baseline and keeps its height. */
+/**
+ * Limits the height of an icon. The limit follows the font scale. Text has a baseline and keeps its height.
+ *
+ * @param pictures content that is higher than an icon keeps its height up to 56 dp.
+ */
 @Composable
-internal fun IconSlot(limit: TextUnit = iconLimit(), content: @Composable () -> Unit) {
+internal fun IconSlot(limit: TextUnit = iconLimit(), pictures: Boolean = false, content: @Composable () -> Unit) {
     var isText by remember { mutableStateOf(false) }
     Box(
         Modifier.layout { measurable, constraints ->
             val limited = !isText && limit.isSpecified
-            val maxHeight = if (limited) minOf(limit.roundToPx(), constraints.maxHeight) else constraints.maxHeight
+            // An icon without a size is 24 dp high.
+            val isPicture = pictures && measurable.maxIntrinsicHeight(Constraints.Infinity) > 24.dp.roundToPx()
+            val maxHeight = when {
+                !limited -> constraints.maxHeight
+                isPicture -> minOf(56.dp.roundToPx(), constraints.maxHeight)
+                else -> minOf(limit.roundToPx(), constraints.maxHeight)
+            }
             val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = maxHeight))
             if (placeable[FirstBaseline] != AlignmentLine.Unspecified) isText = true
             layout(placeable.width, placeable.height) { placeable.place(0, 0) }
