@@ -274,8 +274,8 @@ private struct CfLinkedCodeFont: ViewModifier {
     let metrics = environment.cfMetrics
     let size = CfPlatform.scaled(
       CfPlatform.size(metrics.fontSm, in: environment), relativeTo: .body, in: environment)
-    // The height of a line of the monospaced font is 1.193 of its size.
-    let spacing = (metrics.lineHeightNormal + 0.1 - 1.193) * size
+    // The height of a line of the monospaced font is 1.18 of its size.
+    let spacing = (metrics.lineHeightNormal + 0.1 - 1.18) * size
     content.cfMonoFont(\.fontSm).lineSpacing(spacing).padding(.vertical, spacing / 2)
   }
 }
