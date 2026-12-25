@@ -59,11 +59,12 @@ private struct CfMonoFont: ViewModifier {
   let scale: Double
 
   @Environment(\.self) private var environment
-  @ScaledMetric(relativeTo: .body) private var textScale = 1.0
 
   func body(content: Content) -> some View {
     let size = CfPlatform.size(environment.cfMetrics[keyPath: token], in: environment)
-    content.font(.system(size: size * scale * textScale, weight: weight, design: .monospaced))
+    content.font(
+      .system(.body, design: .monospaced, weight: weight)
+        .scaled(by: size * scale / CfPlatform.pointSize(of: .body)))
   }
 }
 

@@ -313,24 +313,23 @@ public struct CfNumberField<Leading: View>: View {
         }
       unitText
     }
-    .padding(.horizontal, metrics.space2 + (showStepButtons ? size.height(metrics) : 0))
+    .padding(.horizontal, metrics.space2 + (showStepButtons ? stepWidth : 0))
     .padding(.vertical, size.paddingBlock(metrics))
     .cfFont(size.font)
     .foregroundStyle(.cf(\.text))
     .frame(minHeight: size.height(metrics))
-    .contentShape(.rect)
+    .contentShape(.interaction, .rect)
     .onTapGesture { isFocused = true }
     .overlay {
       if showStepButtons {
         HStack(spacing: 0) {
-          stepButton(-1)
+          stepButton(-1).buttonStyle(StepButtonStyle(width: stepWidth, isIncrement: false))
           Spacer(minLength: 0)
-          stepButton(1)
+          stepButton(1).buttonStyle(StepButtonStyle(width: stepWidth, isIncrement: true))
         }
       }
     }
-    .background(.cf(isEnabled ? \.surfaceRaised : \.surfaceMuted))
-    .clipShape(shape)
+    .background(.cf(isEnabled ? \.surfaceRaised : \.surfaceMuted), in: shape)
     .overlay { shape.strokeBorder(.cf(error == nil ? \.borderStrong : \.danger)) }
     .cfFocusRing(isFocused, cornerRadius: metrics.radiusMd)
     .compositingGroup()
@@ -338,20 +337,32 @@ public struct CfNumberField<Leading: View>: View {
     .cfTarget()
   }
 
+  private var stepWidth: Double { Swift.max(size.height(metrics), metrics.targetSize) }
+
   private var systemField: some View {
     HStack(spacing: metrics.space2) {
       leadingContent
       editor.textFieldStyle(.bordered)
       unitText
       if showStepButtons {
-        Stepper {
-          Text(label)
-        } onIncrement: {
-          press(1)
-        } onDecrement: {
-          press(-1)
-        }
-        .labelsHidden()
+        #if os(macOS)
+          Stepper {
+            Text(label)
+          } onIncrement: {
+            press(1)
+          } onDecrement: {
+            press(-1)
+          }
+          .labelsHidden()
+        #else
+          // The stock stepper is 32 pt high with each control size.
+          HStack(spacing: metrics.space1) {
+            stepButton(-1).buttonStyle(.bordered).cfTarget()
+            stepButton(1).buttonStyle(.bordered).cfTarget()
+          }
+          .tint(.secondary)
+          .foregroundStyle(.cf(\.text))
+        #endif
       }
     }
     .cfFont(size.font)
@@ -379,7 +390,6 @@ public struct CfNumberField<Leading: View>: View {
     } label: {
       Image(systemName: steps < 0 ? "minus" : "plus")
     }
-    .buttonStyle(StepButtonStyle(size: size, isIncrement: steps > 0))
     .buttonRepeatBehavior(.enabled)
     .disabled(!canMove(steps))
     // The arrow keys do the same in the field.
@@ -395,16 +405,16 @@ public struct CfNumberField<Leading: View>: View {
 }
 
 private struct StepButtonStyle: ButtonStyle {
-  let size: CfControlSize
+  let width: Double
   let isIncrement: Bool
 
   func makeBody(configuration: Configuration) -> some View {
-    StepButtonBody(size: size, isIncrement: isIncrement, configuration: configuration)
+    StepButtonBody(width: width, isIncrement: isIncrement, configuration: configuration)
   }
 }
 
 private struct StepButtonBody: View {
-  let size: CfControlSize
+  let width: Double
   let isIncrement: Bool
   let configuration: ButtonStyleConfiguration
 
@@ -418,14 +428,20 @@ private struct StepButtonBody: View {
       .cfFont(\.fontMd, weight: .semibold)
       .foregroundStyle(.cf(isActive ? \.accent : isEnabled ? \.textMuted : \.textSubtle))
       .opacity(isEnabled ? 1 : 0.55)
-      .frame(width: size.height(metrics))
+      .frame(width: width)
       .frame(maxHeight: .infinity)
-      .background(.cf(isActive ? \.accentSoft : \.transparent))
+      .background(.cf(isActive ? \.accentSoft : \.transparent), in: shape)
       .overlay(alignment: isIncrement ? .leading : .trailing) {
         Rectangle().fill(.cf(\.border)).frame(width: 1)
       }
-      .contentShape(.rect)
+      .cfTargetOverflow()
       .onHover { isHovered = $0 }
       .cfAnimation(.cfFast, value: isActive)
+  }
+
+  /// The corners of the field.
+  private var shape: UnevenRoundedRectangle {
+    let attachment = CfAttachment(axis: .horizontal, isFirst: !isIncrement, isLast: isIncrement)
+    return UnevenRoundedRectangle(cornerRadii: attachment.radii(metrics.radiusMd))
   }
 }

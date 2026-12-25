@@ -10,6 +10,7 @@ public struct CfSegmentedControl<Value: Hashable & Sendable>: View {
   let fullWidth: Bool
 
   @Environment(\.cofobTheme) private var theme
+  @Environment(\.cfMetrics) private var metrics
   @Environment(\.cfPalette) private var palette
 
   /// - Parameters:
@@ -45,7 +46,9 @@ public struct CfSegmentedControl<Value: Hashable & Sendable>: View {
         .labelsHidden()
         .cfFont(size.font, weight: .medium)
         .tint(Color(palette.accentSolid))
-        .controlSize(CfPlatform.controlSize(size, density: theme.density))
+        .controlSize(
+          CfPlatform.segmentedControlSize(size, density: theme.density, target: metrics.targetSize)
+        )
         .buttonSizing(fullWidth ? .flexible : .automatic)
         .fixedSize(horizontal: !fullWidth, vertical: false)
         .cfTarget()

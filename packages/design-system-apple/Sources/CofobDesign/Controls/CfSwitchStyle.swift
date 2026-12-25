@@ -57,6 +57,8 @@ private struct CfSwitch: View {
       .accessibilityHint(error.map { Text($0) } ?? Text(verbatim: ""))
       if let error { CfFieldMessage(error, isError: true).accessibilityHidden(true) }
     }
+    // Without it the message makes a second element around the switch.
+    .accessibilityElement(children: .combine)
   }
 }
 

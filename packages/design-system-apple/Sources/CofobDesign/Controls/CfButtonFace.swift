@@ -38,6 +38,7 @@ struct CfButtonFace<Label: View>: View {
   @Environment(\.isEnabled) private var isEnabled
   @Environment(\.isFocused) private var isFocused
   @State private var isHovered = false
+  @ScaledMetric(relativeTo: .body) private var textScale = 1.0
 
   var body: some View {
     let radius = radius ?? metrics.radiusMd
@@ -47,6 +48,8 @@ struct CfButtonFace<Label: View>: View {
     label
       .foregroundStyle(.cf(colors.text))
       .padding(.horizontal, padding)
+      // Only large text is so high that the padding changes the button.
+      .padding(.vertical, metrics.controlPaddingBlockSm * textScale)
       .frame(minWidth: width.map { CGFloat($0) }, minHeight: height)
       .background(.cf(isHighlighted ? colors.hover : colors.background), in: shape)
       .overlay { if let border { shape.strokeBorder(.cf(border)) } }
