@@ -12,6 +12,7 @@ use crate::example::{column, example, row};
 
 const SAVE: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2"><path d="M5 3h11l5 5v13H3V3h2M7 3v5h8M7 21v-8h10v8"/></svg>"#;
 const ARROW_RIGHT: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>"#;
+const STAR: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="black"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z"/></svg>"#;
 
 struct ButtonPage {
     loading: bool,
@@ -66,7 +67,7 @@ impl Render for ButtonPage {
                 Button::new("star", "Star")
                     .variant(ButtonVariant::Secondary)
                     .accessibility_label("Star, 12")
-                    .start_icon("★")
+                    .start_icon(Icon::new(STAR))
                     .end_icon("12"),
             );
         let link = row(metrics.space_2)

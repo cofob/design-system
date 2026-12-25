@@ -1,8 +1,8 @@
 use cofob_design_system::{ColorMode, Density, Theme};
 use cofob_design_system_gallery::{Gallery, PAGES};
 use gpui::{
-    AppContext as _, Bounds, KeyBinding, Menu, MenuItem, TaskExt as _, TitlebarOptions,
-    WindowBounds, WindowOptions, actions, px, size,
+    AppContext as _, Bounds, KeyBinding, Menu, MenuItem, TitlebarOptions, WindowBounds,
+    WindowOptions, actions, px, size,
 };
 
 actions!(gallery, [Quit]);
@@ -29,7 +29,12 @@ fn main() {
         Theme::set_density(density, cx);
 
         cx.on_action(|_: &Quit, cx| cx.quit());
-        cx.bind_keys([KeyBinding::new("secondary-q", Quit, None)]);
+        let quit = if cfg!(target_os = "macos") {
+            "cmd-q"
+        } else {
+            "ctrl-q"
+        };
+        cx.bind_keys([KeyBinding::new(quit, Quit, None)]);
         cx.set_menus(vec![
             Menu::new("Gallery").items([MenuItem::action("Quit", Quit)]),
         ]);
@@ -52,10 +57,11 @@ fn main() {
             }),
             ..Default::default()
         };
-        cofob_design_system::open_window(options, cx, move |window, cx| {
+        let window = cofob_design_system::open_window(options, cx, move |window, cx| {
             cx.new(|cx| Gallery::new(page, window, cx))
-        })
-        .detach_and_log_err(cx);
+        });
+        cx.spawn(async move |_| window.await.expect("the window opens"))
+            .detach();
         cx.activate(true);
     });
 }
