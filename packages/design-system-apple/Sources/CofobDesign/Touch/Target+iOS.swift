@@ -25,7 +25,8 @@
 
     func body(content: Content) -> some View {
       let size = CfPlatform.targetSize(in: environment)
-      content.frame(minWidth: size, minHeight: size)
+      // A stock control has a smaller frame for VoiceOver without the shape.
+      content.cfFieldTarget().frame(minWidth: size, minHeight: size)
     }
   }
 

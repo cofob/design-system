@@ -32,6 +32,11 @@ final class TargetTests: GalleryTestCase {
       control.coordinate(withNormalizedOffset: CGVector(dx: style == "cofob" ? 0.5 : 0.95, dy: 0.04)).tap()
       XCTAssertEqual(control.value as? String, "1", style)
     }
+    let page = open("Button", style: "system", density: "dense")
+    let button = page.scrollViews.firstMatch.buttons["Upload"]
+    XCTAssertTrue(button.isEnabled)
+    button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.04)).tap()
+    XCTAssertFalse(button.isEnabled)
     let app = open("TextField", density: "dense")
     app.textFields["Name"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.04)).tap()
     app.typeText("a")
