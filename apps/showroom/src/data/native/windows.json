@@ -41,7 +41,9 @@
     "styles": ["cofob", "system"]
   },
   "Prose": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfProse",
+    "styles": ["cofob", "system"]
   },
   "Code": {
     "state": "done",
@@ -324,13 +326,19 @@
     "styles": ["cofob", "system"]
   },
   "CodeBlock": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCodeBlock",
+    "styles": ["cofob", "system"]
   },
   "Markdown": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMarkdown",
+    "styles": ["cofob", "system"]
   },
   "TerminalCodeBlock": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTerminalCodeBlock",
+    "styles": ["cofob", "system"]
   },
   "Log": {
     "state": "done",
@@ -493,7 +501,9 @@
     "styles": ["cofob", "system"]
   },
   "TableOfContents": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTableOfContents",
+    "styles": ["cofob", "system"]
   },
   "Sidebar": {
     "state": "done",
@@ -595,13 +605,19 @@
     "reason": "Part of a web page."
   },
   "PostCard": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPostCard",
+    "styles": ["cofob", "system"]
   },
   "LatestPostCard": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLatestPostCard",
+    "styles": ["cofob", "system"]
   },
   "SearchResultCard": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSearchResultCard",
+    "styles": ["cofob", "system"]
   },
   "ResponsiveImage": {
     "state": "done",
@@ -616,7 +632,9 @@
     "styles": ["cofob", "system"]
   },
   "InlineEmoji": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfInlineEmoji",
+    "styles": ["cofob", "system"]
   },
   "MediaGrid": {
     "state": "planned"
@@ -625,7 +643,9 @@
     "state": "planned"
   },
   "Figure": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFigure",
+    "styles": ["cofob", "system"]
   },
   "ChatThread": {
     "state": "planned"
