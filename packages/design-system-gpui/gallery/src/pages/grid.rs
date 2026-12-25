@@ -1,9 +1,10 @@
-use cofob_design_system::{Align, Button, ButtonVariant, Gap, Grid, Heading, HeadingSize, Text};
+use cofob_design_system::{Align, Button, ButtonVariant, Card, Gap, Grid, Heading, HeadingSize, Text};
 use gpui::{App, Div, ParentElement as _, Window, div};
 
-use crate::example::{card, card_with, example, page};
+use crate::example::{example, page};
 
 pub fn examples(window: &mut Window, cx: &mut App) -> Div {
+    let card = |text: &'static str| Card::new().child(text);
     let basic = Grid::new("entries")
         .columns(3)
         .child(card("Drafts"))
@@ -27,7 +28,7 @@ pub fn examples(window: &mut Window, cx: &mut App) -> Div {
         .columns(2)
         .align(Align::Center)
         .child(
-            card_with()
+            Card::new()
                 .child(Heading::new("Version 2.1").level(3).size(HeadingSize::Sm))
                 .child(Text::new(
                     "Fixes keyboard focus in the menu and adds a file upload.",

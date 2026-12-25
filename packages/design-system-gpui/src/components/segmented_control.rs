@@ -203,6 +203,9 @@ impl RenderOnce for SegmentedControl {
         } else {
             div().flex().child(group).into_any_element()
         };
-        Field::with_label((!self.label_hidden).then_some(self.label)).child(group)
+        if self.label_hidden {
+            return group;
+        }
+        Field::new(self.label).child(group).into_any_element()
     }
 }

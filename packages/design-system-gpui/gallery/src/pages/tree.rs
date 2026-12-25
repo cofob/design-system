@@ -1,5 +1,5 @@
 use cofob_design_system::{
-    Button, ButtonVariant, Gap, Size, Stack, Text, Tree, TreeAction, TreeDirection, TreeItem,
+    Button, ButtonVariant, DropdownMenu, Gap, MenuItem, Size, Stack, Text, Tree, TreeAction, TreeDirection, TreeItem,
     TreePlace, find_tree_move, move_tree_items,
 };
 use gpui::{App, Div, Entity, ParentElement as _, SharedString, Styled as _, Window, div};
@@ -111,24 +111,20 @@ pub fn examples(window: &mut Window, cx: &mut App) -> Div {
     let track = window.use_keyed_state("track", cx, |_, _| vec![SharedString::from("song")]);
     let track_items = tracks.read(cx).clone();
     let track_value = track.read(cx).clone();
-    let steps = [
-        ("up", "Up", TreeDirection::Up),
-        ("down", "Down", TreeDirection::Down),
-        ("in", "In", TreeDirection::In),
-        ("out", "Out", TreeDirection::Out),
-    ]
-    .map(|(id, label, direction)| {
-        let change = find_tree_move(&track_items, &track_value, direction);
-        let tracks = tracks.clone();
-        small_button(id, label)
-            .disabled(change.is_none())
-            .on_click(move |_, _, cx| {
-                if let Some(change) = &change {
-                    let next = move_tree_items(tracks.read(cx), change);
-                    tracks.write(cx, next);
-                }
-            })
-    });
+    let move_track = {
+        let (tracks, items, value) = (tracks.clone(), track_items.clone(), track_value.clone());
+        move |id: &SharedString, _: &mut Window, cx: &mut App| {
+            let direction = match id.as_ref() {
+                "up" => TreeDirection::Up,
+                "down" => TreeDirection::Down,
+                "in" => TreeDirection::In,
+                _ => TreeDirection::Out,
+            };
+            if let Some(change) = find_tree_move(&items, &value, direction) {
+                tracks.write(cx, move_tree_items(&items, &change));
+            }
+        }
+    };
 
     let hidden = window.use_keyed_state("hidden", cx, |_, _| vec!["wheels"]);
     let event = window.use_keyed_state("event", cx, |_, _| "No event".to_string());
@@ -276,16 +272,31 @@ pub fn examples(window: &mut Window, cx: &mut App) -> Div {
                 }),
         ))
         .child(wide_example(
-            "Moving with buttons",
+            "Moving with a menu",
             Stack::new()
                 .gap(Gap::Sm)
-                .child(div().flex().gap_2().children(steps))
+                .child(
+                    div().flex().child(
+                        DropdownMenu::new("move", small_button("move-button", "Move"))
+                            .items([
+                                MenuItem::new("up", "Move up"),
+                                MenuItem::new("down", "Move down"),
+                                MenuItem::new("in", "Move into the item above"),
+                                MenuItem::new("out", "Move out"),
+                            ])
+                            .on_select(move_track),
+                    ),
+                )
                 .child(
                     Tree::new("tracks", "Tracks")
                         .items(track_items)
                         .default_expanded(["album"])
                         .value(track_value)
-                        .on_value_change(move |value, _, cx| track.write(cx, value.to_vec())),
+                        .on_value_change(move |value, _, cx| track.write(cx, value.to_vec()))
+                        .on_move(move |change, _, cx| {
+                            let next = move_tree_items(tracks.read(cx), change);
+                            tracks.write(cx, next);
+                        }),
                 ),
         ))
         .child(wide_example(

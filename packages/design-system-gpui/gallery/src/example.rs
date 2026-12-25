@@ -1,12 +1,9 @@
 use std::sync::Arc;
 
-use cofob_design_system::{
-    Align, Gap, Size, Stack, Text, TextFieldState, TextTone, Theme, color, length,
-};
+use cofob_design_system::{TextFieldState, Theme, color, length};
 use gpui::{
     AnyElement, AnyView, App, AppContext as _, Context, Div, Entity, FontWeight, Image,
-    ImageFormat, IntoElement, ParentElement, Render, RenderOnce, SharedString, Styled as _, Window,
-    div,
+    ImageFormat, IntoElement, ParentElement as _, Render, RenderOnce, Styled as _, Window, div,
 };
 
 /// The examples of a page without a state.
@@ -110,66 +107,4 @@ pub fn row(gap: f32) -> Div {
 /// Children in a column with the width of a form.
 pub fn column(gap: f32) -> Div {
     div().flex().flex_col().w(length(320.)).gap(length(gap))
-}
-
-/// A box that shows the place of a child in a layout.
-pub fn card(text: impl Into<SharedString>) -> Card {
-    card_with().child(text.into())
-}
-
-pub fn card_with() -> Card {
-    Card {
-        small: false,
-        children: Vec::new(),
-    }
-}
-
-pub fn small_card(text: impl Into<SharedString>) -> Card {
-    Card {
-        small: true,
-        ..card(text)
-    }
-}
-
-#[derive(IntoElement)]
-pub struct Card {
-    small: bool,
-    children: Vec<AnyElement>,
-}
-
-impl ParentElement for Card {
-    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
-        self.children.extend(elements);
-    }
-}
-
-impl RenderOnce for Card {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let theme = Theme::current(window, cx);
-        div()
-            .p(length(if self.small {
-                theme.metrics.space_3
-            } else {
-                theme.metrics.space_5
-            }))
-            .border_1()
-            .border_color(color(theme.palette.border))
-            .rounded(length(theme.metrics.radius_xl))
-            .bg(color(theme.palette.surface_raised))
-            .children(self.children)
-    }
-}
-
-/// A name with its value below it.
-pub fn description(term: &'static str, value: impl IntoElement) -> impl IntoElement {
-    Stack::new()
-        .gap(Gap::None)
-        .align(Align::Start)
-        .child(
-            Text::new(term)
-                .id(term)
-                .size(Size::Sm)
-                .tone(TextTone::Muted),
-        )
-        .child(value)
 }

@@ -168,8 +168,7 @@ impl RenderOnce for Card {
             CardPadding::Lg => metrics.space_8,
         });
         let style = |this: Div| {
-            this.w_full()
-                .min_w_0()
+            this.min_w_0()
                 .overflow_hidden()
                 .border_1()
                 .border_color(border)
@@ -217,7 +216,6 @@ impl RenderOnce for Card {
             .role(Role::Link)
             .accessibility_label(click.label)
             .track_focus(&focus)
-            .w_full()
             .rounded(radius)
             .cursor(CursorStyle::PointingHand)
             .line_height(window.text_style().line_height)
@@ -237,6 +235,7 @@ impl RenderOnce for Card {
             })
             .child(
                 style(div())
+                    .w_full()
                     .when(lifted, |this| this.relative().top(px(-2.)).shadow(raised))
                     .child(content),
             );

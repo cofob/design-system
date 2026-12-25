@@ -1,7 +1,7 @@
-use cofob_design_system::{Gap, Heading, HeadingSize, Stack, Text, TextTone, length};
+use cofob_design_system::{Card, Gap, Heading, HeadingSize, Stack, Text, TextTone, length};
 use gpui::{App, Div, ParentElement as _, Styled as _, Window};
 
-use crate::example::{card_with, example, page, wide_example};
+use crate::example::{example, page, wide_example};
 
 pub fn examples(window: &mut Window, cx: &mut App) -> Div {
     let levels = Stack::new()
@@ -23,7 +23,7 @@ pub fn examples(window: &mut Window, cx: &mut App) -> Div {
         .size(HeadingSize::Lg)
         .lines(2)
         .max_w(length(320.));
-    let card = card_with()
+    let card = Card::new()
         .child(Heading::new("Version 2.1").level(3).size(HeadingSize::Sm))
         .child(Text::new("Fixes keyboard focus in the menu.").tone(TextTone::Muted));
 

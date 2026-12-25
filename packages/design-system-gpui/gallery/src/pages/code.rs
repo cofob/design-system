@@ -1,11 +1,11 @@
 use std::time::Duration;
 
-use cofob_design_system::{Code, CodeCopyMode, Stack, Text, TextTone};
+use cofob_design_system::{Code, CodeCopyMode, DescriptionItem, DescriptionList, Stack, Text, TextTone};
 use gpui::{
     AnyView, App, AppContext as _, Context, IntoElement, ParentElement as _, Render, Window,
 };
 
-use crate::example::{description, example, page, wide_example};
+use crate::example::{example, page, wide_example};
 
 struct CodePage {
     copied: usize,
@@ -26,12 +26,12 @@ impl Render for CodePage {
         let button = Text::new("Run ")
             .child(Code::new("npm run build").copyable("button", CodeCopyMode::Button))
             .child(" before the build.");
-        let hover = Stack::new()
-            .child(description(
+        let hover = DescriptionList::new("server")
+            .item(DescriptionItem::new(
                 "Address",
                 Code::new("relay-01.example.com").copyable("address", CodeCopyMode::Hover),
             ))
-            .child(description(
+            .item(DescriptionItem::new(
                 "Fingerprint",
                 Code::new("SHA256:9f2b6c1d04e7a35c8b1f")
                     .copyable("fingerprint", CodeCopyMode::Hover),
@@ -62,9 +62,9 @@ impl Render for CodePage {
                     .child("."),
             )
             .child(Text::new(format!("Copied: {}", self.copied)).tone(TextTone::Muted));
-        let list = Stack::new()
-            .child(description("Branch", Code::new("main")))
-            .child(description(
+        let list = DescriptionList::new("deployment")
+            .item(DescriptionItem::new("Branch", Code::new("main")))
+            .item(DescriptionItem::new(
                 "Image",
                 Code::new("registry.example.com/relay@sha256:9f2b6c1d04e7a35c8b1f"),
             ));

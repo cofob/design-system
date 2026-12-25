@@ -1,18 +1,19 @@
-use cofob_design_system::{Align, Gap, Grid, Inline, Stack, Text};
+use cofob_design_system::{Align, Card, CardPadding, Gap, Grid, Inline, Stack, Text};
 use gpui::{App, Div, ParentElement as _, Window};
 
-use crate::example::{example, page, small_card, wide_example};
+use crate::example::{example, page, wide_example};
 
 pub fn examples(window: &mut Window, cx: &mut App) -> Div {
+    let card = |text: &'static str| Card::new().padding(CardPadding::Sm).child(text);
     let basic = Stack::new()
-        .child(small_card("Draft the note"))
-        .child(small_card("Check the links"))
-        .child(small_card("Publish"));
+        .child(card("Draft the note"))
+        .child(card("Check the links"))
+        .child(card("Publish"));
     let gap = |gap, name: &'static str| {
         Stack::new()
             .gap(gap)
-            .child(small_card(name))
-            .child(small_card(name))
+            .child(card(name))
+            .child(card(name))
     };
     let gaps = Inline::new()
         .align(Align::Start)
@@ -27,8 +28,8 @@ pub fn examples(window: &mut Window, cx: &mut App) -> Div {
         Stack::new()
             .align(align)
             .gap(Gap::Sm)
-            .child(small_card(name))
-            .child(small_card("Short"))
+            .child(card(name))
+            .child(card("Short"))
     };
     let alignment = Grid::new("alignment")
         .columns(4)

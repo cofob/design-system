@@ -1,10 +1,10 @@
 use std::path::Path;
 
 use cofob_design_system::{ColorMode, Density, Theme, length, open_window};
-use cofob_design_system_gallery::{PAGES, Page};
+use cofob_design_system_gallery::{Gallery, PAGES};
 use gpui::{
-    AnyView, AppContext as _, Context, HeadlessAppContext, IntoElement, ParentElement as _, Render,
-    Styled as _, Window, WindowBounds, WindowOptions, div, px, size,
+    AnyView, App, AppContext as _, Context, HeadlessAppContext, IntoElement, ParentElement as _,
+    Render, Styled as _, Window, WindowBounds, WindowOptions, div, px, size,
 };
 use gpui_kit::{platform, test::TestWindowExt as _};
 use image::RgbaImage;
@@ -78,6 +78,30 @@ impl Render for Frame {
     }
 }
 
+/// The view of the whole window.
+struct Root(AnyView);
+
+impl Render for Root {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        self.0.clone()
+    }
+}
+
+type Open = Box<dyn FnOnce(&mut Window, &mut App) -> AnyView>;
+
+struct Picture {
+    name: String,
+    width: f32,
+    height: f32,
+    color_mode: ColorMode,
+    density: Density,
+    high_contrast: bool,
+    /// The person presses them before the picture.
+    keys: &'static [&'static str],
+    scale: f32,
+    open: Open,
+}
+
 pub fn run() {
     let update = std::env::var_os("UPDATE_SCREENSHOTS").is_some();
     // A larger scale is only for looking at the images.
@@ -88,8 +112,26 @@ pub fn run() {
     let mut failures = Vec::new();
     // `SCREENSHOT_PAGES=button,text` renders only these pages.
     let only = std::env::var("SCREENSHOT_PAGES").unwrap_or_default();
+    let wanted = |page: &str| only.is_empty() || only.split(',').any(|id| id == page);
+    let mut check = |picture: Picture| {
+        let name = picture.name.clone();
+        let actual = capture(picture);
+        let baseline = baselines.join(&name);
+        if update {
+            save(&actual, &baseline);
+            compress(&baseline);
+            return;
+        }
+        save(&actual, &output.join(&name));
+        if cfg!(target_os = "linux")
+            && scale == 1.
+            && let Err(difference) = compare(&baseline, &actual)
+        {
+            failures.push(format!("{name}: {difference}"));
+        }
+    };
     for page in PAGES {
-        if !only.is_empty() && !only.split(',').any(|id| id == page.id) {
+        if !wanted(page.id) {
             continue;
         }
         // Every page has the dark image when a person looks at the images.
@@ -116,24 +158,39 @@ pub fn run() {
             pictures.push(("contrast", ColorMode::Light, compact, &[]));
         }
         for (name, color_mode, density, keys) in pictures {
-            let high_contrast = name == "contrast";
-            let width = if name == "wide" { WIDE } else { WIDTH };
-            let name = format!("{}.{name}.png", page.id);
-            let actual = capture(page, color_mode, density, high_contrast, width, keys, scale);
-            let baseline = baselines.join(&name);
-            if update {
-                save(&actual, &baseline);
-                compress(&baseline);
-                continue;
-            }
-            save(&actual, &output.join(&name));
-            if cfg!(target_os = "linux")
-                && scale == 1.
-                && let Err(difference) = compare(&baseline, &actual)
-            {
-                failures.push(format!("{name}: {difference}"));
-            }
+            let layer = !keys.is_empty() && LAYERS.contains(&page.id);
+            let picture = Picture {
+                name: format!("{}.{name}.png", page.id),
+                width: if name == "wide" { WIDE } else { WIDTH },
+                height: if layer { LAYER_HEIGHT } else { HEIGHT },
+                color_mode,
+                density,
+                high_contrast: name == "contrast",
+                keys,
+                scale,
+                open: Box::new(|window, cx| {
+                    let view = (page.open)(window, cx);
+                    cx.new(|_| Frame(view)).into()
+                }),
+            };
+            check(picture);
         }
+    }
+    if wanted("gallery") {
+        check(Picture {
+            name: "gallery.light.png".into(),
+            width: 1100.,
+            height: 700.,
+            color_mode: ColorMode::Light,
+            density: Density::Compact,
+            high_contrast: false,
+            keys: &[],
+            scale,
+            open: Box::new(|window, cx| {
+                let page = PAGES.iter().position(|page| page.id == "button");
+                cx.new(|cx| Gallery::new(page.unwrap(), window, cx)).into()
+            }),
+        });
     }
     assert!(
         failures.is_empty(),
@@ -144,17 +201,16 @@ pub fn run() {
     println!("screenshots: ok");
 }
 
-fn capture(
-    page: &'static Page,
-    color_mode: ColorMode,
-    density: Density,
-    high_contrast: bool,
-    width: f32,
-    keys: &[&str],
-    scale: f32,
-) -> RgbaImage {
-    let layer = !keys.is_empty() && LAYERS.contains(&page.id);
-    let height = if layer { LAYER_HEIGHT } else { HEIGHT };
+fn capture(picture: Picture) -> RgbaImage {
+    let Picture {
+        color_mode,
+        density,
+        high_contrast,
+        keys,
+        scale,
+        open,
+        ..
+    } = picture;
     let mut cx = HeadlessAppContext::with_platform(
         platform::current_platform(true).text_system(),
         std::sync::Arc::new(()),
@@ -170,15 +226,15 @@ fn capture(
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(gpui::Bounds {
                 origin: Default::default(),
-                size: size(px(width), px(height)),
+                size: size(px(picture.width), px(picture.height)),
             })),
             focus: false,
             show: false,
             ..Default::default()
         };
         open_window(options, cx, move |window, cx| {
-            let view = (page.open)(window, cx);
-            cx.new(|_| Frame(view))
+            let view = open(window, cx);
+            cx.new(|_| Root(view))
         })
         .detach();
     });

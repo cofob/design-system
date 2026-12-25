@@ -1,6 +1,7 @@
 use gpui::{
     AnyElement, App, Div, ElementId, InteractiveElement as _, IntoElement, ParentElement,
-    RenderOnce, Role, Stateful, StatefulInteractiveElement as _, Styled as _, Window, div,
+    RenderOnce, Role, ScrollHandle, Stateful, StatefulInteractiveElement as _, Styled as _, Window,
+    div,
 };
 
 use crate::{
@@ -27,6 +28,7 @@ pub struct AppShell {
     footer: Option<AnyElement>,
     width: AppShellWidth,
     full_height: bool,
+    scroll: Option<ScrollHandle>,
     children: Vec<AnyElement>,
 }
 
@@ -39,6 +41,7 @@ impl AppShell {
             footer: None,
             width: AppShellWidth::default(),
             full_height: false,
+            scroll: None,
             children: Vec::new(),
         }
     }
@@ -69,6 +72,12 @@ impl AppShell {
         self.full_height = full_height;
         self
     }
+
+    /// Reads and sets the scroll position from outside.
+    pub fn track_scroll(mut self, scroll: &ScrollHandle) -> Self {
+        self.scroll = Some(scroll.clone());
+        self
+    }
 }
 
 impl ParentElement for AppShell {
@@ -84,11 +93,15 @@ fn landmark(id: &'static str, role: Role, content: AnyElement) -> Stateful<Div> 
 impl RenderOnce for AppShell {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let wide = window.viewport_size().width / window.rem_size() * ROOT_FONT_SIZE >= 768.;
+        let scroll_area = |id: &'static str| match &self.scroll {
+            Some(scroll) => ScrollArea::new(id).track_scroll(scroll),
+            None => ScrollArea::new(id),
+        };
         let main = div().id("main").role(Role::Main).min_w_0();
         let main = if self.full_height {
             main.flex_1()
                 .min_h_0()
-                .child(ScrollArea::new("content").children(self.children))
+                .child(scroll_area("content").children(self.children))
         } else {
             main.flex_grow(1.).flex_shrink_0().children(self.children)
         };
@@ -158,7 +171,7 @@ impl RenderOnce for AppShell {
             div()
                 .id(self.id)
                 .size_full()
-                .child(ScrollArea::new("page").child(page.min_h_full()))
+                .child(scroll_area("page").child(page.min_h_full()))
         };
         let width = self.width;
         scoped(shell, move |values| values.shell_width = width)
