@@ -118,7 +118,8 @@ public sealed partial class CfProseText : Panel
         var under = text.DesiredSize.Height - text.BaselineOffset;
         // The last line can have code, too.
         var height = text.Blocks.Count == 1 ? Math.Floor(under / text.LineHeight + 0.01) * text.LineHeight + text.LineHeight : text.DesiredSize.Height + top;
-        return new(text.DesiredSize.Width, height);
+        // A text without a line has no height, and the height from its baseline can then be below zero.
+        return new(text.DesiredSize.Width, double.IsFinite(height) ? Math.Max(0, height) : text.DesiredSize.Height);
     }
 
     readonly TextBlock plain = new() { Text = "x", Style = (Style)Application.Current.Resources["CfTextMdStyle"] };
