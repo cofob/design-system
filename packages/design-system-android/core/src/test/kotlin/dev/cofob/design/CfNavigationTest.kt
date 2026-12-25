@@ -4,8 +4,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -210,5 +213,20 @@ class CfNavigationTest(style: CfStyle) : StyleTest(style) {
         rule.onNodeWithText("End").assertIsDisplayed()
         rule.onNodeWithText("Save").performClick()
         assertTrue(saved)
+    }
+
+    @Test
+    fun showTheContentInAScrollingPage() {
+        setContent {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                CfTabs(listOf(CfTab("a", "Tab") { Text("In the tab") }))
+                CfPanel(title = "Panel") { Text("In the panel") }
+                CfSidebar(listOf(CfSidebarGroup("a", items())), footer = { Text("Footer") })
+                CfSplitter(listOf(CfSplitterPane("a") { Text("In the splitter") }), Modifier.requiredHeight(100.dp))
+            }
+        }
+        listOf("In the tab", "In the panel", "Inbox", "Footer", "In the splitter").forEach {
+            rule.onNodeWithText(it).performScrollTo().assertIsDisplayed()
+        }
     }
 }

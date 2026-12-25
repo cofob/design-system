@@ -84,14 +84,13 @@ public fun CfTabs(
         }
     }
     if (vertical) {
-        Row(modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(metrics.space5)) {
+        Row(modifier.fillMaxWidth(), Arrangement.spacedBy(metrics.space5)) {
             VerticalTabs(items, group.weight(0.4f, fill = false))
             panel(Modifier.weight(0.6f).padding(vertical = metrics.space2))
         }
     } else {
-        Column(modifier.fillMaxWidth()) {
-            TabStrip(items, primary = false, group)
-            panel(Modifier.weight(1f, fill = false).padding(vertical = metrics.space5))
+        BarLayout(modifier, top = { TabStrip(items, primary = false, group) }, fill = false) {
+            panel(Modifier.padding(vertical = metrics.space5))
         }
     }
 }
@@ -214,7 +213,7 @@ private fun SystemTabStrip(tabs: List<TabItem>, index: Int, primary: Boolean, mo
 private fun VerticalTabs(tabs: List<TabItem>, modifier: Modifier) {
     val colors = CofobTheme.colors
     val line = if (CofobTheme.style == CfStyle.Cofob) colors.marker else colors.accent
-    Row(modifier) {
+    Row(modifier.height(IntrinsicSize.Min)) {
         Column(Modifier.width(IntrinsicSize.Max).selectableGroup()) {
             tabs.forEach { tab ->
                 val interactionSource = remember { MutableInteractionSource() }

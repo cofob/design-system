@@ -94,20 +94,19 @@ public fun CfSidebar(
 ) {
     val metrics = CofobTheme.metrics
     val edge = Modifier.fillMaxWidth().padding(horizontal = metrics.space3)
-    Column(
+    BarLayout(
         modifier.width(256.dp * metrics.densityScale).semantics { paneTitle = label }.padding(metrics.space4),
-        Arrangement.spacedBy(metrics.space5),
+        top = { header?.let { Box(edge.padding(bottom = metrics.space5)) { it() } } },
+        bottom = {
+            footer?.let {
+                HorizontalDivider(Modifier.padding(vertical = metrics.space4), color = CofobTheme.colors.border)
+                Box(edge) { it() }
+            }
+        },
+        fill = footer != null,
     ) {
-        header?.let { Box(edge) { it() } }
-        Column(
-            Modifier.weight(1f, fill = footer != null).verticalScroll(rememberScrollState()),
-            Arrangement.spacedBy(metrics.space5),
-        ) {
+        Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(metrics.space5)) {
             groups.forEach { key(it.id) { SidebarGroup(it) } }
-        }
-        footer?.let {
-            HorizontalDivider(color = CofobTheme.colors.border)
-            Box(edge) { it() }
         }
     }
 }

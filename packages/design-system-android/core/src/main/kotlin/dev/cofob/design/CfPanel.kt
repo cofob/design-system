@@ -47,23 +47,27 @@ public fun CfPanel(
 ) {
     val colors = CofobTheme.colors
     val metrics = CofobTheme.metrics
-    Column(modifier.fillMaxWidth().background(colors.surface)) {
-        if (title != null || leading != null || actions != null || toolbar != null) {
-            PanelBar(title, description, leading, actions, toolbar)
-            HorizontalDivider(color = colors.border)
-        }
+    BarLayout(
+        modifier.background(colors.surface),
+        top = {
+            if (title != null || leading != null || actions != null || toolbar != null) {
+                PanelBar(title, description, leading, actions, toolbar)
+                HorizontalDivider(color = colors.border)
+            }
+        },
+        bottom = {
+            footer?.let {
+                HorizontalDivider(color = colors.border)
+                it()
+            }
+        },
+    ) {
         Column(
             Modifier
-                .weight(1f)
-                .fillMaxWidth()
                 .then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                 .padding(if (padded) metrics.space3 else 0.dp),
             content = content,
         )
-        footer?.let {
-            HorizontalDivider(color = colors.border)
-            it()
-        }
     }
 }
 
