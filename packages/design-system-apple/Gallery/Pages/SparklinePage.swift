@@ -32,15 +32,20 @@ struct SparklinePage: View {
       Example("In a table") {
         Table(pages) {
           TableColumn("Page") { page in
-            CfTableTitle(page.id) { line(page) }
+            CfTableTitle(page.id) {
+              LabeledContent("Views") { views(page) }
+              LabeledContent("This week") { line(page) }
+            }
           }
-          TableColumn("Views") { page in Text(page.values.last ?? 0, format: .number) }
+          TableColumn("Views") { page in views(page) }
           TableColumn("This week") { page in line(page) }
         }
         .cfTable("Page views", rows: pages.count)
       }
     }
   }
+
+  private func views(_ page: Views) -> some View { Text(page.values.last ?? 0, format: .number) }
 
   private func line(_ page: Views) -> some View {
     CfSparkline(

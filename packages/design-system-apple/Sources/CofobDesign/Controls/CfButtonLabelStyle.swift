@@ -13,6 +13,8 @@ public struct CfButtonLabelStyle: LabelStyle {
       configuration.title
       if iconPlacement == .trailing, !loading { configuration.icon }
     }
+    // Not the line height of the text around the button.
+    .lineHeight(nil)
     // With two elements in its label, a button does not report the focus to assistive apps.
     .accessibilityElement(children: .ignore)
     .accessibilityLabel { _ in configuration.title }

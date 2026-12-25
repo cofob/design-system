@@ -132,12 +132,14 @@ public struct CfTabNav<Value: Hashable & Sendable>: View {
 }
 
 /// The tabs with the line of the selected one.
-private struct CfTabStrip<Value: Hashable & Sendable>: View {
+struct CfTabStrip<Value: Hashable & Sendable>: View {
   let label: LocalizedStringResource
   @Binding var selection: Value
   let options: [CfOption<Value>]
   var orientation = Axis.horizontal
   var activation = CfTabActivation.automatic
+  /// The small names of files in the bar of a code block.
+  var isForFiles = false
 
   @Environment(\.cfMetrics) private var metrics
   @Environment(\.isEnabled) private var isEnabled
@@ -151,7 +153,7 @@ private struct CfTabStrip<Value: Hashable & Sendable>: View {
       Group {
         if orientation == .horizontal {
           ScrollView(.horizontal) {
-            control { HStack(spacing: metrics.space1) { tabs } }
+            control { HStack(spacing: isForFiles ? metrics.space4 : metrics.space1) { tabs } }
           }
           .scrollIndicators(.hidden)
           .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
@@ -164,7 +166,7 @@ private struct CfTabStrip<Value: Hashable & Sendable>: View {
       .onChange(of: cursor ?? selection) { _, value in scroll.scrollTo(value) }
     }
     .background(alignment: orientation == .horizontal ? .bottom : .trailing) {
-      CfHairline(vertical: orientation == .vertical)
+      if !isForFiles { CfHairline(vertical: orientation == .vertical) }
     }
   }
 
@@ -191,7 +193,8 @@ private struct CfTabStrip<Value: Hashable & Sendable>: View {
     ForEach(options) { option in
       CfTabButton(
         option: option, isSelected: option.value == selection,
-        isFocused: isFocused && option.value == cursor ?? selection, orientation: orientation
+        isFocused: isFocused && option.value == cursor ?? selection, orientation: orientation,
+        isFile: isForFiles
       ) {
         cursor = nil
         selection = option.value
@@ -224,6 +227,7 @@ private struct CfTabButton<Value: Hashable & Sendable>: View {
   let isSelected: Bool
   let isFocused: Bool
   let orientation: Axis
+  let isFile: Bool
   let select: () -> Void
 
   @Environment(\.cfMetrics) private var metrics
@@ -234,16 +238,17 @@ private struct CfTabButton<Value: Hashable & Sendable>: View {
     let isActive = isSelected || (isHovered && isEnabled)
     option.content
       .labelStyle(CfButtonLabelStyle(iconPlacement: .leading))
-      .cfFont(\.fontMd, weight: .semibold)
+      .modifier(CfTabFont(isFile: isFile))
       .foregroundStyle(.cf(isActive ? \.textStrong : \.textMuted))
-      .padding(.horizontal, metrics.space4)
+      .padding(.horizontal, isFile ? 0 : metrics.space4)
       .padding(.vertical, orientation == .horizontal ? metrics.space3 : metrics.space2)
       .frame(maxWidth: orientation == .vertical ? .infinity : nil, alignment: .leading)
       .overlay(alignment: orientation == .horizontal ? .bottom : .trailing) {
         if isSelected {
-          Rectangle().fill(.cf(\.marker))
+          Rectangle().fill(.cf(isFile ? \.accent : \.marker))
             .frame(
-              width: orientation == .vertical ? 3 : nil, height: orientation == .horizontal ? 3 : nil)
+              width: orientation == .vertical ? 3 : nil,
+              height: orientation == .horizontal ? (isFile ? 2 : 3) : nil)
         }
       }
       .overlay {
@@ -260,5 +265,17 @@ private struct CfTabButton<Value: Hashable & Sendable>: View {
       .accessibilityElement(children: .combine)
       .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
       .accessibilityAction(.default, select)
+  }
+}
+
+private struct CfTabFont: ViewModifier {
+  let isFile: Bool
+
+  func body(content: Content) -> some View {
+    if isFile {
+      content.cfMonoFont(\.fontXs, weight: .semibold)
+    } else {
+      content.cfFont(\.fontMd, weight: .semibold)
+    }
   }
 }

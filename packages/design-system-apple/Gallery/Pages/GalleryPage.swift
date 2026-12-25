@@ -22,7 +22,15 @@ struct GalleryPage: Identifiable, Sendable {
   }
 
   static let all =
-    foundations + layout + actions + forms + status + content + data + records + navigation + overlays
+    foundations + layout + actions + forms + status + content + data + records + articles + navigation
+    + overlays
+
+  static let articles = [
+    GalleryPage("Prose") { ProsePage() },
+    GalleryPage("CodeBlock") { CodeBlockPage() },
+    GalleryPage("TerminalCodeBlock") { TerminalCodeBlockPage() },
+    GalleryPage("Markdown") { MarkdownPage() },
+  ]
 
   static let records = [
     GalleryPage("Sparkline") { SparklinePage() },
