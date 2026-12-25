@@ -138,7 +138,17 @@ public static partial class Cf
     static void OnToneChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
     {
         if (target is TextBlock block && target.GetValue(SizeProperty) is null && GetHeading(block) == 0) ApplyStyle(target);
+        if (target is ICfLook look)
+        {
+            look.UpdateLook();
+            return;
+        }
         var element = (FrameworkElement)target;
+        if (target is InfoBar bar)
+        {
+            UpdateAlertTone(bar);
+            return;
+        }
         var property = element switch
         {
             TextBlock => TextBlock.ForegroundProperty,
@@ -149,6 +159,17 @@ public static partial class Cf
         if (property is null) return;
         if (ToneColor((CfTone)(args.NewValue ?? CfTone.Default)) is { } color) element.SetBrush(property, color);
         else element.ClearResource(property);
+    }
+
+    /// <summary>WinUI has no severity for a neutral or an accent message.</summary>
+    static void UpdateAlertTone(InfoBar bar)
+    {
+        DependencyProperty[] properties = [Control.BackgroundProperty, Control.BorderBrushProperty, Control.ForegroundProperty];
+        foreach (var property in properties) bar.ClearResource(property);
+        if (bar.GetValue(ToneProperty) is not CfTone tone) return;
+        var (text, surface, border) = CfTones.Colors(tone);
+        if (tone is CfTone.Default or CfTone.Muted or CfTone.Subtle) text = CfColor.Text;
+        bar.SetBrush(Control.BackgroundProperty, surface).SetBrush(Control.BorderBrushProperty, border).SetBrush(Control.ForegroundProperty, text);
     }
 
     static void OnQuietChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)

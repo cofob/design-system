@@ -1,0 +1,50 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.TimelinePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfTimeline AutomationProperties.Name="Deployment">
+            <cf:CfTimelineItem Title="Build started" Time="09:00" />
+            <cf:CfTimelineItem Title="Deployed" Content="The new version is live." Time="09:04" />
+        </cf:CfTimeline>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Tones">
+        <cf:CfTimeline AutomationProperties.Name="Incident">
+            <cf:CfTimelineItem Title="Incident created" />
+            <cf:CfTimelineItem cf:Cf.Tone="Accent" Title="Assigned to Alex" />
+            <cf:CfTimelineItem cf:Cf.Tone="Info" Title="Cause found" />
+            <cf:CfTimelineItem cf:Cf.Tone="Warning" Title="Slow responses" />
+            <cf:CfTimelineItem cf:Cf.Tone="Danger" Title="Service down" />
+            <cf:CfTimelineItem cf:Cf.Tone="Success" Title="Resolved" />
+        </cf:CfTimeline>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Markers">
+        <cf:CfTimeline AutomationProperties.Name="Order">
+            <cf:CfTimelineItem Title="Packed">
+                <cf:CfTimelineItem.Marker>
+                    <FontIcon Glyph="&#xE7B8;" />
+                </cf:CfTimelineItem.Marker>
+            </cf:CfTimelineItem>
+            <cf:CfTimelineItem Title="Sent" cf:Cf.Tone="Success" ToneLabel="Current step">
+                <cf:CfTimelineItem.Marker>
+                    <FontIcon Glyph="&#xE806;" />
+                </cf:CfTimelineItem.Marker>
+            </cf:CfTimelineItem>
+            <cf:CfTimelineItem Title="Delivery" Marker="3" />
+        </cf:CfTimeline>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Custom items">
+        <cf:CfTimeline AutomationProperties.Name="Releases">
+            <cf:CfTimelineItem Title="Version 2.0" cf:Cf.Tone="Accent">
+                <TextBlock TextWrapping="Wrap"><Run Text="Adds a table component." /> <Hyperlink NavigateUri="https://design.cofob.dev/">Release notes</Hyperlink></TextBlock>
+            </cf:CfTimelineItem>
+            <cf:CfTimelineItem Title="Version 1.0" />
+        </cf:CfTimeline>
+    </local:Example>
+</local:GalleryPage>

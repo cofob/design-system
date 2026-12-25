@@ -17,6 +17,9 @@ public static class CfResources
     static readonly ConditionalWeakTable<FrameworkElement, Bindings> table = [];
     static readonly AccessibilitySettings accessibility = new();
 
+    /// <summary>Windows uses a contrast theme.</summary>
+    internal static bool IsHighContrast => accessibility.HighContrast;
+
     /// <summary>Sets a brush of the tokens. It follows the color mode and the contrast themes.</summary>
     public static T SetBrush<T>(this T element, DependencyProperty property, CfColor color) where T : FrameworkElement =>
         element.SetResource(property, $"Cf{color}Brush");
@@ -54,7 +57,7 @@ public static class CfResources
                 && merged.OfType<Cf.DensityResources>().FirstOrDefault() is { } density
                 && density.MergedDictionaries[0].TryGetValue(key, out var own)) return own;
         }
-        var theme = accessibility.HighContrast ? "HighContrast" : element.ActualTheme == ElementTheme.Dark ? "Default" : "Light";
+        var theme = IsHighContrast ? "HighContrast" : element.ActualTheme == ElementTheme.Dark ? "Default" : "Light";
         foreach (var dictionary in CfTheme.Current.MergedDictionaries.Reverse())
         {
             if (dictionary.ThemeDictionaries.TryGetValue(theme, out var colors)

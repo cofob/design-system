@@ -360,19 +360,31 @@
                                 <RepeatButton
                                     x:Name="DownSpinButton"
                                     Grid.Column="0"
+                                    Width="{TemplateBinding MinHeight}"
                                     AutomationProperties.Name="Decrease"
-                                    Content="&#xE738;"
+                                    BorderThickness="0,0,1,0"
+                                    CornerRadius="0"
                                     IsTabStop="False"
                                     Style="{StaticResource CfStepButtonStyle}"
-                                    Visibility="Collapsed" />
+                                    Visibility="Collapsed">
+                                    <Viewbox Width="{ThemeResource CfStepMark}">
+                                        <PathIcon Data="M0,0 H12.8 V2 H0 Z" />
+                                    </Viewbox>
+                                </RepeatButton>
                                 <RepeatButton
                                     x:Name="UpSpinButton"
                                     Grid.Column="3"
+                                    Width="{TemplateBinding MinHeight}"
                                     AutomationProperties.Name="Increase"
-                                    Content="&#xE710;"
+                                    BorderThickness="1,0,0,0"
+                                    CornerRadius="0"
                                     IsTabStop="False"
                                     Style="{StaticResource CfStepButtonStyle}"
-                                    Visibility="Collapsed" />
+                                    Visibility="Collapsed">
+                                    <Viewbox Width="{ThemeResource CfStepMark}">
+                                        <PathIcon Data="M0,5.4 H5.4 V0 H7.4 V5.4 H12.8 V7.4 H7.4 V12.8 H5.4 V7.4 H0 Z" />
+                                    </Viewbox>
+                                </RepeatButton>
                             </Grid>
                         </cf:CfFieldFrame>
                         <VisualStateManager.VisualStateGroups>
@@ -1332,4 +1344,228 @@
         <Setter Property="Height" Value="{ThemeResource CfIcon8}" />
     </Style>
     <Style BasedOn="{StaticResource CfSpinnerMdStyle}" TargetType="ProgressRing" />
+
+    <!-- InfoBar: the title is over the message. It has the parts and the states of the template of WinUI. -->
+    <Style x:Key="CfInfoBarCloseButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="{ThemeResource CfControlHeightSm}" />
+        <Setter Property="Height" Value="{ThemeResource CfControlHeightSm}" />
+        <Setter Property="Margin" Value="{ThemeResource CfAlertCloseMargin}" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusMd}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="-3" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}">
+                        <Rectangle x:Name="Hover" Fill="{TemplateBinding Foreground}" Opacity="0" />
+                        <FontIcon FontSize="12" Foreground="{TemplateBinding Foreground}" Glyph="&#xE711;" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Hover.Opacity" Value="0.1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Hover.Opacity" Value="0.18" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="CfInfoBarStyle" TargetType="InfoBar">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CloseButtonStyle" Value="{StaticResource CfInfoBarCloseButtonStyle}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusLg}" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="IsIconVisible" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="AutomationProperties.LandmarkType" Value="Custom" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="InfoBar">
+                    <Grid x:Name="ContentRoot">
+                        <Border
+                            x:Name="Severity"
+                            Background="{ThemeResource CfInfoSurfaceBrush}"
+                            BackgroundSizing="OuterBorderEdge"
+                            BorderBrush="{ThemeResource CfInfoBorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}" />
+                        <!-- Cf.Tone gives the control its own colors. They are over those of the severity. -->
+                        <Border
+                            Background="{TemplateBinding Background}"
+                            BackgroundSizing="OuterBorderEdge"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}" />
+                        <ContentControl
+                            x:Name="Body"
+                            MaxWidth="{TemplateBinding cf:CfTemplate.ContentMaxWidth}"
+                            Margin="{TemplateBinding BorderThickness}"
+                            Padding="{ThemeResource CfAlertPadding}"
+                            HorizontalContentAlignment="Stretch"
+                            Foreground="{ThemeResource CfInfoBrush}"
+                            IsTabStop="False">
+                            <Grid ColumnSpacing="{ThemeResource CfSpace3}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid
+                                        x:Name="StandardIconArea"
+                                        Margin="{ThemeResource CfAlertIconMargin}"
+                                        VerticalAlignment="Top"
+                                        Visibility="Collapsed">
+                                        <FontIcon
+                                            x:Name="StandardIcon"
+                                            FontSize="{ThemeResource CfIcon4_5}"
+                                            Foreground="{Binding Foreground, ElementName=Body}"
+                                            Glyph="&#xE946;" />
+                                    </Grid>
+                                    <Viewbox
+                                        x:Name="UserIconBox"
+                                        Height="{ThemeResource CfIcon4_5}"
+                                        Margin="{ThemeResource CfAlertIconMargin}"
+                                        VerticalAlignment="Top"
+                                        Child="{Binding TemplateSettings.IconElement, RelativeSource={RelativeSource TemplatedParent}}"
+                                        Visibility="Collapsed" />
+                                    <StackPanel x:Name="Texts" Grid.Column="1">
+                                        <TextBlock
+                                            x:Name="Title"
+                                            FontWeight="SemiBold"
+                                            LineHeight="{ThemeResource CfLineMd}"
+                                            Text="{TemplateBinding Title}"
+                                            TextWrapping="Wrap"
+                                            Visibility="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource CfVisibleIfSet}}" />
+                                        <TextBlock
+                                            x:Name="Message"
+                                            LineHeight="{ThemeResource CfLineMd}"
+                                            Text="{TemplateBinding Message}"
+                                            TextWrapping="Wrap"
+                                            Visibility="{Binding Message, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource CfVisibleIfSet}}" />
+                                        <ContentPresenter
+                                            x:Name="ContentArea"
+                                            Content="{TemplateBinding Content}"
+                                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                                            LineHeight="{ThemeResource CfLineMd}"
+                                            TextWrapping="Wrap"
+                                            Visibility="{Binding Content, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource CfVisibleIfSet}}" />
+                                        <ContentPresenter
+                                            Margin="{ThemeResource CfCaptionMargin}"
+                                            Content="{TemplateBinding ActionButton}"
+                                            Visibility="{Binding ActionButton, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource CfVisibleIfSet}}" />
+                                    </StackPanel>
+                                </Grid>
+                                <Button
+                                    x:Name="CloseButton"
+                                    Grid.Column="1"
+                                    Command="{TemplateBinding CloseButtonCommand}"
+                                    CommandParameter="{TemplateBinding CloseButtonCommandParameter}"
+                                    Foreground="{Binding Foreground, ElementName=Body}"
+                                    Style="{TemplateBinding CloseButtonStyle}" />
+                            </Grid>
+                        </ContentControl>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="SeverityLevels">
+                                <VisualState x:Name="Informational" />
+                                <VisualState x:Name="Error">
+                                    <VisualState.Setters>
+                                        <Setter Target="Severity.Background" Value="{ThemeResource CfDangerSurfaceBrush}" />
+                                        <Setter Target="Severity.BorderBrush" Value="{ThemeResource CfDangerBorderBrush}" />
+                                        <Setter Target="Body.Foreground" Value="{ThemeResource CfDangerBrush}" />
+                                        <Setter Target="StandardIcon.Glyph" Value="&#xEA39;" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Warning">
+                                    <VisualState.Setters>
+                                        <Setter Target="Severity.Background" Value="{ThemeResource CfWarningSurfaceBrush}" />
+                                        <Setter Target="Severity.BorderBrush" Value="{ThemeResource CfWarningBorderBrush}" />
+                                        <Setter Target="Body.Foreground" Value="{ThemeResource CfWarningBrush}" />
+                                        <Setter Target="StandardIcon.Glyph" Value="&#xE7BA;" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Success">
+                                    <VisualState.Setters>
+                                        <Setter Target="Severity.Background" Value="{ThemeResource CfSuccessSurfaceBrush}" />
+                                        <Setter Target="Severity.BorderBrush" Value="{ThemeResource CfSuccessBorderBrush}" />
+                                        <Setter Target="Body.Foreground" Value="{ThemeResource CfSuccessBrush}" />
+                                        <Setter Target="StandardIcon.Glyph" Value="&#xE930;" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="IconStates">
+                                <VisualState x:Name="StandardIconVisible">
+                                    <VisualState.Setters>
+                                        <Setter Target="StandardIconArea.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="UserIconVisible">
+                                    <VisualState.Setters>
+                                        <Setter Target="UserIconBox.Visibility" Value="Visible" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="NoIconVisible" />
+                            </VisualStateGroup>
+                            <VisualStateGroup>
+                                <VisualState x:Name="CloseButtonVisible" />
+                                <VisualState x:Name="CloseButtonCollapsed">
+                                    <VisualState.Setters>
+                                        <Setter Target="CloseButton.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="InfoBarVisibility">
+                                <VisualState x:Name="InfoBarVisible" />
+                                <VisualState x:Name="InfoBarCollapsed">
+                                    <VisualState.Setters>
+                                        <Setter Target="ContentRoot.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup>
+                                <VisualState x:Name="ForegroundNotSet" />
+                                <VisualState x:Name="ForegroundSet">
+                                    <VisualState.Setters>
+                                        <Setter Target="Body.Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style BasedOn="{StaticResource CfInfoBarStyle}" TargetType="InfoBar" />
+    <!-- An alert at the top of a window -->
+    <Style x:Key="CfInfoBarBannerStyle" BasedOn="{StaticResource CfInfoBarStyle}" TargetType="InfoBar">
+        <Setter Property="BorderThickness" Value="0,1" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="cf:CfTemplate.ContentMaxWidth" Value="{ThemeResource CfContentDefault}" />
+    </Style>
+
+    <Style BasedOn="{StaticResource CfProgressBarBaseStyle}" TargetType="ProgressBar">
+        <Setter Property="MinHeight" Value="{ThemeResource CfBarHeight}" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="cf:CfTemplate.TrackHeight" Value="{ThemeResource CfBarHeight}" />
+    </Style>
 </ResourceDictionary>

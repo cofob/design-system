@@ -1,0 +1,49 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.KbdPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <RichTextBlock>
+            <Paragraph>
+                <Run Text="Press" />
+                <InlineUIContainer>
+                    <cf:CfKbd Keys="Esc" />
+                </InlineUIContainer>
+                <Run Text="to close." />
+            </Paragraph>
+        </RichTextBlock>
+    </local:Example>
+
+    <local:Example Title="Key combination">
+        <cf:CfKbd Keys="Ctrl+Shift+P" />
+    </local:Example>
+
+    <local:Example Title="Keys of the platform">
+        <cf:CfKbd Keys="mod+shift+p" />
+    </local:Example>
+
+    <local:Example Title="Key sequence">
+        <cf:CfKbd Keys="G N" />
+    </local:Example>
+
+    <local:Example Title="Spoken label">
+        <cf:CfInline Gap="Sm">
+            <cf:CfKbd Keys="⇪" Label="Caps Lock" />
+            <cf:CfKbd Keys="⌘+." Label="Command and period" />
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Shortcut list">
+        <cf:CfDescriptionList Layout="SideBySide">
+            <cf:CfDescription Term="Search">
+                <cf:CfKbd Keys="Ctrl+K" />
+            </cf:CfDescription>
+            <cf:CfDescription Term="Save">
+                <cf:CfKbd Keys="Ctrl+S" />
+            </cf:CfDescription>
+        </cf:CfDescriptionList>
+    </local:Example>
+</local:GalleryPage>

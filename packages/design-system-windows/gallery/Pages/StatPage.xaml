@@ -1,0 +1,50 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.StatPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <cf:CfStat Label="Visitors" Value="{x:Bind cf:CfFormat.Number(12480)}" />
+    </local:Example>
+
+    <local:Example Title="Unit and description">
+        <cf:CfStat Description="of 10 GB" Label="Storage" Unit="GB" Value="4.2" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Trends">
+        <cf:CfGrid Columns="3" MinColumnWidth="160">
+            <cf:CfStat Description="vs last week" Label="Build time" Trend="6 s" TrendDirection="Down" TrendTone="Success" Value="42 s" />
+            <cf:CfStat Description="vs last week" Label="Error rate" Trend="0.4%" TrendDirection="Up" TrendTone="Danger" Value="1.8%" />
+            <cf:CfStat Description="vs last week" Label="Open issues" Trend="0" TrendLabel="Unchanged" Value="14" />
+        </cf:CfGrid>
+    </local:Example>
+
+    <local:Example Title="Sizes">
+        <cf:CfInline Align="End" Gap="Lg">
+            <cf:CfStat cf:Cf.Size="Sm" Label="Small" Value="128" />
+            <cf:CfStat Label="Medium" Value="128" />
+            <cf:CfStat cf:Cf.Size="Lg" Label="Large" Value="128" />
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="In cards">
+        <cf:CfGrid Columns="2" MinColumnWidth="192">
+            <cf:CfCard>
+                <cf:CfStat Label="Notes" Value="312">
+                    <cf:CfStat.Description>
+                        <HyperlinkButton Content="All notes" />
+                    </cf:CfStat.Description>
+                </cf:CfStat>
+            </cf:CfCard>
+            <cf:CfCard>
+                <cf:CfStat Label="Drafts" Value="7">
+                    <cf:CfStat.Description>
+                        <HyperlinkButton Content="All drafts" />
+                    </cf:CfStat.Description>
+                </cf:CfStat>
+            </cf:CfCard>
+        </cf:CfGrid>
+    </local:Example>
+</local:GalleryPage>

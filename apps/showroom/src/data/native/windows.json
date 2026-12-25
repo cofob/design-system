@@ -285,22 +285,35 @@
     "reason": "Web check."
   },
   "Badge": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfBadge",
+    "styles": ["cofob", "system"]
   },
   "StatusIndicator": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfStatusIndicator",
+    "styles": ["cofob", "system"]
   },
   "Tag": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTag",
+    "styles": ["cofob", "system"]
   },
   "Alert": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfInfoBarStyle",
+    "system": "InfoBar",
+    "styles": ["cofob", "system"]
   },
   "Card": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCard",
+    "styles": ["cofob", "system"]
   },
   "EmptyState": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfEmptyState",
+    "styles": ["cofob", "system"]
   },
   "CodeBlock": {
     "state": "planned"
@@ -336,7 +349,9 @@
     "state": "planned"
   },
   "DescriptionList": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfDescriptionList",
+    "styles": ["cofob", "system"]
   },
   "List": {
     "state": "planned"
@@ -351,7 +366,9 @@
     "state": "planned"
   },
   "Stat": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfStat",
+    "styles": ["cofob", "system"]
   },
   "Sparkline": {
     "state": "planned"
@@ -360,28 +377,46 @@
     "state": "planned"
   },
   "Swatch": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSwatch",
+    "styles": ["cofob", "system"]
   },
   "FormatNumber": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFormat",
+    "styles": ["cofob", "system"]
   },
   "FormatBytes": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFormat",
+    "styles": ["cofob", "system"]
   },
   "RelativeTime": {
-    "state": "planned"
+    "state": "done",
+    "api": "RelativeTimeProperty",
+    "system": "TextBlock",
+    "styles": ["cofob", "system"]
   },
   "Timeline": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTimeline",
+    "styles": ["cofob", "system"]
   },
   "Kbd": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfKbd",
+    "styles": ["cofob", "system"]
   },
   "Progress": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfProgress",
+    "system": "ProgressBar",
+    "styles": ["cofob", "system"]
   },
   "Meter": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMeter",
+    "styles": ["cofob", "system"]
   },
   "UptimeBar": {
     "state": "planned"
@@ -393,10 +428,14 @@
     "styles": ["cofob", "system"]
   },
   "CircularProgress": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCircularProgress",
+    "styles": ["cofob", "system"]
   },
   "Skeleton": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSkeleton",
+    "styles": ["cofob", "system"]
   },
   "AudioPlayer": {
     "state": "planned"
@@ -489,10 +528,16 @@
     "state": "planned"
   },
   "ResponsiveImage": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfImage",
+    "system": "Image",
+    "styles": ["cofob", "system"]
   },
   "Avatar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAvatarMdStyle",
+    "system": "PersonPicture",
+    "styles": ["cofob", "system"]
   },
   "InlineEmoji": {
     "state": "planned"

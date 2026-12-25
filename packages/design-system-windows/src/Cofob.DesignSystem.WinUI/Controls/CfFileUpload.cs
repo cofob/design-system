@@ -400,8 +400,8 @@ public sealed partial class CfUploadRow : Control
         base.OnApplyTemplate();
         var bar = (ProgressBar)GetTemplateChild("Progress");
         var height = CfResources.Number(this, "CfSpace1_5");
-        bar.Resources["ProgressBarTrackHeight"] = height;
-        bar.Resources["ProgressBarTrackCornerRadius"] = bar.CornerRadius = new(height / 2);
+        CfTemplate.SetTrackHeight(bar, height);
+        bar.CornerRadius = new(height / 2);
         ((Button)GetTemplateChild("Remove")).Click += (_, _) => owner.Remove(File);
         ((Button)GetTemplateChild("Retry")).Click += (_, _) => owner.Retry(File);
         Update();

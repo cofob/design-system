@@ -171,7 +171,7 @@ public sealed partial class CfInline : CfPanel
             var free = Math.Max(0, size.Width - RowWidth(row));
             var growing = IsWrapping ? null : row.FirstOrDefault(GetGrow);
             var left = growing is not null ? 0 : Justify switch { CfJustify.Center => free / 2, CfJustify.End => free, _ => 0 };
-            var between = Justify == CfJustify.Between && row.Count > 1 ? free / (row.Count - 1) : 0;
+            var between = growing is null && Justify == CfJustify.Between && row.Count > 1 ? free / (row.Count - 1) : 0;
             foreach (var child in row)
             {
                 var width = child.DesiredSize.Width + (child == growing ? free : 0);

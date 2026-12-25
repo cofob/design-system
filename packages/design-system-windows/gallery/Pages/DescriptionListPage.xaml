@@ -1,0 +1,80 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.DescriptionListPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfDescriptionList>
+            <cf:CfDescription Content="Deployed" Term="Status" />
+            <cf:CfDescription Content="main" Term="Branch" />
+        </cf:CfDescriptionList>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Side by side">
+        <cf:CfDescriptionList Layout="SideBySide" TermWidth="128">
+            <cf:CfDescription Content="5 MB" Term="Upload size" />
+            <cf:CfDescription Content="PNG, JPEG, WebP" Term="Formats" />
+        </cf:CfDescriptionList>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Numbers">
+        <cf:CfDescriptionList IsEndAligned="True" Layout="SideBySide">
+            <cf:CfDescription Content="1,284" Term="Photos" />
+            <cf:CfDescription Content="96" Term="Videos" />
+            <cf:CfDescription Content="12.4 GB" Term="Free space" />
+        </cf:CfDescriptionList>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Columns">
+        <cf:CfDescriptionList MinColumnWidth="128">
+            <cf:CfDescription Content="Deployed" Term="Status" />
+            <cf:CfDescription Content="main" Term="Branch" />
+            <cf:CfDescription Content="Frankfurt" Term="Region" />
+            <cf:CfDescription Content="42 s" Term="Duration" />
+        </cf:CfDescriptionList>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Divided">
+        <cf:CfDescriptionList IsDivided="True">
+            <cf:CfDescription Content="19 July, 09:00" Term="Started" />
+            <cf:CfDescription Content="42 seconds" Term="Duration" />
+        </cf:CfDescriptionList>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Details and total">
+        <cf:CfDescriptionList IsDivided="True" Layout="SideBySide">
+            <cf:CfDescription Detail="Aluminum" Content="€189.00" Term="Keyboard" />
+            <cf:CfDescription Detail="Walnut" Content="€95.00" Term="Keycaps" />
+            <cf:CfDescription Detail="Express" Content="€14.00" Term="Shipping" />
+            <cf:CfDescription IsTotal="True" Content="€298.00" Term="Total" />
+        </cf:CfDescriptionList>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Custom content">
+        <cf:CfDescriptionList>
+            <cf:CfDescription Term="Maintainers">
+                <StackPanel>
+                    <TextBlock Text="Alex" />
+                    <TextBlock Text="Sam" />
+                </StackPanel>
+            </cf:CfDescription>
+            <cf:CfDescription Term="Repository">
+                <HyperlinkButton cf:Cf.IsExternal="True" Content="cofob/design-system" NavigateUri="https://github.com/cofob/design-system" />
+            </cf:CfDescription>
+        </cf:CfDescriptionList>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="In a card">
+        <cf:CfCard>
+            <cf:CfDescriptionList IsDivided="True" Layout="SideBySide">
+                <cf:CfDescription Term="Plan">
+                    <cf:CfBadge cf:Cf.Tone="Accent" Content="Pro" />
+                </cf:CfDescription>
+                <cf:CfDescription Content="1 August" Term="Renews" />
+                <cf:CfDescription Content="€12 per month" Term="Price" />
+            </cf:CfDescriptionList>
+        </cf:CfCard>
+    </local:Example>
+</local:GalleryPage>

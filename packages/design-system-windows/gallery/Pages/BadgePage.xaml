@@ -1,0 +1,45 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.BadgePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <cf:CfBadge Content="Draft" />
+    </local:Example>
+
+    <local:Example Title="Tones">
+        <cf:CfInline Gap="Sm">
+            <cf:CfBadge Content="Draft" />
+            <cf:CfBadge cf:Cf.Tone="Accent" Content="New" />
+            <cf:CfBadge cf:Cf.Tone="Info" Content="Scheduled" />
+            <cf:CfBadge cf:Cf.Tone="Success" Content="Published" />
+            <cf:CfBadge cf:Cf.Tone="Warning" Content="Outdated" />
+            <cf:CfBadge cf:Cf.Tone="Danger" Content="Build failed" />
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="Variants">
+        <cf:CfInline Gap="Sm">
+            <cf:CfBadge cf:Cf.Tone="Accent" Content="Soft" />
+            <cf:CfBadge cf:Cf.Tone="Accent" Variant="Solid" Content="Solid" />
+            <cf:CfBadge cf:Cf.Tone="Accent" Variant="Outline" Content="Outline" />
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="Sizes">
+        <cf:CfInline Gap="Sm">
+            <cf:CfBadge cf:Cf.Size="Sm" Content="Small" />
+            <cf:CfBadge Content="Medium" />
+            <cf:CfBadge cf:Cf.Size="Lg" Content="Large" />
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="In a heading">
+        <cf:CfInline Gap="Sm">
+            <TextBlock cf:Cf.Heading="3" cf:Cf.HeadingSize="Sm" Text="Search" />
+            <cf:CfBadge cf:Cf.Tone="Accent" Content="Beta" />
+        </cf:CfInline>
+    </local:Example>
+</local:GalleryPage>

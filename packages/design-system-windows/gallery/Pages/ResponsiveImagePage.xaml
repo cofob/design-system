@@ -1,0 +1,34 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.ResponsiveImagePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfImage AutomationProperties.Name="A lake between two hills" Source="ms-appx:///Assets/lake.png" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="With a caption">
+        <cf:CfImage AutomationProperties.Name="A ridge at sunset" Caption="The ridge from the south." Source="ms-appx:///Assets/ridge.png" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Dark theme image">
+        <cf:CfImage AutomationProperties.Name="The lake" DarkSource="ms-appx:///Assets/lake-night.png" Source="ms-appx:///Assets/lake.png" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Aspect ratio and fit">
+        <cf:CfGrid Columns="2">
+            <cf:CfImage AspectRatio="1.7777" AutomationProperties.Name="A fox" Caption="Cover" Source="ms-appx:///Assets/fox.png" />
+            <cf:CfImage AspectRatio="1.7777" AutomationProperties.Name="A fox" Caption="Contain" Source="ms-appx:///Assets/fox.png" Stretch="Uniform" />
+        </cf:CfGrid>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Image sizes">
+        <cf:CfImage AutomationProperties.Name="A forest">
+            <cf:CfImage.Source>
+                <BitmapImage DecodePixelWidth="640" UriSource="ms-appx:///Assets/forest.png" />
+            </cf:CfImage.Source>
+        </cf:CfImage>
+    </local:Example>
+</local:GalleryPage>

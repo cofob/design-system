@@ -1,0 +1,26 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.StatusIndicatorPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <cf:CfStatusIndicator cf:Cf.Tone="Success" Content="Operational" />
+    </local:Example>
+
+    <local:Example Title="Tones">
+        <StackPanel cf:Cf.Gap="Sm">
+            <cf:CfStatusIndicator Content="Paused" />
+            <cf:CfStatusIndicator cf:Cf.Tone="Accent" Content="Selected" />
+            <cf:CfStatusIndicator cf:Cf.Tone="Info" Content="Maintenance" />
+            <cf:CfStatusIndicator cf:Cf.Tone="Success" Content="Operational" />
+            <cf:CfStatusIndicator cf:Cf.Tone="Warning" Content="Degraded" />
+            <cf:CfStatusIndicator cf:Cf.Tone="Danger" Content="Down" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Animated">
+        <cf:CfStatusIndicator cf:Cf.Tone="Danger" Content="Live" IsAnimated="True" />
+    </local:Example>
+</local:GalleryPage>

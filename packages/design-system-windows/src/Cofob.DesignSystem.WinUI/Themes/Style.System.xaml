@@ -763,4 +763,19 @@
         <Setter Property="Height" Value="{ThemeResource CfIcon8}" />
     </Style>
     <Style BasedOn="{StaticResource CfSpinnerMdStyle}" TargetType="ProgressRing" />
+
+    <!-- InfoBar and ProgressBar have the look of WinUI. -->
+    <Style x:Key="CfInfoBarStyle" TargetType="InfoBar">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+    </Style>
+    <Style BasedOn="{StaticResource CfInfoBarStyle}" TargetType="InfoBar" />
+    <Style x:Key="CfInfoBarBannerStyle" BasedOn="{StaticResource CfInfoBarStyle}" TargetType="InfoBar">
+        <Setter Property="BorderThickness" Value="0,1" />
+        <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style BasedOn="{StaticResource CfProgressBarBaseStyle}" TargetType="ProgressBar">
+        <Setter Property="MinHeight" Value="3" />
+        <Setter Property="CornerRadius" Value="1.5" />
+        <Setter Property="cf:CfTemplate.TrackHeight" Value="1" />
+    </Style>
 </ResourceDictionary>
