@@ -22,12 +22,13 @@ class GalleryTestCase: XCTestCase {
     return app
   }
 
-  /// The controls of the page, without the ones in the bars. A stock switch has a second switch without a label inside.
+  /// The innermost controls with a label. The bars are not a part of the page.
   func controls(in app: XCUIApplication) throws -> [any XCUIElementSnapshot] {
     func find(in element: any XCUIElementSnapshot) -> [any XCUIElementSnapshot] {
+      let inner = element.children.flatMap(find)
       let types: [XCUIElement.ElementType] = [.button, .switch, .toggle, .textField]
       let isControl = types.contains(element.elementType) && !element.label.isEmpty
-      return (isControl ? [element] : []) + element.children.flatMap(find)
+      return inner.isEmpty && isControl ? [element] : inner
     }
     return find(in: try app.scrollViews.firstMatch.snapshot())
   }
