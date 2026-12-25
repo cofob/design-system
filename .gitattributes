@@ -1,0 +1,2 @@
+# Checks compare these files with generated text, also on Windows.
+tools/native-tokens/** text=auto eol=lf
