@@ -5,9 +5,10 @@ use gpui::{
     IntoElement, KeyDownEvent, ParentElement as _, Pixels, Role, SharedString,
     StatefulInteractiveElement as _, Styled as _, Subscription, Window, div, relative,
 };
-use gpui_kit::base::{ElementExt as _, Popup};
+use gpui_kit::base::{ElementExt as _, Popup, actions::Cancel};
 
 use crate::{
+    components::modal::PANEL_CONTEXT,
     scope::scoped,
     theme::{Theme, color, length, shadow},
     tokens::{SHADOW_MD_DARK, SHADOW_MD_LIGHT},
@@ -115,6 +116,14 @@ pub(crate) fn field_popup(
             .text_size(length(metrics.font_md.large))
             .line_height(relative(metrics.line_height_normal))
             .occlude()
+            .key_context(PANEL_CONTEXT)
+            // In a dialog Escape is an action.
+            .on_action({
+                let state = state.clone();
+                move |_: &Cancel, window, cx| {
+                    state.update(cx, |state, cx| state.close(window, cx));
+                }
+            })
             .on_key_down({
                 let state = state.clone();
                 move |event: &KeyDownEvent, window, cx| {

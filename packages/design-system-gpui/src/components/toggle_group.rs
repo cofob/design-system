@@ -12,7 +12,7 @@ use crate::{
         checkbox_group::ValuesHandler,
         icon_button::IconButtonSize,
         radio_group::option_id,
-        tooltip::{Side, Tooltip, tooltip},
+        tooltip::{Side, TooltipText, tooltip},
         value::{toggled, value},
     },
     focus_ring::{focus_ring, focus_visible},
@@ -291,10 +291,11 @@ impl RenderOnce for ToggleGroup {
                     Some(side) => tooltip(
                         &id,
                         button,
-                        Tooltip {
+                        TooltipText {
                             text: item.label,
                             shortcut: item.shortcut,
                             side,
+                            delay: None,
                         },
                         ring,
                         window,

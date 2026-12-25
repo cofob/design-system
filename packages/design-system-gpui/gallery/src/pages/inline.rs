@@ -1,5 +1,5 @@
 use cofob_design_system::{
-    Align, Button, ButtonVariant, Checkbox, Container, Size, Gap, Heading, Inline, Justify, Text, TextField,
+    Align, Button, ButtonVariant, Card, CardPadding, Checkbox, Container, Size, Gap, Heading, Inline, Justify, Text, TextField,
     TextFieldState, TextTone, length,
 };
 use gpui::{
@@ -7,7 +7,7 @@ use gpui::{
     Styled as _, Window, div,
 };
 
-use crate::example::{example, page, small_card};
+use crate::example::{example, page};
 
 struct InlinePage {
     step: Entity<TextFieldState>,
@@ -48,8 +48,8 @@ impl Render for InlinePage {
         let equal_height = Inline::new()
             .align(Align::Stretch)
             .gap(Gap::Xs)
-            .child(small_card("Draft"))
-            .child(small_card("Published\n20 July 2026"));
+            .child(Card::new().padding(CardPadding::Sm).child("Draft"))
+            .child(Card::new().padding(CardPadding::Sm).child("Published\n20 July 2026"));
         let no_wrap = Inline::new()
             .gap(Gap::Sm)
             .wrap(false)

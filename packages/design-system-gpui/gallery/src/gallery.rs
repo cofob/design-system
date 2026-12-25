@@ -1,5 +1,6 @@
 use cofob_design_system::{
-    Button, ButtonVariant, ColorMode, Density, ScrollArea, Size, Theme, color, length,
+    AppShell, ColorMode, Density, Heading, Inline, LinkItem, Navbar, SegmentedControl, Sidebar,
+    SidebarGroup, Size, Theme, length,
 };
 use gpui::{
     AnyView, Context, IntoElement, ParentElement as _, Render, ScrollHandle, Styled as _, Window,
@@ -7,6 +8,17 @@ use gpui::{
 };
 
 use crate::pages::PAGES;
+
+const COLOR_MODES: [(&str, &str, ColorMode); 3] = [
+    ("light", "Light", ColorMode::Light),
+    ("dark", "Dark", ColorMode::Dark),
+    ("system", "System", ColorMode::System),
+];
+const DENSITIES: [(&str, &str, Density); 3] = [
+    ("comfortable", "Comfortable", Density::Comfortable),
+    ("compact", "Compact", Density::Compact),
+    ("dense", "Dense", Density::Dense),
+];
 
 /// The list of pages, the theme switches, and one page.
 pub struct Gallery {
@@ -30,103 +42,95 @@ impl Gallery {
         self.scroll = ScrollHandle::new();
         cx.notify();
     }
+
+    fn sidebar(&self, cx: &mut Context<Self>) -> Sidebar {
+        let pages: Vec<_> = PAGES.iter().enumerate().collect();
+        Sidebar::new("pages")
+            .label("Components")
+            .trigger_label("Components")
+            .groups(
+                pages
+                    .chunk_by(|(_, one), (_, other)| one.category == other.category)
+                    .map(|pages| {
+                        let links = pages.iter().map(|&(index, page)| {
+                            LinkItem::new(page.title)
+                                .current(index == self.selected)
+                                .on_click(cx.listener(move |gallery, _, window, cx| {
+                                    gallery.select(index, window, cx);
+                                }))
+                        });
+                        SidebarGroup::new(links.collect::<Vec<_>>())
+                            .label(pages[0].1.category)
+                            .collapsible(true)
+                    }),
+            )
+    }
 }
 
-fn choice(
-    id: &'static str,
-    label: &'static str,
-    selected: bool,
-    choose: impl Fn(&mut gpui::App) + 'static,
-) -> Button {
-    Button::new(id, label)
-        .size(Size::Sm)
-        .variant(if selected {
-            ButtonVariant::Primary
-        } else {
-            ButtonVariant::Secondary
-        })
-        .on_click(move |_, _, cx| choose(cx))
+/// The value of `current` and a function that finds the choice with a value.
+fn position<T: Copy + PartialEq>(
+    choices: &'static [(&'static str, &'static str, T)],
+    current: T,
+) -> (&'static str, impl Fn(&str) -> T) {
+    let value = choices
+        .iter()
+        .find(|choice| choice.2 == current)
+        .map_or("", |choice| choice.0);
+    let find = move |value: &str| {
+        choices
+            .iter()
+            .find(|choice| choice.0 == value)
+            .map_or(current, |choice| choice.2)
+    };
+    (value, find)
 }
 
 impl Render for Gallery {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let theme = Theme::current(window, cx);
-        let (palette, metrics) = (theme.palette, theme.metrics);
-        let pages = PAGES.iter().enumerate().map(|(index, page)| {
-            Button::new(page.id, page.title)
-                .full_width(true)
-                .variant(if index == self.selected {
-                    ButtonVariant::Secondary
-                } else {
-                    ButtonVariant::Ghost
-                })
-                .on_click(
-                    cx.listener(move |gallery, _, window, cx| gallery.select(index, window, cx)),
-                )
-        });
-        let color_modes = [
-            ("light", "Light", ColorMode::Light),
-            ("dark", "Dark", ColorMode::Dark),
-            ("system", "System", ColorMode::System),
-        ]
-        .map(|(id, label, mode)| {
-            choice(id, label, Theme::color_mode(cx) == mode, move |cx| {
-                Theme::set_color_mode(mode, cx)
-            })
-        });
-        let densities = [
-            ("comfortable", "Comfortable", Density::Comfortable),
-            ("compact", "Compact", Density::Compact),
-            ("dense", "Dense", Density::Dense),
-        ]
-        .map(|(id, label, density)| {
-            choice(id, label, Theme::density(cx) == density, move |cx| {
-                Theme::set_density(density, cx)
-            })
-        });
-        let group = || div().flex().gap(length(metrics.space_1));
-
-        div()
-            .flex()
-            .size_full()
+        let metrics = Theme::current(window, cx).metrics;
+        let (color_mode, find_color_mode) = position(&COLOR_MODES, Theme::color_mode(cx));
+        let (density, find_density) = position(&DENSITIES, Theme::density(cx));
+        let switches = Inline::new()
+            .wrap(false)
             .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .flex_none()
-                    .w(length(200.))
-                    .gap(length(metrics.space_1))
-                    .p(length(metrics.space_3))
-                    .border_r_1()
-                    .border_color(color(palette.border))
-                    .bg(color(palette.surface))
-                    .children(pages),
+                SegmentedControl::new("color-mode", "Theme")
+                    .label_hidden(true)
+                    .size(Size::Sm)
+                    .options(COLOR_MODES.map(|(id, label, _)| (id, label)))
+                    .value(color_mode)
+                    .on_value_change(move |value, _, cx| {
+                        Theme::set_color_mode(find_color_mode(value), cx);
+                    }),
             )
             .child(
+                SegmentedControl::new("density", "Density")
+                    .label_hidden(true)
+                    .size(Size::Sm)
+                    .options(DENSITIES.map(|(id, label, _)| (id, label)))
+                    .value(density)
+                    .on_value_change(move |value, _, cx| {
+                        Theme::set_density(find_density(value), cx);
+                    }),
+            );
+        let title = PAGES[self.selected].title;
+
+        AppShell::new("gallery")
+            .full_height(true)
+            .track_scroll(&self.scroll)
+            .header(
+                Navbar::new("header", "cofob design system")
+                    .sticky(true)
+                    .actions(switches),
+            )
+            .sidebar(self.sidebar(cx))
+            .child(
                 div()
                     .flex()
                     .flex_col()
-                    .flex_1()
-                    .min_w_0()
-                    .child(
-                        div()
-                            .flex()
-                            .flex_none()
-                            .justify_end()
-                            .gap(length(metrics.space_6))
-                            .p(length(metrics.space_3))
-                            .border_b_1()
-                            .border_color(color(palette.border))
-                            .child(group().children(color_modes))
-                            .child(group().children(densities)),
-                    )
-                    .child(
-                        div().flex_1().min_h_0().child(
-                            ScrollArea::new("page")
-                                .track_scroll(&self.scroll)
-                                .child(div().p(length(metrics.space_6)).child(self.page.clone())),
-                        ),
-                    ),
+                    .gap(length(metrics.space_6))
+                    .p(length(metrics.space_6))
+                    .child(Heading::new(title).level(1))
+                    .child(self.page.clone()),
             )
     }
 }

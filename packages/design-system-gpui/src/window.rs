@@ -1,11 +1,17 @@
 use gpui::{
-    AnyWindowHandle, App, AppContext as _, Context, Div, Entity, Global, IntoElement, Render,
-    Stateful, Styled as _, Subscription, Task, Window, WindowOptions, px, relative,
+    AnyWindowHandle, App, AppContext as _, Context, Div, Entity, Global, IntoElement,
+    ParentElement as _, Render, Stateful, Styled as _, Subscription, Task, Window, WindowOptions,
+    div, px, relative,
 };
 use gpui_kit::base::{self, RootPlugin, ThemeAppearance, TooltipOverlay};
 
 use crate::{
     FONT_FAMILY,
+    components::{
+        confirm_dialog::Questions,
+        menu, menu_bar,
+        modal::{self, Modals},
+    },
     theme::{ROOT_FONT_SIZE, Theme, color, length},
 };
 
@@ -23,6 +29,9 @@ pub fn open_window<V: Render>(
 }
 
 pub(crate) fn init(cx: &mut App) {
+    menu::init(cx);
+    menu_bar::init(cx);
+    modal::init(cx);
     base::Root::register_plugin(cx, Surface::new);
 }
 
@@ -30,6 +39,8 @@ pub(crate) fn init(cx: &mut App) {
 pub(crate) struct Surface {
     dark: Option<bool>,
     pub(crate) tooltips: Entity<TooltipOverlay>,
+    pub(crate) modals: Entity<Modals>,
+    pub(crate) questions: Entity<Questions>,
     _appearance: Subscription,
 }
 
@@ -38,6 +49,8 @@ impl Surface {
         Self {
             dark: None,
             tooltips: cx.new(|_| TooltipOverlay::new()),
+            modals: cx.new(|_| Modals::default()),
+            questions: cx.new(|_| Questions::default()),
             _appearance: cx.observe_window_appearance(window, |_, window, _| window.refresh()),
         }
     }
@@ -45,7 +58,9 @@ impl Surface {
 
 impl Render for Surface {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        self.tooltips.clone()
+        div()
+            .child(self.questions.clone())
+            .child(self.tooltips.clone())
     }
 }
 

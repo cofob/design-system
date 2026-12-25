@@ -139,7 +139,7 @@ impl RenderOnce for CheckboxGroup {
         let options = self.options.into_iter().map(|option| {
             let (set, on_value_change) = (set.clone(), self.on_value_change.clone());
             let (current, value) = (current.clone(), option.value.clone());
-            Checkbox::new(option_id(&self.id, &option.value), option.label)
+            Checkbox::new(option_id(&self.id, &option.value), option.text())
                 .checked(current.contains(&option.value))
                 .disabled(option.disabled)
                 .on_checked_change(move |_, window, cx| {

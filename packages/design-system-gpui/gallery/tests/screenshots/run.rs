@@ -1,19 +1,32 @@
 use std::path::Path;
 
 use cofob_design_system::{ColorMode, Density, Theme, length, open_window};
-use cofob_design_system_gallery::{PAGES, Page};
+use cofob_design_system_gallery::{Gallery, PAGES};
 use gpui::{
-    AnyView, AppContext as _, Context, HeadlessAppContext, IntoElement, ParentElement as _, Render,
-    Styled as _, Window, WindowBounds, WindowOptions, div, px, size,
+    AnyView, App, AppContext as _, Context, HeadlessAppContext, IntoElement, ParentElement as _,
+    Render, Styled as _, Window, WindowBounds, WindowOptions, div, px, size,
 };
 use gpui_kit::{platform, test::TestWindowExt as _};
-use image::{
-    RgbaImage,
-    codecs::png::{CompressionType, FilterType, PngEncoder},
-};
+use image::RgbaImage;
 
 const WIDTH: f32 = 640.;
+/// A window that is wide enough for the links of a sidebar and a navbar.
+const WIDE: f32 = 800.;
 const HEIGHT: f32 = 3600.;
+
+/// Pages whose layer covers the window. Their open image has the height of a small window.
+const LAYERS: &[&str] = &[
+    "command-palette",
+    "confirm-dialog",
+    "dialog",
+    "drawer",
+    "sidebar",
+    "toast-provider",
+];
+const LAYER_HEIGHT: f32 = 480.;
+
+/// Pages that look different in a wide window.
+const WIDE_PAGES: &[&str] = &["app-shell", "navbar", "sidebar"];
 
 /// Keys that open something on a page.
 const OPEN: &[(&str, &[&str])] = &[
@@ -23,9 +36,39 @@ const OPEN: &[(&str, &[&str])] = &[
         "date-field",
         &["tab", "tab", "tab", "tab", "space", "right"],
     ),
+    ("command-palette", &["tab", "tab", "enter"]),
+    (
+        "toast-provider",
+        &["tab", "tab", "enter", "tab", "tab", "enter"],
+    ),
+    ("tooltip", &["tab"]),
+    ("confirm-dialog", &["tab", "tab", "enter"]),
+    ("dialog", &["tab", "tab", "enter"]),
+    ("drawer", &["tab", "tab", "enter"]),
+    (
+        "context-menu",
+        &[
+            "tab",
+            "tab",
+            "tab",
+            "tab",
+            "shift-f10",
+            "down",
+            "down",
+            "right",
+        ],
+    ),
+    ("dropdown-menu", &["tab", "tab", "tab", "enter"]),
+    ("menu-bar", &["tab", "tab", "enter", "down", "right"]),
+    ("navbar", &["tab", "enter"]),
+    ("popover", &["tab", "enter"]),
+    ("sidebar", &["tab", "tab", "tab", "enter"]),
     ("listbox", &["tab"]),
     ("select", &["tab", "tab", "tab", "space", "down"]),
 ];
+
+/// The page with many different controls. It also has an image with high contrast.
+const CONTRAST: &str = "field-layout";
 
 struct Frame(AnyView);
 
@@ -33,6 +76,30 @@ impl Render for Frame {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         div().w_full().p(length(24.)).child(self.0.clone())
     }
+}
+
+/// The view of the whole window.
+struct Root(AnyView);
+
+impl Render for Root {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        self.0.clone()
+    }
+}
+
+type Open = Box<dyn FnOnce(&mut Window, &mut App) -> AnyView>;
+
+struct Picture {
+    name: String,
+    width: f32,
+    height: f32,
+    color_mode: ColorMode,
+    density: Density,
+    high_contrast: bool,
+    /// The person presses them before the picture.
+    keys: &'static [&'static str],
+    scale: f32,
+    open: Open,
 }
 
 pub fn run() {
@@ -45,38 +112,85 @@ pub fn run() {
     let mut failures = Vec::new();
     // `SCREENSHOT_PAGES=button,text` renders only these pages.
     let only = std::env::var("SCREENSHOT_PAGES").unwrap_or_default();
+    let wanted = |page: &str| only.is_empty() || only.split(',').any(|id| id == page);
+    let mut check = |picture: Picture| {
+        let name = picture.name.clone();
+        let actual = capture(picture);
+        let baseline = baselines.join(&name);
+        if update {
+            save(&actual, &baseline);
+            compress(&baseline);
+            return;
+        }
+        save(&actual, &output.join(&name));
+        if cfg!(target_os = "linux")
+            && scale == 1.
+            && let Err(difference) = compare(&baseline, &actual)
+        {
+            failures.push(format!("{name}: {difference}"));
+        }
+    };
     for page in PAGES {
-        if !only.is_empty() && !only.split(',').any(|id| id == page.id) {
+        if !wanted(page.id) {
             continue;
         }
-        let mut pictures = vec![
-            ("light", ColorMode::Light, Density::Compact, &[][..]),
-            ("dark", ColorMode::Dark, Density::Compact, &[]),
-        ];
+        // Every page has the dark image when a person looks at the images.
+        let dark = page.dark || scale != 1.;
+        let compact = Density::Compact;
+        let mut pictures = vec![("light", ColorMode::Light, compact, &[][..])];
+        if dark {
+            pictures.push(("dark", ColorMode::Dark, compact, &[]));
+        }
         if page.sizes {
             pictures.push(("comfortable", ColorMode::Light, Density::Comfortable, &[]));
             pictures.push(("dense", ColorMode::Light, Density::Dense, &[]));
         }
         if let Some((_, keys)) = OPEN.iter().find(|(id, _)| *id == page.id) {
-            pictures.push(("open-light", ColorMode::Light, Density::Compact, keys));
-            pictures.push(("open-dark", ColorMode::Dark, Density::Compact, keys));
+            pictures.push(("open-light", ColorMode::Light, compact, keys));
+            if dark {
+                pictures.push(("open-dark", ColorMode::Dark, compact, keys));
+            }
+        }
+        if WIDE_PAGES.contains(&page.id) {
+            pictures.push(("wide", ColorMode::Light, compact, &[]));
+        }
+        if page.id == CONTRAST {
+            pictures.push(("contrast", ColorMode::Light, compact, &[]));
         }
         for (name, color_mode, density, keys) in pictures {
-            let name = format!("{}.{name}.png", page.id);
-            let actual = capture(page, color_mode, density, keys, scale);
-            let baseline = baselines.join(&name);
-            if update {
-                save(&actual, &baseline);
-                continue;
-            }
-            save(&actual, &output.join(&name));
-            if cfg!(target_os = "linux")
-                && scale == 1.
-                && let Err(difference) = compare(&baseline, &actual)
-            {
-                failures.push(format!("{name}: {difference}"));
-            }
+            let layer = !keys.is_empty() && LAYERS.contains(&page.id);
+            let picture = Picture {
+                name: format!("{}.{name}.png", page.id),
+                width: if name == "wide" { WIDE } else { WIDTH },
+                height: if layer { LAYER_HEIGHT } else { HEIGHT },
+                color_mode,
+                density,
+                high_contrast: name == "contrast",
+                keys,
+                scale,
+                open: Box::new(|window, cx| {
+                    let view = (page.open)(window, cx);
+                    cx.new(|_| Frame(view)).into()
+                }),
+            };
+            check(picture);
         }
+    }
+    if wanted("gallery") {
+        check(Picture {
+            name: "gallery.light.png".into(),
+            width: 1100.,
+            height: 700.,
+            color_mode: ColorMode::Light,
+            density: Density::Compact,
+            high_contrast: false,
+            keys: &[],
+            scale,
+            open: Box::new(|window, cx| {
+                let page = PAGES.iter().position(|page| page.id == "button");
+                cx.new(|cx| Gallery::new(page.unwrap(), window, cx)).into()
+            }),
+        });
     }
     assert!(
         failures.is_empty(),
@@ -87,13 +201,16 @@ pub fn run() {
     println!("screenshots: ok");
 }
 
-fn capture(
-    page: &'static Page,
-    color_mode: ColorMode,
-    density: Density,
-    keys: &[&str],
-    scale: f32,
-) -> RgbaImage {
+fn capture(picture: Picture) -> RgbaImage {
+    let Picture {
+        color_mode,
+        density,
+        high_contrast,
+        keys,
+        scale,
+        open,
+        ..
+    } = picture;
     let mut cx = HeadlessAppContext::with_platform(
         platform::current_platform(true).text_system(),
         std::sync::Arc::new(()),
@@ -103,20 +220,21 @@ fn capture(
         cofob_design_system::init(cx);
         Theme::set_color_mode(color_mode, cx);
         Theme::set_density(density, cx);
+        Theme::set_high_contrast(high_contrast, cx);
         // Spinners stand still.
         cx.set_reduce_motion(true);
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(gpui::Bounds {
                 origin: Default::default(),
-                size: size(px(WIDTH), px(HEIGHT)),
+                size: size(px(picture.width), px(picture.height)),
             })),
             focus: false,
             show: false,
             ..Default::default()
         };
         open_window(options, cx, move |window, cx| {
-            let view = (page.open)(window, cx);
-            cx.new(|_| Frame(view))
+            let view = open(window, cx);
+            cx.new(|_| Root(view))
         })
         .detach();
     });
@@ -148,16 +266,25 @@ fn capture(
 }
 
 fn save(image: &RgbaImage, path: &Path) {
-    let file = std::io::BufWriter::new(std::fs::File::create(path).unwrap());
+    let mut png = std::io::Cursor::new(Vec::new());
     // The background is opaque, so the images need no alpha channel.
     image::DynamicImage::from(image.clone())
         .into_rgb8()
-        .write_with_encoder(PngEncoder::new_with_quality(
-            file,
-            CompressionType::Best,
-            FilterType::Adaptive,
-        ))
+        .write_to(&mut png, image::ImageFormat::Png)
         .unwrap();
+    std::fs::write(path, png.into_inner()).unwrap();
+}
+
+/// Makes a stored image smaller without a change of its pixels.
+fn compress(path: &Path) {
+    let file = path.to_path_buf();
+    let options = oxipng::Options::max_compression();
+    oxipng::optimize(
+        &file.clone().into(),
+        &oxipng::OutFile::from_path(file),
+        &options,
+    )
+    .unwrap();
 }
 
 /// Removes the empty rows at the bottom, except for the padding of the frame.

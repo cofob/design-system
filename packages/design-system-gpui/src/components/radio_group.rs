@@ -126,7 +126,7 @@ impl RenderOnce for RadioGroup {
         let options = self.options.into_iter().map(|option| {
             let (set, on_value_change) = (set.clone(), self.on_value_change.clone());
             let value = option.value.clone();
-            Radio::new(option_id(&self.id, &option.value), option.label)
+            Radio::new(option_id(&self.id, &option.value), option.text())
                 .checked(option.value == current)
                 .disabled(option.disabled)
                 .on_checked_change(move |_, window, cx| {

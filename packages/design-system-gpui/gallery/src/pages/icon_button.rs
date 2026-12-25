@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use cofob_design_system::{
-    Badge, ButtonGroup, ButtonVariant, Gap, Icon, IconButton, IconButtonSize, Inline, Side, Tone,
+    ButtonGroup, ButtonVariant, Gap, Icon, IconButton, IconButtonSize, Inline, Side, Tone,
 };
 use gpui::{
     AnyView, App, AppContext as _, Context, IntoElement, ParentElement as _, Render, Window,
@@ -85,13 +85,13 @@ impl Render for IconButtonPage {
                 cx.notify();
             }));
         let badges = Inline::new()
-            .child(button("notifications", "Notifications", icons::BELL).badge(Badge::Count(3)))
+            .child(button("notifications", "Notifications", icons::BELL).badge(3))
             .child(
                 button("inbox", "Inbox", icons::INBOX)
-                    .badge(Badge::Count(120))
+                    .badge(120)
                     .badge_label("120 unread"),
             )
-            .child(button("messages", "Messages", icons::MESSAGE_SQUARE).badge(Badge::Dot));
+            .child(button("messages", "Messages", icons::MESSAGE_SQUARE).badge(true));
 
         page(window, cx)
             .child(example("Basic", button("basic", "Add item", icons::PLUS)))

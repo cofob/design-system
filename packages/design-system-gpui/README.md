@@ -23,6 +23,15 @@ state, such as `TextField`, has the handle in the state.
 
 The file dialog of the system cannot show only some types. `FileUpload` checks the files after the selection.
 
+## Long lists
+
+`List`, `Table`, `Tree`, and `Log` with a `max_height` render only the visible rows if there are more than 200.
+`List` and `Table` then need their rows as a function: `rows(count, |index, window, cx| ...)`.
+
+## Menu bar
+
+On macOS, `MenuBar` is the menu bar of the system and takes no space in the window. Use one for each window.
+
 ## Accessibility
 
 gpui 0.3 has no states for a required and an invalid control. The accessible name says them, for example
@@ -30,7 +39,8 @@ gpui 0.3 has no states for a required and an invalid control. The accessible nam
 
 The name also has the other texts that gpui cannot give: the formatted value of a Slider, and the unit of a NumberField.
 
-gpui does not report the contrast setting of the system. Call `Theme::set_high_contrast`.
+gpui does not report the contrast and the motion settings of the system. Call `Theme::set_high_contrast` and
+`cx.set_reduce_motion`.
 
 ## Gallery
 

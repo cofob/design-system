@@ -1,5 +1,5 @@
 use cofob_design_system::{
-    Button, Checkbox, Density, DensityExt as _, Combobox, ComboboxState, DateField, FieldLayout, FieldRow, NumberField, Select, Size, Slider, TimeField, Fieldset, Form, Switch, TextField, Textarea, TextareaState,
+    Button, Checkbox, Density, DensityExt as _, Combobox, ComboboxState, DateField, FieldLayout, FieldRow, NumberField, Panel, Select, Size, Slider, TimeField, Fieldset, Form, Switch, TextField, Textarea, TextareaState,
 };
 use gpui::{IntoElement, App, Div, ParentElement as _, Window};
 
@@ -89,7 +89,10 @@ pub fn examples(window: &mut Window, cx: &mut App) -> Div {
         ))
         .child(example(
             "Property panel",
-            column(0.).child(properties().density(Density::Dense)),
+            column(0.).child(Panel::new("text-box")
+                    .title("Text box")
+                    .child(properties())
+                    .density(Density::Dense)),
         ))
 }
 

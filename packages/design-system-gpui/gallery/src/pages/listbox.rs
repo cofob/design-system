@@ -1,9 +1,9 @@
-use cofob_design_system::{Gap, Icon, Listbox, ListboxItem, Stack, Text};
+use cofob_design_system::{Avatar, Badge, Gap, Icon, Listbox, ListboxItem, Stack, Text, Tone};
 use gpui::{App, Div, ParentElement as _, SharedString, Window};
 
 use crate::{
     example::{column, example, page},
-    icons::{INBOX, LAPTOP, MONITOR, SMARTPHONE},
+    icons::{LAPTOP, MONITOR, SMARTPHONE},
 };
 
 pub fn examples(window: &mut Window, cx: &mut App) -> Div {
@@ -119,12 +119,12 @@ pub fn examples(window: &mut Window, cx: &mut App) -> Div {
                             .description(
                                 "The drawings are ready. Can you look at the second page?",
                             )
-                            .leading(Icon::new(INBOX))
+                            .leading(Avatar::new("Ada Reyes").alt(""))
                             .meta("09:41")
-                            .trailing("2"),
+                            .trailing(Badge::new("2").tone(Tone::Accent)),
                         ListboxItem::new("noor", "Noor Haddad")
                             .description("Thank you!")
-                            .leading(Icon::new(INBOX))
+                            .leading(Avatar::new("Noor Haddad").alt(""))
                             .meta("Mon"),
                     ])
                     .default_value(["ada"]),

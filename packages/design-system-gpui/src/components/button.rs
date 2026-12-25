@@ -1,5 +1,5 @@
 use gpui::{
-    AnyElement, App, Axis, BoxShadow, ClickEvent, CursorStyle, ElementId, Hsla,
+    AnyElement, App, Axis, BoxShadow, ClickEvent, CursorStyle, ElementId, FocusHandle, Hsla,
     InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce, Role, SharedString,
     StatefulInteractiveElement as _, Styled as _, Window, accesskit::Toggled, div, point,
     prelude::FluentBuilder as _, px, transparent_black,
@@ -7,9 +7,9 @@ use gpui::{
 use gpui_kit::base;
 
 use crate::{
-    components::{field::FieldPlace, spinner::spinner},
+    components::{field::FieldPlace, spinner::spinner, trigger::Opens},
     focus_ring::{focus_ring, focus_visible},
-    scope,
+    scope, shortcut,
     theme::{Size, Theme, color, length, mix},
     tokens::FONT_WEIGHT_SEMIBOLD,
 };
@@ -42,6 +42,7 @@ pub struct Button {
     disabled: bool,
     full_width: bool,
     on_click: Option<ClickHandler>,
+    opens: Option<Opens>,
     pub(crate) look: Look,
 }
 
@@ -53,6 +54,8 @@ pub(crate) struct Look {
     pub(crate) text: Option<Hsla>,
     pub(crate) border: Option<Hsla>,
     pub(crate) padding: Option<f32>,
+    /// The handle, if another element moves the focus to the button.
+    pub(crate) focus: Option<FocusHandle>,
 }
 
 impl Button {
@@ -71,8 +74,20 @@ impl Button {
             disabled: false,
             full_width: false,
             on_click: None,
+            opens: None,
             look: Look::default(),
         }
+    }
+
+    pub(crate) fn name(&self) -> SharedString {
+        self.accessibility_label
+            .clone()
+            .unwrap_or_else(|| self.label.clone())
+    }
+
+    pub(crate) fn opens(mut self, opens: Opens) -> Self {
+        self.opens = Some(opens);
+        self
     }
 
     pub fn variant(mut self, variant: ButtonVariant) -> Self {
@@ -181,10 +196,12 @@ impl RenderOnce for Button {
         };
         let font_size = theme.control_font_size(self.size);
         let inactive = self.disabled || scope::values().disabled || self.loading;
-        let focus = window
-            .use_keyed_state((self.id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
-            .read(cx)
-            .clone();
+        let focus = self.look.focus.clone().unwrap_or_else(|| {
+            window
+                .use_keyed_state((self.id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
+                .read(cx)
+                .clone()
+        });
         let ring = focus_visible(&focus, window);
         let spinner_id = (self.id.clone(), "spinner");
         let label = self.label.clone();
@@ -198,6 +215,10 @@ impl RenderOnce for Button {
         let border = self.look.border.unwrap_or(border);
         let href = self.href;
         let on_click = self.on_click;
+        let expanded = self.opens.as_ref().map(|opens| opens.open);
+        let popup = self.opens.as_ref().and_then(|opens| opens.popup);
+        let keys = self.opens.as_ref().and_then(|opens| opens.shortcut.clone());
+        let on_press = self.opens.map(|opens| opens.on_press);
         let square = self.look.square;
         let radius = square.map_or(metrics.radius_md, |(_, radius)| radius);
         // In an attached group only the ends are round.
@@ -220,6 +241,16 @@ impl RenderOnce for Button {
                     Toggled::True
                 } else {
                     Toggled::False
+                })
+            })
+            .when_some(expanded, |this, open| this.aria_expanded(open))
+            .when_some(popup, |this, popup| {
+                this.a11y_synthetic_children(move |node| node.parent_node().set_has_popup(popup))
+            })
+            .when_some(keys, |this, keys| {
+                this.a11y_synthetic_children(move |node| {
+                    node.parent_node()
+                        .set_keyboard_shortcut(shortcut::format(&keys));
                 })
             })
             .disabled(inactive)
@@ -265,16 +296,22 @@ impl RenderOnce for Button {
                     }])
                 })
             })
-            .when(href.is_some() || on_click.is_some(), |this| {
-                this.on_click(move |event, window, cx| {
-                    if let Some(on_click) = &on_click {
-                        on_click(event, window, cx);
-                    }
-                    if let Some(href) = &href {
-                        cx.open_url(href);
-                    }
-                })
-            })
+            .when(
+                href.is_some() || on_click.is_some() || on_press.is_some(),
+                |this| {
+                    this.on_click(move |event, window, cx| {
+                        if let Some(on_click) = &on_click {
+                            on_click(event, window, cx);
+                        }
+                        if let Some(href) = &href {
+                            cx.open_url(href);
+                        }
+                        if let Some(on_press) = &on_press {
+                            on_press(window, cx);
+                        }
+                    })
+                },
+            )
             .when(divider.is_some(), |this| {
                 let line = div()
                     .absolute()

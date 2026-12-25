@@ -1,6 +1,8 @@
+use std::sync::{Arc, LazyLock};
+
 use gpui::{
-    App, BoxShadow, Global, Hsla, Rems, Rgba, Subscription, Window, WindowAppearance, point, px,
-    rems, rgba,
+    App, BoxShadow, FontFeatures, Global, Hsla, Rems, Rgba, Subscription, Window, WindowAppearance,
+    point, px, rems, rgba,
 };
 
 use crate::{
@@ -201,11 +203,19 @@ pub(crate) fn shadow(token: &[Shadow]) -> Vec<BoxShadow> {
         .map(|shadow| BoxShadow {
             color: color(shadow.color),
             offset: point(px(shadow.x), px(shadow.y)),
-            blur_radius: px(shadow.blur),
+            // The standard deviation of the blur. On the web, it is half of the blur.
+            blur_radius: px(shadow.blur / 2.),
             spread_radius: px(0.),
             inset: false,
         })
         .collect()
+}
+
+/// Digits of equal width.
+pub(crate) fn tabular_numbers() -> FontFeatures {
+    static FEATURES: LazyLock<FontFeatures> =
+        LazyLock::new(|| FontFeatures(Arc::new(vec![("tnum".into(), 1)])));
+    FEATURES.clone()
 }
 
 /// Mixes two colors like the `srgb` color space on the web. 0 is the first color.

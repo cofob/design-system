@@ -1,11 +1,13 @@
 use gpui::{
-    App, ElementId, InteractiveElement as _, IntoElement, Refineable as _, RenderOnce,
+    App, ElementId, FontWeight, InteractiveElement as _, IntoElement, Refineable as _, RenderOnce,
     StyleRefinement, Styled, Window, div, prelude::FluentBuilder as _, relative,
 };
 
 use crate::{
     components::text_flow::{TextPart, flow},
+    scope,
     theme::{Size, Theme, color},
+    tokens::FONT_WEIGHT_NORMAL,
 };
 
 /// How strong a [`Text`] is.
@@ -99,6 +101,9 @@ impl RenderOnce for Text {
             .when_some(self.lines, |this, lines| {
                 this.overflow_hidden().line_clamp(lines).text_ellipsis()
             });
+        if self.tone == TextTone::Muted && scope::values().table {
+            paragraph = paragraph.font_weight(FontWeight(FONT_WEIGHT_NORMAL));
+        }
         paragraph.style().refine(&self.style);
         flow(paragraph, self.parts, true).id(self.id)
     }
