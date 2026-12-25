@@ -1,0 +1,108 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem">
+
+    <FontFamily x:Key="CfFontFamily">ms-appx:///Cofob.DesignSystem.WinUI/Assets/Fonts/Manrope-Variable.ttf#Manrope</FontFamily>
+    <!-- The font of the controls of WinUI -->
+    <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///Cofob.DesignSystem.WinUI/Assets/Fonts/Manrope-Variable.ttf#Manrope</FontFamily>
+
+    <Style TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource CfFontFamily}" />
+    </Style>
+
+    <DataTemplate x:Key="CfButtonContentTemplate">
+        <cf:CfButtonContent Content="{Binding}" />
+    </DataTemplate>
+
+    <!-- Both styles of the library use the link variant of Button. -->
+    <ControlTemplate x:Key="CfButtonLinkTemplate" TargetType="Button">
+        <ContentPresenter
+            x:Name="ContentPresenter"
+            AutomationProperties.AccessibilityView="Raw"
+            Background="{TemplateBinding Background}"
+            Content="{TemplateBinding Content}"
+            ContentTemplate="{TemplateBinding ContentTemplate}"
+            CornerRadius="{TemplateBinding CornerRadius}"
+            Foreground="{TemplateBinding Foreground}">
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+                            <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource CfButtonLinkHoverBrush}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource CfButtonLinkHoverBrush}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource CfButtonLinkDisabledBrush}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+        </ContentPresenter>
+    </ControlTemplate>
+    <DataTemplate x:Key="CfUnderlinedTextTemplate">
+        <TextBlock Text="{Binding}" TextDecorations="Underline" />
+    </DataTemplate>
+
+    <!--
+        No control uses these styles. The XAML compiler lists only the attached properties that it finds in a setter
+        or on an element. Without them, a TemplateBinding to such a property stops the application.
+    -->
+    <Style x:Key="CfButtonProperties" TargetType="Button">
+        <Setter Property="cf:Cf.Variant" Value="Primary" />
+        <Setter Property="cf:Cf.Size" Value="Md" />
+        <Setter Property="cf:Cf.IsLoading" Value="False" />
+        <Setter Property="cf:Cf.StartIcon" Value="{x:Null}" />
+        <Setter Property="cf:Cf.EndIcon" Value="{x:Null}" />
+        <Setter Property="cf:Cf.Density" Value="{x:Null}" />
+    </Style>
+    <Style x:Key="CfTextFieldProperties" TargetType="TextBox">
+        <Setter Property="cf:Cf.Leading" Value="{x:Null}" />
+        <Setter Property="cf:Cf.Trailing" Value="{x:Null}" />
+        <Setter Property="cf:Cf.Error" Value="" />
+        <Setter Property="cf:Cf.IsRequired" Value="False" />
+        <Setter Property="cf:CfTemplate.ErrorVisibility" Value="Collapsed" />
+        <Setter Property="cf:CfTemplate.RequiredVisibility" Value="Collapsed" />
+    </Style>
+    <Style x:Key="CfSwitchProperties" TargetType="ToggleSwitch">
+        <Setter Property="cf:Cf.Description" Value="" />
+    </Style>
+
+    <cf:CfVisibleIfSet x:Key="CfVisibleIfSet" />
+
+    <!-- The button that clears a TextBox -->
+    <Style x:Key="CfDeleteButtonStyle" TargetType="Button">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Root" Background="Transparent">
+                        <FontIcon
+                            x:Name="Glyph"
+                            FontSize="12"
+                            Foreground="{ThemeResource CfTextMutedBrush}"
+                            Glyph="&#xE894;" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Glyph.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed" />
+                                <VisualState x:Name="Disabled" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

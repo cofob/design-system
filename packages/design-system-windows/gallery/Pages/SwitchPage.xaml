@@ -1,0 +1,45 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.SwitchPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <ToggleSwitch Header="Build notifications" />
+    </local:Example>
+
+    <local:Example Title="Description and default value">
+        <ToggleSwitch cf:Cf.Description="Runs at 03:00." Header="Daily backup" IsOn="True" />
+    </local:Example>
+
+    <local:Example Title="With an error">
+        <ToggleSwitch cf:Cf.Error="The backup did not start. Connect a disk." Header="Daily backup" />
+    </local:Example>
+
+    <local:Example Title="Controlled">
+        <StackPanel Spacing="{ThemeResource CfSpace2}">
+            <ToggleSwitch x:Name="Online" Header="Show online status" IsOn="True" />
+            <TextBlock Text="{x:Bind Status(Online.IsOn), Mode=OneWay}" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Save on change">
+        <ToggleSwitch x:Name="Published" Header="Published" Toggled="Save" />
+    </local:Example>
+
+    <local:Example Title="Sizes">
+        <StackPanel Orientation="Horizontal" Spacing="{ThemeResource CfSpace6}">
+            <ToggleSwitch cf:Cf.Size="Sm" Header="Small" />
+            <ToggleSwitch cf:Cf.Size="Md" Header="Medium" />
+            <ToggleSwitch cf:Cf.Size="Lg" Header="Large" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Disabled">
+        <StackPanel Orientation="Horizontal" Spacing="{ThemeResource CfSpace6}">
+            <ToggleSwitch Header="Off" IsEnabled="False" />
+            <ToggleSwitch Header="On" IsEnabled="False" IsOn="True" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

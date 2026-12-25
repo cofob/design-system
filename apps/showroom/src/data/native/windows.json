@@ -72,7 +72,10 @@
     "reason": "Use the accessibility label of the platform."
   },
   "Button": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfButtonPrimaryMdStyle",
+    "system": "Button",
+    "styles": ["cofob", "system"]
   },
   "IconButton": {
     "state": "planned"
@@ -99,7 +102,10 @@
     "state": "planned"
   },
   "TextField": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTextFieldMdStyle",
+    "system": "TextBox",
+    "styles": ["cofob", "system"]
   },
   "Textarea": {
     "state": "planned"
@@ -126,7 +132,10 @@
     "state": "planned"
   },
   "Switch": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSwitchMdStyle",
+    "system": "ToggleSwitch",
+    "styles": ["cofob", "system"]
   },
   "Radio": {
     "state": "planned"
