@@ -260,11 +260,13 @@ static class Shots
     /// </summary>
     static async Task<RenderTargetBitmap> RenderStable(FrameworkElement element)
     {
-        // A list in a popup does not get the mode of the page again, so its own mode stays set.
-        var actual = element.ActualTheme;
-        element.RequestedTheme = actual == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
+        // A list in a popup does not get the mode of the page again, so its own mode stays set. A mode on a part of the template
+        // of a ToolTip gives its text the default color, so the ToolTip itself gets it.
+        var owner = VisualTreeHelper.GetParent(element) as ToolTip ?? element;
+        var actual = owner.ActualTheme;
+        owner.RequestedTheme = actual == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
         await NextFrame();
-        element.RequestedTheme = actual;
+        owner.RequestedTheme = actual;
         await NextFrame();
         var seen = new List<(RenderTargetBitmap Bitmap, byte[] Pixels)>();
         while (seen.Count < 40)
