@@ -57,6 +57,12 @@ export function readState(component: string, tab: NativeTab): string[] {
 export const componentsOf = (tab: NativeTab, page: string): string[] =>
   (differences.pages as Partial<Record<NativeTab, Record<string, string[]>>>)[tab]?.[page] ?? [page];
 
+/** The name of the gallery page of a component. */
+export const pageOf = (tab: NativeTab, component: string): string =>
+  Object.entries((differences.pages as Partial<Record<NativeTab, Record<string, string[]>>>)[tab] ?? {}).find(
+    ([, components]) => components.includes(component),
+  )?.[0] ?? component;
+
 /** The gallery pages of the components that are done, by the name of the component. */
 export function readPages(tab: NativeTab, files: ReadonlyMap<string, string>): Map<string, NativePage> {
   const { platforms } = nativeTabs.find(({ id }) => id === tab)!;

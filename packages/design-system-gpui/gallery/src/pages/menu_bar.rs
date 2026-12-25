@@ -14,7 +14,7 @@ pub fn examples(window: &mut Window, cx: &mut App) -> Div {
         // The system has one menu bar for the window.
         return page(window, cx)
             .child(example(
-                "Shortcuts, states, and submenus",
+                "On macOS",
                 Text::new("The menus are in the menu bar of the system."),
             ))
             .child(features);

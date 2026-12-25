@@ -8,4 +8,4 @@
 - Give a long list a limited height, and do not put it in another area that scrolls. Then it makes only the visible rows.
 - Do not show a state with color alone. Write the state as text.
 - Titles and labels are short and literal: "Settings", "Delete project". No slogans, and no small label above a title.
-- Do not write your own button, input, dialog, menu, or toast. Look in the list below first.
+- Do not write your own button, input, dialog, menu, or toast. Look in the list of components first.
