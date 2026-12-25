@@ -257,7 +257,7 @@ class AccessibilityTest(style: CfStyle, colorMode: CfColorMode, density: CfDensi
     @Test
     fun tabs() = check {
         CfTabs(listOf(CfTab("a", "First") { Text("Content") }, CfTab("b", "Second") {}))
-        CfTabs(listOf(CfTab("a", "Profile") { Text("Name") }, CfTab("b", "Security") {}), vertical = true)
+        CfTabs(listOf(CfTab("a", "Profile") { Text("Name") }, CfTab("b", "Security") {}), orientation = CfOrientation.Vertical)
     }
 
     @Test
@@ -298,21 +298,21 @@ class AccessibilityTest(style: CfStyle, colorMode: CfColorMode, density: CfDensi
     @Test
     fun charts() = check {
         CfSparkline(listOf(1f, 2f), "Requests: up")
-        CfUptimeBar("API", listOf(CfUptimePeriod("Monday", "Up", CfTone.Success)), valueLabel = "100%")
+        CfUptimeBar(listOf(CfUptimePeriod("Monday", "Up", CfTone.Success)), "API", valueLabel = "100%")
         val points = List(4) { CfLineChartPoint(it.toDouble(), it * 2.0) }
-        CfLineChart(listOf(CfLineChartSeries("Line", points)), "Chart", 2.0, {}, xLabel = "Week")
+        CfLineChart(listOf(CfLineChartSeries("Line", points)), 2.0, {}, "Chart", xLabel = "Week")
     }
 
     @Test
     fun calendar() = check {
         val day = LocalDate.of(2026, 7, 14)
-        CfCalendar(day, {}, today = day, isDateDisabled = { it.dayOfMonth == 3 })
+        CfCalendar(day, {}, today = day, isDateEnabled = { it.dayOfMonth != 3 })
     }
 
     @Test
     fun board() = check {
         val items = listOf(CfBoardItem("1", "Tent"), CfBoardItem("2", "Dark theme", onClick = {}) { Text("Due on Monday") })
-        CfBoard(listOf(CfBoardColumn("a", "Open", items), CfBoardColumn("b", "Done", emptyList())), onMove = {}, empty = "No tasks")
+        CfBoard(listOf(CfBoardColumn("a", "Open", items), CfBoardColumn("b", "Done", emptyList())), onMove = {}, emptyLabel = "No tasks")
     }
 
     @Test
@@ -356,7 +356,7 @@ class AccessibilityTest(style: CfStyle, colorMode: CfColorMode, density: CfDensi
     fun messageParts() = check {
         CfMessageQuote("Ada", "The map", onClick = {}, onRemove = {})
         CfReactions(listOf(CfReaction("up", "Thumbs up", "+", 3, selected = true), CfReaction("eyes", "Eyes", "o", 1)), onToggle = {})
-        CfPoll("Day?", listOf(CfPollOption("sat", "Saturday", votes = 1), CfPollOption("sun", "Sunday")), initialValue = setOf("sat"))
+        CfPoll("Day?", listOf(CfPollOption("sat", "Saturday", votes = 1), CfPollOption("sun", "Sunday")), initiallySelected = setOf("sat"))
         CfPoll("Color?", listOf(CfPollOption("green", "Green", votes = 9)), closed = true)
         CfLinkPreview("Ten walks", {}, description = "Routes", site = "walks.example")
     }
@@ -397,6 +397,13 @@ class AccessibilityTest(style: CfStyle, colorMode: CfColorMode, density: CfDensi
             {},
             labels = cfVoiceRecorderLabels(cancel = "Close", send = "Send it"),
         )
+    }
+
+    @Test
+    fun brokenPlayers() = check {
+        val player = SilentPlayer().apply { failed = true }
+        CfAudioPlayer(player)
+        CfVideoPlayer(player, "Walk")
     }
 
     @Test

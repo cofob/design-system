@@ -13,6 +13,8 @@ import dev.cofob.design.gallery.Example
 import dev.cofob.design.gallery.Icons
 import dev.cofob.design.gallery.Page
 import dev.cofob.design.gallery.Wrap
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun TooltipExample() {
@@ -35,8 +37,8 @@ fun TooltipPlacementExample() {
 @Composable
 fun TooltipDelayExample() {
     Wrap {
-        CfTooltip("Opens at once", delayMillis = 0) { CfLink("Status", onClick = {}) }
-        CfTooltip("Opens after 2 seconds", delayMillis = 2000) { CfLink("Changelog", onClick = {}) }
+        CfTooltip("Opens at once", delay = Duration.ZERO) { CfLink("Status", onClick = {}) }
+        CfTooltip("Opens after 2 seconds", delay = 2.seconds) { CfLink("Changelog", onClick = {}) }
     }
 }
 

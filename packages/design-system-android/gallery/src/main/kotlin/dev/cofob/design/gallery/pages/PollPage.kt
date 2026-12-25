@@ -28,7 +28,7 @@ fun PollSeveralExample() {
     CfPoll(
         "What do you bring?",
         listOf(CfPollOption("bread", "Bread", votes = 1), CfPollOption("fruit", "Fruit", votes = 3), CfPollOption("tea", "Tea")),
-        initialValue = setOf("bread", "fruit"),
+        initiallySelected = setOf("bread", "fruit"),
         multiple = true,
     )
 }

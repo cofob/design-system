@@ -65,7 +65,7 @@ public class CfTab(
  *
  * With a limited height, the content gets the height under the tabs.
  *
- * @param vertical the tabs are at the side of the content.
+ * @param orientation with [CfOrientation.Vertical], the tabs are at the side of the content.
  */
 @Composable
 public fun CfTabs(
@@ -74,7 +74,7 @@ public fun CfTabs(
     onSelectedChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     label: String? = null,
-    vertical: Boolean = false,
+    orientation: CfOrientation = CfOrientation.Horizontal,
 ) {
     val metrics = CofobTheme.metrics
     val items = tabs.map { TabItem(it.label, it.id == selected, it.enabled) { onSelectedChange(it.id) } }
@@ -85,7 +85,7 @@ public fun CfTabs(
             tabs.find { it.id == selected }?.let { states.SaveableStateProvider(it.id, it.content) }
         }
     }
-    if (vertical) {
+    if (orientation == CfOrientation.Vertical) {
         Row(modifier.fillMaxWidth(), Arrangement.spacedBy(metrics.space5)) {
             VerticalTabs(items, group.weight(0.4f, fill = false))
             panel(Modifier.weight(0.6f).padding(vertical = metrics.space2))
@@ -104,10 +104,10 @@ public fun CfTabs(
     modifier: Modifier = Modifier,
     initiallySelected: String = tabs.first().id,
     label: String? = null,
-    vertical: Boolean = false,
+    orientation: CfOrientation = CfOrientation.Horizontal,
 ) {
     var selected by rememberSaveable { mutableStateOf(initiallySelected) }
-    CfTabs(tabs, selected, { selected = it }, modifier, label, vertical)
+    CfTabs(tabs, selected, { selected = it }, modifier, label, orientation)
 }
 
 /** Links to the pages of one section. They scroll when there is no space for all. */

@@ -17,6 +17,7 @@ import dev.cofob.design.CfTypography
 import dev.cofob.design.CofobTheme
 import dev.cofob.design.gallery.Example
 import dev.cofob.design.gallery.Page
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun CodeExample() {
@@ -49,7 +50,7 @@ fun CodeLabelsExample() {
             copyLabel = "Copy the image name",
             copiedLabel = "Image name copied",
             copyErrorLabel = "Copy it by hand",
-            copyResetAfter = 4000,
+            copyResetAfter = 4.seconds,
             onCopyStateChange = { if (it == CfCopyState.Copied) copied++ },
         )
         Text("Copied: $copied", color = CofobTheme.colors.textMuted)

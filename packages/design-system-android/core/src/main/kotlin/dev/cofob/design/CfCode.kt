@@ -24,6 +24,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.TextUnit
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Command, file name, or value. For code in a sentence, use [CfTypography.code].
@@ -40,7 +42,7 @@ public fun CfCode(
     copyLabel: String = stringResource(R.string.cf_copy),
     copiedLabel: String = stringResource(R.string.cf_copied_message),
     copyErrorLabel: String = stringResource(R.string.cf_copy_error_message),
-    copyResetAfter: Long = 1800,
+    copyResetAfter: Duration = 1800.milliseconds,
     onCopyStateChange: (CfCopyState) -> Unit = {},
 ) {
     val colors = CofobTheme.colors

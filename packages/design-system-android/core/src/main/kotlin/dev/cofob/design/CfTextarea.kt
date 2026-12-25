@@ -23,8 +23,6 @@ public fun CfTextarea(
     modifier: Modifier = Modifier,
     label: String? = null,
     size: CfSize = CfSize.Md,
-    rows: Int = 4,
-    maxRows: Int = rows,
     enabled: Boolean = true,
     readOnly: Boolean = false,
     required: Boolean = false,
@@ -33,6 +31,8 @@ public fun CfTextarea(
     error: String? = null,
     maxLength: Int? = null,
     showCount: Boolean = false,
+    rows: Int = 4,
+    maxRows: Int = rows,
     inputTransformation: InputTransformation? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
 ) {

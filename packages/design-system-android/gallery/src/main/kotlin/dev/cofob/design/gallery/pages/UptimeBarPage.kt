@@ -20,7 +20,7 @@ fun UptimeBarExample() {
             else -> CfUptimePeriod(day, "Operational", CfTone.Success)
         }
     }
-    CfUptimeBar("API", week)
+    CfUptimeBar(week, "API")
 }
 
 @Composable
@@ -35,7 +35,7 @@ fun UptimeBarDaysExample() {
             else -> CfUptimePeriod(day, "Operational", CfTone.Success)
         }
     }
-    CfUptimeBar("Website", days, valueLabel = "99.97%")
+    CfUptimeBar(days, "Website", valueLabel = "99.97%")
 }
 
 @Composable
@@ -46,7 +46,7 @@ fun UptimeBarSummaryExample() {
         CfUptimePeriod("11:00", "Maintenance", CfTone.Info),
         CfUptimePeriod("12:00", "Operational", CfTone.Success),
     )
-    CfUptimeBar("Database", hours, summary = "One hour of maintenance today")
+    CfUptimeBar(hours, "Database", summary = "One hour of maintenance today")
 }
 
 val UptimeBarPage = Page(

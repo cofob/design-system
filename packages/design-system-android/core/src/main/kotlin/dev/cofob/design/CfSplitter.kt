@@ -104,6 +104,7 @@ private val SplitterSaver = mapSaver(
 /**
  * Panes with lines between them that change their sizes. Use it on tablets and in windows. A phone shows one pane at a time.
  *
+ * @param orientation with [CfOrientation.Vertical], the panes are below each other.
  * @param onSizesCommit after a drag or a key press, for example to save the sizes.
  */
 @Composable
@@ -111,9 +112,10 @@ public fun CfSplitter(
     panes: List<CfSplitterPane>,
     modifier: Modifier = Modifier,
     state: CfSplitterState = rememberCfSplitterState(),
-    vertical: Boolean = false,
+    orientation: CfOrientation = CfOrientation.Horizontal,
     onSizesCommit: (Map<String, Dp>) -> Unit = {},
 ) {
+    val vertical = orientation == CfOrientation.Vertical
     BoxWithConstraints(modifier.fillMaxSize()) {
         val total = if (vertical) maxHeight else maxWidth
         val sizes = PaneSizes(panes, state.sizes, total)

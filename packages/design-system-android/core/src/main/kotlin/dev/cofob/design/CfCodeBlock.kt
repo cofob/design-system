@@ -65,6 +65,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import dev.cofob.design.tokens.CfConstants
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.launch
 
 /**
@@ -109,7 +111,7 @@ public fun CfCodeBlock(
     highlightLines: Set<Int> = emptySet(),
     copyable: Boolean = true,
     copyLabels: CfCopyLabels = cfCopyLabels(),
-    copyResetAfter: Long = 1800,
+    copyResetAfter: Duration = 1800.milliseconds,
     highlight: CfCodeHighlighter? = null,
 ) {
     val name = title ?: listOfNotNull(language, stringResource(R.string.cf_code)).joinToString(" ")
@@ -142,7 +144,7 @@ public fun CfCodeBlock(
     lineNumbers: Boolean = false,
     copyable: Boolean = true,
     copyLabels: CfCopyLabels = cfCopyLabels(),
-    copyResetAfter: Long = 1800,
+    copyResetAfter: Duration = 1800.milliseconds,
     highlight: CfCodeHighlighter? = null,
 ) {
     var selected by rememberSaveable { mutableIntStateOf(0) }
@@ -269,7 +271,7 @@ private fun CodeLines(
 }
 
 @Composable
-internal fun CodeCopyButton(value: String, labels: CfCopyLabels, resetAfter: Long, name: String? = null) {
+internal fun CodeCopyButton(value: String, labels: CfCopyLabels, resetAfter: Duration, name: String? = null) {
     val colors = CofobTheme.colors
     val metrics = CofobTheme.metrics
     val copier = rememberCopier(value, resetAfter) {}

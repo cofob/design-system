@@ -97,9 +97,9 @@ import kotlinx.coroutines.delay
 
 /** The selected and the open items of a [CfTree], by ID. */
 @Stable
-public class CfTreeState(selected: Set<String> = emptySet(), expanded: Set<String> = emptySet()) {
-    public var selected: Set<String> by mutableStateOf(selected)
-    public var expanded: Set<String> by mutableStateOf(expanded)
+public class CfTreeState(initiallySelected: Set<String> = emptySet(), initiallyExpanded: Set<String> = emptySet()) {
+    public var selected: Set<String> by mutableStateOf(initiallySelected)
+    public var expanded: Set<String> by mutableStateOf(initiallyExpanded)
 
     /** The item that shows a text field for its name. */
     public var renaming: String? by mutableStateOf(null)
@@ -128,7 +128,7 @@ private val TreeSaver = listSaver<CfTreeState, List<String>>(
  * @param onOpen gets the item after a double tap or Enter.
  * @param onItemContextMenu gets the item after a long press, and the place in the tree.
  * @param onRename lets people change a name with a double tap, F2, or [CfTreeState.renaming].
- * @param onMove changes the items, for example with [moveTreeItems].
+ * @param onMove changes the items, for example with [cfMoveTreeItems].
  * @param canMove false for a place that does not accept the items.
  */
 @Composable
@@ -230,7 +230,7 @@ private class TreeParts(
     fun isAllowed(move: CfTreeMove) = isMoveInTree(items, move) && canMove(move)
 
     fun move(id: String, direction: CfTreeDirection): Boolean {
-        val move = findTreeMove(items, movedIds(id), direction)?.takeIf { isAllowed(it) } ?: return false
+        val move = cfFindTreeMove(items, movedIds(id), direction)?.takeIf { isAllowed(it) } ?: return false
         move(move)
         return true
     }

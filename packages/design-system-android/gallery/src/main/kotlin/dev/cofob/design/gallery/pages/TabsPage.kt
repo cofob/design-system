@@ -21,6 +21,7 @@ import dev.cofob.design.CfLink
 import dev.cofob.design.CfList
 import dev.cofob.design.CfListItem
 import dev.cofob.design.CfListVariant
+import dev.cofob.design.CfOrientation
 import dev.cofob.design.CfPanel
 import dev.cofob.design.CfSearchField
 import dev.cofob.design.CfSize
@@ -88,7 +89,7 @@ fun TabsVerticalExample() {
             CfTab("security", "Security") { Text("Your password and sessions.") },
         ),
         label = "Settings",
-        vertical = true,
+        orientation = CfOrientation.Vertical,
     )
 }
 

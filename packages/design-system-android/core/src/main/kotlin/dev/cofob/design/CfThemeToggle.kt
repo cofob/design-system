@@ -21,6 +21,7 @@ public fun CfThemeToggle(
     mode: CfColorMode,
     onModeChange: (CfColorMode) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     cycle: List<CfColorMode> = listOf(CfColorMode.System, CfColorMode.Light, CfColorMode.Dark),
     label: @Composable (CfColorMode) -> String = { themeName(it) },
 ) {
@@ -30,6 +31,7 @@ public fun CfThemeToggle(
         onClick = { onModeChange(next) },
         modifier = modifier.semantics { contentDescription = description },
         variant = CfButtonVariant.Secondary,
+        enabled = enabled,
         leading = {
             val icon = when (mode) {
                 CfColorMode.Light -> CfIcons.Sun

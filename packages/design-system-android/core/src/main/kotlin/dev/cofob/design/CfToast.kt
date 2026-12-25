@@ -40,6 +40,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.unit.dp
 import dev.cofob.design.tokens.CfConstants
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -54,21 +56,21 @@ public class CfToastAction(public val label: String, public val onClick: () -> U
  * A message of a [CfToastState]. Change its properties to update it.
  *
  * @property pending shows a spinner. The toast stays until this is false.
- * @property durationMillis time on the screen, or null to stay until people close it.
+ * @property duration time on the screen, or null to stay until people close it.
  */
 @Stable
 public class CfToast internal constructor(
     title: String,
     description: String?,
     tone: CfTone,
-    durationMillis: Long?,
+    duration: Duration?,
     pending: Boolean,
     public val action: CfToastAction?,
 ) {
     public var title: String by mutableStateOf(title)
     public var description: String? by mutableStateOf(description)
     public var tone: CfTone by mutableStateOf(tone)
-    public var durationMillis: Long? by mutableStateOf(durationMillis)
+    public var duration: Duration? by mutableStateOf(duration)
     public var pending: Boolean by mutableStateOf(pending)
     internal var job: Job? = null
 
@@ -93,7 +95,7 @@ public class CfToast internal constructor(
 @Stable
 public class CfToastState internal constructor(
     private val scope: CoroutineScope,
-    private val defaultDurationMillis: Long,
+    private val defaultDuration: Duration,
 ) {
     internal val host = SnackbarHostState()
 
@@ -102,10 +104,10 @@ public class CfToastState internal constructor(
         description: String? = null,
         tone: CfTone = CfTone.Neutral,
         action: CfToastAction? = null,
-        durationMillis: Long? = defaultDurationMillis,
+        duration: Duration? = defaultDuration,
         pending: Boolean = false,
     ): CfToast {
-        val toast = CfToast(title, description, tone, durationMillis, pending, action)
+        val toast = CfToast(title, description, tone, duration, pending, action)
         toast.job = scope.launch { host.showSnackbar(toast.visuals) }
         return toast
     }
@@ -136,11 +138,11 @@ public class CfToastState internal constructor(
     }
 }
 
-/** @param defaultDurationMillis time on the screen. People can make it longer in the settings of the system. */
+/** @param defaultDuration time on the screen. People can make it longer in the settings of the system. */
 @Composable
-public fun rememberCfToastState(defaultDurationMillis: Long = 5000): CfToastState {
+public fun rememberCfToastState(defaultDuration: Duration = 5.seconds): CfToastState {
     val scope = rememberCoroutineScope()
-    return remember(scope, defaultDurationMillis) { CfToastState(scope, defaultDurationMillis) }
+    return remember(scope, defaultDuration) { CfToastState(scope, defaultDuration) }
 }
 
 /**
@@ -156,8 +158,8 @@ public fun CfToastHost(
     SnackbarHost(state.host, modifier) { data ->
         val toast = (data.visuals as CfToast.Visuals).toast
         val accessibility = LocalAccessibilityManager.current
-        LaunchedEffect(toast, toast.pending, toast.durationMillis) {
-            val duration = toast.durationMillis
+        LaunchedEffect(toast, toast.pending, toast.duration) {
+            val duration = toast.duration?.inWholeMilliseconds
             if (toast.pending || duration == null) return@LaunchedEffect
             delay(accessibility?.calculateRecommendedTimeoutMillis(duration, containsText = true, containsControls = true) ?: duration)
             toast.dismiss()

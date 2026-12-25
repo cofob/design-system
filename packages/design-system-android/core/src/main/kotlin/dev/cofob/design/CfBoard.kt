@@ -70,15 +70,15 @@ import kotlinx.coroutines.launch
  * Columns with cards. On a narrow screen, the columns are below each other.
  *
  * @param onMove lets a person move the cards: with a long press and a drag, with the button of the card, with Alt and
- * the arrow keys, and with the actions of screen readers. Change [columns] in it, for example with [moveBoardItems].
- * @param empty text of a column without cards.
+ * the arrow keys, and with the actions of screen readers. Change [columns] in it, for example with [cfMoveBoardItems].
+ * @param emptyLabel text of a column without cards.
  */
 @Composable
 public fun CfBoard(
     columns: List<CfBoardColumn>,
     modifier: Modifier = Modifier,
     onMove: ((CfBoardMove) -> Unit)? = null,
-    empty: String? = null,
+    emptyLabel: String? = null,
     headingLevel: Int = 2,
     labels: CfBoardLabels = cfBoardLabels(),
 ) {
@@ -108,12 +108,12 @@ public fun CfBoard(
                 val width = (maxWidth - space * (columns.size - 1)) / columns.size
                 Row(Modifier.horizontalScroll(rememberScrollState()).height(IntrinsicSize.Max), Arrangement.spacedBy(space)) {
                     columns.forEach {
-                        BoardColumn(it, state, empty, headingLevel, Modifier.width(maxOf(width, 208.dp)).fillMaxHeight())
+                        BoardColumn(it, state, emptyLabel, headingLevel, Modifier.width(maxOf(width, 208.dp)).fillMaxHeight())
                     }
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(space)) {
-                    columns.forEach { BoardColumn(it, state, empty, headingLevel, Modifier.fillMaxWidth()) }
+                    columns.forEach { BoardColumn(it, state, emptyLabel, headingLevel, Modifier.fillMaxWidth()) }
                 }
             }
         }
@@ -178,7 +178,7 @@ private class BoardState(columns: List<CfBoardColumn>, labels: CfBoardLabels) {
     fun move(move: CfBoardMove?) {
         if (move == null) return
         val item = columns.flatMap { it.items }.find { it.id == move.id } ?: return
-        val column = moveBoardItems(columns, move).find { it.id == move.column } ?: return
+        val column = cfMoveBoardItems(columns, move).find { it.id == move.column } ?: return
         if (columns.find { it.id == move.column }?.items?.contains(item) == false) refocus = move.id
         onMove?.invoke(move)
         message = labels.moved(item.label, column.label, column.items.indexOfFirst { it.id == move.id } + 1, column.items.size)
@@ -186,7 +186,7 @@ private class BoardState(columns: List<CfBoardColumn>, labels: CfBoardLabels) {
 }
 
 @Composable
-private fun BoardColumn(column: CfBoardColumn, state: BoardState, empty: String?, headingLevel: Int, modifier: Modifier) {
+private fun BoardColumn(column: CfBoardColumn, state: BoardState, emptyLabel: String?, headingLevel: Int, modifier: Modifier) {
     val colors = CofobTheme.colors
     val metrics = CofobTheme.metrics
     val shape = RoundedCornerShape(metrics.radiusXl)
@@ -214,8 +214,8 @@ private fun BoardColumn(column: CfBoardColumn, state: BoardState, empty: String?
                 key(item.id) { BoardCard(item, state, line) }
             }
         }
-        if (column.items.isEmpty() && empty != null) {
-            Text(empty, Modifier.padding(metrics.space1), colors.textMuted, style = cfTextStyle(metrics.fontSm.small))
+        if (column.items.isEmpty() && emptyLabel != null) {
+            Text(emptyLabel, Modifier.padding(metrics.space1), colors.textMuted, style = cfTextStyle(metrics.fontSm.small))
         }
     }
 }

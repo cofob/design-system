@@ -1,7 +1,7 @@
 public final class dev/cofob/design/stickers/CfAnimatedStickerKt {
 	public static final fun CfAnimatedEmoji-yrwZFoE (Ldev/cofob/design/stickers/CfAnimatedStickerModel;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ldev/cofob/design/stickers/CfStickerPlayback;JLandroidx/compose/runtime/Composer;II)V
 	public static final fun CfAnimatedSticker (Ldev/cofob/design/stickers/CfAnimatedStickerModel;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ldev/cofob/design/stickers/CfStickerPlayback;Landroidx/compose/ui/graphics/painter/Painter;Landroidx/compose/runtime/Composer;II)V
-	public static final fun CfAnimatedStickerToggle (Landroidx/compose/ui/Modifier;Ljava/lang/String;Ldev/cofob/design/CfSize;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun CfAnimatedStickerToggle (Landroidx/compose/ui/Modifier;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;Ldev/cofob/design/CfSize;ZLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class dev/cofob/design/stickers/CfAnimatedStickerModel {

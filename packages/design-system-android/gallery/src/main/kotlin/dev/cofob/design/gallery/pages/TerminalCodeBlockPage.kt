@@ -6,6 +6,7 @@ import dev.cofob.design.CfTerminalCodeBlock
 import dev.cofob.design.CfTerminalEntry
 import dev.cofob.design.gallery.Example
 import dev.cofob.design.gallery.Page
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun TerminalCodeBlockExample() {
@@ -55,7 +56,7 @@ fun TerminalCodeBlockLabelsExample() {
         label = "Free disk space",
         outputLabel = "Disk space",
         copyLabels = CfCopyLabels("Copy", "Done", "Copy failed"),
-        copyResetAfter = 4000,
+        copyResetAfter = 4.seconds,
     )
 }
 
