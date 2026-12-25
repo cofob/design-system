@@ -256,3 +256,21 @@ fn an_accordion_has_one_open_item(cx: &mut TestAppContext) {
             .all(|node| node["expanded"] == false)
     );
 }
+
+/// Without its lines, a disclosure is lower.
+#[gpui_kit::test]
+fn a_disclosure_has_no_lines(cx: &mut TestAppContext) {
+    let mut cx = show(cx, |_, _| {
+        div()
+            .child(Disclosure::new("lines", "Lines"))
+            .child(Disclosure::new("plain", "Plain").divided(false))
+            .into_any_element()
+    });
+    let [lines, plain] = act(&mut cx, |window, _| {
+        ["lines", "plain"].map(|id| {
+            let trigger = ElementId::from((ElementId::from(id), "trigger"));
+            window.find(trigger).bounds().size.height
+        })
+    });
+    assert!(plain < lines);
+}

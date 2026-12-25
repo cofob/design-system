@@ -64,13 +64,21 @@ gpui does not report the contrast and the motion settings of the system. Call `T
 
 ## Gallery
 
+The gallery shows the documentation and all components. Its texts are in `gallery/docs.json`, which
+`npm run docs:native` writes and which is not in Git. Without this file, the gallery shows only the examples.
+
 ```sh
-cargo run -p cofob-design-system-gallery -- button dark dense
+npm run docs:native
+cargo run -p cofob-design-system-gallery
 ```
+
+The arguments are the page, the color mode, and the density: `button dark dense`. The other pages are `start`,
+`installation`, `rules`, `foundations`, and `accessibility`. Without a page, the last one opens.
 
 ## Tests
 
 ```sh
+npm run docs:native
 cargo test --workspace
 ```
 

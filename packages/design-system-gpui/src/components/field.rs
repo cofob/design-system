@@ -1,9 +1,10 @@
 //! The label and the messages of all form controls.
 
 use gpui::{
-    AnyElement, App, CursorStyle, FocusHandle, InteractiveElement as _, IntoElement, MouseButton,
-    ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled,
-    Window, accesskit::Live, div, prelude::FluentBuilder as _,
+    AnyElement, App, CursorStyle, ElementId, FocusHandle, InteractiveElement as _, IntoElement,
+    MouseButton, ParentElement as _, RenderOnce, Role, SharedString,
+    StatefulInteractiveElement as _, Styled, Window, accesskit::Live, div,
+    prelude::FluentBuilder as _,
 };
 
 use crate::{
@@ -42,6 +43,7 @@ pub(crate) type LabelHandle = Box<dyn FnOnce(gpui::Div) -> AnyElement>;
 /// Label and message for a control that has none of its own.
 #[derive(IntoElement)]
 pub struct Field {
+    id: Option<ElementId>,
     label: Option<SharedString>,
     hint: Option<SharedString>,
     error: Option<SharedString>,
@@ -61,6 +63,7 @@ impl Field {
 
     pub(crate) fn with_label(label: Option<SharedString>) -> Self {
         Self {
+            id: None,
             label,
             hint: None,
             error: None,
@@ -92,6 +95,12 @@ impl Field {
     /// The control that gets the focus after a click on the label.
     pub fn focus_handle(mut self, focus: &FocusHandle) -> Self {
         self.focus = Some(focus.clone());
+        self
+    }
+
+    /// The scope of the messages. The default is the control or the label.
+    pub(crate) fn id(mut self, id: ElementId) -> Self {
+        self.id = Some(id);
         self
     }
 
@@ -133,6 +142,11 @@ impl RenderOnce for Field {
             FieldPlace::Side(_) if self.label.is_none() => FieldPlace::Column,
             place => place,
         };
+        let id = self
+            .id
+            .or(self.focus.as_ref().map(ElementId::from))
+            .or(self.label.clone().map(ElementId::from))
+            .unwrap_or_else(|| "field".into());
         let label = self
             .label
             .filter(|_| place != FieldPlace::NoLabel)
@@ -163,7 +177,7 @@ impl RenderOnce for Field {
                 values.invalid |= invalid;
             },
         );
-        let message = FieldMessage::new(self.error, self.hint, &theme);
+        let message = FieldMessage::new(&id, self.error, self.hint, &theme);
         let messages = (message.is_some() || self.count.is_some()).then(|| {
             div()
                 .flex()
@@ -172,7 +186,7 @@ impl RenderOnce for Field {
                 .child(div().min_w_0().children(message))
                 .children(self.count.map(|count| {
                     div()
-                        .id("count")
+                        .id((id, "count"))
                         .role(Role::Label)
                         .aria_value(match count.label {
                             Some(label) => format!("{label}: {}", count.text).into(),
@@ -272,6 +286,7 @@ impl FieldProps {
 
     pub(crate) fn field(self, focus: Option<&FocusHandle>) -> Field {
         Field {
+            id: focus.map(ElementId::from),
             hint: self.hint,
             error: self.error,
             required: self.required,
@@ -386,19 +401,23 @@ pub(crate) fn field_label(text: SharedString, required: bool, theme: &Theme) -> 
 /// The error of a control, or its hint when there is no error.
 #[derive(IntoElement)]
 pub(crate) struct FieldMessage {
+    id: ElementId,
     text: SharedString,
     error: bool,
     theme: Theme,
 }
 
 impl FieldMessage {
+    /// `id` is the id of the control. A form has many messages, and each needs an id of its own.
     pub(crate) fn new(
+        id: &ElementId,
         error: Option<SharedString>,
         hint: Option<SharedString>,
         theme: &Theme,
     ) -> Option<Self> {
         let is_error = error.is_some();
         Some(Self {
+            id: (id.clone(), if is_error { "error" } else { "hint" }).into(),
             text: error.or(hint)?,
             error: is_error,
             theme: *theme,
@@ -410,7 +429,7 @@ impl RenderOnce for FieldMessage {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
         let palette = self.theme.palette;
         div()
-            .id("message")
+            .id(self.id)
             .min_w_0()
             .when(!self.error, |this| {
                 this.role(Role::Label).aria_value(self.text.clone())

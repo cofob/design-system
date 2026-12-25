@@ -4,10 +4,13 @@ use cofob_design_system::{
     AppShell, Button, LinkItem, Navbar, NavbarCollapse, Sidebar, SidebarGroup,
 };
 use gpui::{
-    IntoElement as _, ParentElement as _, TestAppContext, VisualTestContext, div, px, size,
+    ElementId, IntoElement as _, ParentElement as _, TestAppContext, VisualTestContext, div, px,
+    size,
 };
 
-use crate::common::{act, focused, labels, nodes, press, show};
+use gpui_kit::test::TestWindowExt as _;
+
+use crate::common::{act, focused, labels, nodes, press, settle, show};
 
 type Events = Rc<RefCell<Vec<String>>>;
 
@@ -180,4 +183,35 @@ fn navbar_collapses_at_its_width(cx: &mut TestAppContext) {
     assert_eq!(labels(&mut cx, "Link"), ["Cart"]);
     width(&mut cx, 400.);
     assert_eq!(labels(&mut cx, "Link"), ["Cart"]);
+}
+
+#[gpui_kit::test]
+fn a_sidebar_scrolls_to_the_current_link(cx: &mut TestAppContext) {
+    let current = Rc::new(RefCell::new(0));
+    let mut cx = show(cx, {
+        let current = current.clone();
+        move |_, _| {
+            let link = |index: usize| {
+                LinkItem::new(format!("Page {index}")).current(index == *current.borrow())
+            };
+            Sidebar::new("sidebar")
+                .group(SidebarGroup::new((0..100).map(link)))
+                .into_any_element()
+        }
+    });
+    width(&mut cx, 1000.);
+    let place = |cx: &mut VisualTestContext, index: usize| {
+        settle(cx);
+        let group = ElementId::from((ElementId::from("sidebar"), "group-0"));
+        let link = ElementId::from((group, index.to_string()));
+        cx.update(|window, _| window.find(link).bounds())
+    };
+    let start = place(&mut cx, 0);
+    assert!(start.top() >= px(0.));
+    *current.borrow_mut() = 90;
+    let link = place(&mut cx, 90);
+    assert!(link.top() > px(0.) && link.bottom() < px(700.), "{link:?}");
+    // The list does not move if the link is in view.
+    *current.borrow_mut() = 91;
+    assert_eq!(place(&mut cx, 90), link);
 }

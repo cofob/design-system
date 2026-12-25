@@ -44,6 +44,13 @@ ${colors.map((name) => `    pub ${snake(name)}: u32,`).join("\n")}
 }
 
 impl Palette {
+    /// All colors with their names, for example for a theme editor.
+    pub fn colors(&self) -> [(&'static str, u32); ${colors.length}] {
+        [
+${colors.map((name) => `            ("${snake(name)}", self.${snake(name)}),`).join("\n")}
+        ]
+    }
+
 ${Object.entries(tokens.themes)
   .map(
     ([theme, values]) => `    pub const ${themeName[theme]}: Self = Self {
@@ -61,6 +68,20 @@ ${numbers.map(([name]) => `    pub ${snake(name)}: f32,`).join("\n")}
 }
 
 impl Metrics {
+    /// All font sizes with their names.
+    pub fn fonts(&self) -> [(&'static str, FontSize); ${fonts.length}] {
+        [
+${fonts.map(([name]) => `            ("${snake(name)}", self.${snake(name)}),`).join("\n")}
+        ]
+    }
+
+    /// All other values with their names.
+    pub fn values(&self) -> [(&'static str, f32); ${numbers.length}] {
+        [
+${numbers.map(([name]) => `            ("${snake(name)}", self.${snake(name)}),`).join("\n")}
+        ]
+    }
+
 ${Object.entries(steps)
   .map(
     ([step, values]) => `    pub const ${step.toUpperCase()}: Self = Self {

@@ -724,7 +724,12 @@ impl RenderOnce for MessageComposer {
                     })
                     .child(control),
             )
-            .children(FieldMessage::new(self.error, None, &theme))
+            .children(FieldMessage::new(
+                &("composer", id).into(),
+                self.error,
+                None,
+                &theme,
+            ))
             .children(list.map(|list| floating(Place::Side(bounds, Side::Top, gap), list)))
             .child(announcement(ElementId::from(("composer", id)), status))
     }

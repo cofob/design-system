@@ -1,8 +1,8 @@
 use std::ops::Range;
 
 use gpui::{
-    App, HighlightStyle, InteractiveElement as _, IntoElement, ParentElement as _, RenderOnce,
-    Role, SharedString, StatefulInteractiveElement as _, StyledText, Window, div,
+    App, ElementId, HighlightStyle, InteractiveElement as _, IntoElement, ParentElement as _,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, StyledText, Window, div,
 };
 
 use crate::{
@@ -13,18 +13,27 @@ use crate::{
 /// A text with marks on the parts that match a search.
 #[derive(IntoElement)]
 pub struct Highlight {
+    id: ElementId,
     text: SharedString,
     query: SharedString,
     case_sensitive: bool,
 }
 
 impl Highlight {
+    #[track_caller]
     pub fn new(text: impl Into<SharedString>, query: impl Into<SharedString>) -> Self {
         Self {
+            id: ElementId::CodeLocation(*std::panic::Location::caller()),
             text: text.into(),
             query: query.into(),
             case_sensitive: false,
         }
+    }
+
+    /// The default is the place in the source code. Set it for texts that you make in a loop.
+    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
+        self.id = id.into();
+        self
     }
 
     pub fn case_sensitive(mut self, case_sensitive: bool) -> Self {
@@ -78,7 +87,7 @@ impl RenderOnce for Highlight {
             .map(|range| (range, mark))
             .collect();
         div()
-            .id("highlight")
+            .id(self.id)
             .role(Role::Label)
             .aria_value(self.text.clone())
             .child(StyledText::new(self.text).with_highlights(marks))

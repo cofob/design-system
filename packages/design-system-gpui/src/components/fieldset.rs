@@ -72,7 +72,7 @@ impl RenderOnce for Fieldset {
             .children(self.children);
         let about = self.error.clone().or(self.description.clone());
         div()
-            .id(self.id)
+            .id(self.id.clone())
             .role(Role::Group)
             .aria_label(self.label.clone())
             .when_some(about, |this, about| this.aria_description(about))
@@ -81,8 +81,8 @@ impl RenderOnce for Fieldset {
             .w_full()
             .gap(length(metrics.space_2))
             .child(field_label(self.label, false, &theme))
-            .children(FieldMessage::new(None, self.description, &theme))
-            .children(FieldMessage::new(self.error, None, &theme))
+            .children(FieldMessage::new(&self.id, None, self.description, &theme))
+            .children(FieldMessage::new(&self.id, self.error, None, &theme))
             .child(scoped(content, move |values| values.disabled |= disabled))
     }
 }

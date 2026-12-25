@@ -343,7 +343,7 @@ impl RenderOnce for Slider {
                 .text_color(color(palette.text_muted))
                 .child(shown)
         });
-        let hint = FieldMessage::new(None, self.hint, &theme);
+        let hint = FieldMessage::new(&self.id, None, self.hint, &theme);
         div()
             .flex()
             .flex_col()
