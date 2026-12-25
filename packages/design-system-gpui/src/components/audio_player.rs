@@ -9,7 +9,7 @@ use gpui_kit::base;
 
 use crate::{
     Button, ButtonVariant, Icon, Slider,
-    components::{format::format_duration, text_flow::line},
+    components::{format::format_playback, text_flow::line},
     icons, scope,
     theme::{Theme, color, length},
 };
@@ -178,7 +178,7 @@ impl RenderOnce for AudioPlayer {
             play.look.text = None;
             play.look.square = Some((metrics.control_height_sm, metrics.control_height_sm / 2.));
         }
-        let (elapsed, length_text) = (format_duration(position), format_duration(known));
+        let (elapsed, length_text) = (format_playback(position), format_playback(known));
         let timeline = Slider::new((self.id.clone(), "timeline"), "")
             .media(
                 format!("{}, {elapsed} of {length_text}", labels.timeline),

@@ -1,8 +1,8 @@
 use std::{cell::RefCell, rc::Rc};
 
 use cofob_design_system::{
-    Accordion, AccordionItem, Breadcrumbs, Button, Disclosure, LinkItem, PageLink, PageLinks,
-    Pagination, Stepper, StepperItem, TabItem, TabNav, Tabs, TabsActivation,
+    Accordion, AccordionItem, Badge, Breadcrumbs, Button, Disclosure, LinkItem, PageLink,
+    PageLinks, Pagination, Stepper, StepperItem, TabItem, TabNav, Tabs, TabsActivation,
 };
 use gpui::{ElementId, IntoElement as _, ParentElement as _, Styled as _, TestAppContext, div, px};
 use gpui_kit::test::TestWindowExt as _;
@@ -273,4 +273,14 @@ fn a_disclosure_has_no_lines(cx: &mut TestAppContext) {
         })
     });
     assert!(plain < lines);
+}
+
+#[gpui_kit::test]
+fn a_disclosure_reads_the_badge(cx: &mut TestAppContext) {
+    let mut cx = show(cx, |_, _| {
+        Disclosure::new("incident", "The search is slow")
+            .trailing(Badge::new("open"))
+            .into_any_element()
+    });
+    assert_eq!(labels(&mut cx, "Button"), ["The search is slow, open"]);
 }

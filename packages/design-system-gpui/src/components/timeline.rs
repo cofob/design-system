@@ -22,8 +22,8 @@ enum Marker {
 
 /// An event in a [`Timeline`].
 pub struct TimelineItem {
-    title: SharedString,
-    time: Option<SharedString>,
+    title: TextPart,
+    time: Option<TextPart>,
     body: Option<TextPart>,
     tone: Tone,
     tone_label: Option<SharedString>,
@@ -31,7 +31,8 @@ pub struct TimelineItem {
 }
 
 impl TimelineItem {
-    pub fn new(title: impl Into<SharedString>) -> Self {
+    /// The title is a text or a [`crate::Link`].
+    pub fn new(title: impl Into<TextPart>) -> Self {
         Self {
             title: title.into(),
             time: None,
@@ -42,7 +43,8 @@ impl TimelineItem {
         }
     }
 
-    pub fn time(mut self, time: impl Into<SharedString>) -> Self {
+    /// A text or a [`crate::RelativeTime`].
+    pub fn time(mut self, time: impl Into<TextPart>) -> Self {
         self.time = Some(time.into());
         self
     }
@@ -169,9 +171,26 @@ impl RenderOnce for Timeline {
             let tone_label = item
                 .tone_label
                 .or(item.tone.label().map(SharedString::from));
-            let title = match &tone_label {
-                Some(label) => format!("{label}: {}", item.title).into(),
-                None => item.title.clone(),
+            let title_style = div()
+                .text_color(color(palette.text_strong))
+                .font_weight(FontWeight(FONT_WEIGHT_SEMIBOLD));
+            let (marker, title) = if item.title.element.is_some() {
+                // The title has its own role, so the marker has the tone.
+                let marker = div().id("tone").flex_none().child(marker);
+                let marker = marker.when_some(tone_label, |this, label| {
+                    this.role(Role::Label).aria_value(label)
+                });
+                let title = line("title", title_style, item.title);
+                (marker.into_any_element(), title.into_any_element())
+            } else {
+                let text = item.title.label;
+                let name = match &tone_label {
+                    Some(label) => format!("{label}: {text}").into(),
+                    None => text.clone(),
+                };
+                let title = title_style.id("title").role(Role::Label);
+                let title = title.aria_value(name).child(text);
+                (marker, title.into_any_element())
             };
             div()
                 .id(("item", index))
@@ -203,18 +222,10 @@ impl RenderOnce for Timeline {
                                     .text_color(color(palette.text_muted))
                                     .text_size(theme.font_size(metrics.font_sm, window))
                                     .line_height(length(metrics.icon_6)),
-                                time.into(),
+                                time,
                             ))
                         })
-                        .child(
-                            div()
-                                .id("title")
-                                .role(Role::Label)
-                                .aria_value(title)
-                                .text_color(color(palette.text_strong))
-                                .font_weight(FontWeight(FONT_WEIGHT_SEMIBOLD))
-                                .child(item.title),
-                        )
+                        .child(title)
                         .when_some(item.body, |this, body| {
                             this.child(line(
                                 "body",

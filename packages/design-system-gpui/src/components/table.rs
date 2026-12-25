@@ -92,16 +92,11 @@ impl TableCell {
     }
 }
 
-macro_rules! cell_from {
-    ($($text:ty),*) => {$(
-        impl From<$text> for TableCell {
-            fn from(text: $text) -> Self {
-                Self::Content(text.into())
-            }
-        }
-    )*};
+impl<T: Into<TextPart>> From<T> for TableCell {
+    fn from(content: T) -> Self {
+        Self::Content(content.into())
+    }
 }
-cell_from!(&'static str, String, SharedString, TextPart);
 
 impl From<TableCheckbox> for TableCell {
     fn from(checkbox: TableCheckbox) -> Self {
@@ -190,8 +185,8 @@ impl<T: Into<SharedString>> From<T> for TableColumn {
 impl From<TableCheckbox> for TableColumn {
     fn from(checkbox: TableCheckbox) -> Self {
         Self {
+            label: checkbox.label.clone(),
             header: checkbox.into(),
-            label: SharedString::default(),
             sort: None,
             look: ColumnLook {
                 checkbox: true,
@@ -534,7 +529,23 @@ impl Look {
             .children(row.cells.into_iter().zip(columns).enumerate().map(
                 |(position, (cell, column))| {
                     let checkbox = matches!(cell, TableCell::Checkbox(_));
+                    let element =
+                        matches!(&cell, TableCell::Content(content) if content.element.is_some());
                     let content = cell.render();
+                    let content = scope::scoped(content, |values| values.table = true);
+                    // In a row, an element with a long text becomes as narrow as its column.
+                    let content = if element {
+                        let row = div().flex().w_full().map(|this| {
+                            match (column.numeric, column.center) {
+                                (true, _) => this.justify_end(),
+                                (_, true) => this.justify_center(),
+                                _ => this,
+                            }
+                        });
+                        row.child(content).into_any_element()
+                    } else {
+                        content.into_any_element()
+                    };
                     self.cell(*column)
                         .id(("cell", position))
                         .role(if column.row_header {
@@ -561,7 +572,7 @@ impl Look {
                                 .min_h(length(line_height))
                                 .when(column.controls, |this| this.my(length(lift)))
                                 .when(checkbox, |this| this.h(length(line_height)))
-                                .child(scope::scoped(content, |values| values.table = true)),
+                                .child(content),
                         )
                 },
             ))

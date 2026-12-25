@@ -9,7 +9,10 @@ use gpui_kit::base::{self, Easing, MotionReveal, Transition};
 
 use crate::{
     Icon,
-    components::value::value,
+    components::{
+        text_flow::{TextPart, flow},
+        value::value,
+    },
     focus_ring::{focus_ring, focus_visible},
     icons,
     theme::{Theme, color, length},
@@ -23,6 +26,7 @@ pub(crate) type OpenHandler = Rc<dyn Fn(bool, &mut Window, &mut App)>;
 pub struct Disclosure {
     id: ElementId,
     heading: SharedString,
+    trailing: Option<TextPart>,
     open: Option<bool>,
     default_open: bool,
     animate: bool,
@@ -36,6 +40,7 @@ impl Disclosure {
         Self {
             id: id.into(),
             heading: heading.into(),
+            trailing: None,
             open: None,
             default_open: false,
             animate: true,
@@ -43,6 +48,12 @@ impl Disclosure {
             on_open_change: None,
             children: Vec::new(),
         }
+    }
+
+    /// A short text or a [`crate::Badge`] after the heading.
+    pub fn trailing(mut self, trailing: impl Into<TextPart>) -> Self {
+        self.trailing = Some(trailing.into());
+        self
     }
 
     /// Without this value, the component keeps its own state.
@@ -135,6 +146,7 @@ pub(crate) fn arrow(progress: f32) -> Icon {
 pub(crate) fn section(
     id: ElementId,
     heading: SharedString,
+    trailing: Option<TextPart>,
     open: bool,
     animate: bool,
     padding: f32,
@@ -150,9 +162,13 @@ pub(crate) fn section(
         .use_keyed_state((id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
         .read(cx)
         .clone();
+    let name = match &trailing {
+        Some(trailing) => format!("{heading}, {}", trailing.label).into(),
+        None => heading.clone(),
+    };
     let trigger = base::Button::new((id.clone(), "trigger"))
         .track_focus(&focus)
-        .accessibility_label(heading.clone())
+        .accessibility_label(name)
         .aria_expanded(open)
         .flex()
         .w_full()
@@ -165,7 +181,16 @@ pub(crate) fn section(
         .text_color(color(palette.text_strong))
         .cursor(CursorStyle::PointingHand)
         .on_click(move |_, window, cx| on_toggle(window, cx))
-        .child(div().min_w_0().child(heading))
+        .child(
+            div()
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .min_w_0()
+                .gap(length(metrics.space_2))
+                .child(div().min_w_0().child(heading))
+                .children(trailing.map(|part| flow(div(), vec![part], false))),
+        )
         .child(
             div()
                 .flex()
@@ -209,6 +234,7 @@ impl RenderOnce for Disclosure {
         let content = section(
             self.id,
             self.heading,
+            self.trailing,
             open,
             self.animate,
             padding,

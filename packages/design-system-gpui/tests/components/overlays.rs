@@ -315,6 +315,19 @@ fn tooltip_opens_with_the_focus_and_after_the_delay(cx: &mut TestAppContext) {
     assert!(shown(&mut cx));
 }
 
+/// A text is not a control, so the keyboard needs the tooltip to stop at it.
+#[gpui_kit::test]
+fn the_keyboard_reaches_a_text_with_a_tooltip(cx: &mut TestAppContext) {
+    let mut cx = show(cx, |_, _| {
+        div()
+            .child(Tooltip::new("names", "auth, blog", "2").focusable("Services: 2"))
+            .into_any_element()
+    });
+    press(&mut cx, &["tab"]);
+    assert_eq!(focused(&mut cx), "Services: 2");
+    assert_eq!(labels(&mut cx, "Tooltip"), ["auth, blog"]);
+}
+
 #[gpui_kit::test]
 fn escape_closes_the_popup_of_a_field_first(cx: &mut TestAppContext) {
     let mut cx = show(cx, |_, _| {

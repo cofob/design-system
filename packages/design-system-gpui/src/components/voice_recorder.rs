@@ -8,7 +8,7 @@ use gpui::{
 
 use crate::{
     Button, ButtonVariant, Icon, IconButton,
-    components::{format::format_duration, modal::keyed_focus, waveform::BARS},
+    components::{format::format_playback, modal::keyed_focus, waveform::BARS},
     icons,
     theme::{Size, Theme, color, length, tabular_numbers},
 };
@@ -146,7 +146,7 @@ impl RenderOnce for VoiceRecorder {
             });
         let sound = match self.state {
             VoiceRecorderState::Recording { time, levels } => {
-                let time = format_duration(time);
+                let time = format_playback(time);
                 let dot = theme.font_size(metrics.font_sm, window) * 0.6;
                 let clock = small(div())
                     .id("time")
