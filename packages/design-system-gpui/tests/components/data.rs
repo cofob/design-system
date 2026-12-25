@@ -1,9 +1,9 @@
 use std::{cell::RefCell, rc::Rc};
 
 use cofob_design_system::{
-    ActionBar, Button, List, ListItem, Log, LogLine, Panel, Splitter, SplitterPane, SplitterSize,
-    StatusBar, Table, TableCheckbox, TableColumn, TableEmpty, TableRow, TableSelection,
-    TableSkeleton, TableSort, TableSortHeader,
+    ActionBar, Button, Highlight, List, ListItem, Log, LogLine, Panel, Splitter, SplitterPane,
+    SplitterSize, StatusBar, Table, TableCheckbox, TableColumn, TableEmpty, TableRow,
+    TableSelection, TableSkeleton, TableSort, TableSortHeader,
 };
 use gpui::{IntoElement as _, ParentElement as _, Styled as _, TestAppContext, div, point, px};
 use gpui_kit::test::TestWindowExt as _;
@@ -207,7 +207,7 @@ fn a_list_opens_an_item_with_the_keyboard(cx: &mut TestAppContext) {
         List::new("members")
             .label("Members")
             .items([
-                ListItem::new("ada", "Ada")
+                ListItem::new("ada", Highlight::new("Ada", "ad"))
                     .on_click(move |_, _, _| open.borrow_mut().push("open"))
                     .trailing(cofob_design_system::TextPart::element(
                         "",

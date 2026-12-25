@@ -147,7 +147,7 @@ sealed class Gallery : IDisposable
     public void WaitUntilStill()
     {
         var before = "";
-        var request = new CacheRequest { AutomationElementMode = AutomationElementMode.None };
+        var request = new CacheRequest { AutomationElementMode = AutomationElementMode.None, TreeScope = TreeScope.Element };
         request.Add(automation.PropertyLibrary.Element.RuntimeId);
         Retry.WhileFalse(
             () =>

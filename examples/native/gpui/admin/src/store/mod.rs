@@ -16,7 +16,7 @@ use cofob_design_system::{Theme, Toast, ToastProvider, Tone};
 use gpui::{App, AppContext as _, Context, Entity, Global, SharedString, Task};
 use jiff::tz::TimeZone;
 
-use self::settings::Settings;
+use self::settings::{Found, Settings};
 pub use self::{
     deployments::deployment_path,
     resource::{Data, Resource},
@@ -69,13 +69,21 @@ impl Global for Shared {}
 impl Store {
     /// Reads the settings, loads the data, and makes both available in the whole app.
     pub fn start(options: Options, cx: &mut App) {
-        let saved = options.folder.as_deref().and_then(settings::read);
+        let folder = options.folder.as_deref();
+        let found = folder.map_or(Found::Nothing, settings::read);
+        let toast = unreadable(&found);
+        let (folder, settings) = match found {
+            Found::Saved(settings) => (options.folder, *settings),
+            // A save would replace the file.
+            Found::Blocked(_) => (None, options.settings),
+            Found::Nothing | Found::Kept(_) => (options.folder, options.settings),
+        };
         let server = cx.new(|_| Server::new(options.clock));
         let toasts = cx.new(|_| ToastProvider::new());
         let store = cx.new(|_| Self {
             clock: options.clock,
-            folder: options.folder,
-            settings: saved.unwrap_or(options.settings),
+            folder,
+            settings,
             toasts,
             server,
             services: Resource::default(),
@@ -89,6 +97,9 @@ impl Store {
         cx.set_global(Shared(store.clone()));
         store.update(cx, |store, cx| {
             store.apply_settings(cx);
+            if let Some(toast) = toast {
+                store.show_toast(toast, cx);
+            }
             store.load::<Vec<Service>>(cx);
             store.load::<Vec<Deployment>>(cx);
             store.load::<Vec<Member>>(cx);
@@ -202,4 +213,23 @@ impl Store {
             cx.notify();
         });
     }
+}
+
+/// Says where the settings are that the app did not read.
+fn unreadable(found: &Found) -> Option<Toast> {
+    let (path, text) = match found {
+        Found::Nothing | Found::Saved(_) => return None,
+        Found::Kept(path) => (
+            path,
+            "The app starts with the first settings. The old settings are in",
+        ),
+        Found::Blocked(path) => (
+            path,
+            "The app does not save changes, so that it does not replace",
+        ),
+    };
+    let toast = Toast::new("The saved settings are not readable")
+        .description(format!("{text} {}", path.display()))
+        .tone(Tone::Warning);
+    Some(toast.duration(Duration::ZERO))
 }

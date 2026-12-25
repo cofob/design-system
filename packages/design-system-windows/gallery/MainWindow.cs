@@ -88,6 +88,8 @@ sealed partial class MainWindow : Window
             if (args.SelectedItem is FrameworkElement { Tag: string page } && page != PageName) Open(page);
         };
 
+        navigation.Loaded += (_, _) => ShowSelected();
+
         titleBar = new() { Title = Title, Content = Search() };
         titleBar.PaneToggleRequested += (_, _) => navigation.IsPaneOpen = !navigation.IsPaneOpen;
         navigation.DisplayModeChanged += (_, args) => titleBar.IsPaneToggleButtonVisible = args.DisplayMode == NavigationViewDisplayMode.Minimal;
@@ -218,6 +220,17 @@ sealed partial class MainWindow : Window
     {
         Open(name);
         navigation.SelectedItem = navigation.MenuItems.FirstOrDefault(item => (item as FrameworkElement)?.Tag as string == name);
+        ShowSelected();
+    }
+
+    /// <summary>The list is long, and a link or the search can open a page at its end. The items there do not exist before.</summary>
+    void ShowSelected()
+    {
+        if (!navigation.IsLoaded || navigation.MenuItems.IndexOf(navigation.SelectedItem) is not (>= 0 and var index)) return;
+        if (Shots.Descendants(navigation).OfType<ItemsRepeater>().FirstOrDefault(list => list.Name == "MenuItemsHost") is not { } list) return;
+        var item = list.GetOrCreateElement(index);
+        list.UpdateLayout();
+        item.StartBringIntoView(new() { AnimationDesired = false });
     }
 
     public void Open(string name)

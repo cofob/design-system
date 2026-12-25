@@ -237,10 +237,6 @@ fn a_narrow_window_has_the_navigation_in_a_menu(cx: &mut TestAppContext) {
     assert!(!has(&mut cx, "Link", "Backups"));
     reach(&mut cx, "Menu");
     press(&mut cx, "enter");
-    for _ in 0..12 {
-        println!("{}", focused(&mut cx));
-        press(&mut cx, "tab");
-    }
     reach(&mut cx, "Backups 90");
     press(&mut cx, "enter");
     wait(&mut cx, 1);
@@ -274,6 +270,26 @@ fn the_device_keeps_the_settings(cx: &mut TestAppContext) {
         let columns = &Store::get(cx).settings.service_columns;
         assert_eq!(columns.len(), 4);
     });
+}
+
+#[gpui_kit::test]
+fn damaged_settings_stay_on_the_device(cx: &mut TestAppContext) {
+    let folder = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("admin-damaged");
+    std::fs::remove_dir_all(&folder).ok();
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("settings.json"), "{ damaged").unwrap();
+    let mut cx = open(cx, WIDE, "/", Some(folder.clone()));
+    let path = folder.join("settings.old.json");
+    assert!(
+        tree(&mut cx)
+            .to_string()
+            .contains(&path.display().to_string())
+    );
+    act(&mut cx, |_, cx| {
+        Store::change_settings(cx, |settings| settings.delay = 0)
+    });
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "{ damaged");
+    assert!(folder.join("settings.json").exists());
 }
 
 /// Each control has a name, and each dialog opens.

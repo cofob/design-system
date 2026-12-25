@@ -37,7 +37,7 @@ The system packages are the same as for the gpui package, see its README. The st
 - A deployment runs on the server, so the application continues to follow it after a failed request.
 - `Options` has the clock, the folder, and the settings. The tests use them for fixed data.
 
-Changes stay in memory, and the settings stay in `settings.json` in the folder of the system for settings. To see the loading and error states, open Account and change the simulated network. To use your API, replace `Store::request` and the methods of `Server`.
+Changes stay in memory, and the settings stay in `settings.json` in the folder of the system for settings. If this file is not readable, it becomes `settings.old.json`, and the application says so. To see the loading and error states, open Account and change the simulated network. To use your API, replace `Store::request` and the methods of `Server`.
 
 A service needs the variable `DATABASE_URL`. `exports` and `ocr-worker` do not have it, so their deployments fail until you add it.
 

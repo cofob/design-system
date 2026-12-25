@@ -166,6 +166,7 @@ public sealed partial class CfMessageComposer : Control
         }
         // Before the first focus, the cursor of a TextBox is at the start.
         if (!hadFocus) input.Select(input.Text.Length, 0);
+        hadFocus = true;
         FocusInput();
         Replace(input.SelectionStart, input.SelectionLength, text, text.Length, 0);
         // The list opens for a sign that a button writes.
@@ -180,6 +181,8 @@ public sealed partial class CfMessageComposer : Control
     {
         if (input is null || input.IsReadOnly) return;
         if (!hadFocus) input.Select(input.Text.Length, 0);
+        // GotFocus comes later, or not at all in a window that is not active, and the next call must keep this selection.
+        hadFocus = true;
         FocusInput();
         var (start, length, text, inset) = CfTextMarks.Toggle(input.Text, input.SelectionStart, input.SelectionLength, mark);
         Replace(start, length, text, inset, text.Length - 2 * inset);
