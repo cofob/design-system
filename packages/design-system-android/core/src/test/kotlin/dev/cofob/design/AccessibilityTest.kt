@@ -360,4 +360,24 @@ class AccessibilityTest(private val style: CfStyle, private val colorMode: CfCol
     fun log() = check {
         CfLog(listOf("info", "debug", "warn", "error").map { CfLogLine(it, "Text of $it", level = it) }, "Log", query = "info")
     }
+
+    @Test
+    fun charts() = check {
+        CfSparkline(listOf(1f, 2f), "Requests: up")
+        CfUptimeBar("API", listOf(CfUptimePeriod("Monday", "Up", CfTone.Success)), valueLabel = "100%")
+        val points = List(4) { CfLineChartPoint(it.toDouble(), it * 2.0) }
+        CfLineChart(listOf(CfLineChartSeries("Line", points)), "Chart", 2.0, {}, xLabel = "Week")
+    }
+
+    @Test
+    fun calendar() = check {
+        val day = LocalDate.of(2026, 7, 14)
+        CfCalendar(day, {}, today = day, isDateDisabled = { it.dayOfMonth == 3 })
+    }
+
+    @Test
+    fun board() = check {
+        val items = listOf(CfBoardItem("1", "Tent"), CfBoardItem("2", "Dark theme", onClick = {}) { Text("Due on Monday") })
+        CfBoard(listOf(CfBoardColumn("a", "Open", items), CfBoardColumn("b", "Done", emptyList())), onMove = {}, empty = "No tasks")
+    }
 }

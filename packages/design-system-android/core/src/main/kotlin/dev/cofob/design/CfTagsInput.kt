@@ -120,7 +120,7 @@ public fun CfTagsInput(
 }
 
 @Composable
-private fun messageLabel(id: Int): (String) -> String {
+internal fun messageLabel(id: Int): (String) -> String {
     val resources = LocalResources.current
     return { resources.getString(id, it) }
 }

@@ -9,9 +9,11 @@ import dev.cofob.design.gallery.pages.AppShellPage
 import dev.cofob.design.gallery.pages.AvatarPage
 import dev.cofob.design.gallery.pages.BadgePage
 import dev.cofob.design.gallery.pages.BlueLinePage
+import dev.cofob.design.gallery.pages.BoardPage
 import dev.cofob.design.gallery.pages.BreadcrumbsPage
 import dev.cofob.design.gallery.pages.ButtonGroupPage
 import dev.cofob.design.gallery.pages.ButtonPage
+import dev.cofob.design.gallery.pages.CalendarPage
 import dev.cofob.design.gallery.pages.CardPage
 import dev.cofob.design.gallery.pages.CheckboxGroupPage
 import dev.cofob.design.gallery.pages.CheckboxPage
@@ -46,6 +48,7 @@ import dev.cofob.design.gallery.pages.HighlightPage
 import dev.cofob.design.gallery.pages.IconButtonPage
 import dev.cofob.design.gallery.pages.InlinePage
 import dev.cofob.design.gallery.pages.KbdPage
+import dev.cofob.design.gallery.pages.LineChartPage
 import dev.cofob.design.gallery.pages.LinkPage
 import dev.cofob.design.gallery.pages.ListPage
 import dev.cofob.design.gallery.pages.ListboxPage
@@ -71,6 +74,7 @@ import dev.cofob.design.gallery.pages.SeparatorPage
 import dev.cofob.design.gallery.pages.SidebarPage
 import dev.cofob.design.gallery.pages.SkeletonPage
 import dev.cofob.design.gallery.pages.SliderPage
+import dev.cofob.design.gallery.pages.SparklinePage
 import dev.cofob.design.gallery.pages.SpinnerPage
 import dev.cofob.design.gallery.pages.SplitPage
 import dev.cofob.design.gallery.pages.SplitterPage
@@ -101,6 +105,7 @@ import dev.cofob.design.gallery.pages.ToastPage
 import dev.cofob.design.gallery.pages.ToggleGroupPage
 import dev.cofob.design.gallery.pages.TooltipPage
 import dev.cofob.design.gallery.pages.TreePage
+import dev.cofob.design.gallery.pages.UptimeBarPage
 
 /**
  * The examples of one component.
@@ -193,6 +198,11 @@ val pages = listOf(
     ListPage,
     TreePage,
     LogPage,
+    SparklinePage,
+    LineChartPage,
+    UptimeBarPage,
+    CalendarPage,
+    BoardPage,
     FormatNumberPage,
     FormatBytesPage,
     RelativeTimePage,

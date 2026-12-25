@@ -388,10 +388,14 @@
     "styles": ["cofob", "system"]
   },
   "Board": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfBoard",
+    "styles": ["cofob", "system"]
   },
   "Calendar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCalendar",
+    "styles": ["cofob", "system"]
   },
   "Stat": {
     "state": "done",
@@ -399,10 +403,14 @@
     "styles": ["cofob", "system"]
   },
   "Sparkline": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSparkline",
+    "styles": ["cofob", "system"]
   },
   "LineChart": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLineChart",
+    "styles": ["cofob", "system"]
   },
   "Swatch": {
     "state": "done",
@@ -448,7 +456,9 @@
     "styles": ["cofob", "system"]
   },
   "UptimeBar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfUptimeBar",
+    "styles": ["cofob", "system"]
   },
   "Spinner": {
     "state": "done",

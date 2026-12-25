@@ -85,4 +85,13 @@
     <string name="cf_sort">Sort</string>
     <string name="cf_sorted_ascending">Sorted ascending</string>
     <string name="cf_sorted_descending">Sorted descending</string>
+    <string name="cf_no_data">No data</string>
+    <string name="cf_next_month">Next month</string>
+    <string name="cf_previous_month">Previous month</string>
+    <string name="cf_today">Today</string>
+    <string name="cf_board_move">Move %1$s</string>
+    <string name="cf_board_up">Up</string>
+    <string name="cf_board_down">Down</string>
+    <string name="cf_board_to">To %1$s</string>
+    <string name="cf_board_moved">%1$s: %2$s, %3$d of %4$d</string>
 </resources>
