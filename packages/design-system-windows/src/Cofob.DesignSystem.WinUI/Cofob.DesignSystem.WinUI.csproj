@@ -6,6 +6,7 @@
     <Authors>cofob</Authors>
     <Description>WinUI 3 components and themes of the cofob design system</Description>
     <RepositoryUrl>https://github.com/cofob/design-system</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IsAotCompatible>true</IsAotCompatible>
@@ -26,6 +27,7 @@
     <None Include="../../../../LICENSE" Pack="true" PackagePath="/" Visible="false" />
     <InternalsVisibleTo Include="Gallery" />
     <InternalsVisibleTo Include="Unit" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" Visible="false" />
     <None Include="../../LICENSES/*" Pack="true" PackagePath="/LICENSES" Visible="false" />
   </ItemGroup>
 </Project>

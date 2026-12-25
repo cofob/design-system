@@ -1,13 +1,20 @@
 // Reads the names of the theme resources from the generic.xaml of WinUI into winui.json.
 // Run it when the version of Microsoft.WindowsAppSDK.WinUI changes.
 //
-//   node tools/native-tokens/windows/read-winui.mjs <folder of the NuGet package> [--check]
+//   node tools/native-tokens/windows/read-winui.mjs <NuGet folder> [--check]
 //
+// NuGet folder: the folder with the restored packages, such as ~/.nuget/packages. The version comes from
+// Directory.Packages.props of the Windows package.
 // --check   change nothing, and fail if winui.json is out of date
 import { readFile, writeFile } from "node:fs/promises";
 import { basename, join, resolve } from "node:path";
 
-const directory = resolve(process.argv[2]);
+const packages = await readFile(
+  new URL("../../../packages/design-system-windows/Directory.Packages.props", import.meta.url),
+  "utf8",
+);
+const wanted = /"Microsoft\.WindowsAppSDK\.WinUI" Version="([^"]+)"/u.exec(packages)[1];
+const directory = resolve(process.argv[2], "microsoft.windowsappsdk.winui", wanted);
 const xaml = await readFile(
   join(directory, "lib/net6.0-windows10.0.17763.0/Microsoft.WinUI/Themes/generic.xaml"),
   "utf8",
