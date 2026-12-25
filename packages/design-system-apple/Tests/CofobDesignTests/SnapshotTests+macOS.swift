@@ -116,6 +116,8 @@
         let isOverlay = variant.page.hasSuffix("Content")
         let view = try content(variant.page)
           .cfToasts()
+          // The height that the page has in a scroll view.
+          .fixedSize(horizontal: false, vertical: true)
           .padding(isOverlay ? 24 : 0)
           .frame(maxWidth: .infinity)
           .background(.cf(\.canvas).opacity(isOverlay ? 1 : 0))
@@ -128,6 +130,7 @@
           .environment(\.timeZone, .gmt)
           // An image must not show the middle of an animation.
           .transaction { $0.animation = nil }
+          .environment(\.cfRepeats, false)
         Self.needsWindow = Self.stockLists.contains(variant.page)
         defer { Self.needsWindow = false }
         try check(view, appearance: variant.appearance, name: variant.description)
@@ -181,7 +184,10 @@
         // `intrinsicContentSize` is right. It depends on the process and not on the page or the load. More turns,
         // `invalidateIntrinsicContentSize()`, and fonts that stay in memory do not correct it. A new view usually does.
         // A text field gets its final size and position some turns of the run loop after the first layout.
-        for _ in 0..<5 {
+        // A text area measures its text, so a page with many of them needs more turns.
+        var turns = 0
+        while turns < 5 || (host.frame.size != host.fittingSize && turns < 50) {
+          turns += 1
           host.frame.size = host.fittingSize
           // A stock list makes only the rows that are visible in the window.
           window?.setContentSize(host.frame.size)
