@@ -243,6 +243,8 @@ several quick changes. `Value` always has the last one.
 The values of the theme resources come from WinUI, and some templates are changed copies of templates of WinUI. Its
 license is in `LICENSES/MIT-microsoft-ui-xaml.txt`.
 
+Complete apps are in [`examples/native/windows`](../../examples/native/windows).
+
 ## Development
 
 ```sh
