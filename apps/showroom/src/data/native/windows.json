@@ -663,19 +663,29 @@
     "styles": ["cofob", "system"]
   },
   "ChatThread": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfChatThread",
+    "styles": ["cofob", "system"]
   },
   "MessageComposer": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMessageComposer",
+    "styles": ["cofob", "system"]
   },
   "MessageQuote": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMessageQuote",
+    "styles": ["cofob", "system"]
   },
   "Reactions": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfReactions",
+    "styles": ["cofob", "system"]
   },
   "Poll": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPoll",
+    "styles": ["cofob", "system"]
   },
   "LinkPreview": {
     "state": "done",
@@ -688,21 +698,32 @@
     "styles": ["cofob", "system"]
   },
   "EmojiPicker": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfEmojiPicker",
+    "styles": ["cofob", "system"]
   },
   "VoiceRecorder": {
     "state": "planned"
   },
   "Sticker": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSticker",
+    "styles": ["cofob", "system"]
   },
   "AnimatedSticker": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAnimatedSticker",
+    "styles": ["cofob", "system"]
   },
   "AnimatedEmoji": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAnimatedEmoji",
+    "styles": ["cofob", "system"]
   },
   "AnimatedStickerToggle": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAnimatedStickers",
+    "system": "ToggleSwitch",
+    "styles": ["cofob", "system"]
   }
 }
