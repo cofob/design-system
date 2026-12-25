@@ -201,7 +201,8 @@ pub(crate) fn shadow(token: &[Shadow]) -> Vec<BoxShadow> {
         .map(|shadow| BoxShadow {
             color: color(shadow.color),
             offset: point(px(shadow.x), px(shadow.y)),
-            blur_radius: px(shadow.blur),
+            // The standard deviation of the blur. On the web, it is half of the blur.
+            blur_radius: px(shadow.blur / 2.),
             spread_radius: px(0.),
             inset: false,
         })

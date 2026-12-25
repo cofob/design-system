@@ -1,20 +1,24 @@
 //! Text that contains links, code, and other small elements.
 
 use gpui::{
-    AnyElement, Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, Role,
-    SharedString, StatefulInteractiveElement as _, Styled as _, div, prelude::FluentBuilder as _,
+    AnyElement, Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, Pixels,
+    Role, SharedString, Stateful, StatefulInteractiveElement as _, Styled as _, Window, div,
+    prelude::FluentBuilder as _, px,
 };
 
-/// A piece of a [`crate::Text`] or a [`crate::Heading`].
+use crate::scope::{self, scoped};
+
+/// Text, or a small element in a text such as a [`crate::Link`], a [`crate::Badge`], or a [`crate::Kbd`].
 pub struct TextPart {
     label: SharedString,
     element: Option<AnyElement>,
 }
 
 impl TextPart {
-    pub(crate) fn element(label: SharedString, element: impl IntoElement) -> Self {
+    /// Any other element. The label is its text for screen readers.
+    pub fn element(label: impl Into<SharedString>, element: impl IntoElement) -> Self {
         Self {
-            label,
+            label: label.into(),
             element: Some(element.into_any_element()),
         }
     }
@@ -41,6 +45,11 @@ impl From<SharedString> for TextPart {
     }
 }
 
+/// One part in a container of its own. A text is a node for screen readers.
+pub(crate) fn line(id: impl Into<ElementId>, container: Div, part: TextPart) -> Stateful<Div> {
+    flow(container, vec![part], true).id(id)
+}
+
 /// The text of all parts.
 pub(crate) fn label(parts: &[TextPart]) -> SharedString {
     match parts {
@@ -51,6 +60,26 @@ pub(crate) fn label(parts: &[TextPart]) -> SharedString {
             .collect::<String>()
             .into(),
     }
+}
+
+/// Puts a small element on the baseline of the text around it.
+pub(crate) fn on_baseline(element: AnyElement) -> AnyElement {
+    scoped(element, |values| values.inline = true).into_any_element()
+}
+
+/// How far an element must move up to be on the baseline of the text around it. gpui aligns the bottoms of the lines.
+pub(crate) fn raise(font_size: Pixels, line_height: f32, window: &Window) -> Pixels {
+    if !scope::values().inline {
+        return px(0.);
+    }
+    let style = window.text_style();
+    let outer_size = style.font_size.to_pixels(window.rem_size());
+    let outer_height = style
+        .line_height
+        .to_pixels(style.font_size, window.rem_size());
+    // The ascent and the descent of Manrope.
+    let below = |size: Pixels, height: Pixels| (height - size * 1.366) / 2. + size * 0.3;
+    below(outer_size, outer_height) - below(font_size, font_size * line_height)
 }
 
 /// Puts the parts into `container` and wraps them between words.
@@ -78,7 +107,7 @@ pub(crate) fn flow(container: Div, parts: Vec<TextPart>, accessible: bool) -> Di
     };
     for (index, part) in parts.into_iter().enumerate() {
         if let Some(element) = part.element {
-            group.push(element);
+            group.push(on_baseline(element));
             continue;
         }
         for (position, word) in part.label.split_inclusive(' ').enumerate() {

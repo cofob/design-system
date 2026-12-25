@@ -7,10 +7,7 @@ use gpui::{
     Styled as _, Window, WindowBounds, WindowOptions, div, px, size,
 };
 use gpui_kit::{platform, test::TestWindowExt as _};
-use image::{
-    RgbaImage,
-    codecs::png::{CompressionType, FilterType, PngEncoder},
-};
+use image::RgbaImage;
 
 const WIDTH: f32 = 640.;
 const HEIGHT: f32 = 3600.;
@@ -26,6 +23,9 @@ const OPEN: &[(&str, &[&str])] = &[
     ("listbox", &["tab"]),
     ("select", &["tab", "tab", "tab", "space", "down"]),
 ];
+
+/// The page with many different controls. It also has an image with high contrast.
+const CONTRAST: &str = "field-layout";
 
 struct Frame(AnyView);
 
@@ -49,24 +49,34 @@ pub fn run() {
         if !only.is_empty() && !only.split(',').any(|id| id == page.id) {
             continue;
         }
-        let mut pictures = vec![
-            ("light", ColorMode::Light, Density::Compact, &[][..]),
-            ("dark", ColorMode::Dark, Density::Compact, &[]),
-        ];
+        // Every page has the dark image when a person looks at the images.
+        let dark = page.dark || scale != 1.;
+        let compact = Density::Compact;
+        let mut pictures = vec![("light", ColorMode::Light, compact, &[][..])];
+        if dark {
+            pictures.push(("dark", ColorMode::Dark, compact, &[]));
+        }
         if page.sizes {
             pictures.push(("comfortable", ColorMode::Light, Density::Comfortable, &[]));
             pictures.push(("dense", ColorMode::Light, Density::Dense, &[]));
         }
         if let Some((_, keys)) = OPEN.iter().find(|(id, _)| *id == page.id) {
-            pictures.push(("open-light", ColorMode::Light, Density::Compact, keys));
-            pictures.push(("open-dark", ColorMode::Dark, Density::Compact, keys));
+            pictures.push(("open-light", ColorMode::Light, compact, keys));
+            if dark {
+                pictures.push(("open-dark", ColorMode::Dark, compact, keys));
+            }
+        }
+        if page.id == CONTRAST {
+            pictures.push(("contrast", ColorMode::Light, compact, &[]));
         }
         for (name, color_mode, density, keys) in pictures {
+            let high_contrast = name == "contrast";
             let name = format!("{}.{name}.png", page.id);
-            let actual = capture(page, color_mode, density, keys, scale);
+            let actual = capture(page, color_mode, density, high_contrast, keys, scale);
             let baseline = baselines.join(&name);
             if update {
                 save(&actual, &baseline);
+                compress(&baseline);
                 continue;
             }
             save(&actual, &output.join(&name));
@@ -91,6 +101,7 @@ fn capture(
     page: &'static Page,
     color_mode: ColorMode,
     density: Density,
+    high_contrast: bool,
     keys: &[&str],
     scale: f32,
 ) -> RgbaImage {
@@ -103,6 +114,7 @@ fn capture(
         cofob_design_system::init(cx);
         Theme::set_color_mode(color_mode, cx);
         Theme::set_density(density, cx);
+        Theme::set_high_contrast(high_contrast, cx);
         // Spinners stand still.
         cx.set_reduce_motion(true);
         let options = WindowOptions {
@@ -148,16 +160,25 @@ fn capture(
 }
 
 fn save(image: &RgbaImage, path: &Path) {
-    let file = std::io::BufWriter::new(std::fs::File::create(path).unwrap());
+    let mut png = std::io::Cursor::new(Vec::new());
     // The background is opaque, so the images need no alpha channel.
     image::DynamicImage::from(image.clone())
         .into_rgb8()
-        .write_with_encoder(PngEncoder::new_with_quality(
-            file,
-            CompressionType::Best,
-            FilterType::Adaptive,
-        ))
+        .write_to(&mut png, image::ImageFormat::Png)
         .unwrap();
+    std::fs::write(path, png.into_inner()).unwrap();
+}
+
+/// Makes a stored image smaller without a change of its pixels.
+fn compress(path: &Path) {
+    let file = path.to_path_buf();
+    let options = oxipng::Options::max_compression();
+    oxipng::optimize(
+        &file.clone().into(),
+        &oxipng::OutFile::from_path(file),
+        &options,
+    )
+    .unwrap();
 }
 
 /// Removes the empty rows at the bottom, except for the padding of the frame.

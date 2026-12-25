@@ -3,14 +3,11 @@
 use gpui::{
     AnyElement, App, CursorStyle, ElementId, EntityId, FocusHandle, InteractiveElement as _,
     IntoElement, ParentElement as _, Role, SharedString, StatefulInteractiveElement as _,
-    Styled as _, Window, div, prelude::FluentBuilder as _, relative,
+    Styled as _, Window, div, relative,
 };
-use gpui_kit::base;
 
 use crate::{
-    focus_ring::{focus_ring, focus_visible},
-    icon::Icon,
-    icons,
+    components::remove_button::remove_button,
     theme::{Theme, color, length},
     tokens::FONT_WEIGHT_SEMIBOLD,
 };
@@ -56,26 +53,19 @@ pub(crate) fn chips(
                 .clone();
             let on_remove = on_remove.clone();
             let text = color(palette.text_muted);
-            let remove = base::Button::new(chip_id(owner, "remove", &chip.label))
-                .track_focus(focus)
-                .accessibility_label(chip.remove_label)
-                .disabled(disabled)
-                .size(length(metrics.icon_6))
-                .rounded_full()
-                .cursor(if disabled {
-                    CursorStyle::OperationNotAllowed
-                } else {
-                    CursorStyle::PointingHand
-                })
-                .when(disabled, |this| this.opacity(0.5))
-                .when(!disabled, |this| {
-                    this.hover(|style| style.bg(text.opacity(0.12)))
-                })
-                .on_click(move |_, window, cx| {
+            let remove = remove_button(
+                chip_id(owner, "remove", &chip.label),
+                chip.remove_label,
+                focus,
+                disabled,
+                text,
+                move |window, cx| {
                     next.focus(window, cx);
                     on_remove(index, window, cx);
-                })
-                .child(Icon::new(icons::CROSS).size(10.));
+                },
+                window,
+                cx,
+            );
             div()
                 .flex()
                 .items_center()
@@ -104,18 +94,7 @@ pub(crate) fn chips(
                         .min_w_0()
                         .child(chip.label),
                 )
-                .child(
-                    div()
-                        .flex_none()
-                        .my(length((metrics.icon_4 - metrics.icon_6) / 2.))
-                        .mr(-length(metrics.space_1_5))
-                        .child(focus_ring(
-                            remove,
-                            focus_visible(focus, window),
-                            length(metrics.icon_6 / 2.),
-                            &theme,
-                        )),
-                )
+                .child(remove)
                 .into_any_element()
         })
         .collect()

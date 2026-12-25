@@ -4,6 +4,7 @@ mod button;
 mod buttons;
 mod choice;
 mod common;
+mod display;
 mod fields;
 mod focus_target;
 mod layout;

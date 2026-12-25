@@ -10,6 +10,7 @@ repository = "https://github.com/cofob/design-system"
 [workspace.dependencies]
 gpui = "=0.3.0"
 gpui-kit = { version = "~1.1", default-features = false, features = ["gpui-pre", "x11"] }
+jiff = "1.0"
 
 [package]
 name = "cofob-design-system"
@@ -24,7 +25,7 @@ repository.workspace = true
 [dependencies]
 gpui.workspace = true
 gpui-kit.workspace = true
-jiff = "1.0"
+jiff.workspace = true
 
 [dev-dependencies]
 gpui-kit = { workspace = true, features = ["test-support"] }
@@ -46,3 +47,6 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
+
+[profile.dev.package.oxipng]
+opt-level = 3

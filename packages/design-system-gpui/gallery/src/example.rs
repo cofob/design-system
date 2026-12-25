@@ -1,9 +1,12 @@
+use std::sync::Arc;
+
 use cofob_design_system::{
     Align, Gap, Size, Stack, Text, TextFieldState, TextTone, Theme, color, length,
 };
 use gpui::{
-    AnyElement, AnyView, App, AppContext as _, Context, Div, Entity, FontWeight, IntoElement,
-    ParentElement, Render, RenderOnce, SharedString, Styled as _, Window, div,
+    AnyElement, AnyView, App, AppContext as _, Context, Div, Entity, FontWeight, Image,
+    ImageFormat, IntoElement, ParentElement, Render, RenderOnce, SharedString, Styled as _, Window,
+    div,
 };
 
 /// The examples of a page without a state.
@@ -79,6 +82,19 @@ pub fn text(
     window.use_keyed_state(id, cx, |window, cx| {
         TextFieldState::new(window, cx).default_value(value, window, cx)
     })
+}
+
+/// An image from the inside of an SVG element.
+pub fn drawing(svg: &str) -> Arc<Image> {
+    let svg = format!(r#"<svg xmlns="http://www.w3.org/2000/svg" {svg}</svg>"#);
+    Arc::new(Image::from_bytes(ImageFormat::Svg, svg.into_bytes()))
+}
+
+/// A square image. The gallery does not load images from the network.
+pub fn portrait() -> Arc<Image> {
+    drawing(
+        r##"width="192" height="192" viewBox="0 0 48 48"><path fill="#fed7aa" d="M0 0h48v48H0"/><circle cx="24" cy="19" r="9" fill="#9a3412"/><path fill="#9a3412" d="M6 48c0-11 8-16 18-16s18 5 18 16"/>"##,
+    )
 }
 
 /// Children in a row.

@@ -25,6 +25,10 @@ pub(crate) struct Values {
     pub(crate) invalid: bool,
     /// The element is in a popup, which is above the page.
     pub(crate) popup: bool,
+    /// The element is on a line of text.
+    pub(crate) inline: bool,
+    /// The element is in a table, which has a frame.
+    pub(crate) table: bool,
 }
 
 thread_local! {

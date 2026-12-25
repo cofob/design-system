@@ -274,22 +274,34 @@
     "reason": "Web check."
   },
   "Badge": {
-    "state": "planned"
+    "state": "done",
+    "api": "Badge",
+    "styles": ["cofob"]
   },
   "StatusIndicator": {
-    "state": "planned"
+    "state": "done",
+    "api": "StatusIndicator",
+    "styles": ["cofob"]
   },
   "Tag": {
-    "state": "planned"
+    "state": "done",
+    "api": "Tag",
+    "styles": ["cofob"]
   },
   "Alert": {
-    "state": "planned"
+    "state": "done",
+    "api": "Alert",
+    "styles": ["cofob"]
   },
   "Card": {
-    "state": "planned"
+    "state": "done",
+    "api": "Card",
+    "styles": ["cofob"]
   },
   "EmptyState": {
-    "state": "planned"
+    "state": "done",
+    "api": "EmptyState",
+    "styles": ["cofob"]
   },
   "CodeBlock": {
     "state": "planned"
@@ -326,7 +338,9 @@
     "state": "planned"
   },
   "DescriptionList": {
-    "state": "planned"
+    "state": "done",
+    "api": "DescriptionList",
+    "styles": ["cofob"]
   },
   "List": {
     "state": "planned"
@@ -341,7 +355,9 @@
     "state": "planned"
   },
   "Stat": {
-    "state": "planned"
+    "state": "done",
+    "api": "Stat",
+    "styles": ["cofob"]
   },
   "Sparkline": {
     "state": "planned"
@@ -350,28 +366,47 @@
     "state": "planned"
   },
   "Swatch": {
-    "state": "planned"
+    "state": "done",
+    "api": "Swatch",
+    "styles": ["cofob"]
   },
   "FormatNumber": {
-    "state": "planned"
+    "state": "done",
+    "api": "format_number",
+    "styles": ["cofob"],
+    "note": "English only"
   },
   "FormatBytes": {
-    "state": "planned"
+    "state": "done",
+    "api": "format_bytes",
+    "styles": ["cofob"],
+    "note": "English only"
   },
   "RelativeTime": {
-    "state": "planned"
+    "state": "done",
+    "api": "RelativeTime",
+    "styles": ["cofob"],
+    "note": "English only"
   },
   "Timeline": {
-    "state": "planned"
+    "state": "done",
+    "api": "Timeline",
+    "styles": ["cofob"]
   },
   "Kbd": {
-    "state": "planned"
+    "state": "done",
+    "api": "Kbd",
+    "styles": ["cofob"]
   },
   "Progress": {
-    "state": "planned"
+    "state": "done",
+    "api": "Progress",
+    "styles": ["cofob"]
   },
   "Meter": {
-    "state": "planned"
+    "state": "done",
+    "api": "Meter",
+    "styles": ["cofob"]
   },
   "UptimeBar": {
     "state": "planned"
@@ -382,10 +417,14 @@
     "styles": ["cofob"]
   },
   "CircularProgress": {
-    "state": "planned"
+    "state": "done",
+    "api": "CircularProgress",
+    "styles": ["cofob"]
   },
   "Skeleton": {
-    "state": "planned"
+    "state": "done",
+    "api": "Skeleton",
+    "styles": ["cofob"]
   },
   "AudioPlayer": {
     "state": "planned"
@@ -478,10 +517,15 @@
     "state": "planned"
   },
   "ResponsiveImage": {
-    "state": "planned"
+    "state": "done",
+    "api": "ResponsiveImage",
+    "styles": ["cofob"],
+    "note": "Without srcSet and loading, which gpui does not have"
   },
   "Avatar": {
-    "state": "planned"
+    "state": "done",
+    "api": "Avatar",
+    "styles": ["cofob"]
   },
   "InlineEmoji": {
     "state": "planned"

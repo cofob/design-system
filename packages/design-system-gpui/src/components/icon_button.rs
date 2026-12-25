@@ -1,15 +1,17 @@
 use gpui::{
-    AnyElement, App, ClickEvent, ElementId, FontWeight, InteractiveElement as _, IntoElement,
+    AnyElement, App, ClickEvent, ElementId, InteractiveElement as _, IntoElement,
     ParentElement as _, RenderOnce, SharedString, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px, relative,
 };
 
 use crate::{
     Button, ButtonVariant, Icon,
-    components::tooltip::{Side, Tooltip, tooltip},
+    components::{
+        corner_badge::CornerBadge,
+        tone::Tone,
+        tooltip::{Side, Tooltip, tooltip},
+    },
     scope,
-    theme::{Size, Theme, color, length},
-    tokens::FONT_WEIGHT_BOLD,
+    theme::{Size, Theme},
 };
 
 /// The size of an [`IconButton`].
@@ -22,25 +24,6 @@ pub enum IconButtonSize {
     Lg,
 }
 
-/// The color of an icon.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Tone {
-    #[default]
-    Neutral,
-    Accent,
-    Info,
-    Success,
-    Warning,
-    Danger,
-}
-
-/// A mark on the corner of a control.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Badge {
-    Count(u32),
-    Dot,
-}
-
 /// Button that shows only an icon.
 #[derive(IntoElement)]
 pub struct IconButton {
@@ -51,7 +34,7 @@ pub struct IconButton {
     variant: ButtonVariant,
     tone: Tone,
     size: IconButtonSize,
-    badge: Option<Badge>,
+    badge: CornerBadge,
     badge_label: Option<SharedString>,
     tooltip: Side,
     shortcut: Option<SharedString>,
@@ -72,7 +55,7 @@ impl IconButton {
             variant: ButtonVariant::Secondary,
             tone: Tone::default(),
             size: IconButtonSize::default(),
-            badge: None,
+            badge: CornerBadge::None,
             badge_label: None,
             tooltip: Side::default(),
             shortcut: None,
@@ -107,7 +90,8 @@ impl IconButton {
         self
     }
 
-    pub fn badge(mut self, badge: impl Into<Option<Badge>>) -> Self {
+    /// A count, or `true` for a dot. Zero shows nothing.
+    pub fn badge(mut self, badge: impl Into<CornerBadge>) -> Self {
         self.badge = badge.into();
         self
     }
@@ -198,20 +182,7 @@ impl RenderOnce for IconButton {
             (variant, _) => variant,
         };
         let filled = matches!(variant, ButtonVariant::Primary | ButtonVariant::Danger);
-        let badge = self.badge.and_then(|badge| match badge {
-            Badge::Count(0) => None,
-            Badge::Count(100..) => Some(SharedString::from("99+")),
-            Badge::Count(count) => Some(count.to_string().into()),
-            Badge::Dot => Some(SharedString::default()),
-        });
-        let name = match &badge {
-            Some(text) => {
-                let text = if text.is_empty() { "new" } else { text };
-                let badge = self.badge_label.as_deref().unwrap_or(text);
-                format!("{}, {badge}", self.label).into()
-            }
-            None => self.label.clone(),
-        };
+        let name = self.badge.name(&self.label, self.badge_label.as_ref());
         let mut button = self
             .build
             .variant(variant)
@@ -219,16 +190,8 @@ impl RenderOnce for IconButton {
             .disabled(self.disabled)
             .accessibility_label(name);
         button.look.square = Some((side, radius));
-        button.look.text = match self.tone {
-            _ if filled => None,
-            Tone::Neutral => None,
-            Tone::Accent => Some(palette.accent),
-            Tone::Info => Some(palette.info),
-            Tone::Success => Some(palette.success),
-            Tone::Warning => Some(palette.warning),
-            Tone::Danger => Some(palette.danger),
-        }
-        .map(color);
+        button.look.text =
+            (!filled && self.tone != Tone::Neutral).then(|| self.tone.colors(palette).text);
         if let Some(icon) = self.icon {
             button = button.start_icon(icon.size(icon_size));
         }
@@ -261,43 +224,6 @@ impl RenderOnce for IconButton {
             .flex_none()
             .relative()
             .child(button)
-            .when_some(badge, |this, text| {
-                let dot = text.is_empty();
-                let height = if dot {
-                    10. * metrics.density_scale
-                } else {
-                    metrics.icon_4_5
-                };
-                let offset = -length(if dot { 4. } else { 8. });
-                // The canvas around the badge separates it from the button.
-                let edge = px(2.);
-                this.child(
-                    div()
-                        .absolute()
-                        .top(offset)
-                        .right(offset)
-                        .m(-edge)
-                        .border(edge)
-                        .border_color(color(palette.canvas))
-                        .rounded_full()
-                        .bg(color(palette.canvas))
-                        .child(
-                            div()
-                                .flex()
-                                .justify_center()
-                                .min_w(length(height))
-                                .h(length(height))
-                                .when(!dot, |this| this.px(length((height - 8.) / 2.)))
-                                .rounded_full()
-                                .bg(color(palette.accent))
-                                .text_size(length((11. * metrics.density_scale).max(10.)))
-                                .font_weight(FontWeight(FONT_WEIGHT_BOLD))
-                                .text_color(color(palette.accent_contrast))
-                                .line_height(relative(1.))
-                                .items_center()
-                                .child(text),
-                        ),
-                )
-            })
+            .children(self.badge.render((8., 4.), &theme))
     }
 }

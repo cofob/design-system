@@ -1,7 +1,7 @@
 use std::{cell::RefCell, rc::Rc};
 
 use cofob_design_system::{
-    Badge, Button, ButtonGroup, ColorMode, CopyButton, Icon, IconButton, Theme, ThemeToggle,
+    Button, ButtonGroup, ColorMode, CopyButton, Icon, IconButton, Theme, ThemeToggle,
 };
 use gpui::{IntoElement as _, ParentElement as _, TestAppContext, div};
 use gpui_kit::test::TestWindowExt as _;
@@ -14,14 +14,14 @@ const SQUARE: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 
 fn an_icon_button_has_a_name_a_badge_and_a_state(cx: &mut TestAppContext) {
     let mut cx = show(cx, |_, _| {
         div()
-            .child(IconButton::new("bell", "Notifications").badge(Badge::Count(3)))
-            .child(IconButton::new("messages", "Messages").badge(Badge::Dot))
+            .child(IconButton::new("bell", "Notifications").badge(3))
+            .child(IconButton::new("messages", "Messages").badge(true))
             .child(
                 IconButton::new("inbox", "Inbox")
-                    .badge(Badge::Count(120))
+                    .badge(120)
                     .badge_label("120 unread"),
             )
-            .child(IconButton::new("empty", "Empty").badge(Badge::Count(0)))
+            .child(IconButton::new("empty", "Empty").badge(0))
             .child(IconButton::new("pin", "Pin note").pressed(true))
             .into_any_element()
     });

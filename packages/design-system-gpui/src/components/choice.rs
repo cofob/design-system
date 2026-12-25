@@ -1,13 +1,14 @@
 //! What a checkbox, a radio button, and a switch share, and the options of their groups.
 
 use gpui::{
-    AnyElement, App, CursorStyle, Div, ElementId, InteractiveElement as _, IntoElement,
+    AnyElement, App, CursorStyle, Div, ElementId, Hsla, InteractiveElement as _, IntoElement,
     ParentElement, SharedString, Styled, Window, div, prelude::FluentBuilder as _, relative,
 };
 
 use crate::{
     components::{
         field::{FieldMessage, FieldPlace},
+        swatch::Swatch,
         text_flow::{TextPart, flow},
     },
     focus_ring::FocusRing,
@@ -21,6 +22,7 @@ use crate::{
 pub struct Choice {
     pub(crate) value: SharedString,
     pub(crate) label: SharedString,
+    colors: Vec<Hsla>,
     pub(crate) description: Option<SharedString>,
     pub(crate) group: Option<SharedString>,
     pub(crate) disabled: bool,
@@ -31,6 +33,7 @@ impl Choice {
         Self {
             value: value.into(),
             label: label.into(),
+            colors: Vec::new(),
             description: None,
             group: None,
             disabled: false,
@@ -41,6 +44,21 @@ impl Choice {
     pub fn description(mut self, description: impl Into<SharedString>) -> Self {
         self.description = Some(description.into());
         self
+    }
+
+    /// Samples of colors before the label, in a radio group or a checkbox group.
+    pub fn colors<C: Into<Hsla>>(mut self, colors: impl IntoIterator<Item = C>) -> Self {
+        self.colors = colors.into_iter().map(Into::into).collect();
+        self
+    }
+
+    /// The label with its samples.
+    pub(crate) fn text(&self) -> TextPart {
+        if self.colors.is_empty() {
+            self.label.clone().into()
+        } else {
+            Swatch::new(self.colors.iter().copied(), self.label.clone()).into()
+        }
     }
 
     /// The title above this option and the next ones with the same title, in a select or a combobox.
