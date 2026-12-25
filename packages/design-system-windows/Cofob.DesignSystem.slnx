@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="src/Cofob.DesignSystem.WinUI/Cofob.DesignSystem.WinUI.csproj" />
+  <Project Path="src/Cofob.DesignSystem.WinUI.Asciinema/Cofob.DesignSystem.WinUI.Asciinema.csproj" />
   <Project Path="src/Cofob.DesignSystem.WinUI.Markdown/Cofob.DesignSystem.WinUI.Markdown.csproj" />
   <Project Path="src/Cofob.DesignSystem.WinUI.Stickers/Cofob.DesignSystem.WinUI.Stickers.csproj" />
   <Project Path="gallery/Gallery.csproj" />

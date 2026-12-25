@@ -9,8 +9,10 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../gallery/LocalStickers.cs" />
+    <Compile Include="../../gallery/SilentPlayer.cs" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />
     <ProjectReference Include="../../src/Cofob.DesignSystem.WinUI/Cofob.DesignSystem.WinUI.csproj" />
+    <ProjectReference Include="../../src/Cofob.DesignSystem.WinUI.Asciinema/Cofob.DesignSystem.WinUI.Asciinema.csproj" />
     <ProjectReference Include="../../src/Cofob.DesignSystem.WinUI.Markdown/Cofob.DesignSystem.WinUI.Markdown.csproj" />
     <ProjectReference Include="../../src/Cofob.DesignSystem.WinUI.Stickers/Cofob.DesignSystem.WinUI.Stickers.csproj" />
   </ItemGroup>

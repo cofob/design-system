@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Cofob.DesignSystem</RootNamespace>
+    <PackageId>Cofob.DesignSystem.WinUI.Asciinema</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>cofob</Authors>
+    <Description>A player of terminal recordings for the WinUI 3 components of the cofob design system</Description>
+    <PackageProjectUrl>https://design.cofob.dev</PackageProjectUrl>
+    <PackageTags>winui;winui3;xaml;asciinema;design-system</PackageTags>
+    <RepositoryUrl>https://github.com/cofob/design-system</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <CsWinRTAotWarningLevel>2</CsWinRTAotWarningLevel>
+    <!-- The code that CsWinRT generates for AOT needs it. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
+    <ProjectReference Include="../Cofob.DesignSystem.WinUI/Cofob.DesignSystem.WinUI.csproj" />
+    <InternalsVisibleTo Include="Gallery" />
+    <InternalsVisibleTo Include="Unit" />
+    <None Include="../../../../LICENSE" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="../../../design-system-android/LICENSES/asciinema-player-Apache-2.0.txt" Pack="true" PackagePath="/LICENSES" Visible="false" />
+    <!-- The page is the same as on Android. asciinema/build-page.mjs there builds it. -->
+    <EmbeddedResource Include="../../../design-system-android/asciinema/src/main/assets/cofob-asciinema/*" LogicalName="%(Filename)%(Extension)" Visible="false" />
+  </ItemGroup>
+</Project>

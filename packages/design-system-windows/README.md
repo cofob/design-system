@@ -243,6 +243,7 @@ To test the package without the project:
 
 ```sh
 dotnet pack src/Cofob.DesignSystem.WinUI -c Release -o artifacts -p:Version=0.0.0-test
+dotnet pack src/Cofob.DesignSystem.WinUI.Asciinema -c Release -o artifacts -p:Version=0.0.0-test
 dotnet pack src/Cofob.DesignSystem.WinUI.Markdown -c Release -o artifacts -p:Version=0.0.0-test
 dotnet pack src/Cofob.DesignSystem.WinUI.Stickers -c Release -o artifacts -p:Version=0.0.0-test
 dotnet run --project tests/Package -c Release -p:CfPackageVersion=0.0.0-test

@@ -10,12 +10,14 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
-    <Content Include="Assets\*.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\*.png;Assets\*.mp4;Assets\*.wav;Assets\*.vtt" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />
     <ProjectReference Condition="'$(CfPackageVersion)' == ''" Include="../src/Cofob.DesignSystem.WinUI/Cofob.DesignSystem.WinUI.csproj" />
+    <ProjectReference Condition="'$(CfPackageVersion)' == ''" Include="../src/Cofob.DesignSystem.WinUI.Asciinema/Cofob.DesignSystem.WinUI.Asciinema.csproj" />
     <ProjectReference Condition="'$(CfPackageVersion)' == ''" Include="../src/Cofob.DesignSystem.WinUI.Markdown/Cofob.DesignSystem.WinUI.Markdown.csproj" />
     <ProjectReference Condition="'$(CfPackageVersion)' == ''" Include="../src/Cofob.DesignSystem.WinUI.Stickers/Cofob.DesignSystem.WinUI.Stickers.csproj" />
     <PackageReference Condition="'$(CfPackageVersion)' != ''" Include="Cofob.DesignSystem.WinUI" />
+    <PackageReference Condition="'$(CfPackageVersion)' != ''" Include="Cofob.DesignSystem.WinUI.Asciinema" />
     <PackageReference Condition="'$(CfPackageVersion)' != ''" Include="Cofob.DesignSystem.WinUI.Markdown" />
     <PackageReference Condition="'$(CfPackageVersion)' != ''" Include="Cofob.DesignSystem.WinUI.Stickers" />
   </ItemGroup>

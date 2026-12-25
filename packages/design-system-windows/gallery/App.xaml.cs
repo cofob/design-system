@@ -55,6 +55,9 @@ public partial class App : Application
         window.ShowInBackground(size[0], size[1], arguments.Contains("--on-screen"));
         CfClipboard.Write = _ => { };
         LocalStickers.Use();
+        CfMediaControl.CreatePlayer = (_, _) => new SilentPlayer();
+        CfFullScreen.ChangesWindow = false;
+        CfAsciinemaPlayer.HasPage = false;
         if (shots is null && colors is null)
         {
             await Task.Delay(TimeSpan.FromSeconds(int.Parse(seconds!)));
