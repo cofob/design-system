@@ -1,0 +1,27 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.PageLinksPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfPageLinks AutomationProperties.Name="Pages">
+            <cf:CfPageLink Content="Installation" />
+            <cf:CfPageLink Content="Backups" IsNext="True" />
+        </cf:CfPageLinks>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Labels">
+        <cf:CfPageLinks AutomationProperties.Name="More posts">
+            <cf:CfPageLink Content="A quiet fan for the server" Label="Newer post" />
+            <cf:CfPageLink Content="How I replaced a broken disk" IsNext="True" Label="Older post" />
+        </cf:CfPageLinks>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="First page">
+        <cf:CfPageLinks AutomationProperties.Name="Documentation pages">
+            <cf:CfPageLink Content="Installation" IsNext="True" />
+        </cf:CfPageLinks>
+    </local:Example>
+</local:GalleryPage>

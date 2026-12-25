@@ -1,0 +1,23 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.LinkPreviewPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfLinkPreview
+            Title="Ten short walks"
+            Click="Open"
+            Description="Routes of one to two hours that start at a station."
+            Site="walks.example" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Picture">
+        <cf:CfLinkPreview
+            Title="North gate"
+            NavigateUri="https://example.com/"
+            Site="Map"
+            Source="ms-appx:///Assets/map.png" />
+    </local:Example>
+</local:GalleryPage>

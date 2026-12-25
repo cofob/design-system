@@ -25,9 +25,10 @@ async function readExamples(name) {
 
 /** Fails when a text names a component that does not exist, so that a renamed component is noticed. */
 function checkUsage(usage, names) {
-  const mentioned = Object.entries(usage).flatMap(([name, { instead = {} }]) => [
+  const mentioned = Object.entries(usage).flatMap(([name, { instead = {}, native }]) => [
     name,
     ...Object.keys(instead),
+    ...Object.keys(native?.instead ?? {}),
   ]);
   const unknown = [...new Set(mentioned)].filter((name) => !names.has(name));
   if (unknown.length > 0) throw new Error(`component-usage.json: no component ${unknown.join(", ")}`);
@@ -50,6 +51,8 @@ export async function readComponents() {
           description,
           use: usage[name]?.use ?? "",
           instead: Object.entries(usage[name]?.instead ?? {}),
+          // Texts for the native packages, where those for the web are wrong.
+          native: usage[name]?.native ?? {},
           examples: await readExamples(name),
           documented: name in documentedProps,
           ...getComponentContract(name),
@@ -59,7 +62,7 @@ export async function readComponents() {
   );
 }
 
-/** The published packages, in the order of the workspaces. */
+/** The packages on npm, in the order of the workspaces. */
 export async function readPackages() {
   const { workspaces } = await readJson("package.json", repository);
   const manifests = await Promise.all(
@@ -67,14 +70,16 @@ export async function readPackages() {
       .filter((path) => path.startsWith("packages/"))
       .map(async (path) => ({ path, ...(await readJson(`${path}/package.json`, repository)) })),
   );
-  return manifests.map(({ path, name, version, description, exports = {}, peerDependencies = {} }) => ({
-    path,
-    name,
-    version,
-    description: description.replace(/\.$/, ""),
-    exports,
-    peers: Object.keys(peerDependencies),
-  }));
+  return manifests
+    .filter((manifest) => !manifest.private)
+    .map(({ path, name, version, description, exports = {}, peerDependencies = {} }) => ({
+      path,
+      name,
+      version,
+      description: description.replace(/\.$/, ""),
+      exports,
+      peers: Object.keys(peerDependencies),
+    }));
 }
 
 export const readPublicApi = async () => (await readJson("src/data/public-api.json")).packages;
@@ -93,6 +98,29 @@ export async function readGuide() {
   ];
   if (unknown.length > 0) throw new Error(`guide.md: no component or token ${unknown.join(", ")}`);
   return guide.trim();
+}
+
+/** The rules for all native packages and those for one language, by the ID of its tab. */
+export async function readNativeRules(tab) {
+  const rules = await Promise.all(["rules", tab].map((name) => readText(`src/llms/native/${name}.md`)));
+  return rules.map((text) => text.trim()).join("\n");
+}
+
+/** The text about accessibility for all native packages and that for one language. */
+export async function readNativeAccessibility(tab) {
+  const names = ["accessibility", `accessibility-${tab}`];
+  const texts = await Promise.all(names.map((name) => readText(`src/llms/native/${name}.md`)));
+  return texts.map((text) => text.trim()).join("\n\n");
+}
+
+/** The example apps that are in the repository, by the folder of the platform in examples/native. */
+export async function readNativeApps(folder) {
+  const apps = await readJson("src/data/native/apps.json");
+  const root = new URL(`examples/native/${folder}/`, repository);
+  const entries = await readdir(root).catch(() => []);
+  return apps
+    .filter(({ id }) => entries.includes(id))
+    .map((app) => ({ ...app, path: `examples/native/${folder}/${app.id}` }));
 }
 
 /** The smallest complete page of each framework: `[title, language, code]` for each file. */

@@ -18,7 +18,7 @@ const SCOPE_NOTE =
 /** Code for a project that installs the packages from npm. */
 const npmCode = (text) => text.replaceAll(PACKAGE_SCOPE, NPM_SCOPE);
 const code = (value) => `\`${value}\``;
-const join = (...blocks) => blocks.flat(Infinity).filter(Boolean).join("\n\n");
+export const join = (...blocks) => blocks.flat(Infinity).filter(Boolean).join("\n\n");
 const plural = (count, noun) => `${count} ${noun}${count === 1 ? "" : "s"}`;
 
 export function fence(language, text) {
@@ -47,7 +47,7 @@ export function nest(markdown, levels) {
 
 // Components
 
-function usageText({ description, use, instead }, link) {
+export function usageText({ description, use, instead }, link) {
   const others = instead.map(([name, reason]) => `${link(name)} for ${reason}`);
   return [description, use, others.length > 0 && `**Instead:** ${others.join("; ")}.`]
     .filter(Boolean)
@@ -153,7 +153,8 @@ function frameworkReference(component, framework, types, others = []) {
 const exampleBlocks = (examples, { id, language }) =>
   examples.flatMap((example) => [`### ${example.title}`, fence(language, example.code[id])]);
 
-export function renderComponentPage(component, all, types) {
+/** `native` is the line with the links to the native code. */
+export function renderComponentPage(component, all, types, native) {
   const link = (name) => `[${name}](${componentUrl(all.get(name))})`;
   const imports = FRAMEWORKS.flatMap((framework) => importLines(component, framework));
   return `${join(
@@ -174,6 +175,7 @@ export function renderComponentPage(component, all, types) {
         FRAMEWORKS.slice(0, FRAMEWORKS.indexOf(framework)).filter(({ adapter }) => adapter),
       ),
     ]),
+    native,
     `Source: ${SITE_URL}/components/${component.slug}/`,
   )}\n`;
 }
@@ -297,11 +299,15 @@ export const renderComponentList = (categories) =>
   )}\n`;
 
 export function renderIndex(site) {
-  const { packages, guide, categories, guides, templates, projects, bundles } = site;
+  const { packages, guide, categories, guides, templates, projects, bundles, native } = site;
+  const size = ({ id }) => `${Math.round(bundles.get(id).length / 1024)} KB`;
   const link = (title, path, text) => `- [${title}](${SITE_URL}${path}): ${text}`;
   return `${join(
     "# cofob Design System",
     `> ${SUMMARY}`,
+    `Windows, macOS, iOS, iPadOS, Android, and gpui have packages of their own. For a native app, read only the file of its language: ${native
+      .map((tab) => `[${tab.label} for ${tab.setup.title}](${SITE_URL}${bundlePath(tab)})`)
+      .join(", ")}.`,
     INTRODUCTION,
     withoutHeadings(
       join(
@@ -315,13 +321,22 @@ export function renderIndex(site) {
       ),
     ),
     "## One file for each framework",
-    FRAMEWORKS.map((framework) =>
-      link(
-        framework.title,
-        bundlePath(framework),
-        `Start page, rules, templates, tokens, and every component with its first example, only with ${framework.title} code (${Math.round(bundles.get(framework.id).length / 1024)} KB).`,
+    [
+      ...FRAMEWORKS.map((framework) =>
+        link(
+          framework.title,
+          bundlePath(framework),
+          `Start page, rules, templates, tokens, and every component with its first example, only with ${framework.title} code (${size(framework)}).`,
+        ),
       ),
-    ).join("\n"),
+      ...native.map((tab) =>
+        link(
+          `${tab.label} for ${tab.setup.title}`,
+          bundlePath(tab),
+          `Setup, rules, and every component with its first example (${size(tab)}).`,
+        ),
+      ),
+    ].join("\n"),
     "## Templates and projects",
     [
       ...templates.list.map((template) =>
@@ -411,7 +426,7 @@ export function renderTokens({ colors, scales, density }) {
   ];
   return join(
     "# Foundations",
-    "Use a token in your own CSS: `padding: var(--cf-space-4)`. The color tokens change with the theme.",
+    "Use a token in your own CSS: `padding: var(--cf-space-4)`. The color tokens change with the theme. The native packages have other names for them, see their files.",
     "## Color",
     [
       "| Token | Light | Dark | Use |",

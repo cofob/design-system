@@ -1,0 +1,175 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.NumberFieldPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery"
+    xmlns:pages="using:Cofob.Gallery.Pages">
+
+    <local:Example Title="Basic">
+        <NumberBox Width="400" Header="Guests" Value="2" />
+    </local:Example>
+
+    <local:Example Title="Range and hint">
+        <NumberBox Width="400" Description="From 1024 to 65535." Header="Port" Maximum="65535" Minimum="1024" Value="8080" />
+    </local:Example>
+
+    <local:Example Title="Step">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace4}">
+            <NumberBox Header="Opacity" Maximum="1" Minimum="0" SmallChange="0.1" Value="0.5" cf:Cf.MaxFractionDigits="1" />
+            <NumberBox Header="Weight, kg" cf:Cf.MaxFractionDigits="2" Minimum="0" Value="2.35" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Sizes">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace4}">
+            <NumberBox cf:Cf.Size="Sm" Header="Small" Value="1" />
+            <NumberBox Header="Medium" Value="1" />
+            <NumberBox cf:Cf.Size="Lg" Header="Large" Value="1" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Error and disabled">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace4}">
+            <NumberBox cf:Cf.Error="Enter the number of copies." Header="Copies" />
+            <NumberBox Header="Seats" IsEnabled="False" Value="5" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Unit">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace4}">
+            <NumberBox cf:Cf.Trailing="°" Header="Angle" SmallChange="15" Value="45" />
+            <NumberBox cf:Cf.Trailing="mm" Header="Width" SpinButtonPlacementMode="Hidden" Value="210">
+                <cf:Cf.Leading>
+                    <FontIcon Glyph="&#xE8AB;" />
+                </cf:Cf.Leading>
+            </NumberBox>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Drag to change">
+        <NumberBox Width="400" cf:Cf.IsScrubEnabled="True" cf:Cf.Trailing="px" Description="Drag the label. Shift is faster." Header="Blur" Minimum="0" Value="12" />
+    </local:Example>
+
+    <local:Example Title="Calculations">
+        <NumberBox Width="400" AcceptsExpression="True" cf:Cf.MaxFractionDigits="2" cf:Cf.Trailing="px" Description="Type 960/7 and press Enter." Header="Column width" Minimum="0" Value="320" />
+    </local:Example>
+
+    <local:Example Title="Different values">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace2}">
+            <NumberBox
+                x:Name="FontSizes"
+                AutomationProperties.HelpText="Different sizes"
+                Header="Font size of 3 layers"
+                Minimum="1"
+                PlaceholderText="—"
+                ValueChanged="SetSizes" />
+            <TextBlock x:Name="Layers" cf:Cf.Size="Md" Text="Layers: 12, 16, 20" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Controlled">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace2}">
+            <NumberBox x:Name="Nights" Header="Nights" Minimum="1" Value="3" ValueChanged="ShowTotal" />
+            <TextBlock x:Name="Total" cf:Cf.Size="Md" Text="Total: €240" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="In a form">
+        <cf:CfForm Width="400">
+            <NumberBox cf:Cf.IsRequired="True" Header="Amount, €" Minimum="5" SmallChange="5" Value="NaN" />
+            <Button cf:CfForm.IsSubmit="True" Content="Donate" />
+        </cf:CfForm>
+    </local:Example>
+
+    <local:Example Title="In a table row">
+        <cf:CfTable
+            Width="400"
+            AutomationProperties.Name="Cart"
+            ItemsSource="{x:Bind Cart}">
+            <cf:CfTableColumn Header="Product" IsRowHeader="True" Path="Name" />
+            <cf:CfTableColumn Header="Quantity" Width="160">
+                <DataTemplate x:DataType="pages:Entry">
+                    <NumberBox
+                        cf:Cf.Size="Sm"
+                        AutomationProperties.Name="{x:Bind Value}"
+                        Minimum="0"
+                        Value="1" />
+                </DataTemplate>
+            </cf:CfTableColumn>
+        </cf:CfTable>
+    </local:Example>
+
+    <local:Example Title="Undo history">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace2}">
+            <NumberBox
+                x:Name="Radius"
+                cf:Cf.IsScrubEnabled="True"
+                cf:Cf.Trailing="px"
+                Header="Radius"
+                Maximum="60"
+                Minimum="0"
+                Value="8"
+                ValueChanged="Round" />
+            <Border
+                x:Name="Shape"
+                Width="120"
+                Height="120"
+                HorizontalAlignment="Left"
+                BorderBrush="{ThemeResource CfTextBrush}"
+                BorderThickness="2"
+                CornerRadius="8" />
+            <Button x:Name="UndoButton" cf:Cf.Variant="Secondary" Click="Undo" Content="Undo (0)" IsEnabled="False" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="In a property panel">
+        <Grid
+            Width="256"
+            cf:Cf.Density="Dense"
+            AutomationProperties.Name="Position"
+            ColumnSpacing="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <NumberBox
+                Grid.Column="0"
+                cf:Cf.IsScrubEnabled="True"
+                cf:Cf.Leading="X"
+                cf:Cf.MaxFractionDigits="3"
+                cf:Cf.Size="Sm"
+                cf:Cf.Trailing="m"
+                AcceptsExpression="True"
+                AutomationProperties.Name="Position X"
+                SmallChange="0.1"
+                SpinButtonPlacementMode="Hidden"
+                Value="1.25" />
+            <NumberBox
+                Grid.Column="1"
+                cf:Cf.IsScrubEnabled="True"
+                cf:Cf.Leading="Y"
+                cf:Cf.MaxFractionDigits="3"
+                cf:Cf.Size="Sm"
+                cf:Cf.Trailing="m"
+                AcceptsExpression="True"
+                AutomationProperties.Name="Position Y"
+                SmallChange="0.1"
+                SpinButtonPlacementMode="Hidden"
+                Value="-12.5" />
+            <NumberBox
+                Grid.Column="2"
+                cf:Cf.IsScrubEnabled="True"
+                cf:Cf.Leading="Z"
+                cf:Cf.MaxFractionDigits="3"
+                cf:Cf.Size="Sm"
+                cf:Cf.Trailing="m"
+                AcceptsExpression="True"
+                AutomationProperties.Name="Position Z"
+                SmallChange="0.1"
+                SpinButtonPlacementMode="Hidden"
+                Value="0" />
+        </Grid>
+    </local:Example>
+</local:GalleryPage>

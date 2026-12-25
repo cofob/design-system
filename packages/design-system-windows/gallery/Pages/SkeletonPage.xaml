@@ -1,0 +1,39 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.SkeletonPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <cf:CfSkeleton Width="256" Height="64" />
+    </local:Example>
+
+    <local:Example Title="Variants">
+        <StackPanel cf:Cf.Gap="Md">
+            <cf:CfSkeleton Width="192" HorizontalAlignment="Left" Variant="Text" />
+            <cf:CfSkeleton Width="192" Height="96" HorizontalAlignment="Left" />
+            <cf:CfSkeleton Width="48" Height="48" HorizontalAlignment="Left" Variant="Circle" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="In a card">
+        <cf:CfCard AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="Loading the profile">
+            <StackPanel cf:Cf.Gap="Sm">
+                <cf:CfSkeleton Width="48" Height="48" HorizontalAlignment="Left" Variant="Circle" />
+                <cf:CfSkeleton Width="250" HorizontalAlignment="Left" Variant="Text" />
+                <cf:CfSkeleton Width="500" HorizontalAlignment="Left" Variant="Text" />
+            </StackPanel>
+        </cf:CfCard>
+    </local:Example>
+
+    <local:Example Title="Loading content">
+        <StackPanel cf:Cf.Gap="Md">
+            <Grid>
+                <TextBlock x:Name="Sync" cf:Cf.Size="Md" Text="Last sync: 2 minutes ago" />
+                <cf:CfSkeleton x:Name="Place" Width="224" HorizontalAlignment="Left" Variant="Text" Visibility="Collapsed" />
+            </Grid>
+            <Button Click="Load" Content="Refresh" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

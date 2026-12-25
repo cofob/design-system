@@ -1,0 +1,30 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.ProgressPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfProgress Label="Storage used" Value="42" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Value label">
+        <cf:CfProgress Label="Uploading images" Maximum="4" Value="3" ValueText="3 of 4 files" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Indeterminate">
+        <cf:CfProgress IsIndeterminate="True" Label="Running checks" ShowValue="False" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Animated">
+        <cf:CfProgress IsAnimated="True" Label="Restoring the backup" Value="60" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Controlled">
+        <StackPanel cf:Cf.Gap="Sm">
+            <cf:CfProgress x:Name="Setup" Label="Setup" Maximum="5" Value="1" ValueText="Step 1 of 5" />
+            <Button cf:Cf.Size="Sm" Click="ShowNextStep" Content="Next step" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

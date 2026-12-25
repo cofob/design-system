@@ -66,11 +66,42 @@ test("Markdown pages have the content types and links of the site", async ({ pag
   expect((await request.get("/llms/components/does-not-exist.md")).status()).toBe(404);
 });
 
+test("the native files have the setup, the state, and the code of the components", async ({ request }) => {
+  const index = await read(request, "/llms.txt");
+  const swift = await read(request, "/llms-swift.txt");
+  expect(swift).toContain(".cofobTheme(");
+  expect(swift).toContain("\n```swift\n");
+  expect(swift).toContain("- SkipLink. macOS and iOS: not available.");
+  for (const [tab, language] of [
+    ["swift", "swift"],
+    ["kotlin", "kotlin"],
+    ["csharp", "xaml"],
+    ["rust", "rust"],
+  ]) {
+    const bundle = await read(request, `/llms-${tab}.txt`);
+    expect(bundle).toContain(`https://design.cofob.dev/llms/native/${tab}/button.md`);
+    expect(bundle).toContain("\n## Rules\n");
+    expect(bundle.length).toBeLessThan(150 * 1024);
+    // A model for a native app must not read the rules for the web first.
+    const link = index.indexOf(`(https://design.cofob.dev/llms-${tab}.txt)`);
+    expect(link).toBeGreaterThan(0);
+    expect(link).toBeLessThan(index.indexOf("**Rules**"));
+    const button = await read(request, `/llms/native/${tab}/button.md`);
+    expect(button).toContain(`\n## Basic\n\n\`\`\`${language}\n`);
+    expect(button).toContain(`\n## API\n\n\`\`\`${tab}\n`);
+  }
+  // The code of the native packages is only in their own files.
+  expect(await read(request, "/llms-full.txt")).not.toContain("\n```xaml\n");
+});
+
 test("the examples page links to files that exist", async ({ request }) => {
   test.setTimeout(120_000);
   const examples = await read(request, "/llms/examples.md");
   const links = [...examples.matchAll(/\]\(https:\/\/design\.cofob\.dev([^)]+)\)/g)].map(([, path]) => path!);
   expect(links).toContain("/llms/projects/messenger.md");
+  const native = "https://github.com/cofob/design-system/tree/main/examples/native/gpui/messenger";
+  expect(examples).toContain(`[Source code for gpui](${native})`);
+  expect(await read(request, "/llms-rust.txt")).toContain(`- [Messenger](${native}): `);
   for (const path of new Set(links)) await read(request, path);
 });
 

@@ -1,0 +1,64 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.CodeBlockPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfCodeBlock Code="npm install @cofob/design-system-css" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Language">
+        <cf:CfCodeBlock Code="import { initDesignSystem } from &quot;@cofob/design-system-css&quot;;&#10;initDesignSystem();" LanguageName="typescript" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Title">
+        <cf:CfCodeBlock Title="src/main.ts" Code="import { initDesignSystem } from &quot;@cofob/design-system-css&quot;;&#10;initDesignSystem();" LanguageName="typescript" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Hidden language">
+        <cf:CfCodeBlock Code="@import &quot;@cofob/design-system-css&quot;;" LanguageName="css" ShowLanguage="False" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Line numbers">
+        <cf:CfCodeBlock Code="server:&#10;  port: 8080&#10;  host: 127.0.0.1&#10;log:&#10;  level: info" LanguageName="yaml" ShowLineNumbers="True" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Highlighted lines">
+        <cf:CfCodeBlock Code="server:&#10;  port: 8080&#10;  host: 127.0.0.1&#10;log:&#10;  level: info" HighlightLines="2,5" LanguageName="yaml" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Files">
+        <cf:CfCodeBlock Files="{x:Bind Files}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Without a copy button">
+        <cf:CfCodeBlock Code="{}{ &quot;status&quot;: &quot;ok&quot; }" IsCopyable="False" LanguageName="json" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Copy button labels">
+        <cf:CfCodeBlock
+            Code="export API_URL=https://api.example.com"
+            CopiedLabel="Variable copied"
+            CopyErrorLabel="Copy failed"
+            CopyLabel="Copy variable"
+            LanguageName="bash"
+            ResetAfter="0:0:4" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="In tabs">
+        <cf:CfTabs AutomationProperties.Name="Framework">
+            <cf:CfTab Header="React">
+                <cf:CfCodeBlock Code="npm install @cofob/design-system-react" />
+            </cf:CfTab>
+            <cf:CfTab Header="Svelte">
+                <cf:CfCodeBlock Code="npm install @cofob/design-system-svelte" />
+            </cf:CfTab>
+        </cf:CfTabs>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Highlighting">
+        <cf:CfCodeBlock Code="export PORT=8080&#10;curl --silent &quot;http://localhost:$PORT/health&quot; | jq .status # Check" Highlighter="{x:Bind Bash}" LanguageName="bash" />
+    </local:Example>
+</local:GalleryPage>

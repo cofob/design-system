@@ -1,10 +1,21 @@
 ---
 // Only the selected framework is in the document. The others wait in a <template>, so that the IDs in the
 // examples stay unique and the page does not hydrate islands that nobody sees.
+import { nativeTabs } from "../native/platforms";
+import NativeExamples from "./NativeExamples.astro";
+
+interface Props {
+  /** Adds the tabs with the code of the native packages. */
+  component?: string;
+}
+
+const { component } = Astro.props;
+const native = component ? nativeTabs : [];
 const tabs = [
   { framework: "native", label: "HTML" },
   { framework: "react", label: "React" },
   { framework: "svelte", label: "Svelte" },
+  ...native.map(({ id, label }) => ({ framework: id, label })),
 ];
 ---
 
@@ -35,6 +46,21 @@ const tabs = [
   <div id="docs-svelte" role="tabpanel" aria-labelledby="docs-tab-svelte" data-framework-view="svelte" hidden>
     <template><slot name="svelte" /></template>
   </div>
+  {
+    native.map(({ id }) => (
+      <div
+        id={`docs-${id}`}
+        role="tabpanel"
+        aria-labelledby={`docs-tab-${id}`}
+        data-framework-view={id}
+        hidden
+      >
+        <template>
+          <NativeExamples component={component!} tab={id} />
+        </template>
+      </div>
+    ))
+  }
 </div>
 
 <noscript>

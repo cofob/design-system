@@ -1,0 +1,51 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.TagsInputPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <cf:CfTagsInput x:Name="Topics" Width="400" Header="Topics" PlaceholderText="Add a topic" />
+    </local:Example>
+
+    <local:Example Title="In a form">
+        <cf:CfForm Width="400">
+            <cf:CfTagsInput
+                x:Name="Skills"
+                cf:Cf.IsRequired="True"
+                Description="Separate the skills with commas."
+                Header="Skills" />
+            <cf:CfInline>
+                <Button cf:CfForm.IsSubmit="True" Content="Save" />
+                <Button cf:Cf.Variant="Secondary" Click="Reset" Content="Reset" />
+            </cf:CfInline>
+        </cf:CfForm>
+    </local:Example>
+
+    <local:Example Title="Validation">
+        <cf:CfTagsInput x:Name="People" Width="400" Header="Invite people" />
+    </local:Example>
+
+    <local:Example Title="Maximum">
+        <cf:CfTagsInput x:Name="Hashtags" Width="400" Description="Up to 3." Header="Hashtags" Max="3" />
+    </local:Example>
+
+    <local:Example Title="Controlled">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace2}">
+            <cf:CfTagsInput x:Name="Ingredients" Header="Ingredients" ValuesChanged="Count" />
+            <TextBlock x:Name="Total" cf:Cf.Size="Md" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="States">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace4}">
+            <cf:CfTagsInput cf:Cf.Error="Add at least one keyword." Header="Keywords" />
+            <cf:CfTagsInput x:Name="Languages" Header="Languages" IsEnabled="False" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Translated">
+        <cf:CfTagsInput x:Name="Genres" Width="400" Header="Genres" Max="3" />
+    </local:Example>
+</local:GalleryPage>

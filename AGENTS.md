@@ -6,7 +6,8 @@ may refine them for its own directory.
 ## Project intent
 
 This repository is the portable design system for cofob.dev sites. It is an npm-workspaces monorepo with a
-shared CSS/controller foundation, React and Svelte adapters, example projects, and an Astro showroom.
+shared CSS/controller foundation, React and Svelte adapters, example projects, and an Astro showroom. Native packages
+for Windows, Apple platforms, Android, and gpui are next to them.
 
 The design is minimal, and so are the site and the documentation. Titles are literal. Do not add slogans, labels above
 headings, decorative icons, or sections that a reader does not need. See `docs/DESIGN_LANGUAGE.md`.
@@ -56,6 +57,35 @@ this repository.
 - Do not introduce utility CSS generators, CSS-in-JS, framework-specific style copies, or hard-coded theme colors.
 - Use semantic tokens for color, spacing, type, radii, shadows, z-index, and motion.
 
+### Native packages
+
+- `packages/design-system-windows` (WinUI 3), `design-system-apple` (SwiftUI for macOS and iOS),
+  `design-system-android` (Jetpack Compose), and `design-system-gpui` (Rust) are private npm workspaces only for their
+  versions. npm does not build, test, or publish them. They are not published yet. Each README has the commands for
+  builds, tests, and stored pictures.
+- Windows, Apple, and Android have the styles `cofob`, which looks like the web, and `system`, which uses the
+  controls of the platform. gpui has only `cofob`.
+- Colors, sizes, and fonts come from the CSS tokens. After a change of a token, run `npm run tokens:native`. Do not
+  edit the generated files.
+- `apps/showroom/src/data/native/<platform>.json` has the state of each component: `done` with the name in the
+  package (`api`) or the control of the platform (`system`), `planned`, or `none` with a `reason`. A `note` says a
+  difference that a user must know.
+- Each package has a gallery with one page for each component. The showroom reads the code of its examples from
+  there, see `apps/showroom/src/native/`. Give an example the title from `src/examples/<Component>/examples.json` if
+  it shows the same.
+- The API in the native tabs and in the llms files comes from the public declarations and their comments, see
+  `apps/showroom/src/native/api.ts`. The `api` in the state file is the name of a public declaration.
+- The rules for native apps are in `apps/showroom/src/llms/native/`. If a text in `component-usage.json` is only true for
+  the web, write the text for the native packages in its key `native`.
+- The gallery is also the showroom app with the documentation. `npm run docs:native` writes its texts to `docs.json`,
+  which is not in Git. The format is in `tools/native-docs/`. Do not write texts of the documentation in an app.
+- `npm run check:native` checks the tokens, the state files, that every component that is done has an example and an API,
+  and that the native llms files have no words for the web.
+- Git keeps every stored picture forever. Store pictures once at the end of the work, dark only for a component with
+  colors of its own, and stay below about 15 MB for each platform. Take them only in the environment that the README
+  names.
+- The jobs are in `.github/workflows/native.yml` and run only if a native package or the tokens change.
+
 ## Public component work
 
 When adding or changing a public component:
@@ -71,7 +101,8 @@ When adding or changing a public component:
 7. Add usage examples in `apps/showroom/src/examples/<Component>/`: `examples.json` with the order and titles, and
    `<id>.html`, `<id>.tsx`, and `<id>.svelte` for each example. The component page renders these files and shows
    their code. Together they must use every parameter; add an example for each different use of the component.
-8. Cover behavior, accessibility, package exports, and visual changes at the appropriate test layer.
+8. Add the component to the state files of the native platforms as `planned`, or as `none` with a reason.
+9. Cover behavior, accessibility, package exports, and visual changes at the appropriate test layer.
 
 Composition should be idiomatic: React uses `children`/React nodes, Svelte uses snippets, and HTML uses semantic
 children and data attributes. Router-specific imports do not belong in portable components.
@@ -109,6 +140,8 @@ children and data attributes. Router-specific imports do not belong in portable 
   `tests/e2e/templates.spec.ts` runs their code.
 - Say when to use a component, and when another one fits better, in `apps/showroom/src/data/component-usage.json`.
   Say what a color token is for in `token-usage.json`.
+- `/native/` has the setup of the native packages, from `apps/showroom/src/native/setup.ts`, and
+  `/native/components/` has the state of the components. The llms files of the native packages use the same data.
 - Do not remove visual snapshot baselines merely to make tests pass; inspect the change and update snapshots only
   when the new rendering is intentional.
 
@@ -122,6 +155,7 @@ npm run lint
 npm run check:manifest
 npm run check:docs
 npm run check:public-api
+npm run check:native
 npm run check:examples
 npm run typecheck
 npm run build
@@ -153,6 +187,10 @@ npm run check:packages
 - The CSS, React, Svelte, Asciinema Player, Markdown, and Editor packages are a fixed Changesets group and must be versioned
   together. The assets and stickers packages are versioned independently.
 - Add a changeset for publishable user-facing changes; do not edit package versions by hand.
+- The native packages have a version each. `npm run version-packages` writes it from `package.json` into the files of the
+  build tools, and `npm run check:native` compares them. The release workflow publishes and tags none of them. Keep
+  `private` in their `package.json`, `privatePackages.tag` in `.changeset/config.json`, and `publish = false` in
+  `Cargo.toml`. See `docs/OPERATIONS.md`.
 - The release workflow publishes every package to GitHub Packages under the `@cofob` scope and, through
   `scripts/publish-npm.mjs`, to the public npm registry under the `@cofob2` scope with the same versions. Source
   workspaces keep the `@cofob` scope; see `docs/OPERATIONS.md` for npm trusted publishing.

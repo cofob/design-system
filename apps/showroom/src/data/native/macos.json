@@ -1,0 +1,518 @@
+{
+  "ThemeProvider": {
+    "state": "done",
+    "api": "cofobTheme",
+    "styles": ["cofob", "system"]
+  },
+  "ThemeScript": {
+    "state": "none",
+    "reason": "There is no page paint."
+  },
+  "ThemeToggle": {
+    "state": "done",
+    "api": "CfThemeToggle",
+    "styles": ["cofob", "system"]
+  },
+  "SkipLink": {
+    "state": "none",
+    "reason": "Screen readers move between headings and areas."
+  },
+  "AppShell": {
+    "state": "done",
+    "system": "NavigationSplitView",
+    "styles": ["cofob", "system"]
+  },
+  "Heading": {
+    "state": "done",
+    "api": "cfHeading",
+    "styles": ["cofob", "system"]
+  },
+  "Text": {
+    "state": "done",
+    "api": "cfText",
+    "styles": ["cofob", "system"]
+  },
+  "Link": {
+    "state": "done",
+    "api": "CfLinkStyle",
+    "styles": ["cofob", "system"]
+  },
+  "Prose": {
+    "state": "planned"
+  },
+  "Code": {
+    "state": "done",
+    "api": "CfCode",
+    "styles": ["cofob", "system"]
+  },
+  "Highlight": {
+    "state": "done",
+    "api": "highlighting",
+    "styles": ["cofob", "system"]
+  },
+  "Container": {
+    "state": "done",
+    "api": "cfContainer",
+    "styles": ["cofob", "system"]
+  },
+  "Section": {
+    "state": "done",
+    "api": "CfSection",
+    "styles": ["cofob", "system"]
+  },
+  "Stack": {
+    "state": "done",
+    "system": "VStack",
+    "styles": ["cofob", "system"]
+  },
+  "Inline": {
+    "state": "done",
+    "api": "CfInline",
+    "styles": ["cofob", "system"]
+  },
+  "Grid": {
+    "state": "done",
+    "api": "CfGrid",
+    "styles": ["cofob", "system"]
+  },
+  "Split": {
+    "state": "done",
+    "api": "CfSplit",
+    "styles": ["cofob", "system"]
+  },
+  "Splitter": {
+    "state": "planned"
+  },
+  "Panel": {
+    "state": "planned"
+  },
+  "StatusBar": {
+    "state": "done",
+    "api": "CfStatusBar",
+    "styles": ["cofob", "system"]
+  },
+  "ActionBar": {
+    "state": "done",
+    "api": "CfActionBar",
+    "styles": ["cofob", "system"]
+  },
+  "Separator": {
+    "state": "done",
+    "api": "cfSeparator",
+    "styles": ["cofob", "system"]
+  },
+  "VisuallyHidden": {
+    "state": "none",
+    "reason": "Use the accessibility label of the platform."
+  },
+  "Button": {
+    "state": "done",
+    "api": "CfButtonStyle",
+    "styles": ["cofob", "system"]
+  },
+  "IconButton": {
+    "state": "done",
+    "api": "CfIconButtonStyle",
+    "styles": ["cofob", "system"]
+  },
+  "ButtonGroup": {
+    "state": "done",
+    "api": "CfButtonGroup",
+    "styles": ["cofob", "system"]
+  },
+  "Form": {
+    "state": "done",
+    "api": "CfForm",
+    "styles": ["cofob", "system"]
+  },
+  "Field": {
+    "state": "done",
+    "api": "CfField",
+    "styles": ["cofob", "system"]
+  },
+  "Fieldset": {
+    "state": "done",
+    "api": "CfFieldset",
+    "styles": ["cofob", "system"]
+  },
+  "FieldLayout": {
+    "state": "done",
+    "api": "CfFieldLayout",
+    "styles": ["cofob", "system"]
+  },
+  "FieldRow": {
+    "state": "done",
+    "api": "CfFieldRow",
+    "styles": ["cofob", "system"]
+  },
+  "FieldList": {
+    "state": "done",
+    "api": "CfFieldList",
+    "styles": ["cofob", "system"]
+  },
+  "TextField": {
+    "state": "done",
+    "api": "CfTextField",
+    "styles": ["cofob", "system"]
+  },
+  "Textarea": {
+    "state": "planned"
+  },
+  "RichTextEditor": {
+    "state": "planned"
+  },
+  "PasswordInput": {
+    "state": "planned"
+  },
+  "SearchField": {
+    "state": "planned"
+  },
+  "DateField": {
+    "state": "planned"
+  },
+  "TimeField": {
+    "state": "planned"
+  },
+  "Select": {
+    "state": "planned"
+  },
+  "Checkbox": {
+    "state": "done",
+    "api": "cfCheckbox",
+    "styles": ["cofob", "system"]
+  },
+  "Switch": {
+    "state": "done",
+    "api": "CfSwitchStyle",
+    "styles": ["cofob", "system"]
+  },
+  "Radio": {
+    "state": "done",
+    "api": "CfRadioGroup",
+    "styles": ["cofob", "system"]
+  },
+  "RadioGroup": {
+    "state": "done",
+    "api": "CfRadioGroup",
+    "styles": ["cofob", "system"]
+  },
+  "Combobox": {
+    "state": "planned"
+  },
+  "Listbox": {
+    "state": "planned"
+  },
+  "TagsInput": {
+    "state": "planned"
+  },
+  "FileUpload": {
+    "state": "planned"
+  },
+  "Slider": {
+    "state": "done",
+    "api": "CfSlider",
+    "styles": ["cofob", "system"]
+  },
+  "SegmentedControl": {
+    "state": "done",
+    "api": "CfSegmentedControl",
+    "styles": ["cofob", "system"]
+  },
+  "ToggleGroup": {
+    "state": "done",
+    "api": "CfToggleGroup",
+    "styles": ["cofob", "system"]
+  },
+  "CheckboxGroup": {
+    "state": "done",
+    "api": "CfCheckboxGroup",
+    "styles": ["cofob", "system"]
+  },
+  "NumberField": {
+    "state": "done",
+    "api": "CfNumberField",
+    "styles": ["cofob", "system"]
+  },
+  "ColorField": {
+    "state": "planned"
+  },
+  "CopyButton": {
+    "state": "done",
+    "api": "CfCopyButton",
+    "styles": ["cofob", "system"]
+  },
+  "Captcha": {
+    "state": "none",
+    "reason": "Web check."
+  },
+  "Badge": {
+    "state": "planned"
+  },
+  "StatusIndicator": {
+    "state": "planned"
+  },
+  "Tag": {
+    "state": "planned"
+  },
+  "Alert": {
+    "state": "planned"
+  },
+  "Card": {
+    "state": "planned"
+  },
+  "EmptyState": {
+    "state": "planned"
+  },
+  "CodeBlock": {
+    "state": "planned"
+  },
+  "Markdown": {
+    "state": "planned"
+  },
+  "TerminalCodeBlock": {
+    "state": "planned"
+  },
+  "Log": {
+    "state": "planned"
+  },
+  "AsciinemaPlayer": {
+    "state": "planned"
+  },
+  "Table": {
+    "state": "planned"
+  },
+  "TableSortHeader": {
+    "state": "planned"
+  },
+  "TableSelection": {
+    "state": "planned"
+  },
+  "TableCheckbox": {
+    "state": "planned"
+  },
+  "TableSkeleton": {
+    "state": "planned"
+  },
+  "TableEmpty": {
+    "state": "planned"
+  },
+  "DescriptionList": {
+    "state": "done",
+    "api": "CfDescriptionList",
+    "styles": ["cofob", "system"]
+  },
+  "List": {
+    "state": "planned"
+  },
+  "Tree": {
+    "state": "planned"
+  },
+  "Board": {
+    "state": "planned"
+  },
+  "Calendar": {
+    "state": "planned"
+  },
+  "Stat": {
+    "state": "planned"
+  },
+  "Sparkline": {
+    "state": "planned"
+  },
+  "LineChart": {
+    "state": "planned"
+  },
+  "Swatch": {
+    "state": "planned"
+  },
+  "FormatNumber": {
+    "state": "planned"
+  },
+  "FormatBytes": {
+    "state": "planned"
+  },
+  "RelativeTime": {
+    "state": "planned"
+  },
+  "Timeline": {
+    "state": "planned"
+  },
+  "Kbd": {
+    "state": "done",
+    "api": "CfKbd",
+    "styles": ["cofob", "system"]
+  },
+  "Progress": {
+    "state": "planned"
+  },
+  "Meter": {
+    "state": "planned"
+  },
+  "UptimeBar": {
+    "state": "planned"
+  },
+  "Spinner": {
+    "state": "done",
+    "api": "CfSpinnerStyle",
+    "styles": ["cofob", "system"]
+  },
+  "CircularProgress": {
+    "state": "planned"
+  },
+  "Skeleton": {
+    "state": "planned"
+  },
+  "AudioPlayer": {
+    "state": "planned"
+  },
+  "VideoPlayer": {
+    "state": "planned"
+  },
+  "Pagination": {
+    "state": "planned"
+  },
+  "PageLinks": {
+    "state": "planned"
+  },
+  "Breadcrumbs": {
+    "state": "done",
+    "api": "CfBreadcrumbs",
+    "styles": ["cofob", "system"]
+  },
+  "Stepper": {
+    "state": "planned"
+  },
+  "TableOfContents": {
+    "state": "planned"
+  },
+  "Sidebar": {
+    "state": "planned"
+  },
+  "CommandPalette": {
+    "state": "planned"
+  },
+  "Dialog": {
+    "state": "planned"
+  },
+  "ConfirmDialog": {
+    "state": "planned"
+  },
+  "Drawer": {
+    "state": "planned"
+  },
+  "Popover": {
+    "state": "planned"
+  },
+  "DropdownMenu": {
+    "state": "planned"
+  },
+  "ContextMenu": {
+    "state": "planned"
+  },
+  "MenuBar": {
+    "state": "done",
+    "system": "Commands",
+    "styles": ["cofob", "system"]
+  },
+  "Tabs": {
+    "state": "planned"
+  },
+  "TabNav": {
+    "state": "planned"
+  },
+  "Accordion": {
+    "state": "planned"
+  },
+  "Disclosure": {
+    "state": "planned"
+  },
+  "Tooltip": {
+    "state": "planned"
+  },
+  "ToastProvider": {
+    "state": "planned"
+  },
+  "ToastViewport": {
+    "state": "planned"
+  },
+  "BlueLine": {
+    "state": "done",
+    "api": "cfBlueLine",
+    "styles": ["cofob", "system"]
+  },
+  "Navbar": {
+    "state": "done",
+    "system": "toolbar",
+    "styles": ["cofob", "system"]
+  },
+  "Footer": {
+    "state": "none",
+    "reason": "Part of a web page."
+  },
+  "PostCard": {
+    "state": "planned"
+  },
+  "LatestPostCard": {
+    "state": "planned"
+  },
+  "SearchResultCard": {
+    "state": "planned"
+  },
+  "ResponsiveImage": {
+    "state": "planned"
+  },
+  "Avatar": {
+    "state": "planned"
+  },
+  "InlineEmoji": {
+    "state": "planned"
+  },
+  "MediaGrid": {
+    "state": "planned"
+  },
+  "Lightbox": {
+    "state": "planned"
+  },
+  "Figure": {
+    "state": "planned"
+  },
+  "ChatThread": {
+    "state": "planned"
+  },
+  "MessageComposer": {
+    "state": "planned"
+  },
+  "MessageQuote": {
+    "state": "planned"
+  },
+  "Reactions": {
+    "state": "planned"
+  },
+  "Poll": {
+    "state": "planned"
+  },
+  "LinkPreview": {
+    "state": "planned"
+  },
+  "AttachmentList": {
+    "state": "planned"
+  },
+  "EmojiPicker": {
+    "state": "planned"
+  },
+  "VoiceRecorder": {
+    "state": "planned"
+  },
+  "Sticker": {
+    "state": "planned"
+  },
+  "AnimatedSticker": {
+    "state": "planned"
+  },
+  "AnimatedEmoji": {
+    "state": "planned"
+  },
+  "AnimatedStickerToggle": {
+    "state": "planned"
+  }
+}

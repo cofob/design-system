@@ -1,5 +1,7 @@
 ---
+import { Image } from "astro:assets";
 import PageHeader from "../components/PageHeader.astro";
+import { nativeApps } from "../data/native-apps";
 import Layout from "../layouts/Layout.astro";
 
 const examples = [
@@ -57,10 +59,13 @@ const examples = [
 ];
 ---
 
-<Layout title="Examples" description="Ten projects that use the design system.">
+<Layout
+  title="Examples"
+  description="Projects that use the design system, for the web and for native platforms."
+>
   <PageHeader
     title="Examples"
-    description="Ten projects that use the design system. Copy one to start a real project."
+    description="Projects that use the design system. Copy one to start a real project."
   />
   <div class="astro-examples">
     {
@@ -81,4 +86,53 @@ const examples = [
       ))
     }
   </div>
+  {
+    nativeApps.length > 0 && (
+      <div class="astro-native-apps">
+        <h2 id="native">Native applications</h2>
+        <p>
+          The same applications for native platforms, with local data. <a href="/native/">Packages</a>
+        </p>
+        {nativeApps.map(({ id, title, description, platforms }) => (
+          <div class="astro-example-project">
+            <h3 id={`native-${id}`}>{title}</h3>
+            <p>{description}</p>
+            <ul class="astro-native-app-platforms" role="list">
+              {platforms.map(({ title: platform, path, light, dark }) => (
+                <li>
+                  {(light || dark) && (
+                    <div class="astro-native-app-picture">
+                      {light && (
+                        <Image
+                          src={light}
+                          width={960}
+                          alt={`${title} for ${platform}`}
+                          data-mode={dark && "light"}
+                        />
+                      )}
+                      {dark && (
+                        <Image
+                          src={dark}
+                          width={960}
+                          alt={`${title} for ${platform}`}
+                          data-mode={light && "dark"}
+                        />
+                      )}
+                    </div>
+                  )}
+                  <a
+                    class="cf-link"
+                    href={`https://github.com/cofob/design-system/tree/main/${path}`}
+                    aria-label={`Source code for ${platform}: ${title}`}
+                  >
+                    Source code for {platform}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    )
+  }
 </Layout>

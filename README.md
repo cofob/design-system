@@ -34,6 +34,17 @@ export const Save = () => <Button>Save</Button>;
 | [`design-system-stickers`](packages/design-system-stickers)                 | Telegram stickers and emoji                          |
 | [`design-system-assets`](packages/design-system-assets)                     | Converter from Telegram `.tgs` files to WebM and SVG |
 
+Native packages, which are not published yet:
+
+| Package                                                   | Content                             |
+| --------------------------------------------------------- | ----------------------------------- |
+| [`design-system-windows`](packages/design-system-windows) | WinUI 3                             |
+| [`design-system-apple`](packages/design-system-apple)     | SwiftUI for macOS, iOS, and iPadOS  |
+| [`design-system-android`](packages/design-system-android) | Jetpack Compose                     |
+| [`design-system-gpui`](packages/design-system-gpui)       | Rust, for Windows, macOS, and Linux |
+
+[Native platforms](https://design.cofob.dev/native/) has the setup and the state of the components.
+
 npm has the packages under `@cofob2`. GitHub Packages has the same versions under `@cofob` and needs a token with `read:packages`. This repository uses the `@cofob` names.
 
 ## Development
@@ -51,6 +62,7 @@ npm run dev
 | `npm run check`                           | Types, builds, unit tests, documentation, and packages     |
 | `npm run lint` and `npm run format:check` | Code style                                                 |
 | `npm run check:examples`                  | Component examples                                         |
+| `npm run check:native`                    | Tokens, states, and examples of the native packages        |
 | `npm run test:e2e`                        | Behavior and accessibility in the browser                  |
 | `npm run test:examples`                   | The projects in `examples`                                 |
 | `npm run test:visual`                     | Screenshots. Needs Linux, Docker, and `npm run build:site` |

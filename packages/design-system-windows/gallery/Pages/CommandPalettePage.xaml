@@ -1,0 +1,48 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.CommandPalettePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <Button cf:Cf.Variant="Secondary" Click="GoToPage" Content="Go to page" />
+    </local:Example>
+
+    <local:Example Title="Command details">
+        <Button cf:Cf.Variant="Secondary" Click="OpenCommands" Content="Open commands" />
+    </local:Example>
+
+    <local:Example Title="Run a command">
+        <StackPanel cf:Cf.Gap="Sm">
+            <TextBlock x:Name="Status" cf:Cf.Size="Md" Text="Status: To do" />
+            <Button cf:Cf.Variant="Secondary" Click="ChangeStatus" Content="Change status" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Keyboard shortcut">
+        <StackPanel cf:Cf.Gap="Sm" Orientation="Horizontal">
+            <Button cf:Cf.Variant="Secondary" Click="GoToPage" Content="Search">
+                <Button.KeyboardAccelerators>
+                    <KeyboardAccelerator Key="K" Modifiers="Control" />
+                </Button.KeyboardAccelerators>
+            </Button>
+            <cf:CfKbd VerticalAlignment="Center" Keys="Ctrl+K" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Nested pages">
+        <StackPanel cf:Cf.Gap="Sm">
+            <Button cf:Cf.Variant="Secondary" Click="Preferences" Content="Preferences" />
+            <TextBlock x:Name="Preference" cf:Cf.Size="Md" Text="None" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Results from a server">
+        <Button cf:Cf.Variant="Secondary" Click="FindPeople" Content="Find people" />
+    </local:Example>
+
+    <local:Example Title="Labels">
+        <Button cf:Cf.Variant="Secondary" Click="Assign" Content="Assign" />
+    </local:Example>
+</local:GalleryPage>

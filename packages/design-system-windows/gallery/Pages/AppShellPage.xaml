@@ -1,0 +1,160 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.AppShellPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <Border
+            Height="220"
+            BorderBrush="{ThemeResource CfBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource CfRadiusMd}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TitleBar Title="Field notes" />
+                <cf:CfContainer Grid.Row="1" Size="Default">
+                    <TextBlock Margin="0,16" cf:Cf.Heading="1" cf:Cf.HeadingSize="Xl" Text="Latest entries" />
+                </cf:CfContainer>
+                <TextBlock
+                    Grid.Row="2"
+                    Margin="16,8"
+                    cf:Cf.Size="Sm"
+                    cf:Cf.Tone="Muted"
+                    Text="Published under CC BY 4.0" />
+            </Grid>
+        </Border>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Navigation">
+        <Border
+            Height="220"
+            BorderBrush="{ThemeResource CfBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource CfRadiusMd}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TitleBar Title="Field notes" />
+                <NavigationView
+                    Grid.Row="1"
+                    IsBackButtonVisible="Collapsed"
+                    IsPaneToggleButtonVisible="False"
+                    IsSettingsVisible="False"
+                    OpenPaneLength="180"
+                    PaneDisplayMode="Top">
+                    <NavigationView.MenuItems>
+                        <NavigationViewItem Content="Blog" IsSelected="True" />
+                        <NavigationViewItem Content="Projects" />
+                    </NavigationView.MenuItems>
+                    <cf:CfContainer Size="Default">
+                        <TextBlock Margin="0,16" cf:Cf.Heading="1" cf:Cf.HeadingSize="Xl" Text="Latest entries" />
+                    </cf:CfContainer>
+                </NavigationView>
+                <TextBlock
+                    Grid.Row="2"
+                    Margin="16,8"
+                    cf:Cf.Size="Sm"
+                    cf:Cf.Tone="Muted"
+                    Text="© 2026 Field notes" />
+            </Grid>
+        </Border>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Sidebar">
+        <Border
+            Height="220"
+            BorderBrush="{ThemeResource CfBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource CfRadiusMd}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TitleBar Title="Shop" />
+                <NavigationView
+                    Grid.Row="1"
+                    IsBackButtonVisible="Collapsed"
+                    IsPaneToggleButtonVisible="False"
+                    IsSettingsVisible="False"
+                    OpenPaneLength="180"
+                    PaneDisplayMode="Left">
+                    <NavigationView.MenuItems>
+                        <NavigationViewItem Content="Orders" IsSelected="True" />
+                        <NavigationViewItem Content="Customers" />
+                    </NavigationView.MenuItems>
+                    <cf:CfContainer Size="Default">
+                        <TextBlock Margin="0,16" cf:Cf.Heading="1" cf:Cf.HeadingSize="Xl" Text="Orders" />
+                    </cf:CfContainer>
+                </NavigationView>
+                <TextBlock
+                    Grid.Row="2"
+                    Margin="16,8"
+                    cf:Cf.Size="Sm"
+                    cf:Cf.Tone="Muted"
+                    Text="© 2026 Shop" />
+            </Grid>
+        </Border>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Width">
+        <Border
+            Height="220"
+            BorderBrush="{ThemeResource CfBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource CfRadiusMd}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <TitleBar Title="Field notes" />
+                <cf:CfContainer Grid.Row="1" Size="Wide">
+                    <TextBlock Margin="0,16" cf:Cf.Heading="1" cf:Cf.HeadingSize="Xl" Text="Latest entries" />
+                </cf:CfContainer>
+
+            </Grid>
+        </Border>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Application that fills the window">
+        <Border
+            Height="220"
+            BorderBrush="{ThemeResource CfBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="{ThemeResource CfRadiusMd}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <cf:CfSplitter>
+                    <cf:CfSplitterPane Label="Files" Size="200">
+                        <cf:CfPane Title="Files">
+                            <TextBlock cf:Cf.Size="Md" Text="notes.md" />
+                        </cf:CfPane>
+                    </cf:CfSplitterPane>
+                    <cf:CfSplitterPane>
+                        <cf:CfPane Title="notes.md">
+                            <TextBlock cf:Cf.Size="Md" Text="Buy a new belt for the printer." />
+                        </cf:CfPane>
+                    </cf:CfSplitterPane>
+                </cf:CfSplitter>
+                <cf:CfStatusBar Grid.Row="1" AutomationProperties.Name="Folder">
+                    <TextBlock Text="1 file" />
+                </cf:CfStatusBar>
+            </Grid>
+        </Border>
+    </local:Example>
+</local:GalleryPage>

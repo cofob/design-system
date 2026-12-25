@@ -1,0 +1,32 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.TableSortHeaderPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery"
+    xmlns:pages="using:Cofob.Gallery.Pages">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfTable
+            x:Name="Files"
+            AutomationProperties.Name="Files"
+            ItemsSource="{x:Bind Sizes}">
+            <cf:CfTableColumn Header="Name" IsRowHeader="True" CanSort="True" SortBy="{x:Bind NameOf}" Path="Name" />
+            <cf:CfTableColumn Header="Size" IsNumeric="True" CanSort="True" SortBy="{x:Bind SizeOf}">
+                <DataTemplate x:DataType="pages:FileSize">
+                    <TextBlock Style="{StaticResource CfTableTextStyle}" Text="{x:Bind Text}" />
+                </DataTemplate>
+            </cf:CfTableColumn>
+        </cf:CfTable>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Dates">
+        <cf:CfTable
+            x:Name="Releases"
+            AutomationProperties.Name="Releases"
+            ItemsSource="{x:Bind Versions}">
+            <cf:CfTableColumn Header="Version" IsRowHeader="True" Path="Version" />
+            <cf:CfTableColumn Header="Date" CanSort="True" SortBy="{x:Bind DateOf}" Path="Label" />
+        </cf:CfTable>
+    </local:Example>
+</local:GalleryPage>

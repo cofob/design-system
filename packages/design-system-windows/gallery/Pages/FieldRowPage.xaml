@@ -1,0 +1,53 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.FieldRowPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <cf:CfFieldRow Width="400" Header="Size in centimeters">
+            <NumberBox AutomationProperties.Name="Width" Value="80" />
+            <NumberBox AutomationProperties.Name="Height" Value="200" />
+        </cf:CfFieldRow>
+    </local:Example>
+
+    <local:Example Title="Action">
+        <cf:CfFieldRow Width="400" Header="Seed">
+            <cf:CfFieldRow.Action>
+                <Button cf:Cf.IsIconOnly="True" cf:Cf.Variant="Ghost" AutomationProperties.Name="New seed">
+                    <FontIcon Glyph="&#xE72C;" />
+                </Button>
+            </cf:CfFieldRow.Action>
+            <TextBox AutomationProperties.Name="Seed" Text="4821" />
+        </cf:CfFieldRow>
+    </local:Example>
+
+    <local:Example Title="Hint and error">
+        <StackPanel Width="480" Spacing="{ThemeResource CfSpace4}">
+            <cf:CfFieldRow Description="First and last day." Header="Trip">
+                <CalendarDatePicker x:Name="First" HorizontalAlignment="Stretch" AutomationProperties.Name="First day" />
+                <CalendarDatePicker x:Name="Last" HorizontalAlignment="Stretch" AutomationProperties.Name="Last day" />
+            </cf:CfFieldRow>
+            <cf:CfFieldRow cf:Cf.Error="The last day is before the first day." Header="Stay">
+                <CalendarDatePicker x:Name="Arrival" HorizontalAlignment="Stretch" AutomationProperties.Name="Arrival" />
+                <CalendarDatePicker x:Name="Departure" HorizontalAlignment="Stretch" AutomationProperties.Name="Departure" />
+            </cf:CfFieldRow>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="In a field layout">
+        <cf:CfFieldLayout Width="480">
+            <TextBox Header="Folder" Text="Photos" />
+            <cf:CfFieldRow Header="Position">
+                <TextBox AutomationProperties.Name="Position X" Text="0" />
+                <TextBox AutomationProperties.Name="Position Y" Text="1.5" />
+                <TextBox AutomationProperties.Name="Position Z" Text="4" />
+            </cf:CfFieldRow>
+            <cf:CfFieldRow Header="Access">
+                <CheckBox Content="Read" IsChecked="True" />
+                <CheckBox Content="Write" />
+            </cf:CfFieldRow>
+        </cf:CfFieldLayout>
+    </local:Example>
+</local:GalleryPage>

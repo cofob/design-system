@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Axe.Windows" Version="2.4.2" />
+    <PackageVersion Include="Cofob.DesignSystem.WinUI" Version="$(CfPackageVersion)" />
+    <PackageVersion Include="FlaUI.UIA3" Version="5.0.0" />
+    <PackageVersion Include="Cofob.DesignSystem.WinUI.Asciinema" Version="$(CfPackageVersion)" />
+    <PackageVersion Include="Cofob.DesignSystem.WinUI.Markdown" Version="$(CfPackageVersion)" />
+    <PackageVersion Include="Cofob.DesignSystem.WinUI.Stickers" Version="$(CfPackageVersion)" />
+    <PackageVersion Include="Markdig" Version="1.8.0" />
+    <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <PackageVersion Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
+    <PackageVersion Include="SkiaSharp.Skottie" Version="4.159.0" />
+  </ItemGroup>
+</Project>

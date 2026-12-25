@@ -1,0 +1,52 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.LogPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery"
+    xmlns:pages="using:Cofob.Gallery.Pages">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfLog AutomationProperties.Name="Server log" Lines="{x:Bind pages:LogPage.Server}" />
+    </local:Example>
+
+    <local:Example Title="New lines">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace4}">
+            <cf:CfLog
+                MaxHeight="160"
+                AutomationProperties.Name="Copied files"
+                Lines="{x:Bind Copied}" />
+            <Button HorizontalAlignment="Stretch" Click="Copy" Content="Copy a file" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Search">
+        <cf:CfLog AutomationProperties.Name="Log with search results" Lines="{x:Bind pages:LogPage.Server}" Query="email" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Command output">
+        <cf:CfPane
+            Title="Console"
+            Height="192"
+            IsScrollable="False"
+            Padding="0">
+            <cf:CfLog
+                MaxHeight="Infinity"
+                VerticalAlignment="Stretch"
+                AutomationProperties.Name="Output"
+                BorderThickness="0"
+                CornerRadius="0"
+                IsAnnounced="True"
+                Lines="{x:Bind Output}" />
+        </cf:CfPane>
+    </local:Example>
+
+    <local:Example Title="Locale and time zone">
+        <cf:CfLog
+            AutomationProperties.Name="گزارش سرور"
+            FlowDirection="RightToLeft"
+            Language="fa"
+            Lines="{x:Bind Persian}"
+            TimeZone="Asia/Tehran" />
+    </local:Example>
+</local:GalleryPage>

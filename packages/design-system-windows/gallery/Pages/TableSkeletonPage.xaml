@@ -1,0 +1,38 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.TableSkeletonPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery"
+    xmlns:pages="using:Cofob.Gallery.Pages">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfTable
+            AutomationProperties.Name="Files"
+            IsLoading="True">
+            <cf:CfTableColumn Header="Name" IsRowHeader="True" Path="Name" />
+            <cf:CfTableColumn Header="Size" IsNumeric="True" Path="Value" />
+        </cf:CfTable>
+    </local:Example>
+
+    <local:Example Title="Loading and data">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace2}">
+            <cf:CfTable
+                x:Name="Invoices"
+                AutomationProperties.Name="Invoices"
+                IsLoading="True"
+                ItemsSource="{x:Bind Totals}"
+                LoadingLabel="Loading invoices"
+                LoadingRows="2">
+                <cf:CfTableColumn Header="Invoice" IsRowHeader="True" Path="Name" />
+                <cf:CfTableColumn Header="Total" IsNumeric="True" Path="Value" />
+            </cf:CfTable>
+            <Button
+                x:Name="Toggle"
+                cf:Cf.Size="Sm"
+                cf:Cf.Variant="Secondary"
+                Click="Load"
+                Content="Show data" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

@@ -1,0 +1,730 @@
+{
+  "ThemeProvider": {
+    "state": "done",
+    "api": "ThemeProvider",
+    "styles": ["cofob"],
+    "note": "Theme has the color mode. The application stores it."
+  },
+  "ThemeScript": {
+    "state": "none",
+    "reason": "There is no page paint."
+  },
+  "ThemeToggle": {
+    "state": "done",
+    "api": "ThemeToggle",
+    "styles": ["cofob"]
+  },
+  "SkipLink": {
+    "state": "none",
+    "reason": "Screen readers move between headings and areas."
+  },
+  "AppShell": {
+    "state": "done",
+    "api": "AppShell",
+    "styles": ["cofob"]
+  },
+  "Heading": {
+    "state": "done",
+    "api": "Heading",
+    "styles": ["cofob"],
+    "note": "gpui has no letter spacing."
+  },
+  "Text": {
+    "state": "done",
+    "api": "Text",
+    "styles": ["cofob"]
+  },
+  "Link": {
+    "state": "done",
+    "api": "Link",
+    "styles": ["cofob"]
+  },
+  "Prose": {
+    "state": "done",
+    "api": "Prose",
+    "styles": ["cofob"]
+  },
+  "Code": {
+    "state": "done",
+    "api": "Code",
+    "styles": ["cofob"],
+    "note": "gpui does not report a clipboard error."
+  },
+  "Highlight": {
+    "state": "done",
+    "api": "Highlight",
+    "styles": ["cofob"]
+  },
+  "Container": {
+    "state": "done",
+    "api": "Container",
+    "styles": ["cofob"]
+  },
+  "Section": {
+    "state": "done",
+    "api": "Section",
+    "styles": ["cofob"]
+  },
+  "Stack": {
+    "state": "done",
+    "api": "Stack",
+    "styles": ["cofob"]
+  },
+  "Inline": {
+    "state": "done",
+    "api": "Inline",
+    "styles": ["cofob"]
+  },
+  "Grid": {
+    "state": "done",
+    "api": "Grid",
+    "styles": ["cofob"]
+  },
+  "Split": {
+    "state": "done",
+    "api": "Split",
+    "styles": ["cofob"],
+    "note": "The side is not sticky. Put a ScrollArea into the content."
+  },
+  "Splitter": {
+    "state": "done",
+    "api": "Splitter",
+    "styles": ["cofob"]
+  },
+  "Panel": {
+    "state": "done",
+    "api": "Panel",
+    "styles": ["cofob"]
+  },
+  "StatusBar": {
+    "state": "done",
+    "api": "StatusBar",
+    "styles": ["cofob"]
+  },
+  "ActionBar": {
+    "state": "done",
+    "api": "ActionBar",
+    "styles": ["cofob"],
+    "note": "Not sticky. Put it below the content that scrolls"
+  },
+  "Separator": {
+    "state": "done",
+    "api": "Separator",
+    "styles": ["cofob"]
+  },
+  "VisuallyHidden": {
+    "state": "none",
+    "reason": "Use the accessibility label of the platform."
+  },
+  "Button": {
+    "state": "done",
+    "api": "Button",
+    "styles": ["cofob"]
+  },
+  "IconButton": {
+    "state": "done",
+    "api": "IconButton",
+    "styles": ["cofob"]
+  },
+  "ButtonGroup": {
+    "state": "done",
+    "api": "ButtonGroup",
+    "styles": ["cofob"]
+  },
+  "Form": {
+    "state": "done",
+    "api": "Form",
+    "styles": ["cofob"],
+    "note": "The application passes the errors to the fields and to the form."
+  },
+  "Field": {
+    "state": "done",
+    "api": "Field",
+    "styles": ["cofob"]
+  },
+  "Fieldset": {
+    "state": "done",
+    "api": "Fieldset",
+    "styles": ["cofob"]
+  },
+  "FieldLayout": {
+    "state": "done",
+    "api": "FieldLayout",
+    "styles": ["cofob"]
+  },
+  "FieldRow": {
+    "state": "done",
+    "api": "FieldRow",
+    "styles": ["cofob"]
+  },
+  "FieldList": {
+    "state": "done",
+    "api": "FieldList",
+    "styles": ["cofob"],
+    "note": "The application has the rows."
+  },
+  "TextField": {
+    "state": "done",
+    "api": "TextField",
+    "styles": ["cofob"],
+    "note": "The accessible name also says required and the error, because gpui cannot expose these states."
+  },
+  "Textarea": {
+    "state": "done",
+    "api": "Textarea",
+    "styles": ["cofob"],
+    "note": "A person cannot change the height."
+  },
+  "RichTextEditor": {
+    "state": "done",
+    "api": "RichTextEditor",
+    "styles": ["cofob"],
+    "note": "The value is Markdown. The marks stay visible, and headings have the normal size. No tables, pictures, or task boxes."
+  },
+  "PasswordInput": {
+    "state": "done",
+    "api": "PasswordInput",
+    "styles": ["cofob"]
+  },
+  "SearchField": {
+    "state": "done",
+    "api": "SearchField",
+    "styles": ["cofob"]
+  },
+  "DateField": {
+    "state": "done",
+    "api": "DateField",
+    "styles": ["cofob"]
+  },
+  "TimeField": {
+    "state": "done",
+    "api": "TimeField",
+    "styles": ["cofob"]
+  },
+  "Select": {
+    "state": "done",
+    "api": "Select",
+    "styles": ["cofob"]
+  },
+  "Checkbox": {
+    "state": "done",
+    "api": "Checkbox",
+    "styles": ["cofob"]
+  },
+  "Switch": {
+    "state": "done",
+    "api": "Switch",
+    "styles": ["cofob"]
+  },
+  "Radio": {
+    "state": "done",
+    "api": "Radio",
+    "styles": ["cofob"]
+  },
+  "RadioGroup": {
+    "state": "done",
+    "api": "RadioGroup",
+    "styles": ["cofob"]
+  },
+  "Combobox": {
+    "state": "done",
+    "api": "Combobox",
+    "styles": ["cofob"],
+    "note": "A screen reader hears the highlighted option as an announcement."
+  },
+  "Listbox": {
+    "state": "done",
+    "api": "Listbox",
+    "styles": ["cofob"]
+  },
+  "TagsInput": {
+    "state": "done",
+    "api": "TagsInput",
+    "styles": ["cofob"]
+  },
+  "FileUpload": {
+    "state": "done",
+    "api": "FileUpload",
+    "styles": ["cofob"]
+  },
+  "Slider": {
+    "state": "done",
+    "api": "Slider",
+    "styles": ["cofob"]
+  },
+  "SegmentedControl": {
+    "state": "done",
+    "api": "SegmentedControl",
+    "styles": ["cofob"]
+  },
+  "ToggleGroup": {
+    "state": "done",
+    "api": "ToggleGroup",
+    "styles": ["cofob"]
+  },
+  "CheckboxGroup": {
+    "state": "done",
+    "api": "CheckboxGroup",
+    "styles": ["cofob"]
+  },
+  "NumberField": {
+    "state": "done",
+    "api": "NumberField",
+    "styles": ["cofob"]
+  },
+  "ColorField": {
+    "state": "done",
+    "api": "ColorField",
+    "styles": ["cofob"]
+  },
+  "CopyButton": {
+    "state": "done",
+    "api": "CopyButton",
+    "styles": ["cofob"],
+    "note": "gpui does not report a clipboard error."
+  },
+  "Captcha": {
+    "state": "none",
+    "reason": "Web check."
+  },
+  "Badge": {
+    "state": "done",
+    "api": "Badge",
+    "styles": ["cofob"]
+  },
+  "StatusIndicator": {
+    "state": "done",
+    "api": "StatusIndicator",
+    "styles": ["cofob"]
+  },
+  "Tag": {
+    "state": "done",
+    "api": "Tag",
+    "styles": ["cofob"]
+  },
+  "Alert": {
+    "state": "done",
+    "api": "Alert",
+    "styles": ["cofob"]
+  },
+  "Card": {
+    "state": "done",
+    "api": "Card",
+    "styles": ["cofob"]
+  },
+  "EmptyState": {
+    "state": "done",
+    "api": "EmptyState",
+    "styles": ["cofob"]
+  },
+  "CodeBlock": {
+    "state": "done",
+    "api": "CodeBlock",
+    "styles": ["cofob"],
+    "note": "The application gives the colors of the code."
+  },
+  "Markdown": {
+    "state": "done",
+    "api": "Markdown",
+    "styles": ["cofob"],
+    "note": "Needs the feature markdown."
+  },
+  "TerminalCodeBlock": {
+    "state": "done",
+    "api": "TerminalCodeBlock",
+    "styles": ["cofob"]
+  },
+  "Log": {
+    "state": "done",
+    "api": "Log",
+    "styles": ["cofob"]
+  },
+  "AsciinemaPlayer": {
+    "state": "none",
+    "reason": "There is no web view."
+  },
+  "Table": {
+    "state": "done",
+    "api": "Table",
+    "styles": ["cofob"],
+    "note": "Columns have equal or explicit widths"
+  },
+  "TableSortHeader": {
+    "state": "done",
+    "api": "TableSortHeader",
+    "styles": ["cofob"]
+  },
+  "TableSelection": {
+    "state": "done",
+    "api": "TableSelection",
+    "styles": ["cofob"]
+  },
+  "TableCheckbox": {
+    "state": "done",
+    "api": "TableCheckbox",
+    "styles": ["cofob"]
+  },
+  "TableSkeleton": {
+    "state": "done",
+    "api": "TableSkeleton",
+    "styles": ["cofob"]
+  },
+  "TableEmpty": {
+    "state": "done",
+    "api": "TableEmpty",
+    "styles": ["cofob"]
+  },
+  "DescriptionList": {
+    "state": "done",
+    "api": "DescriptionList",
+    "styles": ["cofob"]
+  },
+  "List": {
+    "state": "done",
+    "api": "List",
+    "styles": ["cofob"]
+  },
+  "Tree": {
+    "state": "done",
+    "api": "Tree",
+    "styles": ["cofob"]
+  },
+  "Board": {
+    "state": "done",
+    "api": "Board",
+    "styles": ["cofob"]
+  },
+  "Calendar": {
+    "state": "done",
+    "api": "Calendar",
+    "styles": ["cofob"]
+  },
+  "Stat": {
+    "state": "done",
+    "api": "Stat",
+    "styles": ["cofob"]
+  },
+  "Sparkline": {
+    "state": "done",
+    "api": "Sparkline",
+    "styles": ["cofob"]
+  },
+  "LineChart": {
+    "state": "done",
+    "api": "LineChart",
+    "styles": ["cofob"]
+  },
+  "Swatch": {
+    "state": "done",
+    "api": "Swatch",
+    "styles": ["cofob"]
+  },
+  "FormatNumber": {
+    "state": "done",
+    "api": "format_number",
+    "styles": ["cofob"],
+    "note": "English only"
+  },
+  "FormatBytes": {
+    "state": "done",
+    "api": "format_bytes",
+    "styles": ["cofob"],
+    "note": "English only"
+  },
+  "RelativeTime": {
+    "state": "done",
+    "api": "RelativeTime",
+    "styles": ["cofob"],
+    "note": "English only"
+  },
+  "Timeline": {
+    "state": "done",
+    "api": "Timeline",
+    "styles": ["cofob"]
+  },
+  "Kbd": {
+    "state": "done",
+    "api": "Kbd",
+    "styles": ["cofob"]
+  },
+  "Progress": {
+    "state": "done",
+    "api": "Progress",
+    "styles": ["cofob"]
+  },
+  "Meter": {
+    "state": "done",
+    "api": "Meter",
+    "styles": ["cofob"]
+  },
+  "UptimeBar": {
+    "state": "done",
+    "api": "UptimeBar",
+    "styles": ["cofob"]
+  },
+  "Spinner": {
+    "state": "done",
+    "api": "Spinner",
+    "styles": ["cofob"]
+  },
+  "CircularProgress": {
+    "state": "done",
+    "api": "CircularProgress",
+    "styles": ["cofob"]
+  },
+  "Skeleton": {
+    "state": "done",
+    "api": "Skeleton",
+    "styles": ["cofob"]
+  },
+  "AudioPlayer": {
+    "state": "done",
+    "api": "AudioPlayer",
+    "styles": ["cofob"],
+    "note": "The application plays the sound and gives the state."
+  },
+  "VideoPlayer": {
+    "state": "done",
+    "api": "VideoPlayer",
+    "styles": ["cofob"],
+    "note": "Shows the poster and opens the player of the system."
+  },
+  "Pagination": {
+    "state": "done",
+    "api": "Pagination",
+    "styles": ["cofob"],
+    "note": "A callback in place of links"
+  },
+  "PageLinks": {
+    "state": "done",
+    "api": "PageLinks",
+    "styles": ["cofob"]
+  },
+  "Breadcrumbs": {
+    "state": "done",
+    "api": "Breadcrumbs",
+    "styles": ["cofob"]
+  },
+  "Stepper": {
+    "state": "done",
+    "api": "Stepper",
+    "styles": ["cofob"],
+    "note": "A callback in place of links"
+  },
+  "TableOfContents": {
+    "state": "done",
+    "api": "TableOfContents",
+    "styles": ["cofob"]
+  },
+  "Sidebar": {
+    "state": "done",
+    "api": "Sidebar",
+    "styles": ["cofob"]
+  },
+  "CommandPalette": {
+    "state": "done",
+    "api": "CommandPalette",
+    "styles": ["cofob"]
+  },
+  "Dialog": {
+    "state": "done",
+    "api": "Dialog",
+    "styles": ["cofob"]
+  },
+  "ConfirmDialog": {
+    "state": "done",
+    "api": "ConfirmDialog",
+    "styles": ["cofob"],
+    "note": "confirm_dialog asks from code"
+  },
+  "Drawer": {
+    "state": "done",
+    "api": "Drawer",
+    "styles": ["cofob"]
+  },
+  "Popover": {
+    "state": "done",
+    "api": "Popover",
+    "styles": ["cofob"]
+  },
+  "DropdownMenu": {
+    "state": "done",
+    "api": "DropdownMenu",
+    "styles": ["cofob"]
+  },
+  "ContextMenu": {
+    "state": "done",
+    "api": "ContextMenu",
+    "styles": ["cofob"]
+  },
+  "MenuBar": {
+    "state": "done",
+    "api": "MenuBar",
+    "styles": ["cofob"],
+    "note": "The menu bar of the system on macOS"
+  },
+  "Tabs": {
+    "state": "done",
+    "api": "Tabs",
+    "styles": ["cofob"],
+    "note": "The shared selection is in memory only"
+  },
+  "TabNav": {
+    "state": "done",
+    "api": "TabNav",
+    "styles": ["cofob"]
+  },
+  "Accordion": {
+    "state": "done",
+    "api": "Accordion",
+    "styles": ["cofob"]
+  },
+  "Disclosure": {
+    "state": "done",
+    "api": "Disclosure",
+    "styles": ["cofob"]
+  },
+  "Tooltip": {
+    "state": "done",
+    "api": "Tooltip",
+    "styles": ["cofob"]
+  },
+  "ToastProvider": {
+    "state": "done",
+    "api": "ToastProvider",
+    "styles": ["cofob"]
+  },
+  "ToastViewport": {
+    "state": "done",
+    "api": "ToastViewport",
+    "styles": ["cofob"]
+  },
+  "BlueLine": {
+    "state": "done",
+    "api": "BlueLine",
+    "styles": ["cofob"]
+  },
+  "Navbar": {
+    "state": "done",
+    "api": "Navbar",
+    "styles": ["cofob"]
+  },
+  "Footer": {
+    "state": "none",
+    "reason": "Part of a web page."
+  },
+  "PostCard": {
+    "state": "done",
+    "api": "PostCard",
+    "styles": ["cofob"]
+  },
+  "LatestPostCard": {
+    "state": "done",
+    "api": "LatestPostCard",
+    "styles": ["cofob"]
+  },
+  "SearchResultCard": {
+    "state": "done",
+    "api": "SearchResultCard",
+    "styles": ["cofob"]
+  },
+  "ResponsiveImage": {
+    "state": "done",
+    "api": "ResponsiveImage",
+    "styles": ["cofob"],
+    "note": "Without srcSet and loading, which gpui does not have"
+  },
+  "Avatar": {
+    "state": "done",
+    "api": "Avatar",
+    "styles": ["cofob"]
+  },
+  "InlineEmoji": {
+    "state": "done",
+    "api": "InlineEmoji",
+    "styles": ["cofob"]
+  },
+  "MediaGrid": {
+    "state": "done",
+    "api": "MediaGrid",
+    "styles": ["cofob"]
+  },
+  "Lightbox": {
+    "state": "done",
+    "api": "Lightbox",
+    "styles": ["cofob"]
+  },
+  "Figure": {
+    "state": "done",
+    "api": "Figure",
+    "styles": ["cofob"]
+  },
+  "ChatThread": {
+    "state": "done",
+    "api": "ChatThread",
+    "styles": ["cofob"]
+  },
+  "MessageComposer": {
+    "state": "done",
+    "api": "MessageComposer",
+    "styles": ["cofob"]
+  },
+  "MessageQuote": {
+    "state": "done",
+    "api": "MessageQuote",
+    "styles": ["cofob"]
+  },
+  "Reactions": {
+    "state": "done",
+    "api": "Reactions",
+    "styles": ["cofob"]
+  },
+  "Poll": {
+    "state": "done",
+    "api": "Poll",
+    "styles": ["cofob"]
+  },
+  "LinkPreview": {
+    "state": "done",
+    "api": "LinkPreview",
+    "styles": ["cofob"]
+  },
+  "AttachmentList": {
+    "state": "done",
+    "api": "AttachmentList",
+    "styles": ["cofob"]
+  },
+  "EmojiPicker": {
+    "state": "done",
+    "api": "EmojiPicker",
+    "styles": ["cofob"]
+  },
+  "VoiceRecorder": {
+    "state": "done",
+    "api": "VoiceRecorder",
+    "styles": ["cofob"],
+    "note": "The application records and gives the state."
+  },
+  "Sticker": {
+    "state": "done",
+    "api": "Sticker",
+    "styles": ["cofob"]
+  },
+  "AnimatedSticker": {
+    "state": "done",
+    "api": "AnimatedSticker",
+    "styles": ["cofob"],
+    "note": "WebP files"
+  },
+  "AnimatedEmoji": {
+    "state": "done",
+    "api": "AnimatedEmoji",
+    "styles": ["cofob"],
+    "note": "WebP files"
+  },
+  "AnimatedStickerToggle": {
+    "state": "done",
+    "api": "AnimatedStickerToggle",
+    "styles": ["cofob"]
+  }
+}

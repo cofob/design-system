@@ -1,0 +1,196 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem">
+
+    <Style TargetType="cf:CfCodeBlock">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontFamily" Value="{StaticResource CfFontMono}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="Background" Value="{ThemeResource CfSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CfBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusLg}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfCodeBlock">
+                    <Border
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <Grid CornerRadius="{TemplateBinding CornerRadius}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid x:Name="Bar" MinHeight="{ThemeResource CfControlHeightMd}">
+                                <Border Background="{ThemeResource CfSurfaceMutedBrush}" Opacity="0.72" />
+                                <Grid
+                                    Padding="{ThemeResource CfCodeBlockBarPadding}"
+                                    BorderBrush="{ThemeResource CfBorderBrush}"
+                                    BorderThickness="0,0,0,1"
+                                    ColumnSpacing="{ThemeResource CfSpace3}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <cf:CfTabs
+                                        x:Name="Files"
+                                        Margin="{ThemeResource CfCodeBlockFilesMargin}"
+                                        Style="{StaticResource CfCodeFilesStyle}" />
+                                    <TextBlock
+                                        x:Name="TitleText"
+                                        CharacterSpacing="0"
+                                        Foreground="{ThemeResource CfTextStrongBrush}"
+                                        Style="{StaticResource CfCodeBlockLabelStyle}" />
+                                    <TextBlock x:Name="LanguageText" Style="{StaticResource CfCodeBlockLabelStyle}" />
+                                    <Border x:Name="CopyPlace" Grid.Column="1" VerticalAlignment="Center" />
+                                </Grid>
+                            </Grid>
+                            <Grid Grid.Row="1">
+                                <Border Background="{ThemeResource CfSurfaceMutedBrush}" Opacity="0.54" />
+                                <ScrollViewer x:Name="Scroller" Style="{StaticResource CfSideScrollStyle}">
+                                    <Grid x:Name="CodePlace">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Canvas x:Name="Marks" Grid.ColumnSpan="2" />
+                                        <TextBlock
+                                            x:Name="Numbers"
+                                            Margin="{ThemeResource CfCodeBlockNumberMargin}"
+                                            AutomationProperties.AccessibilityView="Raw"
+                                            FontFamily="{StaticResource CfFontMono}"
+                                            FontSize="{ThemeResource CfFontSm}"
+                                            Foreground="{ThemeResource CfTextMutedBrush}"
+                                            LineHeight="{ThemeResource CfCodeBlockLine}"
+                                            LineStackingStrategy="BlockLineHeight"
+                                            TextWrapping="NoWrap" />
+                                        <RichTextBlock
+                                            x:Name="CodeText"
+                                            Grid.Column="1"
+                                            Margin="{ThemeResource CfCodeBlockTextMargin}"
+                                            Style="{StaticResource CfCodeBlockTextStyle}" />
+                                    </Grid>
+                                </ScrollViewer>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfTerminalCodeBlock">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontFamily" Value="{StaticResource CfFontMono}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="Background" Value="{ThemeResource CfSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CfBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusLg}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfTerminalCodeBlock">
+                    <Border
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <Grid CornerRadius="{TemplateBinding CornerRadius}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid MinHeight="{ThemeResource CfControlHeightMd}">
+                                <Border Background="{ThemeResource CfSurfaceMutedBrush}" Opacity="0.72" />
+                                <Border
+                                    Padding="{ThemeResource CfCodeBlockBarPadding}"
+                                    BorderBrush="{ThemeResource CfBorderBrush}"
+                                    BorderThickness="0,0,0,1">
+                                    <TextBlock x:Name="LabelText" Style="{StaticResource CfCodeBlockLabelStyle}" />
+                                </Border>
+                            </Grid>
+                            <StackPanel x:Name="Entries" Grid.Row="1" FlowDirection="LeftToRight" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfFigure">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfFigure">
+                    <Grid x:Name="Root" RowSpacing="{ThemeResource CfSpace2}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <ContentPresenter
+                            x:Name="Presenter"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        <StackPanel x:Name="CaptionPlace" Grid.Row="1">
+                            <TextBlock
+                                x:Name="CaptionText"
+                                Foreground="{ThemeResource CfTextMutedBrush}"
+                                Style="{StaticResource CfTextSmStyle}" />
+                            <TextBlock
+                                x:Name="CreditText"
+                                Foreground="{ThemeResource CfTextMutedBrush}"
+                                LineHeight="{ThemeResource CfLineSm}"
+                                Style="{StaticResource CfTextXsStyle}" />
+                        </StackPanel>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfTableOfContents">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfTableOfContents">
+                    <StackPanel>
+                        <TextBlock
+                            x:Name="LabelText"
+                            Margin="{ThemeResource CfContentsTitleMargin}"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource CfTextStrongBrush}"
+                            LineHeight="{ThemeResource CfContentsLine}"
+                            Style="{StaticResource CfTextSmStyle}" />
+                        <StackPanel x:Name="Links" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style BasedOn="{StaticResource CfPostCardBaseStyle}" TargetType="cf:CfPostCard">
+        <Setter Property="Background" Value="{ThemeResource CfSurfaceRaisedBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusXl}" />
+    </Style>
+    <Style BasedOn="{StaticResource CfPostCardBaseStyle}" TargetType="cf:CfLatestPostCard" />
+    <Style BasedOn="{StaticResource CfPostCardBaseStyle}" TargetType="cf:CfSearchResultCard" />
+</ResourceDictionary>

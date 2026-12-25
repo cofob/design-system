@@ -1,0 +1,61 @@
+[workspace]
+members = ["gallery"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.101"
+repository = "https://github.com/cofob/design-system"
+
+[workspace.dependencies]
+gpui = "=0.3.0"
+gpui-kit = { version = "~1.1", default-features = false, features = ["gpui-pre", "x11"] }
+jiff = "1.0"
+
+[package]
+name = "cofob-design-system"
+version = "0.1.0"
+description = "The cofob design system for gpui."
+license-file = "../../LICENSE"
+homepage = "https://design.cofob.dev"
+keywords = ["gpui", "gui", "ui", "components", "design-system"]
+categories = ["gui"]
+include = ["/src", "/fonts", "/LICENSES", "/README.md", "/CHANGELOG.md"]
+publish = false
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[features]
+# The `Markdown` component.
+markdown = ["dep:markdown"]
+
+[dependencies]
+gpui.workspace = true
+gpui-kit.workspace = true
+jiff.workspace = true
+markdown = { version = "1.0", optional = true }
+
+[dev-dependencies]
+gpui-kit = { workspace = true, features = ["test-support"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+serde_json = "1"
+
+# macOS renders only on the main thread, so this test has its own main function.
+[[test]]
+name = "rendering"
+harness = false
+
+[target.'cfg(windows)'.dependencies]
+raw-window-handle = "0.6"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Dwm"] }
+
+# With full debug information, the tests need more than 5 GB of memory to link.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.dev.package.oxipng]
+opt-level = 3

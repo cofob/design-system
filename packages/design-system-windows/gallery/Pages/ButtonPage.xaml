@@ -1,0 +1,77 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.ButtonPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <Button Content="Save changes" />
+    </local:Example>
+
+    <local:Example Title="Variants">
+        <StackPanel Orientation="Horizontal" Spacing="{ThemeResource CfSpace2}">
+            <Button Content="Publish" />
+            <Button cf:Cf.Variant="Secondary" Content="Preview" />
+            <Button cf:Cf.Variant="Ghost" Content="Cancel" />
+            <Button cf:Cf.Variant="Danger" Content="Delete" />
+            <Button cf:Cf.Variant="Link" Content="Show details" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Sizes">
+        <StackPanel Orientation="Horizontal" Spacing="{ThemeResource CfSpace2}">
+            <Button cf:Cf.Size="Sm" Content="Small" />
+            <Button cf:Cf.Size="Md" Content="Medium" />
+            <Button cf:Cf.Size="Lg" Content="Large" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Icons">
+        <StackPanel Orientation="Horizontal" Spacing="{ThemeResource CfSpace2}">
+            <Button Content="Save">
+                <cf:Cf.StartIcon>
+                    <FontIcon Glyph="&#xE74E;" />
+                </cf:Cf.StartIcon>
+            </Button>
+            <Button cf:Cf.Variant="Secondary" Content="Next">
+                <cf:Cf.EndIcon>
+                    <FontIcon Glyph="&#xE72A;" />
+                </cf:Cf.EndIcon>
+            </Button>
+            <Button cf:Cf.EndIcon="12" cf:Cf.StartIcon="★" cf:Cf.Variant="Secondary" Content="Star" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Disabled">
+        <StackPanel Orientation="Horizontal" Spacing="{ThemeResource CfSpace2}">
+            <Button Content="Publish" IsEnabled="False" />
+            <Button cf:Cf.Variant="Secondary" Content="Archive" IsEnabled="False" />
+            <Button cf:Cf.Variant="Ghost" Content="Cancel" IsEnabled="False" />
+            <Button cf:Cf.Variant="Danger" Content="Delete" IsEnabled="False" />
+            <Button cf:Cf.Variant="Link" Content="Show details" IsEnabled="False" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Loading">
+        <StackPanel Orientation="Horizontal" Spacing="{ThemeResource CfSpace2}">
+            <Button x:Name="PublishButton" Click="Publish" Content="Publish" />
+            <Button cf:Cf.IsLoading="True" cf:Cf.Variant="Secondary" Content="Refresh" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Link">
+        <cf:CfInline Gap="Sm">
+            <HyperlinkButton cf:Cf.Variant="Primary" Content="Prices" />
+            <HyperlinkButton cf:Cf.Variant="Secondary" Content="Download the report" />
+            <HyperlinkButton cf:Cf.Variant="Secondary" Content="Archive" IsEnabled="False" />
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="In a form">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace4}">
+            <TextBox cf:Cf.IsRequired="True" Header="Email" InputScope="EmailSmtpAddress" />
+            <Button HorizontalAlignment="Stretch" Content="Subscribe" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

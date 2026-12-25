@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Cofob.Messenger</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Data/seed.json;Data/emoji.txt" LogicalName="%(Filename)%(Extension)" />
+    <InternalsVisibleTo Include="Messenger.Tests" />
+  </ItemGroup>
+</Project>

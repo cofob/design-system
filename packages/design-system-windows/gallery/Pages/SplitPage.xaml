@@ -1,0 +1,140 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.SplitPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery"
+    PanelWidth="1100">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfSplit>
+            <StackPanel cf:CfSplit.IsSide="True" cf:Cf.Gap="Sm">
+                <HyperlinkButton Content="Profile" />
+                <HyperlinkButton Content="Security" />
+                <HyperlinkButton Content="Billing" />
+            </StackPanel>
+            <StackPanel cf:Cf.Gap="Sm">
+                <TextBlock cf:Cf.Heading="2" cf:Cf.HeadingSize="Lg" Text="Profile" />
+                <TextBlock cf:Cf.Size="Md" Text="Other users see your name and photo." />
+            </StackPanel>
+        </cf:CfSplit>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Side at the end">
+        <cf:CfSplit SideWidth="256">
+            <local:Card Content="Two books and a notebook." />
+            <StackPanel cf:CfSplit.IsSide="True">
+                <TextBlock cf:Cf.Size="Sm" cf:Cf.Tone="Muted" Text="Customer" />
+                <TextBlock cf:Cf.Size="Md" Text="Anna Berg" />
+                <TextBlock cf:Cf.Size="Sm" cf:Cf.Tone="Muted" Text="Total" />
+                <TextBlock cf:Cf.Size="Md" Text="€48" />
+            </StackPanel>
+        </cf:CfSplit>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Sticky table of contents">
+        <ScrollViewer
+            Height="256"
+            AutomationProperties.Name="Backups"
+            IsTabStop="True">
+            <cf:CfSplit IsSideSticky="True" SideWidth="160">
+                <cf:CfTableOfContents cf:CfSplit.IsSide="True">
+                    <cf:CfTableOfContentsItem Label="Schedule" Target="{x:Bind Schedule}" />
+                    <cf:CfTableOfContentsItem Label="Storage" Target="{x:Bind Storage}" />
+                    <cf:CfTableOfContentsItem Label="Restore" Target="{x:Bind Restore}" />
+                </cf:CfTableOfContents>
+                <cf:CfProse>
+                    <TextBlock x:Name="Schedule" cf:Cf.Heading="2" Text="Schedule" />
+                    <TextBlock Text="The first backup runs at night. It copies all files, so it takes about an hour." />
+                    <TextBlock Text="Later backups copy only the changed files. They take a few minutes." />
+                    <TextBlock x:Name="Storage" cf:Cf.Heading="2" Text="Storage" />
+                    <TextBlock Text="Each backup goes to a second disk and to a server in another city." />
+                    <TextBlock Text="The server keeps the backups of the last 90 days." />
+                    <TextBlock x:Name="Restore" cf:Cf.Heading="2" Text="Restore" />
+                    <TextBlock Text="Select a day and a folder. The files go to a new folder next to the original." />
+                    <TextBlock Text="Test this once a month." />
+                </cf:CfProse>
+            </cf:CfSplit>
+        </ScrollViewer>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Narrow">
+        <cf:CfSplit Width="400" HorizontalAlignment="Left">
+            <local:Card cf:CfSplit.IsSide="True" Content="Folders" />
+            <local:Card Content="Messages" />
+        </cf:CfSplit>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Hidden side">
+        <cf:CfSplit Width="400" HorizontalAlignment="Left" HidesNarrowSide="True">
+            <TextBlock cf:Cf.Size="Md" Text="The old printer works again. It needed a new belt." />
+            <TextBlock cf:CfSplit.IsSide="True" cf:Cf.Tone="Muted" Text="Written by Ada in May" />
+        </cf:CfSplit>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Gap">
+        <cf:CfSplit Gap="Sm">
+            <local:Card cf:CfSplit.IsSide="True" Content="Folders" />
+            <local:Card Content="Messages" />
+        </cf:CfSplit>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Dense tool">
+        <StackPanel cf:Cf.Density="Dense" cf:Cf.Gap="Sm">
+            <cf:CfInline Gap="Sm">
+                <DropDownButton cf:Cf.Variant="Secondary" Content="File">
+                    <DropDownButton.Flyout>
+                        <MenuFlyout>
+                            <MenuFlyoutItem KeyboardAcceleratorTextOverride="Ctrl+S" Text="Save" />
+                            <MenuFlyoutItem Text="Export" />
+                        </MenuFlyout>
+                    </DropDownButton.Flyout>
+                </DropDownButton>
+                <cf:CfToggleGroup Header="Tool">
+                    <ToggleButton AutomationProperties.Name="Move" IsChecked="True">
+                        <FontIcon Glyph="&#xE7C2;" />
+                    </ToggleButton>
+                    <ToggleButton AutomationProperties.Name="Rotate">
+                        <FontIcon Glyph="&#xE7AD;" />
+                    </ToggleButton>
+                    <ToggleButton AutomationProperties.Name="Scale">
+                        <FontIcon Glyph="&#xE740;" />
+                    </ToggleButton>
+                </cf:CfToggleGroup>
+                <cf:CfSegmentedControl Header="Shading" IsHeaderVisible="False">
+                    <RadioButton Content="Wire" />
+                    <RadioButton Content="Solid" IsChecked="True" />
+                </cf:CfSegmentedControl>
+            </cf:CfInline>
+            <cf:CfSplit Gap="Sm" SideWidth="240">
+                <cf:CfTable
+                    AutomationProperties.Name="Objects"
+                    IsHeaderMuted="True"
+                    ItemsSource="{x:Bind Objects}">
+                    <cf:CfTableColumn Header="Name" IsRowHeader="True" Path="Name" />
+                    <cf:CfTableColumn Header="Type" Path="Type" />
+                    <cf:CfTableColumn Header="Vertices" IsNumeric="True" Path="Vertices" />
+                </cf:CfTable>
+                <cf:CfFieldset cf:CfSplit.IsSide="True" Header="Cube">
+                    <cf:CfGrid Columns="2" Gap="Sm" MinColumnWidth="96">
+                        <NumberBox Header="X" Value="0" />
+                        <NumberBox Header="Y" Value="24" />
+                    </cf:CfGrid>
+                    <ComboBox HorizontalAlignment="Stretch" Header="Material" SelectedIndex="0">
+                        <x:String>Steel</x:String>
+                        <x:String>Glass</x:String>
+                    </ComboBox>
+                    <ToggleSwitch Header="Visible" IsOn="True" />
+                </cf:CfFieldset>
+            </cf:CfSplit>
+            <Grid>
+                <cf:CfStatusIndicator HorizontalAlignment="Left" cf:Cf.Tone="Success" Content="Saved" />
+                <TextBlock
+                    HorizontalAlignment="Right"
+                    cf:Cf.Size="Md"
+                    cf:Cf.Tone="Muted"
+                    Text="4 objects" />
+            </Grid>
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

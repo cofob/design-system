@@ -1,0 +1,708 @@
+{
+  "ThemeProvider": {
+    "state": "done",
+    "api": "CfTheme",
+    "styles": ["cofob", "system"]
+  },
+  "ThemeScript": {
+    "state": "none",
+    "reason": "There is no page paint."
+  },
+  "ThemeToggle": {
+    "state": "done",
+    "api": "CfThemeToggle",
+    "styles": ["cofob", "system"]
+  },
+  "SkipLink": {
+    "state": "none",
+    "reason": "Screen readers move between headings and areas."
+  },
+  "AppShell": {
+    "state": "done",
+    "system": "TitleBar, NavigationView",
+    "styles": ["cofob", "system"]
+  },
+  "Heading": {
+    "state": "done",
+    "api": "HeadingProperty",
+    "system": "TextBlock",
+    "styles": ["cofob", "system"]
+  },
+  "Text": {
+    "state": "done",
+    "api": "CfTextMdStyle",
+    "system": "TextBlock",
+    "styles": ["cofob", "system"]
+  },
+  "Link": {
+    "state": "done",
+    "api": "CfLinkStyle",
+    "system": "HyperlinkButton",
+    "styles": ["cofob", "system"]
+  },
+  "Prose": {
+    "state": "done",
+    "api": "CfProse",
+    "styles": ["cofob", "system"]
+  },
+  "Code": {
+    "state": "done",
+    "api": "CfCode",
+    "styles": ["cofob", "system"]
+  },
+  "Highlight": {
+    "state": "done",
+    "api": "HighlightProperty",
+    "system": "TextBlock",
+    "styles": ["cofob", "system"]
+  },
+  "Container": {
+    "state": "done",
+    "api": "CfContainer",
+    "styles": ["cofob", "system"]
+  },
+  "Section": {
+    "state": "done",
+    "api": "CfSection",
+    "styles": ["cofob", "system"]
+  },
+  "Stack": {
+    "state": "done",
+    "api": "GapProperty",
+    "system": "StackPanel",
+    "styles": ["cofob", "system"]
+  },
+  "Inline": {
+    "state": "done",
+    "api": "CfInline",
+    "styles": ["cofob", "system"]
+  },
+  "Grid": {
+    "state": "done",
+    "api": "CfGrid",
+    "styles": ["cofob", "system"]
+  },
+  "Split": {
+    "state": "done",
+    "api": "CfSplit",
+    "styles": ["cofob", "system"]
+  },
+  "Splitter": {
+    "state": "done",
+    "api": "CfSplitter",
+    "styles": ["cofob", "system"]
+  },
+  "Panel": {
+    "state": "done",
+    "api": "CfPane",
+    "styles": ["cofob", "system"]
+  },
+  "StatusBar": {
+    "state": "done",
+    "api": "CfStatusBar",
+    "styles": ["cofob", "system"]
+  },
+  "ActionBar": {
+    "state": "done",
+    "api": "CfActionBar",
+    "styles": ["cofob", "system"]
+  },
+  "Separator": {
+    "state": "done",
+    "api": "CfSeparator",
+    "styles": ["cofob", "system"]
+  },
+  "VisuallyHidden": {
+    "state": "none",
+    "reason": "Use the accessibility label of the platform."
+  },
+  "Button": {
+    "state": "done",
+    "api": "CfButtonPrimaryMdStyle",
+    "system": "Button",
+    "styles": ["cofob", "system"]
+  },
+  "IconButton": {
+    "state": "done",
+    "api": "CfIconButtonSecondaryMdStyle",
+    "system": "Button",
+    "styles": ["cofob", "system"]
+  },
+  "ButtonGroup": {
+    "state": "done",
+    "api": "CfButtonGroup",
+    "styles": ["cofob", "system"]
+  },
+  "Form": {
+    "state": "done",
+    "api": "CfForm",
+    "styles": ["cofob", "system"]
+  },
+  "Field": {
+    "state": "done",
+    "api": "CfField",
+    "styles": ["cofob", "system"]
+  },
+  "Fieldset": {
+    "state": "done",
+    "api": "CfFieldset",
+    "styles": ["cofob", "system"]
+  },
+  "FieldLayout": {
+    "state": "done",
+    "api": "CfFieldLayout",
+    "styles": ["cofob", "system"]
+  },
+  "FieldRow": {
+    "state": "done",
+    "api": "CfFieldRow",
+    "styles": ["cofob", "system"]
+  },
+  "FieldList": {
+    "state": "done",
+    "api": "CfFieldList",
+    "styles": ["cofob", "system"]
+  },
+  "TextField": {
+    "state": "done",
+    "api": "CfTextFieldMdStyle",
+    "system": "TextBox",
+    "styles": ["cofob", "system"]
+  },
+  "Textarea": {
+    "state": "done",
+    "api": "RowsProperty",
+    "system": "TextBox",
+    "styles": ["cofob", "system"]
+  },
+  "RichTextEditor": {
+    "state": "planned"
+  },
+  "PasswordInput": {
+    "state": "done",
+    "api": "CfPasswordInputMdStyle",
+    "system": "PasswordBox",
+    "styles": ["cofob", "system"]
+  },
+  "SearchField": {
+    "state": "done",
+    "api": "CfSearchFieldMdStyle",
+    "system": "AutoSuggestBox",
+    "styles": ["cofob", "system"]
+  },
+  "DateField": {
+    "state": "done",
+    "api": "CfDateFieldMdStyle",
+    "system": "CalendarDatePicker",
+    "styles": ["cofob", "system"]
+  },
+  "TimeField": {
+    "state": "done",
+    "api": "CfTimeFieldMdStyle",
+    "system": "TimePicker",
+    "styles": ["cofob", "system"]
+  },
+  "Select": {
+    "state": "done",
+    "api": "CfSelectMdStyle",
+    "system": "ComboBox",
+    "styles": ["cofob", "system"]
+  },
+  "Checkbox": {
+    "state": "done",
+    "api": "CfCheckboxMdStyle",
+    "system": "CheckBox",
+    "styles": ["cofob", "system"]
+  },
+  "Switch": {
+    "state": "done",
+    "api": "CfSwitchMdStyle",
+    "system": "ToggleSwitch",
+    "styles": ["cofob", "system"]
+  },
+  "Radio": {
+    "state": "done",
+    "api": "CfRadioMdStyle",
+    "system": "RadioButton",
+    "styles": ["cofob", "system"]
+  },
+  "RadioGroup": {
+    "state": "done",
+    "api": "CfRadioGroupStyle",
+    "system": "RadioButtons",
+    "styles": ["cofob", "system"]
+  },
+  "Combobox": {
+    "state": "done",
+    "api": "CfCombobox",
+    "styles": ["cofob", "system"]
+  },
+  "Listbox": {
+    "state": "done",
+    "api": "CfListItem",
+    "system": "ListView",
+    "styles": ["cofob", "system"]
+  },
+  "TagsInput": {
+    "state": "done",
+    "api": "CfTagsInput",
+    "styles": ["cofob", "system"]
+  },
+  "FileUpload": {
+    "state": "done",
+    "api": "CfFileUpload",
+    "styles": ["cofob", "system"]
+  },
+  "Slider": {
+    "state": "done",
+    "api": "CfSliderStyle",
+    "system": "Slider",
+    "styles": ["cofob", "system"]
+  },
+  "SegmentedControl": {
+    "state": "done",
+    "api": "CfSegmentedControl",
+    "styles": ["cofob", "system"]
+  },
+  "ToggleGroup": {
+    "state": "done",
+    "api": "CfToggleGroup",
+    "styles": ["cofob", "system"]
+  },
+  "CheckboxGroup": {
+    "state": "done",
+    "api": "CfCheckboxGroup",
+    "styles": ["cofob", "system"]
+  },
+  "NumberField": {
+    "state": "done",
+    "api": "CfNumberFieldMdStyle",
+    "system": "NumberBox",
+    "styles": ["cofob", "system"]
+  },
+  "ColorField": {
+    "state": "done",
+    "api": "CfColorField",
+    "styles": ["cofob", "system"]
+  },
+  "CopyButton": {
+    "state": "done",
+    "api": "CfCopyButton",
+    "styles": ["cofob", "system"]
+  },
+  "Captcha": {
+    "state": "none",
+    "reason": "Web check."
+  },
+  "Badge": {
+    "state": "done",
+    "api": "CfBadge",
+    "styles": ["cofob", "system"]
+  },
+  "StatusIndicator": {
+    "state": "done",
+    "api": "CfStatusIndicator",
+    "styles": ["cofob", "system"]
+  },
+  "Tag": {
+    "state": "done",
+    "api": "CfTag",
+    "styles": ["cofob", "system"]
+  },
+  "Alert": {
+    "state": "done",
+    "api": "CfInfoBarStyle",
+    "system": "InfoBar",
+    "styles": ["cofob", "system"]
+  },
+  "Card": {
+    "state": "done",
+    "api": "CfCard",
+    "styles": ["cofob", "system"]
+  },
+  "EmptyState": {
+    "state": "done",
+    "api": "CfEmptyState",
+    "styles": ["cofob", "system"]
+  },
+  "CodeBlock": {
+    "state": "done",
+    "api": "CfCodeBlock",
+    "styles": ["cofob", "system"]
+  },
+  "Markdown": {
+    "state": "done",
+    "api": "CfMarkdown",
+    "styles": ["cofob", "system"]
+  },
+  "TerminalCodeBlock": {
+    "state": "done",
+    "api": "CfTerminalCodeBlock",
+    "styles": ["cofob", "system"]
+  },
+  "Log": {
+    "state": "done",
+    "api": "Lines",
+    "styles": ["cofob", "system"]
+  },
+  "AsciinemaPlayer": {
+    "state": "planned"
+  },
+  "Table": {
+    "state": "done",
+    "api": "ItemsSource",
+    "system": "ListView",
+    "styles": ["cofob", "system"]
+  },
+  "TableSortHeader": {
+    "state": "done",
+    "api": "CanSort",
+    "styles": ["cofob", "system"]
+  },
+  "TableSelection": {
+    "state": "done",
+    "api": "SelectionMode",
+    "styles": ["cofob", "system"]
+  },
+  "TableCheckbox": {
+    "state": "done",
+    "api": "SelectionMode",
+    "styles": ["cofob", "system"]
+  },
+  "TableSkeleton": {
+    "state": "done",
+    "api": "IsLoading",
+    "styles": ["cofob", "system"]
+  },
+  "TableEmpty": {
+    "state": "done",
+    "api": "Empty",
+    "styles": ["cofob", "system"]
+  },
+  "DescriptionList": {
+    "state": "done",
+    "api": "CfDescriptionList",
+    "styles": ["cofob", "system"]
+  },
+  "List": {
+    "state": "done",
+    "api": "CfListItem",
+    "system": "ListView",
+    "styles": ["cofob", "system"]
+  },
+  "Tree": {
+    "state": "done",
+    "api": "CfListItem",
+    "system": "TreeView",
+    "styles": ["cofob", "system"]
+  },
+  "Board": {
+    "state": "done",
+    "api": "CfBoard",
+    "styles": ["cofob", "system"]
+  },
+  "Calendar": {
+    "state": "done",
+    "api": "CfCalendar",
+    "styles": ["cofob", "system"],
+    "note": "CalendarView of WinUI shows many months, but no content in its days."
+  },
+  "Stat": {
+    "state": "done",
+    "api": "CfStat",
+    "styles": ["cofob", "system"]
+  },
+  "Sparkline": {
+    "state": "done",
+    "api": "CfSparkline",
+    "styles": ["cofob", "system"]
+  },
+  "LineChart": {
+    "state": "done",
+    "api": "CfLineChart",
+    "styles": ["cofob", "system"]
+  },
+  "Swatch": {
+    "state": "done",
+    "api": "CfSwatch",
+    "styles": ["cofob", "system"]
+  },
+  "FormatNumber": {
+    "state": "done",
+    "api": "CfFormat",
+    "styles": ["cofob", "system"]
+  },
+  "FormatBytes": {
+    "state": "done",
+    "api": "CfFormat",
+    "styles": ["cofob", "system"]
+  },
+  "RelativeTime": {
+    "state": "done",
+    "api": "RelativeTimeProperty",
+    "system": "TextBlock",
+    "styles": ["cofob", "system"]
+  },
+  "Timeline": {
+    "state": "done",
+    "api": "CfTimeline",
+    "styles": ["cofob", "system"]
+  },
+  "Kbd": {
+    "state": "done",
+    "api": "CfKbd",
+    "styles": ["cofob", "system"]
+  },
+  "Progress": {
+    "state": "done",
+    "api": "CfProgress",
+    "system": "ProgressBar",
+    "styles": ["cofob", "system"]
+  },
+  "Meter": {
+    "state": "done",
+    "api": "CfMeter",
+    "styles": ["cofob", "system"]
+  },
+  "UptimeBar": {
+    "state": "done",
+    "api": "CfUptimeBar",
+    "styles": ["cofob", "system"]
+  },
+  "Spinner": {
+    "state": "done",
+    "api": "CfSpinnerMdStyle",
+    "system": "ProgressRing",
+    "styles": ["cofob", "system"]
+  },
+  "CircularProgress": {
+    "state": "done",
+    "api": "CfCircularProgress",
+    "styles": ["cofob", "system"]
+  },
+  "Skeleton": {
+    "state": "done",
+    "api": "CfSkeleton",
+    "styles": ["cofob", "system"]
+  },
+  "AudioPlayer": {
+    "state": "planned"
+  },
+  "VideoPlayer": {
+    "state": "planned"
+  },
+  "Pagination": {
+    "state": "done",
+    "api": "CfPagination",
+    "styles": ["cofob", "system"]
+  },
+  "PageLinks": {
+    "state": "done",
+    "api": "CfPageLinks",
+    "styles": ["cofob", "system"]
+  },
+  "Breadcrumbs": {
+    "state": "done",
+    "system": "BreadcrumbBar",
+    "styles": ["cofob", "system"]
+  },
+  "Stepper": {
+    "state": "done",
+    "api": "CfStepper",
+    "styles": ["cofob", "system"]
+  },
+  "TableOfContents": {
+    "state": "done",
+    "api": "CfTableOfContents",
+    "styles": ["cofob", "system"]
+  },
+  "Sidebar": {
+    "state": "done",
+    "system": "NavigationView",
+    "styles": ["cofob", "system"]
+  },
+  "CommandPalette": {
+    "state": "done",
+    "api": "CfCommandPalette",
+    "styles": ["cofob", "system"]
+  },
+  "Dialog": {
+    "state": "done",
+    "api": "ShowAsync",
+    "system": "ContentDialog",
+    "styles": ["cofob", "system"]
+  },
+  "ConfirmDialog": {
+    "state": "done",
+    "api": "CfConfirmDialog",
+    "styles": ["cofob", "system"]
+  },
+  "Drawer": {
+    "state": "done",
+    "api": "CfDrawer",
+    "styles": ["cofob", "system"]
+  },
+  "Popover": {
+    "state": "done",
+    "system": "Flyout",
+    "styles": ["cofob", "system"]
+  },
+  "DropdownMenu": {
+    "state": "done",
+    "api": "CfMenuHeader",
+    "system": "MenuFlyout",
+    "styles": ["cofob", "system"]
+  },
+  "ContextMenu": {
+    "state": "done",
+    "api": "CfMenuHeader",
+    "system": "MenuFlyout",
+    "styles": ["cofob", "system"]
+  },
+  "MenuBar": {
+    "state": "done",
+    "system": "MenuBar",
+    "styles": ["cofob", "system"]
+  },
+  "Tabs": {
+    "state": "done",
+    "api": "CfTabs",
+    "styles": ["cofob", "system"]
+  },
+  "TabNav": {
+    "state": "done",
+    "api": "ShowSelectedItem",
+    "system": "SelectorBar",
+    "styles": ["cofob", "system"]
+  },
+  "Accordion": {
+    "state": "done",
+    "api": "CfAccordion",
+    "system": "Expander",
+    "styles": ["cofob", "system"]
+  },
+  "Disclosure": {
+    "state": "done",
+    "system": "Expander",
+    "styles": ["cofob", "system"]
+  },
+  "Tooltip": {
+    "state": "done",
+    "system": "ToolTip",
+    "styles": ["cofob", "system"]
+  },
+  "ToastProvider": {
+    "state": "done",
+    "api": "CfToasts",
+    "styles": ["cofob", "system"]
+  },
+  "ToastViewport": {
+    "state": "done",
+    "api": "CfToastViewport",
+    "styles": ["cofob", "system"]
+  },
+  "BlueLine": {
+    "state": "done",
+    "api": "CfBlueLine",
+    "styles": ["cofob", "system"]
+  },
+  "Navbar": {
+    "state": "done",
+    "api": "CfNavbar",
+    "styles": ["cofob", "system"]
+  },
+  "Footer": {
+    "state": "none",
+    "reason": "Part of a web page."
+  },
+  "PostCard": {
+    "state": "done",
+    "api": "CfPostCard",
+    "styles": ["cofob", "system"]
+  },
+  "LatestPostCard": {
+    "state": "done",
+    "api": "CfLatestPostCard",
+    "styles": ["cofob", "system"]
+  },
+  "SearchResultCard": {
+    "state": "done",
+    "api": "CfSearchResultCard",
+    "styles": ["cofob", "system"]
+  },
+  "ResponsiveImage": {
+    "state": "done",
+    "api": "CfImage",
+    "system": "Image",
+    "styles": ["cofob", "system"]
+  },
+  "Avatar": {
+    "state": "done",
+    "api": "CfAvatarMdStyle",
+    "system": "PersonPicture",
+    "styles": ["cofob", "system"]
+  },
+  "InlineEmoji": {
+    "state": "done",
+    "api": "CfInlineEmoji",
+    "styles": ["cofob", "system"]
+  },
+  "MediaGrid": {
+    "state": "done",
+    "api": "CfMediaGrid",
+    "styles": ["cofob", "system"]
+  },
+  "Lightbox": {
+    "state": "done",
+    "api": "CfLightbox",
+    "styles": ["cofob", "system"]
+  },
+  "Figure": {
+    "state": "done",
+    "api": "CfFigure",
+    "styles": ["cofob", "system"]
+  },
+  "ChatThread": {
+    "state": "planned"
+  },
+  "MessageComposer": {
+    "state": "planned"
+  },
+  "MessageQuote": {
+    "state": "planned"
+  },
+  "Reactions": {
+    "state": "planned"
+  },
+  "Poll": {
+    "state": "planned"
+  },
+  "LinkPreview": {
+    "state": "done",
+    "api": "CfLinkPreview",
+    "styles": ["cofob", "system"]
+  },
+  "AttachmentList": {
+    "state": "done",
+    "api": "CfAttachmentList",
+    "styles": ["cofob", "system"]
+  },
+  "EmojiPicker": {
+    "state": "planned"
+  },
+  "VoiceRecorder": {
+    "state": "planned"
+  },
+  "Sticker": {
+    "state": "planned"
+  },
+  "AnimatedSticker": {
+    "state": "planned"
+  },
+  "AnimatedEmoji": {
+    "state": "planned"
+  },
+  "AnimatedStickerToggle": {
+    "state": "planned"
+  }
+}

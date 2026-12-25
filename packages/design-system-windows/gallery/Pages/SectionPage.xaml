@@ -1,0 +1,64 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.SectionPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery"
+    PanelWidth="1100">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfSection AutomationProperties.Name="Releases">
+            <StackPanel cf:Cf.Gap="Sm">
+                <TextBlock cf:Cf.Heading="2" Text="Releases" />
+                <TextBlock cf:Cf.Size="Md" Text="Version 2.1 fixes keyboard focus in the menu." />
+            </StackPanel>
+        </cf:CfSection>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Header">
+        <cf:CfSection Title="Projects" Description="Open source tools and libraries." Eyebrow="Work">
+            <TextBlock cf:Cf.Size="Md" Text="Each project has a changelog." />
+        </cf:CfSection>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Side by side">
+        <cf:CfSection
+            Title="Shipping"
+            Description="Orders from the last 30 days."
+            Layout="SideBySide"
+            TitleSize="Md">
+            <StackPanel>
+                <TextBlock cf:Cf.Size="Md" Text="We send an order on the next working day." />
+                <TextBlock cf:Cf.Size="Md" Text="A letter takes two days, and a parcel takes four." />
+            </StackPanel>
+        </cf:CfSection>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Surfaces">
+        <StackPanel cf:Cf.Gap="Md">
+            <cf:CfSection Surface="Canvas">
+                <TextBlock cf:Cf.Size="Md" Text="Canvas" />
+            </cf:CfSection>
+            <cf:CfSection Surface="Subtle">
+                <TextBlock cf:Cf.Size="Md" Text="Subtle" />
+            </cf:CfSection>
+            <cf:CfSection Surface="Accent">
+                <TextBlock cf:Cf.Size="Md" Text="Accent" />
+            </cf:CfSection>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Spacing">
+        <StackPanel>
+            <cf:CfSection Spacing="Sm" Surface="Subtle">
+                <TextBlock cf:Cf.Size="Md" Text="Small" />
+            </cf:CfSection>
+            <cf:CfSection Spacing="Md" Surface="Subtle">
+                <TextBlock cf:Cf.Size="Md" Text="Medium" />
+            </cf:CfSection>
+            <cf:CfSection Spacing="Lg" Surface="Subtle">
+                <TextBlock cf:Cf.Size="Md" Text="Large" />
+            </cf:CfSection>
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

@@ -1,0 +1,5 @@
+<resources>
+    <string name="cf_markdown_footnotes">Footnotes</string>
+    <string name="cf_markdown_footnote_back">Back to the text</string>
+    <string name="cf_markdown_table">Table</string>
+</resources>

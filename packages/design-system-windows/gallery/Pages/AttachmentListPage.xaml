@@ -1,0 +1,23 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.AttachmentListPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <StackPanel cf:Cf.Gap="Sm">
+            <cf:CfAttachmentList IsItemClickEnabled="True" ItemClick="Open" Items="{x:Bind Files}" />
+            <TextBlock x:Name="Opened" cf:Cf.Size="Sm" cf:Cf.Tone="Muted" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Upload">
+        <cf:CfAttachmentList
+            x:Name="Uploads"
+            Items="{x:Bind Waiting}"
+            Label="Files to send"
+            RemoveRequested="Remove"
+            RetryRequested="Retry" />
+    </local:Example>
+</local:GalleryPage>

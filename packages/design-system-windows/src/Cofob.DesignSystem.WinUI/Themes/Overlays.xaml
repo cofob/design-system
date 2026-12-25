@@ -1,0 +1,242 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem">
+
+    <Style TargetType="cf:CfMenuHeader">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="Padding" Value="{ThemeResource CfMenuLabelPaddingMd}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfMenuHeader">
+                    <TextBlock
+                        Margin="{TemplateBinding Padding}"
+                        FontSize="{TemplateBinding FontSize}"
+                        FontWeight="SemiBold"
+                        Foreground="{TemplateBinding Foreground}"
+                        Text="{TemplateBinding Text}"
+                        TextWrapping="Wrap" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- CfToastViewport -->
+    <Style TargetType="cf:CfToastCard">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="Background" Value="{ThemeResource CfSurfaceRaisedBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CfBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusLg}" />
+        <Setter Property="Padding" Value="{ThemeResource CfToastPadding}" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfToastCard">
+                    <Grid
+                        Padding="{TemplateBinding Padding}"
+                        Background="{TemplateBinding Background}"
+                        BackgroundSizing="InnerBorderEdge"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        ColumnSpacing="0"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ProgressRing
+                                    x:Name="Spinner"
+                                    Margin="{ThemeResource CfMenuMarkMargin}"
+                                    cf:Cf.Size="Sm"
+                                    AutomationProperties.AccessibilityView="Raw"
+                                    Visibility="Collapsed" />
+                                <TextBlock
+                                    x:Name="Title"
+                                    Grid.Column="1"
+                                    FontWeight="SemiBold"
+                                    Foreground="{ThemeResource CfTextStrongBrush}"
+                                    LineHeight="{ThemeResource CfLineMd}"
+                                    TextWrapping="Wrap" />
+                            </Grid>
+                            <TextBlock
+                                x:Name="Description"
+                                FontSize="{ThemeResource CfFontSm}"
+                                Foreground="{ThemeResource CfTextMutedBrush}"
+                                LineHeight="{ThemeResource CfLineSm}"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
+                            <Button
+                                x:Name="Action"
+                                Margin="{ThemeResource CfToastActionMargin}"
+                                HorizontalAlignment="Left"
+                                Foreground="{ThemeResource CfAccentBrush}"
+                                Style="{ThemeResource CfButtonGhostSmStyle}"
+                                Visibility="Collapsed" />
+                        </StackPanel>
+                        <Button
+                            x:Name="Close"
+                            Grid.Column="1"
+                            Width="{ThemeResource CfControlHeightXs}"
+                            Height="{ThemeResource CfControlHeightXs}"
+                            Margin="{ThemeResource CfToastCloseMargin}"
+                            VerticalAlignment="Top"
+                            Style="{ThemeResource CfDismissButtonStyle}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfCommandPalette">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="Background" Value="{ThemeResource CfSurfaceRaisedBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CfBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusXl}" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfCommandPalette">
+                    <Border x:Name="Container">
+                        <Grid x:Name="LayoutRoot" Visibility="Collapsed">
+                            <Rectangle x:Name="SmokeLayerBackground" Fill="{ThemeResource CfOverlayBrush}" />
+                            <Border
+                                x:Name="BackgroundElement"
+                                MaxWidth="576"
+                                VerticalAlignment="Top"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                FlowDirection="{TemplateBinding FlowDirection}">
+                                <Grid x:Name="DialogSpace">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid
+                                        Padding="{ThemeResource CfPalettePadding}"
+                                        BorderBrush="{ThemeResource CfBorderBrush}"
+                                        BorderThickness="0,0,0,1"
+                                        ColumnSpacing="{ThemeResource CfSpace2}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button
+                                            x:Name="Back"
+                                            Width="{ThemeResource CfControlHeightMd}"
+                                            Height="{ThemeResource CfControlHeightMd}"
+                                            VerticalAlignment="Center"
+                                            Content="&#xE72B;"
+                                            Style="{ThemeResource CfDismissButtonStyle}"
+                                            Visibility="Collapsed" />
+                                        <TextBox
+                                            x:Name="Input"
+                                            Grid.Column="1"
+                                            MinHeight="{ThemeResource CfControlHeightMd}"
+                                            Padding="{ThemeResource CfPaletteInputPadding}"
+                                            VerticalAlignment="Center"
+                                            FontSize="{ThemeResource CfFontLg}"
+                                            Foreground="{ThemeResource CfTextStrongBrush}"
+                                            IsSpellCheckEnabled="False"
+                                            PlaceholderText="{TemplateBinding Placeholder}"
+                                            Style="{ThemeResource CfBareTextStyle}" />
+                                        <Border
+                                            x:Name="Ring"
+                                            Grid.Column="1"
+                                            BorderBrush="{ThemeResource CfFocusBrush}"
+                                            BorderThickness="2"
+                                            CornerRadius="{ThemeResource CfRadiusMd}"
+                                            IsHitTestVisible="False"
+                                            Opacity="0" />
+                                        <Button
+                                            x:Name="DismissButton"
+                                            Grid.Column="2"
+                                            Width="{ThemeResource CfControlHeightMd}"
+                                            Height="{ThemeResource CfControlHeightMd}"
+                                            VerticalAlignment="Center"
+                                            Style="{ThemeResource CfDismissButtonStyle}"
+                                            AutomationProperties.Name="{TemplateBinding cf:Cf.CloseLabel}"
+                                            Command="{TemplateBinding cf:CfTemplate.DismissCommand}"
+                                            Visibility="{TemplateBinding cf:CfTemplate.DismissVisibility}" />
+                                    </Grid>
+                                    <TextBlock
+                                        x:Name="PageTitle"
+                                        Grid.Row="1"
+                                        Padding="{ThemeResource CfPaletteTitlePadding}"
+                                        AutomationProperties.LiveSetting="Polite"
+                                        FontWeight="SemiBold"
+                                        Foreground="{ThemeResource CfTextStrongBrush}"
+                                        Visibility="Collapsed" />
+                                    <ListView
+                                        x:Name="List"
+                                        Grid.Row="2"
+                                        Padding="{ThemeResource CfPaletteListPadding}"
+                                        IsItemClickEnabled="True"
+                                        IsTabStop="False"
+                                        ItemContainerStyle="{ThemeResource CfPaletteItemStyle}"
+                                        SelectionMode="Single"
+                                        SingleSelectionFollowsFocus="False">
+                                        <ListView.ItemContainerTransitions>
+                                            <TransitionCollection />
+                                        </ListView.ItemContainerTransitions>
+                                        <ListView.ItemTemplate>
+                                            <DataTemplate>
+                                                <cf:CfCommandRow />
+                                            </DataTemplate>
+                                        </ListView.ItemTemplate>
+                                        <ListView.GroupStyle>
+                                            <GroupStyle HeaderContainerStyle="{ThemeResource CfOptionGroupStyle}" HeaderTemplate="{ThemeResource CfPaletteGroupTemplate}" HidesIfEmpty="True" />
+                                        </ListView.GroupStyle>
+                                    </ListView>
+                                    <TextBlock
+                                        x:Name="Status"
+                                        Grid.Row="3"
+                                        Padding="{ThemeResource CfPaletteStatusPadding}"
+                                        Foreground="{ThemeResource CfTextMutedBrush}"
+                                        TextAlignment="Center"
+                                        TextWrapping="Wrap"
+                                        Visibility="Collapsed" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="DialogShowingStates">
+                                <VisualState x:Name="DialogHidden" />
+                                <VisualState x:Name="DialogShowing">
+                                    <VisualState.Setters>
+                                        <Setter Target="LayoutRoot.Visibility" Value="Visible" />
+                                        <Setter Target="BackgroundElement.TabFocusNavigation" Value="Cycle" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="DialogShowingWithoutSmokeLayer">
+                                    <VisualState.Setters>
+                                        <Setter Target="LayoutRoot.Visibility" Value="Visible" />
+                                        <Setter Target="SmokeLayerBackground.Visibility" Value="Collapsed" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

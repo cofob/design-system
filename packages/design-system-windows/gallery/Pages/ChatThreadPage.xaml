@@ -1,0 +1,163 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.ChatThreadPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfChatThread
+            Label="Release discussion"
+            Messages="{x:Bind Basic}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Avatars">
+        <cf:CfChatThread
+            Label="Garden chat"
+            Messages="{x:Bind Avatars}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Links">
+        <cf:CfChatThread
+            Label="Reports"
+            Messages="{x:Bind Links}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Rich content">
+        <cf:CfChatThread
+            Label="Tips"
+            Messages="{x:Bind Tips}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Quote, link, and reactions">
+        <cf:CfChatThread
+            Label="Route"
+            Messages="{x:Bind Route}"
+            TimeZone="{x:Bind Utc}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Dates">
+        <cf:CfChatThread
+            Label="Release dates"
+            DateLabel="{x:Bind Today}"
+            Language="en-GB"
+            Messages="{x:Bind Dates}"
+            TimeZone="{x:Bind Berlin}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Typing">
+        <cf:CfChatThread
+            Label="Meeting"
+            Messages="{x:Bind Meeting}"
+            Typing="{x:Bind Writers}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Send status">
+        <cf:CfChatThread
+            x:Name="Travel"
+            Label="Travel"
+            Messages="{x:Bind Sent}"
+            RetryRequested="SendAgain" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Message actions">
+        <StackPanel cf:Cf.Gap="Sm">
+            <cf:CfChatThread
+                Actions="{x:Bind AnswerButton}"
+                Label="Team"
+                MessageFlyout="{x:Bind AnswerMenu}"
+                Messages="{x:Bind Team}" />
+            <TextBlock x:Name="Answered" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Scrollable">
+        <StackPanel cf:Cf.Gap="Sm">
+            <cf:CfChatThread
+                MaxHeight="256"
+                Label="Test run"
+                Messages="{x:Bind Run}" />
+            <cf:CfInline Gap="Sm">
+                <Button cf:Cf.Variant="Secondary" Click="LoadOlder" Content="Load older messages" />
+                <Button cf:Cf.Variant="Secondary" Click="Receive" Content="Receive a message" />
+            </cf:CfInline>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="With a composer">
+        <StackPanel cf:Cf.Gap="Sm">
+            <cf:CfChatThread x:Name="Support" Label="Support" Messages="{x:Bind SupportMessages}" />
+            <cf:CfMessageComposer Label="Message to support" Send="{x:Bind SendToSupport}" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="In a panel">
+        <cf:CfPane
+            Height="320"
+            Title="Tests"
+            IsScrollable="False"
+            Padding="0">
+            <cf:CfPane.Footer>
+                <cf:CfMessageComposer Label="Message to tests" Send="{x:Bind SendToTests}" />
+            </cf:CfPane.Footer>
+            <cf:CfChatThread IsFullHeight="True" Label="Messages in tests" Messages="{x:Bind Tests}" />
+        </cf:CfPane>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Translated">
+        <cf:CfChatThread
+            x:Name="Trip"
+            Label="Reise"
+            Labels="{x:Bind German}"
+            Language="de"
+            Messages="{x:Bind Late}"
+            RetryRequested="SendTrip"
+            TimeZone="{x:Bind Berlin}"
+            Typing="{x:Bind Writer}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Message types">
+        <cf:CfChatThread
+            Label="Walk"
+            Messages="{x:Bind Walk}"
+            TimeZone="{x:Bind Utc}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Without names">
+        <cf:CfChatThread
+            Authors="None"
+            Label="Ada"
+            Messages="{x:Bind Home}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="New messages">
+        <cf:CfChatThread
+            MaxHeight="256"
+            Label="Garden"
+            Messages="{x:Bind Garden}"
+            UnreadFrom="6" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Selected messages">
+        <StackPanel cf:Cf.Gap="Sm">
+            <cf:CfChatThread
+                x:Name="House"
+                Label="House"
+                Messages="{x:Bind HouseMessages}"
+                SelectedIds="{x:Bind Chosen}"
+                SelectedIdsChanged="ShowSelection" />
+            <TextBlock x:Name="Selection" Text="1 selected" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Long conversation">
+        <cf:CfChatThread
+            x:Name="Long"
+            MaxHeight="320"
+            HasOlder="True"
+            JumpToEndRequested="ShowEnd"
+            Label="Project"
+            NewerRequested="LoadNewer"
+            OlderRequested="LoadLongOlder" />
+    </local:Example>
+</local:GalleryPage>

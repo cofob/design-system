@@ -1,0 +1,88 @@
+<UserControl
+    x:Class="Cofob.Messenger.UI.ComposerView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem">
+    <Grid>
+        <cf:CfMessageComposer
+            x:Name="Field"
+            FilesReceived="AddFiles"
+            HasFormatting="True"
+            KeyDown="Cancel"
+            PreviewKeyDown="EditLast"
+            ValueChanged="KeepDraft">
+            <cf:CfMessageComposer.Actions>
+                <StackPanel cf:Cf.Gap="Xs" Orientation="Horizontal">
+                    <Button
+                        x:Name="AttachButton"
+                        cf:Cf.IsIconOnly="True"
+                        cf:Cf.Variant="Ghost"
+                        AutomationProperties.Name="Attach"
+                        ToolTipService.ToolTip="Attach">
+                        <FontIcon Glyph="&#xE723;" />
+                        <Button.Flyout>
+                            <MenuFlyout Placement="Top">
+                                <MenuFlyoutItem Click="ChooseMedia" Text="Photo or video">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE8B9;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Click="ChooseFile" Text="File">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE8A5;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem x:Name="PollItem" Click="SendPoll" Text="Poll">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE9D5;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Click="SendPlace" Text="Place">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE707;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Click="SendContact" Text="Contact">
+                                    <MenuFlyoutItem.Icon>
+                                        <FontIcon Glyph="&#xE77B;" />
+                                    </MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutSubItem Text="Format text">
+                                    <MenuFlyoutSubItem.Icon>
+                                        <FontIcon Glyph="&#xE8D2;" />
+                                    </MenuFlyoutSubItem.Icon>
+                                    <MenuFlyoutItem Click="Mark" KeyboardAcceleratorTextOverride="Ctrl+B" Tag="**" Text="Bold" />
+                                    <MenuFlyoutItem Click="Mark" KeyboardAcceleratorTextOverride="Ctrl+I" Tag="*" Text="Italic" />
+                                    <MenuFlyoutItem Click="Mark" KeyboardAcceleratorTextOverride="Ctrl+Shift+X" Tag="~~" Text="Strikethrough" />
+                                    <MenuFlyoutItem Click="Mark" KeyboardAcceleratorTextOverride="Ctrl+Shift+M" Tag="`" Text="Code" />
+                                </MenuFlyoutSubItem>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Button
+                        x:Name="EmojiButton"
+                        cf:Cf.IsIconOnly="True"
+                        cf:Cf.Variant="Ghost"
+                        AutomationProperties.Name="Emoji and stickers"
+                        ToolTipService.ToolTip="Emoji and stickers">
+                        <FontIcon Glyph="&#xE76E;" />
+                    </Button>
+                    <Button
+                        x:Name="VoiceButton"
+                        cf:Cf.IsIconOnly="True"
+                        cf:Cf.Variant="Ghost"
+                        AutomationProperties.Name="Voice message"
+                        Click="Record"
+                        ToolTipService.ToolTip="Voice message">
+                        <FontIcon Glyph="&#xE720;" />
+                    </Button>
+                </StackPanel>
+            </cf:CfMessageComposer.Actions>
+        </cf:CfMessageComposer>
+        <cf:CfVoiceRecorder
+            x:Name="Recorder"
+            Cancel="StopRecording"
+            Send="SendRecording"
+            Visibility="Collapsed" />
+    </Grid>
+</UserControl>

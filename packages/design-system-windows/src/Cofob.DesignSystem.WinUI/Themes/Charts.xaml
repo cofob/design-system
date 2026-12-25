@@ -1,0 +1,148 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem">
+
+    <Style TargetType="cf:CfPlot">
+        <Setter Property="IsTabStop" Value="True" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfPlot">
+                    <!--  Without a background, the field gets no pointer.  -->
+                    <Border Background="Transparent" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfSparkline">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Height" Value="{ThemeResource CfIcon8}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfSparkline">
+                    <Canvas x:Name="Place" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfUptimeBar">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfUptimeBar">
+                    <StackPanel Spacing="{ThemeResource CfSpace2}">
+                        <cf:CfInline Align="Baseline" IsWrapping="False" Justify="Between">
+                            <TextBlock
+                                x:Name="LabelText"
+                                cf:CfInline.Grow="True"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource CfTextStrongBrush}"
+                                LineHeight="{ThemeResource CfLineMd}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                x:Name="ValueText"
+                                FontSize="{ThemeResource CfFontSm}"
+                                Foreground="{ThemeResource CfTextMutedBrush}"
+                                LineHeight="{ThemeResource CfLineSm}"
+                                Typography.NumeralAlignment="Tabular" />
+                        </cf:CfInline>
+                        <Grid Height="{ThemeResource CfIcon8}">
+                            <Canvas x:Name="Place" />
+                            <cf:CfPlot x:Name="Plot" />
+                        </Grid>
+                        <!--  The summary keeps its space while the details are visible.  -->
+                        <Grid>
+                            <TextBlock
+                                x:Name="SummaryText"
+                                FontSize="{ThemeResource CfFontSm}"
+                                Foreground="{ThemeResource CfTextMutedBrush}"
+                                LineHeight="{ThemeResource CfLineSm}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                x:Name="DetailText"
+                                AutomationProperties.AccessibilityView="Raw"
+                                FontSize="{ThemeResource CfFontSm}"
+                                Foreground="{ThemeResource CfTextMutedBrush}"
+                                LineHeight="{ThemeResource CfLineSm}"
+                                TextWrapping="Wrap" />
+                        </Grid>
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfLineChart">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfLineChart">
+                    <StackPanel Spacing="{ThemeResource CfSpace2}">
+                        <Grid x:Name="Head" ColumnSpacing="{ThemeResource CfSpace4}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                x:Name="LabelText"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource CfTextStrongBrush}"
+                                LineHeight="{ThemeResource CfLineMd}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                x:Name="PositionText"
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                FontSize="{ThemeResource CfFontSm}"
+                                Foreground="{ThemeResource CfTextMutedBrush}"
+                                LineHeight="{ThemeResource CfLineSm}"
+                                Typography.NumeralAlignment="Tabular" />
+                            <cf:CfInline x:Name="Legend" Gap="Lg" />
+                        </Grid>
+                        <!--  The axis goes from left to right in all languages.  -->
+                        <StackPanel FlowDirection="LeftToRight">
+                            <TextBlock
+                                x:Name="YLabelText"
+                                FontSize="{ThemeResource CfFontXs}"
+                                Foreground="{ThemeResource CfTextMutedBrush}"
+                                LineHeight="{ThemeResource CfLineXs}"
+                                TextWrapping="Wrap" />
+                            <Grid>
+                                <Canvas x:Name="Back" VerticalAlignment="Top" />
+                                <cf:CfPlot x:Name="Plot" VerticalAlignment="Top" />
+                            </Grid>
+                            <TextBlock
+                                x:Name="XLabelText"
+                                FontSize="{ThemeResource CfFontXs}"
+                                Foreground="{ThemeResource CfTextMutedBrush}"
+                                LineHeight="{ThemeResource CfLineXs}"
+                                TextAlignment="Right"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

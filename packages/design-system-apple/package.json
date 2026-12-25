@@ -1,0 +1,12 @@
+{
+  "name": "@cofob/design-system-apple",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SwiftUI components of the cofob design system for macOS and iOS.",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cofob/design-system.git",
+    "directory": "packages/design-system-apple"
+  }
+}

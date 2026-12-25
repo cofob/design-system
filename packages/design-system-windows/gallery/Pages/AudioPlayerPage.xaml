@@ -1,0 +1,48 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.AudioPlayerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfAudioPlayer Source="ms-appx:///Assets/buzzer.wav" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Duration before loading">
+        <cf:CfAudioPlayer DurationHint="0:0:2" Source="ms-appx:///Assets/buzzer.wav" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Playback events">
+        <StackPanel Spacing="{ThemeResource CfSpace3}">
+            <cf:CfAudioPlayer x:Name="Events" Ended="ShowEnd" IsPlayingChanged="ShowPlayback" Source="ms-appx:///Assets/buzzer.wav" />
+            <TextBlock x:Name="Status" Text="Not started" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Translated labels">
+        <cf:CfAudioPlayer Source="ms-appx:///Assets/buzzer.wav">
+            <cf:CfAudioPlayer.Labels>
+                <cf:CfMediaLabels
+                    Mute="Stummschalten"
+                    Pause="Pause"
+                    Play="Abspielen"
+                    Timeline="Position"
+                    Unmute="Ton einschalten"
+                    Volume="Lautstärke" />
+            </cf:CfAudioPlayer.Labels>
+        </cf:CfAudioPlayer>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Disabled">
+        <cf:CfAudioPlayer IsEnabled="False" Source="ms-appx:///Assets/buzzer.wav" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Voice message">
+        <cf:CfAudioPlayer DurationHint="0:0:2" Source="ms-appx:///Assets/buzzer.wav" Waveform="{x:Bind Levels}">
+            <cf:CfAudioPlayer.Labels>
+                <cf:CfMediaLabels Pause="Pause voice message" Play="Play voice message" />
+            </cf:CfAudioPlayer.Labels>
+        </cf:CfAudioPlayer>
+    </local:Example>
+</local:GalleryPage>

@@ -1,0 +1,559 @@
+name: Native
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/native.yml
+      - examples/native/android/**
+      - examples/native/gpui/**
+      - examples/native/windows/**
+      - packages/design-system-android/**
+      - packages/design-system-apple/**
+      - packages/design-system-gpui/**
+      - packages/design-system-windows/**
+      - scripts/apple-mirror.mjs
+      - tools/native-docs/**
+      - tools/native-tokens/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Each job waits for the same job of an older push and does not stop it, because the runners for macOS can have a long
+# queue. The other jobs do not wait.
+jobs:
+  # The texts of the showroom apps. The galleries also build without them.
+  docs:
+    concurrency:
+      group: native-docs-${{ github.event.pull_request.number || github.sha }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.11.0
+          cache: npm
+      - run: npm ci
+      - run: npm run docs:native
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-docs
+          path: |
+            packages/design-system-android/gallery/src/main/assets/docs.json
+            packages/design-system-apple/Gallery/Pages/docs.json
+            packages/design-system-gpui/gallery/docs.json
+            packages/design-system-windows/gallery/Assets/docs.json
+          if-no-files-found: error
+          retention-days: 1
+
+  macos-build:
+    concurrency:
+      group: native-macos-build-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
+    name: macos (package)
+    needs: docs
+    runs-on: xcode-27
+    timeout-minutes: 25
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    defaults:
+      run:
+        working-directory: packages/design-system-apple
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-docs
+          path: packages
+      - run: swift format lint --strict --recursive Package.swift Sources Tests Gallery
+      # The new images of snapshots that differ are attachments.
+      - run: mkdir -p "$RUNNER_TEMP/attachments" && swift test --attachments-path "$RUNNER_TEMP/attachments"
+      - uses: actions/upload-artifact@v4
+        if: failure() || cancelled()
+        with:
+          name: macos-attachments
+          path: ${{ runner.temp }}/attachments
+          if-no-files-found: ignore
+      # The package of the mirror repository, see docs/OPERATIONS.md.
+      - run: node ../../scripts/apple-mirror.mjs "$RUNNER_TEMP/mirror" && swift build --package-path "$RUNNER_TEMP/mirror"
+        if: success() || failure()
+      - run: >-
+          xcodebuild build-for-testing -project Gallery/Gallery.xcodeproj -scheme Gallery -destination platform=macOS
+          -derivedDataPath "$RUNNER_TEMP/DerivedData"
+        if: success() || failure()
+      # The names of all tests. Each shard runs each third one.
+      - run: >-
+          awk '/^final class/ {class = $3; sub(/:/, "", class)}
+          /^  func test/ {name = $2; sub(/\(.*/, "", name); print "GalleryUITests/" class "/" name}'
+          Gallery/macOSUITests/*.swift > "$RUNNER_TEMP/DerivedData/Build/Products/tests.txt"
+        if: success() || failure()
+      - run: tar cf "$RUNNER_TEMP/products.tar" -C "$RUNNER_TEMP/DerivedData/Build" Products
+        id: products
+        if: success() || failure()
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.products.outcome == 'success'
+        with:
+          name: macos-products
+          path: ${{ runner.temp }}/products.tar
+          retention-days: 1
+
+  macos:
+    concurrency:
+      group: native-macos-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
+    name: macos (${{ matrix.shard }})
+    needs: macos-build
+    # The package tests can fail while the gallery works. A newer push can cancel the build, and then there is no gallery.
+    if: ${{ !cancelled() && needs.macos-build.result != 'cancelled' }}
+    runs-on: xcode-27
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-products
+          path: ${{ runner.temp }}
+      # Tab stops at buttons only with this setting. Without it the keyboard tests of buttons and switches are skipped.
+      - run: defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
+      - name: Test
+        env:
+          # The tests of the copy buttons change the clipboard. xcodebuild removes TEST_RUNNER_ from the name.
+          TEST_RUNNER_CLIPBOARD_TESTS: "1"
+        run: |
+          cd "$RUNNER_TEMP" && tar xf products.tar
+          tests=()
+          while read -r test; do tests+=("-only-testing:$test"); done \
+            < <(awk 'NR % 3 == ${{ matrix.shard }} % 3' Products/tests.txt)
+          xcodebuild test-without-building -xctestrun Products/Gallery_*.xctestrun "${tests[@]}" \
+            -destination platform=macOS -resultBundlePath macos.xcresult
+      - uses: actions/upload-artifact@v4
+        if: failure() || cancelled()
+        with:
+          name: macos-results-${{ matrix.shard }}
+          path: ${{ runner.temp }}/macos.xcresult
+          if-no-files-found: ignore
+
+  windows:
+    concurrency:
+      group: native-windows-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
+    needs: docs
+    runs-on: windows-2025
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: packages/design-system-windows
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+      TESTINGPLATFORM_TELEMETRY_OPTOUT: 1
+      NUGET_PACKAGES: ${{ github.workspace }}/.nuget
+      CF_SHOTS: ${{ github.workspace }}/windows-shots
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-docs
+          path: packages
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: packages/design-system-windows/global.json
+          cache: true
+          cache-dependency-path: packages/design-system-windows/**/packages.lock.json
+      - run: dotnet restore Cofob.DesignSystem.slnx --locked-mode
+      - run: dotnet build Cofob.DesignSystem.slnx --no-restore -c Release
+      - run: dotnet test --solution Cofob.DesignSystem.slnx --no-build -c Release --max-parallel-test-modules 1
+      # The colors of WinUI in winui.json must come from the version that the package uses.
+      - run: node ../../tools/native-tokens/windows/read-winui.mjs "$env:NUGET_PACKAGES" --check
+      - run: dotnet pack src/Cofob.DesignSystem.WinUI -c Release -o artifacts -p:Version=0.0.0-ci
+      - run: dotnet pack src/Cofob.DesignSystem.WinUI.Markdown -c Release -o artifacts -p:Version=0.0.0-ci
+      - run: dotnet pack src/Cofob.DesignSystem.WinUI.Stickers -c Release -o artifacts -p:Version=0.0.0-ci
+      - run: dotnet pack src/Cofob.DesignSystem.WinUI.Asciinema -c Release -o artifacts -p:Version=0.0.0-ci
+      - run: dotnet run --project tests/Package -c Release -p:CfPackageVersion=0.0.0-ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows
+          path: |
+            windows-shots
+            packages/design-system-windows/artifacts/*.nupkg
+      # The app is there to try also if a picture changed.
+      - run: dotnet build gallery -c Release -p:SelfContained=true -o showroom
+        if: ${{ !cancelled() }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: windows-showroom
+          path: packages/design-system-windows/showroom
+          if-no-files-found: error
+          retention-days: 7
+
+  # Each folder has a solution, an application, and tests with the name of the folder.
+  windows-examples:
+    concurrency:
+      group: native-windows-examples-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+      TESTINGPLATFORM_TELEMETRY_OPTOUT: 1
+      NUGET_PACKAGES: ${{ github.workspace }}/.nuget
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: packages/design-system-windows/global.json
+          cache: true
+          cache-dependency-path: examples/native/windows/**/packages.lock.json
+      - name: Test
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          $failed = @()
+          foreach ($folder in Get-ChildItem examples/native/windows -Directory) {
+            $name = $folder.Name
+            Set-Location $folder
+            $env:CF_SHOTS = "$env:GITHUB_WORKSPACE/windows-shots/$name"
+            dotnet restore "$name.slnx" --locked-mode
+            dotnet build "$name.slnx" --no-restore -c Release
+            # A failure of one application must not hide the results of the others.
+            foreach ($tests in "Tests", "UITests") {
+              try { dotnet test --no-build -c Release --project "$name.$tests" } catch { $failed += "$name.$tests" }
+            }
+          }
+          if ($failed) { throw "Failed: $($failed -join ', ')" }
+      # The applications are there to try also if a test failed.
+      - name: Build the applications
+        if: ${{ !cancelled() }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          foreach ($folder in Get-ChildItem examples/native/windows -Directory) {
+            Set-Location $folder
+            dotnet build $folder.Name -c Release -p:SelfContained=true -o "$env:GITHUB_WORKSPACE/windows-examples/$($folder.Name)"
+          }
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: windows-examples
+          path: windows-examples
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-examples-shots
+          path: windows-shots
+          if-no-files-found: ignore
+
+  gpui:
+    concurrency:
+      group: native-gpui-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
+    needs: docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # The stored screenshots come from the Mesa version of this image.
+    container: rust:1.100.0-bookworm
+    defaults:
+      run:
+        working-directory: packages/design-system-gpui
+    env:
+      CARGO_DENY: 0.22.3
+      CARGO_DENY_SHA256: f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-docs
+          path: packages
+      - run: >-
+          apt-get update && apt-get install -y --no-install-recommends
+          fonts-noto-color-emoji libasound2-dev libfontconfig-dev libwayland-dev libx11-xcb-dev libxcb-randr0-dev
+          libxcb-xfixes0-dev libxkbcommon-dev libxkbcommon-x11-dev mesa-vulkan-drivers
+      - run: rustup toolchain install 1.101.0 --profile minimal --component clippy,rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/design-system-gpui
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - name: Test the examples
+        run: |
+          export CARGO_TARGET_DIR=$GITHUB_WORKSPACE/packages/design-system-gpui/target
+          for app in ../../examples/native/gpui/*/; do
+            (cd "$app" && cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings && cargo test --locked)
+          done
+      # Builds the crate from the files that crates.io would get. It uploads nothing.
+      - run: cargo package -p cofob-design-system --features markdown --locked
+      - name: Check licenses
+        run: |
+          file=cargo-deny-$CARGO_DENY-x86_64-unknown-linux-musl
+          curl -sSfLO https://github.com/EmbarkStudios/cargo-deny/releases/download/$CARGO_DENY/$file.tar.gz
+          echo "$CARGO_DENY_SHA256  $file.tar.gz" | sha256sum -c
+          tar -xzf $file.tar.gz
+          ./$file/cargo-deny check bans licenses sources
+          for app in ../../examples/native/gpui/*/; do
+            ./$file/cargo-deny --manifest-path "$app/Cargo.toml" --config deny.toml check bans licenses sources
+          done
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: gpui-screenshots
+          path: packages/design-system-gpui/target/tmp/*.png
+
+  # The apps that a person can start. The artifact has one file for each app.
+  gpui-apps:
+    concurrency:
+      group: native-gpui-apps-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
+    needs: docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container: rust:1.100.0-bookworm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-docs
+          path: packages
+      - run: >-
+          apt-get update && apt-get install -y --no-install-recommends
+          libasound2-dev libfontconfig-dev libwayland-dev libx11-xcb-dev libxcb-randr0-dev libxcb-xfixes0-dev
+          libxkbcommon-dev libxkbcommon-x11-dev
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/design-system-gpui
+      - run: cargo build --release --locked -p cofob-design-system-gallery
+        working-directory: packages/design-system-gpui
+      - run: mkdir gpui-apps && strip -o gpui-apps/showroom packages/design-system-gpui/target/release/cofob-design-system-gallery
+      - name: Build the examples
+        run: |
+          export CARGO_TARGET_DIR=$GITHUB_WORKSPACE/packages/design-system-gpui/target
+          for app in examples/native/gpui/*/; do
+            (cd "$app" && cargo build --release --locked)
+            strip -o "gpui-apps/$(basename "$app")" "$CARGO_TARGET_DIR/release/$(basename "$app")"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpui-apps-linux
+          path: gpui-apps
+          if-no-files-found: error
+          retention-days: 7
+
+  gpui-build:
+    concurrency:
+      group: native-gpui-build-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
+    name: gpui-build (${{ matrix.os }})
+    needs: docs
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    defaults:
+      run:
+        working-directory: packages/design-system-gpui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-docs
+          path: packages
+      - run: rustup toolchain install 1.101.0 --profile minimal --component clippy,rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/design-system-gpui
+      - run: cargo build -p cofob-design-system-gallery --locked
+      - run: cargo test -p cofob-design-system --test components --locked
+
+  android:
+    concurrency:
+      group: native-android-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
+    needs: docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      # The screenshots depend on this image. The SDK in it is not readable by other users than root.
+      image: cimg/android:2026.12.1
+      options: --user root
+    env:
+      GRADLE_USER_HOME: /tmp/gradle
+    defaults:
+      run:
+        working-directory: packages/design-system-android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-docs
+          path: packages
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/gradle/caches/modules-2
+            /tmp/gradle/wrapper
+          # The pattern must not enter the build folders. The hash is computed again after the build and fails on them.
+          key: gradle-${{ hashFiles('packages/design-system-android/*.gradle.kts', 'packages/design-system-android/*/*.gradle.kts', 'packages/design-system-android/gradle/**') }}
+          restore-keys: gradle-
+      # Two runs, because the tests and R8 at the same time need more memory.
+      - run: ./gradlew testDebugUnitTest verifyRoborazziDebug checkAbi
+      - run: ./gradlew lintDebug assembleRelease :gallery:assembleDebug :cofob-only:checkUnusedStyle
+      # The debug build has a signature, so that a person can install it.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-showroom
+          path: packages/design-system-android/gallery/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
+      # Into ~/.m2 of the container. It uploads nothing. The first daemon has no memory left for the documentation.
+      - run: ./gradlew --stop && ./gradlew publishToMavenLocal
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: android-reports
+          path: |
+            packages/design-system-android/*/build/reports
+            packages/design-system-android/*/build/outputs/roborazzi
+
+  android-examples:
+    concurrency:
+      group: native-android-examples-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: cimg/android:2026.12.1
+      options: --user root
+    env:
+      GRADLE_USER_HOME: /tmp/gradle
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/gradle/caches/modules-2
+            /tmp/gradle/wrapper
+          key: gradle-examples-${{ hashFiles('examples/native/android/*/app/build.gradle.kts', 'examples/native/android/*/gradle/**', 'packages/design-system-android/gradle/**') }}
+          restore-keys: gradle-
+      - name: Test and build
+        run: |
+          for app in examples/native/android/*/; do
+            (cd "$app" && ./gradlew testDebugUnitTest verifyRoborazziDebug lintDebug assembleDebug assembleRelease && ./gradlew --stop)
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-examples
+          path: examples/native/android/*/app/build/outputs/apk/debug/*.apk
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: android-examples-reports
+          path: |
+            examples/native/android/*/app/build/reports
+            examples/native/android/*/app/build/outputs/roborazzi
+
+  # Builds only, so that a simulator that hangs cannot stop the tests of the other jobs.
+  ios-build:
+    concurrency:
+      group: native-ios-build-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
+    needs: docs
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    defaults:
+      run:
+        working-directory: packages/design-system-apple
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-docs
+          path: packages
+      - run: >-
+          xcodebuild build-for-testing -scheme design-system-apple-Package
+          -destination "generic/platform=iOS Simulator" -derivedDataPath "$RUNNER_TEMP/DerivedData"
+      - run: >-
+          xcodebuild build-for-testing -project Gallery/Gallery.xcodeproj -scheme "Gallery iOS"
+          -destination "generic/platform=iOS Simulator" -derivedDataPath "$RUNNER_TEMP/DerivedData"
+      # The names of all UI tests. Each shard runs each fourth one.
+      - run: >-
+          awk '/^final class/ {class = $3; sub(/:/, "", class)}
+          /^  func test/ {name = $2; sub(/\(.*/, "", name); print "Gallery iOS UITests/" class "/" name}'
+          Gallery/iOSUITests/*.swift > "$RUNNER_TEMP/DerivedData/Build/Products/tests.txt"
+      - run: tar cf "$RUNNER_TEMP/products.tar" -C "$RUNNER_TEMP/DerivedData/Build" Products
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-products
+          path: ${{ runner.temp }}/products.tar
+          retention-days: 1
+
+  ios:
+    concurrency:
+      group: native-ios-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
+    name: ios (${{ matrix.device }}, ${{ matrix.part }})
+    needs: ios-build
+    runs-on: xcode-27
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      # The account has five runners for macOS. One stays free for the other jobs.
+      max-parallel: 4
+      matrix:
+        # The tests of the package, and the UI tests in four shards.
+        part: [package, 1, 2, 3, 4]
+        device: [iPhone 17, iPad Pro 11-inch (M5)]
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      DEVICE: ${{ matrix.device }}
+      PART: ${{ matrix.part }}
+    steps:
+      # The tests of the package read the stored images from the sources.
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-products
+          path: ${{ runner.temp }}
+      - run: tar xf "$RUNNER_TEMP/products.tar" -C "$RUNNER_TEMP"
+      - name: Find the simulator
+        run: |
+          udid=$(xcrun simctl list devices available -j | jq -r --arg name "$DEVICE" \
+            'first(.devices["com.apple.CoreSimulator.SimRuntime.iOS-27-2"][] | select(.name == $name) | .udid)')
+          test -n "$udid"
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+      - name: Boot the simulator
+        id: boot
+        continue-on-error: true
+        timeout-minutes: 5
+        run: xcrun simctl bootstatus "$UDID" -b
+      - name: Boot the simulator again
+        if: steps.boot.outcome != 'success'
+        timeout-minutes: 6
+        run: |
+          xcrun simctl shutdown "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+      # If this step reaches its time limit before the first test, the simulator hangs.
+      - name: Test
+        timeout-minutes: ${{ matrix.part == 'package' && 20 || 40 }}
+        run: |
+          cd "$RUNNER_TEMP"
+          if [ "$PART" = package ]; then
+            args=(-xctestrun Products/design-system-apple-Package*.xctestrun)
+          else
+            # A test that hangs fails after five minutes, and the next one starts.
+            args=(-xctestrun Products/"Gallery iOS"*.xctestrun -test-timeouts-enabled YES
+              -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 300)
+            while read -r test; do args+=("-only-testing:$test"); done \
+              < <(awk -v part="$PART" 'NR % 4 == part % 4' Products/tests.txt)
+          fi
+          xcodebuild test-without-building "${args[@]}" -destination "platform=iOS Simulator,id=$UDID" \
+            -parallel-testing-enabled NO -resultBundlePath ios.xcresult
+      - uses: actions/upload-artifact@v4
+        if: failure() || cancelled()
+        with:
+          name: ios-results-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/ios.xcresult

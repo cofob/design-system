@@ -1,6 +1,9 @@
 {
   "ThemeProvider": {
-    "use": "Put it around the whole app and add ThemeScript."
+    "use": "Put it around the whole app and add ThemeScript.",
+    "native": {
+      "use": "The theme is set one time, at the root of the app."
+    }
   },
   "ThemeScript": {
     "use": "Put it in the head of every page. Without it, the page flashes in the wrong theme."
@@ -12,13 +15,23 @@
     "use": "Make it the first element of the page, and give main the ID main-content."
   },
   "AppShell": {
-    "use": "Make it the root element of every page, around Navbar, main, and Footer."
+    "use": "Make it the root element of every page, around Navbar, main, and Footer.",
+    "native": {
+      "description": "Frame of a window with its navigation, content, and bars.",
+      "use": "Use it one time in each window."
+    }
   },
   "Heading": {
-    "use": "Set the size too. A level without a size is very large. In Prose, use plain h2 and h3 elements."
+    "use": "Set the size too. A level without a size is very large. In Prose, use plain h2 and h3 elements.",
+    "native": {
+      "use": "The level sets the size. Set another size only if the level does not fit the design."
+    }
   },
   "Text": {
-    "use": "The muted tone is for secondary data, such as a date. In Prose, use plain p elements."
+    "use": "The muted tone is for secondary data, such as a date. In Prose, use plain p elements.",
+    "native": {
+      "use": "The muted tone is for secondary data, such as a date."
+    }
   },
   "Link": {
     "use": "Use it for another page or a place on this page.",
@@ -31,6 +44,9 @@
     "use": "Use it for articles, help pages, and HTML from Markdown. It styles plain headings, lists, tables, media, and code. Put data-not-prose on an element that keeps its own styles.",
     "instead": {
       "Text": "one paragraph in an app"
+    },
+    "native": {
+      "use": "Use it for articles and help pages."
     }
   },
   "Code": {
@@ -39,6 +55,9 @@
       "CodeBlock": "more than one line",
       "CopyButton": "a copy button with text",
       "Kbd": "a key"
+    },
+    "native": {
+      "use": "Use it for a command, a file name, or a value in a sentence. Do not put code with a copy action in a link or a button."
     }
   },
   "Highlight": {
@@ -48,7 +67,10 @@
     }
   },
   "Container": {
-    "use": "One in main is enough. Use the narrow size for forms and settings."
+    "use": "One in main is enough. Use the narrow size for forms and settings.",
+    "native": {
+      "use": "One for each page is enough. Use the narrow size for forms and settings."
+    }
   },
   "Section": {
     "use": "Put it in a Container. It adds the space between the parts of a page."
@@ -79,6 +101,9 @@
     "instead": {
       "Splitter": "areas with sizes that a person changes",
       "Grid": "equal columns"
+    },
+    "native": {
+      "use": "Use it for page navigation, a table of contents, or details next to the content."
     }
   },
   "Splitter": {
@@ -86,6 +111,9 @@
     "instead": {
       "Split": "a side column on a page, with a width that you set and that moves above the content on a narrow screen",
       "Grid": "equal columns"
+    },
+    "native": {
+      "use": "Use it for the areas of an app window, such as a file list, an editor, and a preview. A person changes the sizes."
     }
   },
   "Panel": {
@@ -108,6 +136,10 @@
     "instead": {
       "Panel": "a bar at the bottom of an area that scrolls itself, with footer",
       "StatusBar": "facts without important actions"
+    },
+    "native": {
+      "description": "Buttons that stay visible below content that scrolls.",
+      "use": "Use it for the actions of a long page, such as saving a form."
     }
   },
   "Separator": {
@@ -139,6 +171,10 @@
     "use": "Use it for errors that only the server or your own code can find. The values stay in the native fields.",
     "instead": {
       "Field": "one control with its own error"
+    },
+    "native": {
+      "description": "Form that shows errors at its fields.",
+      "use": "Use it for errors that only the server or your own code can find."
     }
   },
   "Field": {
@@ -146,6 +182,9 @@
     "instead": {
       "TextField": "text",
       "Select": "a list of options"
+    },
+    "native": {
+      "use": "Use it for a control that is not in this system."
     }
   },
   "Fieldset": {
@@ -186,9 +225,13 @@
       "PasswordInput": "a password",
       "SearchField": "a search",
       "Combobox": "a value from a list"
+    },
+    "native": {
+      "use": "Use it for a name, an email, or a URL."
     }
   },
   "Textarea": {
+    "use": "Use it for text with more than one line, such as a comment.",
     "instead": {
       "TextField": "one line",
       "RichTextEditor": "formatted text"
@@ -220,6 +263,10 @@
       "TimeField": "a time",
       "Select": "one of a few fixed dates",
       "Calendar": "a day with data, such as events"
+    },
+    "native": {
+      "description": "Field for a date.",
+      "use": "Use it for a date that the user knows or selects from a calendar."
     }
   },
   "TimeField": {
@@ -227,6 +274,9 @@
     "instead": {
       "DateField": "a date",
       "Select": "one of a few fixed times"
+    },
+    "native": {
+      "description": "Field for a time."
     }
   },
   "Select": {
@@ -235,6 +285,9 @@
       "RadioGroup": "few options, or options with a description",
       "Combobox": "a list that the user must search",
       "SegmentedControl": "two to five short options"
+    },
+    "native": {
+      "description": "Field that selects one option from a list."
     }
   },
   "Checkbox": {
@@ -271,6 +324,9 @@
       "CheckboxGroup": "several options from a short list",
       "TagsInput": "values that are not in a list",
       "CommandPalette": "pages and actions of the app"
+    },
+    "native": {
+      "use": "Use it for one or several options from a long list, or from a server search."
     }
   },
   "Listbox": {
@@ -335,6 +391,9 @@
     "use": "Use it for any color without transparency, such as the accent of a theme.",
     "instead": {
       "RadioGroup": "one of a few fixed colors"
+    },
+    "native": {
+      "description": "Field for a color with a picker and the hexadecimal value."
     }
   },
   "CopyButton": {
@@ -389,6 +448,7 @@
     }
   },
   "CodeBlock": {
+    "use": "Use it for code with more than one line.",
     "instead": {
       "TerminalCodeBlock": "commands and their output"
     }
@@ -397,6 +457,11 @@
     "use": "Text that is written in Markdown, such as an article or a chat answer.",
     "instead": {
       "Prose": "HTML that you already have"
+    },
+    "native": {
+      "instead": {
+        "Prose": "text that your code builds"
+      }
     }
   },
   "TerminalCodeBlock": {
@@ -418,6 +483,9 @@
     "use": "It is in its own package and has its own stylesheet.",
     "instead": {
       "TerminalCodeBlock": "a few commands"
+    },
+    "native": {
+      "use": "Use it for a recording of a terminal."
     }
   },
   "Table": {
@@ -425,33 +493,52 @@
     "instead": {
       "DescriptionList": "the properties of one object",
       "Card": "objects with images or long text"
+    },
+    "native": {
+      "description": "Rows with columns.",
+      "use": "Use it for objects that the reader compares."
     }
   },
   "TableSortHeader": {
-    "use": "Use it for a column that the user can sort. Sort the rows yourself. In plain HTML, the controller sorts them."
+    "use": "Use it for a column that the user can sort. Sort the rows yourself. In plain HTML, the controller sorts them.",
+    "native": {
+      "use": "Use it for a column that the user can sort."
+    }
   },
   "TableSelection": {
     "use": "Use it for actions on several rows. Put it around the table, with a TableCheckbox in each row.",
     "instead": {
       "CheckboxGroup": "a few options in a form"
+    },
+    "native": {
+      "use": "Use it for actions on several rows."
     }
   },
   "TableCheckbox": {
     "use": "Put it in the first cell of each row, and in the header to select all rows.",
     "instead": {
       "Checkbox": "a checkbox outside a TableSelection"
+    },
+    "native": {
+      "use": "The one in the header selects all rows."
     }
   },
   "TableSkeleton": {
     "use": "Put it in place of tbody during the first load. If old rows stay visible, set aria-busy on the Table instead.",
     "instead": {
       "Skeleton": "content that is not a table"
+    },
+    "native": {
+      "use": "Use it during the first load. Later, keep the old rows until the new ones are there."
     }
   },
   "TableEmpty": {
     "use": "Put it in place of tbody when the header must stay, such as after a filter.",
     "instead": {
       "EmptyState": "a page without any data"
+    },
+    "native": {
+      "use": "Use it when the header must stay, such as after a filter."
     }
   },
   "DescriptionList": {
@@ -517,13 +604,22 @@
     }
   },
   "FormatNumber": {
-    "use": "Use it for a number, a percentage, or a price. In scripts, use formatNumber from the CSS package."
+    "use": "Use it for a number, a percentage, or a price. In scripts, use formatNumber from the CSS package.",
+    "native": {
+      "use": "Use it for a number, a percentage, or a price."
+    }
   },
   "FormatBytes": {
-    "use": "Use it for the size of a file, a disk, or a transfer. In scripts, use formatBytes from the CSS package."
+    "use": "Use it for the size of a file, a disk, or a transfer. In scripts, use formatBytes from the CSS package.",
+    "native": {
+      "use": "Use it for the size of a file, a disk, or a transfer."
+    }
   },
   "RelativeTime": {
-    "use": "Use it for a recent event, such as the last backup. The title shows the exact date. Pass now if the server knows the time of the request, so that the text does not change after the page loads."
+    "use": "Use it for a recent event, such as the last backup. The title shows the exact date. Pass now if the server knows the time of the request, so that the text does not change after the page loads.",
+    "native": {
+      "use": "Use it for a recent event, such as the last backup."
+    }
   },
   "Timeline": {
     "use": "Use it for releases, changes, or deliveries.",
@@ -579,7 +675,10 @@
     "use": "One audio file."
   },
   "VideoPlayer": {
-    "use": "Add the captions as a track element."
+    "use": "Add the captions as a track element.",
+    "native": {
+      "use": "Use it for a video in an article or a message."
+    }
   },
   "Pagination": {
     "use": "Use it for a list that is too long for one page.",
@@ -604,7 +703,10 @@
     }
   },
   "TableOfContents": {
-    "use": "Use it for a long article. Each heading needs an ID."
+    "use": "Use it for a long article. Each heading needs an ID.",
+    "native": {
+      "use": "Use it for a long article."
+    }
   },
   "Sidebar": {
     "use": "Use it for the pages of an admin area or of long documentation. Put it in AppShell, before or after the header.",
@@ -612,6 +714,10 @@
       "Navbar": "a few pages",
       "TableOfContents": "the headings of one page",
       "Tree": "pages in more than two levels"
+    },
+    "native": {
+      "description": "Navigation at the side of the window.",
+      "use": "Use it for the pages of an app with many pages."
     }
   },
   "CommandPalette": {
@@ -641,6 +747,9 @@
     "use": "Use it for filters, navigation, or details that need more space than a dialog.",
     "instead": {
       "Dialog": "a decision or a short form"
+    },
+    "native": {
+      "description": "Panel at the edge of the window."
     }
   },
   "Popover": {
@@ -662,6 +771,9 @@
     "use": "Use it as a shortcut to actions that are also in another place, because many people do not look for it.",
     "instead": {
       "DropdownMenu": "actions with a button"
+    },
+    "native": {
+      "description": "Menu that opens with a right click or a long press."
     }
   },
   "MenuBar": {
@@ -669,6 +781,9 @@
     "instead": {
       "DropdownMenu": "one menu",
       "Navbar": "links between pages"
+    },
+    "native": {
+      "use": "Use it for the commands of an application such as an editor."
     }
   },
   "Tabs": {
@@ -684,6 +799,9 @@
     "instead": {
       "Tabs": "parts of one page",
       "Sidebar": "many pages"
+    },
+    "native": {
+      "use": "Use it for the pages of one section."
     }
   },
   "Accordion": {
@@ -709,10 +827,16 @@
     "use": "Put it around the app. Use a toast for a short result, such as a saved form.",
     "instead": {
       "Alert": "an error or a message that must stay"
+    },
+    "native": {
+      "use": "Use a toast for a short result, such as a saved form."
     }
   },
   "ToastViewport": {
-    "use": "React needs one in ToastProvider. In Svelte, ToastProvider contains one."
+    "use": "React needs one in ToastProvider. In Svelte, ToastProvider contains one.",
+    "native": {
+      "use": "Put one in each window."
+    }
   },
   "BlueLine": {
     "use": "Use it for one title on the page, or for the brand."
@@ -722,12 +846,17 @@
     "instead": {
       "Tabs": "parts of one page",
       "Breadcrumbs": "the path to a deep page"
+    },
+    "native": {
+      "description": "Bar at the top of a window with a title, links, or actions.",
+      "use": "Use it one time, at the top of the window."
     }
   },
   "Footer": {
     "use": "A site has one. An app usually does not need it."
   },
   "PostCard": {
+    "use": "Use it for each article in a list of articles.",
     "instead": {
       "SearchResultCard": "results with the search text marked",
       "Card": "other content"
@@ -750,6 +879,9 @@
     "instead": {
       "Avatar": "a person",
       "Figure": "an image with a number or a credit"
+    },
+    "native": {
+      "description": "Image that fills the width of its place."
     }
   },
   "Avatar": {
@@ -798,6 +930,9 @@
     "use": "Use it below a message, a comment, or a post. Change the items in onToggle.",
     "instead": {
       "ToggleGroup": "options of a view or a tool"
+    },
+    "native": {
+      "use": "Use it below a message, a comment, or a post."
     }
   },
   "Poll": {
@@ -812,6 +947,13 @@
     "instead": {
       "PostCard": "an article of the same site",
       "Link": "a link in a text"
+    },
+    "native": {
+      "use": "Use it below a text that contains the link, or for a place with a picture of the map. The application gives it the title and the picture.",
+      "instead": {
+        "PostCard": "an article of your own",
+        "Link": "a link in a text"
+      }
     }
   },
   "AttachmentList": {
@@ -832,22 +974,35 @@
     "use": "Show it in place of the MessageComposer after a press on a microphone button. It needs a page with HTTPS. Play the result with an AudioPlayer that has the waveform.",
     "instead": {
       "FileUpload": "an audio file that exists already"
+    },
+    "native": {
+      "use": "Show it in place of the MessageComposer after a press on a microphone button. Play the result with an AudioPlayer that has the waveform."
     }
   },
   "Sticker": {
     "use": "Show the source of the image."
   },
   "AnimatedSticker": {
-    "use": "The stickers package has ready components."
+    "use": "The stickers package has ready components.",
+    "native": {
+      "use": "Use it for a sticker in a message."
+    }
   },
   "AnimatedEmoji": {
     "use": "The stickers package has ready components.",
     "instead": {
       "InlineEmoji": "static emoji",
       "AnimatedSticker": "a large sticker outside of text"
+    },
+    "native": {
+      "use": "Use it in the text of a message."
     }
   },
   "AnimatedStickerToggle": {
-    "use": "Add one to a site that has animated stickers or emoji."
+    "use": "Add one to a site that has animated stickers or emoji.",
+    "native": {
+      "description": "Turns the animation of stickers and emoji on or off for the app.",
+      "use": "Add one to an app that has animated stickers or emoji."
+    }
   }
 }

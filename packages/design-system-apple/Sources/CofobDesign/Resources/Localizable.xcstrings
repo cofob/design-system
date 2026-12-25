@@ -1,0 +1,228 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ added": {},
+    "%@ are typing": {},
+    "%@ is already added": {},
+    "%@ is typing": {},
+    "%@ moved to %@, position %lld of %lld": {},
+    "%@ removed": {},
+    "%@, %@": {},
+    "%@, required": {},
+    "%lld files were not accepted.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld file was not accepted."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld files were not accepted."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld results": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld result"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld results"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld suggestions": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld suggestion"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld suggestions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld votes": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld vote"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld votes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Actual size": {},
+    "Add": {},
+    "Add no more than %lld.": {},
+    "Animated stickers": {},
+    "Attachments": {},
+    "Back": {},
+    "Breadcrumb": {},
+    "Cancel": {},
+    "Change vote": {},
+    "Characters left": {},
+    "Choose a date": {},
+    "Choose a time": {},
+    "Choose files": {},
+    "Choose files or drag them here": {},
+    "Clear": {},
+    "Clear search": {},
+    "Close": {},
+    "Closed": {},
+    "Collapsed": {},
+    "Color picker": {},
+    "Command output": {},
+    "Commands": {},
+    "Completed": {},
+    "Conversation": {},
+    "Copied": {},
+    "Copied to clipboard.": {},
+    "Copy": {},
+    "Copy command": {},
+    "Could not copy to clipboard.": {},
+    "Could not load the options.": {},
+    "Could not load the results.": {},
+    "Dark": {},
+    "Decrease %@": {},
+    "Different values": {},
+    "Done": {},
+    "Down": {},
+    "Down, favorable": {},
+    "Down, unfavorable": {},
+    "Edited": {},
+    "Error": {},
+    "Expanded": {},
+    "Failed": {},
+    "Figure": {},
+    "Files": {},
+    "Image viewer": {},
+    "Increase %@": {},
+    "Information": {},
+    "Latest messages": {},
+    "Latest post": {},
+    "Level %lld": {},
+    "Light": {},
+    "Loading": {},
+    "Message": {},
+    "Move %@": {},
+    "Move down": {},
+    "Move to %@": {},
+    "Move up": {},
+    "New": {},
+    "New messages": {},
+    "Next": {},
+    "Next image": {},
+    "Next month": {},
+    "No change": {},
+    "No data": {},
+    "No results found": {},
+    "Not available": {},
+    "Not done": {},
+    "Not sent": {},
+    "Nothing found": {},
+    "Notifications": {},
+    "On this page": {},
+    "Open": {},
+    "Page %lld": {},
+    "Pages": {},
+    "Photo library": {},
+    "Previous": {},
+    "Previous and next page": {},
+    "Previous image": {},
+    "Previous month": {},
+    "Progress": {},
+    "Published %@": {},
+    "Reactions": {},
+    "Read": {},
+    "Read article": {},
+    "Remove": {},
+    "Remove %@": {},
+    "Remove the quote": {},
+    "Removed %@": {},
+    "Resize": {},
+    "Resize %@": {},
+    "Retry": {},
+    "Row %lld": {},
+    "Search": {},
+    "Search commands": {},
+    "Select the message": {},
+    "Selected files": {},
+    "Send": {},
+    "Send again": {},
+    "Sending": {},
+    "Sent": {},
+    "Several people are typing": {},
+    "Show password": {},
+    "Some files exceed the upload limit.": {},
+    "Sort": {},
+    "Status": {},
+    "Success": {},
+    "System": {},
+    "Take a photo": {},
+    "Terminal": {},
+    "The microphone is not available.": {},
+    "Theme": {},
+    "Today": {},
+    "Try %@ again": {},
+    "Try again": {},
+    "Up": {},
+    "Up, favorable": {},
+    "Up, unfavorable": {},
+    "Updated %@": {},
+    "Upload": {},
+    "Uploaded": {},
+    "Voice message": {},
+    "Vote": {},
+    "Waiting for the microphone": {},
+    "Warning": {},
+    "Zoom in": {},
+    "Zoom out": {}
+  },
+  "version": "1.0"
+}

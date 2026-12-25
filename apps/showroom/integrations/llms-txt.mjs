@@ -11,6 +11,7 @@ import {
   readTemplates,
   readTokens,
 } from "./llms/data.mjs";
+import { nativeLinks, readNative, renderNativeBundle, renderNativePages } from "./llms/native.mjs";
 import {
   bundlePath,
   FRAMEWORKS,
@@ -36,14 +37,16 @@ const MARKDOWN_DIRECTORY = "llms";
 /** Pages that are written by hand in Astro. The other files come from the same data as the pages. */
 const HTML_GUIDES = [
   { route: "/installation/" },
+  { route: "/native/" },
   { route: "/helpers/" },
   { route: "/examples/" },
   { route: "/accessibility/" },
   { route: "/stickers/", optional: true },
   { route: "/migration/", optional: true },
+  { route: "/native/components/", optional: true },
 ];
 const PAGE_LINK =
-  /^\/(?:accessibility|api|components|examples|foundations|helpers|installation|migration|stickers|templates)\//;
+  /^\/(?:accessibility|api|components|examples|foundations|helpers|installation|migration|native|stickers|templates)\//;
 const REMOVED_SELECTORS = [
   "script",
   "style",
@@ -256,7 +259,7 @@ function parsePacks(html) {
 
 /** Collects the content of every file. `readPage` returns the HTML of a route. */
 async function readSite(readPage) {
-  const [packages, categories, guide, templates, projects, tokens, api] = await Promise.all([
+  const [packages, categories, guide, templates, projects, tokens, api, native] = await Promise.all([
     readPackages(),
     readComponents(),
     readGuide(),
@@ -264,6 +267,7 @@ async function readSite(readPage) {
     readProjects(),
     readTokens(),
     readPublicApi(),
+    readNative(),
   ]);
   const { version } = packages.find(({ name }) => name.endsWith("-css"));
   const packs = parsePacks(await readPage("/stickers/"));
@@ -288,6 +292,7 @@ async function readSite(readPage) {
     projects: projects.map((project) => ({ ...project, summary: projectSummary(project.readme) })),
     tokens,
     api,
+    native,
     packs,
     types: createTypeReader(packages),
     start: await readStart(version),
@@ -300,7 +305,7 @@ const withSource = (markdown, route) => `${markdown}\n\nSource: ${SITE_URL}${rou
 /** Returns the text of every file by its path in the site. */
 export async function renderFiles(readPage) {
   const site = await readSite(readPage);
-  const { categories, templates, projects, tokens, api, packs, types, htmlGuides } = site;
+  const { categories, templates, projects, tokens, api, native, packs, types, htmlGuides } = site;
   const guides = [
     {
       file: routeToFile("/foundations/"),
@@ -320,12 +325,15 @@ export async function renderFiles(readPage) {
     ...htmlGuides,
   ];
   const all = new Map(categories.flatMap(({ components }) => components.map((item) => [item.name, item])));
-  const bundles = new Map(FRAMEWORKS.map((framework) => [framework.id, renderBundle(framework, site)]));
+  const bundles = new Map([
+    ...FRAMEWORKS.map((framework) => [framework.id, renderBundle(framework, site)]),
+    ...native.map((tab) => [tab.id, renderNativeBundle(tab, [...all.values()])]),
+  ]);
   const index = renderIndex({ ...site, guides, bundles });
 
   const components = [...all.values()].map((component) => [
     routeToFile(`/components/${component.slug}/`),
-    renderComponentPage(component, all, types),
+    renderComponentPage(component, all, types, nativeLinks(native, component)),
   ]);
   const templatePages = templates.list.map((template) => [
     routeToFile(`/templates/${template.id}/`),
@@ -344,7 +352,7 @@ export async function renderFiles(readPage) {
   return new Map([
     ["llms.txt", index],
     [FULL_PATH.slice(1), full.join("\n---\n\n")],
-    ...FRAMEWORKS.map((framework) => [bundlePath(framework).slice(1), bundles.get(framework.id)]),
+    ...[...bundles].map(([id, text]) => [bundlePath({ id }).slice(1), text]),
     [routeToFile("/"), index],
     [routeToFile("/components/"), renderComponentList(categories)],
     ...guidePages,
@@ -352,6 +360,7 @@ export async function renderFiles(readPage) {
     ...templatePages,
     ...projectPages,
     ...components,
+    ...renderNativePages(native, [...all.values()]),
     ...packPages,
   ]);
 }

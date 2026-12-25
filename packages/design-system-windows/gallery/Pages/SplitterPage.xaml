@@ -1,0 +1,122 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.SplitterPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfSplitter Height="160">
+            <cf:CfSplitterPane Label="Notes" Size="200">
+                <cf:CfPane>
+                    <TextBlock cf:Cf.Size="Md" Text="Notes" />
+                </cf:CfPane>
+            </cf:CfSplitterPane>
+            <cf:CfSplitterPane>
+                <cf:CfPane>
+                    <TextBlock cf:Cf.Size="Md" Text="Text of the note" />
+                </cf:CfPane>
+            </cf:CfSplitterPane>
+        </cf:CfSplitter>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Below each other">
+        <cf:CfSplitter Height="224" Orientation="Vertical">
+            <cf:CfSplitterPane Label="Query" Size="50%">
+                <cf:CfPane>
+                    <TextBlock cf:Cf.Size="Md" Text="Query" />
+                </cf:CfPane>
+            </cf:CfSplitterPane>
+            <cf:CfSplitterPane>
+                <cf:CfPane>
+                    <TextBlock cf:Cf.Size="Md" Text="Result" />
+                </cf:CfPane>
+            </cf:CfSplitterPane>
+        </cf:CfSplitter>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Smallest and largest sizes">
+        <cf:CfSplitter Height="160">
+            <cf:CfSplitterPane Label="Folders" MaxSize="240" MinSize="100" Size="160">
+                <cf:CfPane>
+                    <TextBlock cf:Cf.Size="Md" Text="Folders" />
+                </cf:CfPane>
+            </cf:CfSplitterPane>
+            <cf:CfSplitterPane MinSize="120">
+                <cf:CfPane>
+                    <TextBlock cf:Cf.Size="Md" Text="Messages" />
+                </cf:CfPane>
+            </cf:CfSplitterPane>
+            <cf:CfSplitterPane Label="Message" MaxSize="60%" MinSize="20%" Size="40%">
+                <cf:CfPane>
+                    <TextBlock cf:Cf.Size="Md" Text="Message" />
+                </cf:CfPane>
+            </cf:CfSplitterPane>
+        </cf:CfSplitter>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Saved sizes">
+        <StackPanel cf:Cf.Gap="Md">
+            <cf:CfSplitter Height="160" SizesCommitted="Save">
+                <cf:CfSplitterPane x:Name="Outline" DefaultSize="200" Label="Outline" Size="140">
+                    <cf:CfPane>
+                        <TextBlock cf:Cf.Size="Md" Text="Outline" />
+                    </cf:CfPane>
+                </cf:CfSplitterPane>
+                <cf:CfSplitterPane>
+                    <cf:CfPane>
+                        <TextBlock cf:Cf.Size="Md" Text="Page" />
+                    </cf:CfPane>
+                </cf:CfSplitterPane>
+            </cf:CfSplitter>
+            <TextBlock x:Name="Saved" cf:Cf.Size="Md" Text="Saved: 140" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Controlled">
+        <StackPanel cf:Cf.Gap="Md">
+            <cf:CfSplitter Height="160">
+                <cf:CfSplitterPane x:Name="Chats" Label="Chats" Size="160">
+                    <cf:CfPane>
+                        <TextBlock cf:Cf.Size="Md" Text="Chats" />
+                    </cf:CfPane>
+                </cf:CfSplitterPane>
+                <cf:CfSplitterPane>
+                    <cf:CfPane>
+                        <TextBlock cf:Cf.Size="Md" Text="Chat" />
+                    </cf:CfPane>
+                </cf:CfSplitterPane>
+                <cf:CfSplitterPane x:Name="Profile" Label="Profile" Size="160">
+                    <cf:CfPane>
+                        <TextBlock cf:Cf.Size="Md" Text="Profile" />
+                    </cf:CfPane>
+                </cf:CfSplitterPane>
+            </cf:CfSplitter>
+            <Button cf:Cf.Variant="Secondary" Click="Reset" Content="Reset sizes" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Nested">
+        <cf:CfSplitter Height="288">
+            <cf:CfSplitterPane>
+                <cf:CfPane>
+                    <TextBlock cf:Cf.Size="Md" Text="Drawing" />
+                </cf:CfPane>
+            </cf:CfSplitterPane>
+            <cf:CfSplitterPane Label="Tools" Size="200">
+                <cf:CfSplitter Orientation="Vertical">
+                    <cf:CfSplitterPane Label="Layers" Size="50%">
+                        <cf:CfPane Title="Layers">
+                            <TextBlock cf:Cf.Size="Md" Text="Background, Logo" />
+                        </cf:CfPane>
+                    </cf:CfSplitterPane>
+                    <cf:CfSplitterPane>
+                        <cf:CfPane Title="Colors">
+                            <TextBlock cf:Cf.Size="Md" Text="Blue, Gray" />
+                        </cf:CfPane>
+                    </cf:CfSplitterPane>
+                </cf:CfSplitter>
+            </cf:CfSplitterPane>
+        </cf:CfSplitter>
+    </local:Example>
+</local:GalleryPage>

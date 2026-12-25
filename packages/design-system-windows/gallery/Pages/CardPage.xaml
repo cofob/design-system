@@ -1,0 +1,57 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.CardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfCard Content="4.2 GB of 10 GB used." />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Variants">
+        <cf:CfGrid Columns="3" MinColumnWidth="160">
+            <cf:CfCard Content="Default" />
+            <cf:CfCard Content="Elevated" Variant="Elevated" />
+            <cf:CfCard Content="Outlined" Variant="Outlined" />
+        </cf:CfGrid>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Padding">
+        <cf:CfGrid Columns="4" MinColumnWidth="128">
+            <cf:CfCard Content="None" Inset="None" />
+            <cf:CfCard Content="Small" Inset="Sm" />
+            <cf:CfCard Content="Medium" Inset="Md" />
+            <cf:CfCard Content="Large" Inset="Lg" />
+        </cf:CfGrid>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Link">
+        <HyperlinkButton AutomationProperties.LabeledBy="{x:Bind Reports}" Style="{ThemeResource CfCardButtonStyle}">
+            <StackPanel>
+                <TextBlock x:Name="Reports" cf:Cf.Heading="3" cf:Cf.HeadingSize="Sm" Text="Reports" />
+                <TextBlock cf:Cf.Size="Md" Text="Open the weekly summary." />
+            </StackPanel>
+        </HyperlinkButton>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Header and footer">
+        <cf:CfCard Content="4.2 GB of 10 GB used.">
+            <cf:CfCard.Header>
+                <TextBlock cf:Cf.Heading="3" cf:Cf.HeadingSize="Sm" Text="Storage" />
+            </cf:CfCard.Header>
+            <cf:CfCard.Footer>
+                <Button cf:Cf.Size="Sm" Content="Upgrade" />
+            </cf:CfCard.Footer>
+        </cf:CfCard>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Semantic element">
+        <cf:CfCard AutomationProperties.LabeledBy="{x:Bind NoteTitle}">
+            <StackPanel>
+                <TextBlock x:Name="NoteTitle" cf:Cf.Heading="3" cf:Cf.HeadingSize="Sm" Text="Release notes" />
+                <TextBlock cf:Cf.Size="Md" Text="Version 2.0 adds a table component." />
+            </StackPanel>
+        </cf:CfCard>
+    </local:Example>
+</local:GalleryPage>

@@ -1,0 +1,33 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.LinkPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <TextBlock cf:Cf.Size="Md">
+            <Run Text="Read the" />
+            <Hyperlink NavigateUri="https://design.cofob.dev/installation/">installation guide</Hyperlink><Run Text="." />
+        </TextBlock>
+    </local:Example>
+
+    <local:Example Title="External">
+        <HyperlinkButton cf:Cf.IsExternal="True" Content="WCAG 2.2" NavigateUri="https://www.w3.org/TR/WCAG22/" />
+    </local:Example>
+
+    <local:Example Title="Underline">
+        <cf:CfInline Gap="Lg">
+            <HyperlinkButton cf:Cf.Underline="Always" Content="Blog" />
+            <HyperlinkButton cf:Cf.Underline="Hover" Content="Projects" />
+            <HyperlinkButton cf:Cf.Underline="None" Content="About" />
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="Quiet">
+        <cf:CfInline Gap="Xs">
+            <TextBlock cf:Cf.Tone="Muted" Text="Written by" />
+            <HyperlinkButton cf:Cf.IsQuiet="True" cf:Cf.Tone="Muted" Content="Mira" />
+        </cf:CfInline>
+    </local:Example>
+</local:GalleryPage>

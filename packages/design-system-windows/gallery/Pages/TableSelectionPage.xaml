@@ -1,0 +1,47 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.TableSelectionPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery"
+    xmlns:pages="using:Cofob.Gallery.Pages">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfTable
+            x:Name="Files"
+            AutomationProperties.Name="Files"
+            ItemsSource="{x:Bind FileNames}"
+            SelectAllLabel="Select all files"
+            SelectionMode="Multiple">
+            <cf:CfTableColumn Header="Name" Cell="{x:Bind Text}" IsRowHeader="True" />
+        </cf:CfTable>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Actions for selected rows">
+        <StackPanel Spacing="{ThemeResource CfSpace2}">
+            <StackPanel Orientation="Horizontal" Spacing="{ThemeResource CfSpace2}">
+                <Button
+                    x:Name="Delete"
+                    cf:Cf.Size="Sm"
+                    cf:Cf.Variant="Danger"
+                    Click="Remove"
+                    Content="Delete"
+                    IsEnabled="False" />
+                <TextBlock
+                    x:Name="Count"
+                    VerticalAlignment="Center"
+                    cf:Cf.Size="Md"
+                    Text="0 selected" />
+            </StackPanel>
+            <cf:CfTable
+                x:Name="Branches"
+                AutomationProperties.Name="Branches"
+                SelectionChanged="ShowCount"
+                ItemsSource="{x:Bind BranchNames}"
+                SelectAllLabel="Select all branches"
+                SelectionMode="Multiple">
+                <cf:CfTableColumn Header="Name" Cell="{x:Bind Text}" IsRowHeader="True" />
+            </cf:CfTable>
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

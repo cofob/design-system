@@ -1,0 +1,179 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.IconButtonPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <Button
+            AutomationProperties.Name="Add item"
+            cf:Cf.IsIconOnly="True">
+            <FontIcon Glyph="&#xE710;" />
+        </Button>
+    </local:Example>
+
+    <local:Example Title="Variants">
+        <cf:CfInline Gap="Sm">
+            <Button
+                AutomationProperties.Name="Add"
+                cf:Cf.IsIconOnly="True"
+                cf:Cf.Variant="Primary">
+                <FontIcon Glyph="&#xE710;" />
+            </Button>
+            <Button
+                AutomationProperties.Name="Edit"
+                cf:Cf.IsIconOnly="True">
+                <FontIcon Glyph="&#xE70F;" />
+            </Button>
+            <Button
+                AutomationProperties.Name="Share"
+                cf:Cf.IsIconOnly="True"
+                cf:Cf.Variant="Ghost">
+                <FontIcon Glyph="&#xE72D;" />
+            </Button>
+            <Button
+                AutomationProperties.Name="Delete"
+                cf:Cf.IsIconOnly="True"
+                cf:Cf.Variant="Danger">
+                <FontIcon Glyph="&#xE74D;" />
+            </Button>
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="Tones">
+        <cf:CfInline Gap="Sm">
+            <Button
+                AutomationProperties.Name="Approve"
+                cf:Cf.IsIconOnly="True"
+                cf:Cf.Tone="Success">
+                <FontIcon Glyph="&#xE73E;" />
+            </Button>
+            <Button
+                AutomationProperties.Name="Reject"
+                cf:Cf.IsIconOnly="True"
+                cf:Cf.Tone="Danger">
+                <FontIcon Glyph="&#xE711;" />
+            </Button>
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="Sizes">
+        <cf:CfInline Gap="Sm">
+            <Button
+                AutomationProperties.Name="Extra small"
+                cf:Cf.IsIconOnly="True"
+                cf:Cf.Size="Xs">
+                <FontIcon Glyph="&#xE710;" />
+            </Button>
+            <Button
+                AutomationProperties.Name="Small"
+                cf:Cf.IsIconOnly="True"
+                cf:Cf.Size="Sm">
+                <FontIcon Glyph="&#xE710;" />
+            </Button>
+            <Button
+                AutomationProperties.Name="Medium"
+                cf:Cf.IsIconOnly="True"
+                cf:Cf.Size="Md">
+                <FontIcon Glyph="&#xE710;" />
+            </Button>
+            <Button
+                AutomationProperties.Name="Large"
+                cf:Cf.IsIconOnly="True"
+                cf:Cf.Size="Lg">
+                <FontIcon Glyph="&#xE710;" />
+            </Button>
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="Tooltip">
+        <cf:CfButtonGroup AutomationProperties.Name="Selected objects">
+            <Button
+                AutomationProperties.Name="Duplicate"
+                cf:Cf.IsIconOnly="True">
+                <FontIcon Glyph="&#xE8C8;" />
+                <ToolTipService.ToolTip>
+                    <ToolTip Content="Duplicate (Ctrl+D)" />
+                </ToolTipService.ToolTip>
+                <Button.KeyboardAccelerators>
+                    <KeyboardAccelerator Key="D" Modifiers="Control" />
+                </Button.KeyboardAccelerators>
+            </Button>
+            <Button
+                AutomationProperties.Name="Remove"
+                cf:Cf.IsIconOnly="True">
+                <FontIcon Glyph="&#xE74D;" />
+                <ToolTipService.ToolTip>
+                    <ToolTip Content="Remove (Delete)" />
+                </ToolTipService.ToolTip>
+                <Button.KeyboardAccelerators>
+                    <KeyboardAccelerator Key="Delete" />
+                </Button.KeyboardAccelerators>
+            </Button>
+        </cf:CfButtonGroup>
+    </local:Example>
+
+    <local:Example Title="Text">
+        <Button AutomationProperties.Name="Bold" cf:Cf.IsIconOnly="True" Content="B" />
+    </local:Example>
+
+    <local:Example Title="Link">
+        <HyperlinkButton
+            AutomationProperties.Name="Settings"
+            cf:Cf.IsIconOnly="True"
+            NavigateUri="https://design.cofob.dev/">
+            <FontIcon Glyph="&#xE713;" />
+        </HyperlinkButton>
+    </local:Example>
+
+    <local:Example Title="Loading">
+        <Button
+            x:Name="RefreshButton"
+            AutomationProperties.Name="Refresh"
+            cf:Cf.IsIconOnly="True"
+            Click="Refresh">
+            <FontIcon Glyph="&#xE72C;" />
+        </Button>
+    </local:Example>
+
+    <local:Example Title="Toggle">
+        <cf:CfInline Gap="Sm">
+            <ToggleButton
+                AutomationProperties.Name="Pin note"
+                cf:Cf.IsIconOnly="True">
+                <FontIcon Glyph="&#xE718;" />
+            </ToggleButton>
+            <ToggleButton
+                AutomationProperties.Name="Pinned note"
+                cf:Cf.IsIconOnly="True"
+                IsChecked="True">
+                <FontIcon Glyph="&#xE718;" />
+            </ToggleButton>
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="Badge">
+        <cf:CfInline Gap="Md">
+            <Button
+                AutomationProperties.Name="Notifications"
+                cf:Cf.IsIconOnly="True"
+                cf:Cf.Badge="3">
+                <FontIcon Glyph="&#xEA8F;" />
+            </Button>
+            <Button
+                AutomationProperties.Name="Inbox"
+                cf:Cf.BadgeLabel="120 unread"
+                cf:Cf.IsIconOnly="True"
+                cf:Cf.Badge="120">
+                <FontIcon Glyph="&#xE715;" />
+            </Button>
+            <Button
+                AutomationProperties.Name="Messages"
+                cf:Cf.IsIconOnly="True"
+                cf:Cf.Badge="True">
+                <FontIcon Glyph="&#xE8BD;" />
+            </Button>
+        </cf:CfInline>
+    </local:Example>
+</local:GalleryPage>

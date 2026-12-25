@@ -1,0 +1,4 @@
+<resources>
+    <!-- Only for the moment before the first view. CofobTheme has the colors of the app. -->
+    <style name="Theme.Messenger" parent="@android:style/Theme.Material.Light.NoActionBar" />
+</resources>

@@ -1,0 +1,146 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.ProsePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfProse>
+            <TextBlock cf:Cf.Heading="2" Text="Write for the reader" />
+            <cf:CfProseText>
+                <Paragraph>Put the result first. Link to the <Hyperlink NavigateUri="https://design.cofob.dev/">sources</Hyperlink>.</Paragraph>
+            </cf:CfProseText>
+        </cf:CfProse>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Elements">
+        <cf:CfProse>
+            <TextBlock cf:Cf.Heading="3" Text="Style guide" />
+            <cf:CfProseList>
+                <cf:CfProseItem>
+                    <TextBlock Text="Use short sentences." />
+                </cf:CfProseItem>
+                <cf:CfProseItem>
+                    <cf:CfProseText>
+                        <Paragraph>Mark commands as <Run cf:CfProseText.IsCode="True" Text="code" />.</Paragraph>
+                    </cf:CfProseText>
+                </cf:CfProseItem>
+            </cf:CfProseList>
+            <cf:CfProseList IsNumbered="True">
+                <cf:CfProseItem>
+                    <TextBlock Text="Write the draft." />
+                </cf:CfProseItem>
+                <cf:CfProseItem>
+                    <TextBlock Text="Check the links." />
+                </cf:CfProseItem>
+            </cf:CfProseList>
+            <cf:CfProseQuote>
+                <TextBlock Text="Name the source of each quotation." />
+            </cf:CfProseQuote>
+            <cf:CfProseCode Text="npm run build" />
+        </cf:CfProse>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Lists">
+        <cf:CfProse>
+            <cf:CfProseList IsNumbered="True">
+                <cf:CfProseItem>
+                    <TextBlock Text="Prepare the server." />
+                    <cf:CfProseList>
+                        <cf:CfProseItem>
+                            <TextBlock Text="Install the updates." />
+                        </cf:CfProseItem>
+                        <cf:CfProseItem>
+                            <cf:CfProseText>
+                                <Paragraph>Open port <Run cf:CfProseText.IsCode="True" Text="443" />.</Paragraph>
+                            </cf:CfProseText>
+                        </cf:CfProseItem>
+                    </cf:CfProseList>
+                </cf:CfProseItem>
+                <cf:CfProseItem>
+                    <TextBlock Text="Start the service." />
+                </cf:CfProseItem>
+            </cf:CfProseList>
+            <cf:CfProseList>
+                <cf:CfProseItem IsDone="True">
+                    <TextBlock Text="Write the draft" />
+                </cf:CfProseItem>
+                <cf:CfProseItem IsDone="False">
+                    <TextBlock Text="Check the links" />
+                </cf:CfProseItem>
+            </cf:CfProseList>
+            <cf:CfProseDefinition Term="Relay">
+                <TextBlock Text="A server that forwards the traffic." />
+            </cf:CfProseDefinition>
+            <cf:CfProseDefinition Term="Client">
+                <TextBlock Text="A program that connects to a relay." />
+            </cf:CfProseDefinition>
+        </cf:CfProse>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Table">
+        <cf:CfProse>
+            <cf:CfProseTable>
+                <cf:CfProseRow IsHeader="True">
+                    <TextBlock Text="Command" />
+                    <TextBlock Text="Key" />
+                    <TextBlock Text="Result" />
+                </cf:CfProseRow>
+                <cf:CfProseRow>
+                    <cf:CfCode Text="save" />
+                    <cf:CfKbd Keys="Ctrl+S" />
+                    <TextBlock Text="Saves the file" />
+                </cf:CfProseRow>
+                <cf:CfProseRow>
+                    <cf:CfCode Text="find" />
+                    <cf:CfKbd Keys="Ctrl+F" />
+                    <TextBlock Text="Opens the search" />
+                </cf:CfProseRow>
+            </cf:CfProseTable>
+        </cf:CfProse>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Figure">
+        <cf:CfProse>
+            <TextBlock Text="The path starts at the lake." />
+            <cf:CfFigure Caption="The view from the north side.">
+                <cf:CfImage AspectRatio="2.6667" AutomationProperties.Name="Two mountains" Source="ms-appx:///Assets/lake.png" />
+            </cf:CfFigure>
+            <cf:CfSeparator />
+            <TextBlock Text="The second part is steep." />
+        </cf:CfProse>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Components inside">
+        <cf:CfProse>
+            <TextBlock Text="The relay uses these settings." />
+            <cf:CfDescriptionList IsDivided="True" Layout="SideBySide">
+                <cf:CfDescription Content="8080" Term="Port" />
+                <cf:CfDescription Content="UDP" Term="Protocol" />
+            </cf:CfDescriptionList>
+            <TextBlock Text="Restart it after a change." />
+        </cf:CfProse>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Sizes">
+        <StackPanel Spacing="16">
+            <cf:CfProse Size="Narrow">
+                <TextBlock Text="Narrow: the default line length for articles. Long lines are difficult to read, so the text stops here." />
+            </cf:CfProse>
+            <cf:CfProse Size="Default">
+                <TextBlock Text="Default: the width of the page content. Use it for articles that contain wide tables or code." />
+            </cf:CfProse>
+            <cf:CfProse Size="Full">
+                <TextBlock Text="Full: the width of the parent element. Use it when another element limits the line length." />
+            </cf:CfProse>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Readable lines">
+        <cf:CfProse IsTextReadable="True" Size="Full">
+            <TextBlock Text="The pump sends its data every ten seconds. The server keeps each value for one day. After that, it keeps one value for each hour, so a year of data needs less than one megabyte." />
+            <cf:CfProseCode Text="curl https://pump.example/values?from=2026-08-01&amp;to=2026-08-31&amp;step=hour&amp;format=csv --output august.csv" />
+        </cf:CfProse>
+    </local:Example>
+</local:GalleryPage>

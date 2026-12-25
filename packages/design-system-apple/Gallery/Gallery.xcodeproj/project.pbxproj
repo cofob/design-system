@@ -1,0 +1,582 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		C0F0B0000000000000000007 /* CofobDesign */ = {isa = PBXBuildFile; productRef = C0F0B0000000000000000008 /* CofobDesign */; };
+		C0F0B0000000000000000035 /* CofobMarkdown */ = {isa = PBXBuildFile; productRef = C0F0B0000000000000000036 /* CofobMarkdown */; };
+		C0F0B0000000000000000018 /* CofobDesign */ = {isa = PBXBuildFile; productRef = C0F0B0000000000000000019 /* CofobDesign */; };
+		C0F0B0000000000000000037 /* CofobMarkdown */ = {isa = PBXBuildFile; productRef = C0F0B0000000000000000038 /* CofobMarkdown */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C0F0B0000000000000000013 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C0F0B0000000000000000012 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C0F0B000000000000000000D;
+			remoteInfo = "Gallery";
+		};
+		C0F0B0000000000000000023 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C0F0B0000000000000000012 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C0F0B000000000000000001E;
+			remoteInfo = "Gallery iOS";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		C0F0B0000000000000000006 /* Gallery.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = "Gallery.app";
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		C0F0B000000000000000000E /* GalleryUITests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = "GalleryUITests.xctest";
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		C0F0B0000000000000000017 /* Gallery iOS.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = "Gallery iOS.app";
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		C0F0B000000000000000001F /* Gallery iOS UITests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = "Gallery iOS UITests.xctest";
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		C0F0B0000000000000000001 /* Pages */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Pages;
+			sourceTree = "<group>";
+		};
+		C0F0B0000000000000000002 /* macOS */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = macOS;
+			sourceTree = "<group>";
+		};
+		C0F0B0000000000000000003 /* macOSUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = macOSUITests;
+			sourceTree = "<group>";
+		};
+		C0F0B0000000000000000004 /* iOS */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = iOS;
+			sourceTree = "<group>";
+		};
+		C0F0B0000000000000000005 /* iOSUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = iOSUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C0F0B000000000000000000A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C0F0B0000000000000000007 /* CofobDesign */,
+				C0F0B0000000000000000035 /* CofobMarkdown */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0F0B0000000000000000010 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0F0B000000000000000001B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C0F0B0000000000000000018 /* CofobDesign */,
+				C0F0B0000000000000000037 /* CofobMarkdown */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0F0B0000000000000000021 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		C0F0B0000000000000000032 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C0F0B0000000000000000006 /* Gallery.app */,
+				C0F0B000000000000000000E /* GalleryUITests.xctest */,
+				C0F0B0000000000000000017 /* Gallery iOS.app */,
+				C0F0B000000000000000001F /* Gallery iOS UITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C0F0B0000000000000000033 = {
+			isa = PBXGroup;
+			children = (
+				C0F0B0000000000000000001 /* Pages */,
+				C0F0B0000000000000000002 /* macOS */,
+				C0F0B0000000000000000003 /* macOSUITests */,
+				C0F0B0000000000000000004 /* iOS */,
+				C0F0B0000000000000000005 /* iOSUITests */,
+				C0F0B0000000000000000032 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C0F0B000000000000000000D /* Gallery */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0F0B000000000000000000C /* Build configuration list */;
+			buildPhases = (
+				C0F0B0000000000000000009 /* Sources */,
+				C0F0B000000000000000000A /* Frameworks */,
+				C0F0B000000000000000000B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C0F0B0000000000000000001 /* Pages */,
+				C0F0B0000000000000000002 /* macOS */,
+			);
+			name = "Gallery";
+			packageProductDependencies = (
+				C0F0B0000000000000000008 /* CofobDesign */,
+				C0F0B0000000000000000036 /* CofobMarkdown */,
+			);
+			productName = "Gallery";
+			productReference = C0F0B0000000000000000006 /* Gallery.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C0F0B0000000000000000016 /* GalleryUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0F0B0000000000000000015 /* Build configuration list */;
+			buildPhases = (
+				C0F0B000000000000000000F /* Sources */,
+				C0F0B0000000000000000010 /* Frameworks */,
+				C0F0B0000000000000000011 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C0F0B0000000000000000014 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				C0F0B0000000000000000003 /* macOSUITests */,
+			);
+			name = "GalleryUITests";
+			packageProductDependencies = (
+			);
+			productName = "GalleryUITests";
+			productReference = C0F0B000000000000000000E /* GalleryUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		C0F0B000000000000000001E /* Gallery iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0F0B000000000000000001D /* Build configuration list */;
+			buildPhases = (
+				C0F0B000000000000000001A /* Sources */,
+				C0F0B000000000000000001B /* Frameworks */,
+				C0F0B000000000000000001C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C0F0B0000000000000000001 /* Pages */,
+				C0F0B0000000000000000004 /* iOS */,
+			);
+			name = "Gallery iOS";
+			packageProductDependencies = (
+				C0F0B0000000000000000019 /* CofobDesign */,
+				C0F0B0000000000000000038 /* CofobMarkdown */,
+			);
+			productName = "Gallery iOS";
+			productReference = C0F0B0000000000000000017 /* Gallery iOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C0F0B0000000000000000026 /* Gallery iOS UITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0F0B0000000000000000025 /* Build configuration list */;
+			buildPhases = (
+				C0F0B0000000000000000020 /* Sources */,
+				C0F0B0000000000000000021 /* Frameworks */,
+				C0F0B0000000000000000022 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C0F0B0000000000000000024 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				C0F0B0000000000000000005 /* iOSUITests */,
+			);
+			name = "Gallery iOS UITests";
+			packageProductDependencies = (
+			);
+			productName = "Gallery iOS UITests";
+			productReference = C0F0B000000000000000001F /* Gallery iOS UITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C0F0B0000000000000000012 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2730;
+				LastUpgradeCheck = 2730;
+			};
+			buildConfigurationList = C0F0B0000000000000000029 /* Build configuration list */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = C0F0B0000000000000000033;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C0F0B0000000000000000034 /* XCLocalSwiftPackageReference ".." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = C0F0B0000000000000000032 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C0F0B000000000000000000D /* Gallery */,
+				C0F0B0000000000000000016 /* GalleryUITests */,
+				C0F0B000000000000000001E /* Gallery iOS */,
+				C0F0B0000000000000000026 /* Gallery iOS UITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C0F0B000000000000000000B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0F0B0000000000000000011 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0F0B000000000000000001C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0F0B0000000000000000022 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C0F0B0000000000000000009 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0F0B000000000000000000F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0F0B000000000000000001A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C0F0B0000000000000000020 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C0F0B0000000000000000014 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C0F0B000000000000000000D /* Gallery */;
+			targetProxy = C0F0B0000000000000000013 /* PBXContainerItemProxy */;
+		};
+		C0F0B0000000000000000024 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C0F0B000000000000000001E /* Gallery iOS */;
+			targetProxy = C0F0B0000000000000000023 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		C0F0B0000000000000000027 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		C0F0B0000000000000000028 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		C0F0B000000000000000002A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Gallery;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.cofob.design.gallery;
+				PRODUCT_NAME = Gallery;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		C0F0B000000000000000002B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Gallery;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.cofob.design.gallery;
+				PRODUCT_NAME = Gallery;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		C0F0B000000000000000002C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.cofob.design.gallery.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				TEST_TARGET_NAME = "Gallery";
+			};
+			name = Debug;
+		};
+		C0F0B000000000000000002D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.cofob.design.gallery.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				TEST_TARGET_NAME = "Gallery";
+			};
+			name = Release;
+		};
+		C0F0B000000000000000002E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Gallery;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.cofob.design.gallery;
+				PRODUCT_NAME = Gallery;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C0F0B000000000000000002F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Gallery;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.cofob.design.gallery;
+				PRODUCT_NAME = Gallery;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C0F0B0000000000000000030 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.cofob.design.gallery.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "Gallery iOS";
+			};
+			name = Debug;
+		};
+		C0F0B0000000000000000031 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.cofob.design.gallery.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = "Gallery iOS";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C0F0B0000000000000000029 /* Build configuration list */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0F0B0000000000000000027 /* Debug */,
+				C0F0B0000000000000000028 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C0F0B000000000000000000C /* Build configuration list */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0F0B000000000000000002A /* Debug */,
+				C0F0B000000000000000002B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C0F0B0000000000000000015 /* Build configuration list */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0F0B000000000000000002C /* Debug */,
+				C0F0B000000000000000002D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C0F0B000000000000000001D /* Build configuration list */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0F0B000000000000000002E /* Debug */,
+				C0F0B000000000000000002F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C0F0B0000000000000000025 /* Build configuration list */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0F0B0000000000000000030 /* Debug */,
+				C0F0B0000000000000000031 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		C0F0B0000000000000000034 /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C0F0B0000000000000000008 /* CofobDesign */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CofobDesign;
+		};
+		C0F0B0000000000000000036 /* CofobMarkdown */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CofobMarkdown;
+		};
+		C0F0B0000000000000000019 /* CofobDesign */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CofobDesign;
+		};
+		C0F0B0000000000000000038 /* CofobMarkdown */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CofobMarkdown;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = C0F0B0000000000000000012 /* Project object */;
+}

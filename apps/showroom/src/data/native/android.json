@@ -1,0 +1,741 @@
+{
+  "ThemeProvider": {
+    "state": "done",
+    "api": "CofobTheme",
+    "styles": ["cofob", "system"]
+  },
+  "ThemeScript": {
+    "state": "none",
+    "reason": "There is no page paint."
+  },
+  "ThemeToggle": {
+    "state": "done",
+    "api": "CfThemeToggle",
+    "styles": ["cofob", "system"]
+  },
+  "SkipLink": {
+    "state": "none",
+    "reason": "Screen readers move between headings and areas."
+  },
+  "AppShell": {
+    "state": "done",
+    "system": "Scaffold",
+    "styles": ["cofob", "system"]
+  },
+  "Heading": {
+    "state": "done",
+    "api": "CfHeading",
+    "styles": ["cofob", "system"]
+  },
+  "Text": {
+    "state": "done",
+    "system": "Text",
+    "styles": ["cofob", "system"],
+    "note": "Use the styles of CfTypography."
+  },
+  "Link": {
+    "state": "done",
+    "api": "CfLink",
+    "styles": ["cofob", "system"],
+    "note": "In a sentence, use cfLinkStyles."
+  },
+  "Prose": {
+    "state": "done",
+    "api": "CfProse",
+    "styles": ["cofob", "system"]
+  },
+  "Code": {
+    "state": "done",
+    "api": "CfCode",
+    "styles": ["cofob", "system"],
+    "note": "In a sentence, use CfTypography.code."
+  },
+  "Highlight": {
+    "state": "done",
+    "api": "CfHighlight",
+    "styles": ["cofob", "system"]
+  },
+  "Container": {
+    "state": "done",
+    "api": "CfContainer",
+    "styles": ["cofob", "system"]
+  },
+  "Section": {
+    "state": "done",
+    "api": "CfSection",
+    "styles": ["cofob", "system"]
+  },
+  "Stack": {
+    "state": "done",
+    "system": "Column",
+    "styles": ["cofob", "system"]
+  },
+  "Inline": {
+    "state": "done",
+    "system": "FlowRow",
+    "styles": ["cofob", "system"],
+    "note": "Use Row for one line."
+  },
+  "Grid": {
+    "state": "done",
+    "system": "Grid",
+    "styles": ["cofob", "system"],
+    "note": "Use LazyVerticalGrid for a minimum column width."
+  },
+  "Split": {
+    "state": "done",
+    "api": "CfSplit",
+    "styles": ["cofob", "system"]
+  },
+  "Splitter": {
+    "state": "done",
+    "api": "CfSplitter",
+    "styles": ["cofob", "system"]
+  },
+  "Panel": {
+    "state": "done",
+    "api": "CfPanel",
+    "styles": ["cofob", "system"]
+  },
+  "StatusBar": {
+    "state": "done",
+    "api": "CfStatusBar",
+    "styles": ["cofob", "system"]
+  },
+  "ActionBar": {
+    "state": "done",
+    "api": "CfActionBar",
+    "styles": ["cofob", "system"]
+  },
+  "Separator": {
+    "state": "done",
+    "system": "HorizontalDivider",
+    "styles": ["cofob", "system"],
+    "note": "Or VerticalDivider."
+  },
+  "VisuallyHidden": {
+    "state": "none",
+    "reason": "Use the accessibility label of the platform."
+  },
+  "Button": {
+    "state": "done",
+    "api": "CfButton",
+    "styles": ["cofob", "system"]
+  },
+  "IconButton": {
+    "state": "done",
+    "api": "CfIconButton",
+    "styles": ["cofob", "system"]
+  },
+  "ButtonGroup": {
+    "state": "done",
+    "api": "CfButtonGroup",
+    "styles": ["cofob", "system"]
+  },
+  "Form": {
+    "state": "done",
+    "api": "CfForm",
+    "styles": ["cofob", "system"],
+    "note": "Fields take their own error. The button shows that a submit is pending."
+  },
+  "Field": {
+    "state": "done",
+    "api": "CfField",
+    "styles": ["cofob", "system"]
+  },
+  "Fieldset": {
+    "state": "done",
+    "api": "CfFieldset",
+    "styles": ["cofob", "system"]
+  },
+  "FieldLayout": {
+    "state": "done",
+    "api": "CfFieldLayout",
+    "styles": ["cofob", "system"],
+    "note": "In the system style, the labels stay in the Material fields."
+  },
+  "FieldRow": {
+    "state": "done",
+    "api": "CfFieldRow",
+    "styles": ["cofob", "system"]
+  },
+  "FieldList": {
+    "state": "done",
+    "api": "CfFieldList",
+    "styles": ["cofob", "system"],
+    "note": "There is no spare row."
+  },
+  "TextField": {
+    "state": "done",
+    "api": "CfTextField",
+    "styles": ["cofob", "system"]
+  },
+  "Textarea": {
+    "state": "done",
+    "api": "CfTextarea",
+    "styles": ["cofob", "system"]
+  },
+  "RichTextEditor": {
+    "state": "done",
+    "api": "CfRichTextEditor",
+    "styles": ["cofob", "system"],
+    "note": "A reduced set of formats. The markdown module reads and writes Markdown."
+  },
+  "PasswordInput": {
+    "state": "done",
+    "api": "CfPasswordInput",
+    "styles": ["cofob", "system"]
+  },
+  "SearchField": {
+    "state": "done",
+    "api": "CfSearchField",
+    "styles": ["cofob", "system"]
+  },
+  "DateField": {
+    "state": "done",
+    "api": "CfDateField",
+    "styles": ["cofob", "system"],
+    "note": "Opens the Material date picker."
+  },
+  "TimeField": {
+    "state": "done",
+    "api": "CfTimeField",
+    "styles": ["cofob", "system"],
+    "note": "Opens the Material time picker."
+  },
+  "Select": {
+    "state": "done",
+    "api": "CfSelect",
+    "styles": ["cofob", "system"]
+  },
+  "Checkbox": {
+    "state": "done",
+    "api": "CfCheckbox",
+    "styles": ["cofob", "system"]
+  },
+  "Switch": {
+    "state": "done",
+    "api": "CfSwitch",
+    "styles": ["cofob", "system"]
+  },
+  "Radio": {
+    "state": "done",
+    "api": "CfRadio",
+    "styles": ["cofob", "system"]
+  },
+  "RadioGroup": {
+    "state": "done",
+    "api": "CfRadioGroup",
+    "styles": ["cofob", "system"]
+  },
+  "Combobox": {
+    "state": "done",
+    "api": "CfCombobox",
+    "styles": ["cofob", "system"],
+    "note": "The system style shows the chips below the field."
+  },
+  "Listbox": {
+    "state": "done",
+    "api": "CfListbox",
+    "styles": ["cofob", "system"],
+    "note": "Same drawing in both styles."
+  },
+  "TagsInput": {
+    "state": "done",
+    "api": "CfTagsInput",
+    "styles": ["cofob", "system"],
+    "note": "The system style shows the chips below the field."
+  },
+  "FileUpload": {
+    "state": "done",
+    "api": "CfFileUpload",
+    "styles": ["cofob", "system"],
+    "note": "System file and photo picker. No drag and drop, no camera."
+  },
+  "Slider": {
+    "state": "done",
+    "api": "CfSlider",
+    "styles": ["cofob", "system"]
+  },
+  "SegmentedControl": {
+    "state": "done",
+    "api": "CfSegmentedControl",
+    "styles": ["cofob", "system"]
+  },
+  "ToggleGroup": {
+    "state": "done",
+    "api": "CfToggleGroup",
+    "styles": ["cofob", "system"],
+    "note": "No xs size and no shortcuts in the tooltips."
+  },
+  "CheckboxGroup": {
+    "state": "done",
+    "api": "CfCheckboxGroup",
+    "styles": ["cofob", "system"],
+    "note": "Put own options into CfFieldset."
+  },
+  "NumberField": {
+    "state": "done",
+    "api": "CfNumberField",
+    "styles": ["cofob", "system"]
+  },
+  "ColorField": {
+    "state": "done",
+    "api": "CfColorField",
+    "styles": ["cofob", "system"],
+    "note": "Own picker with three sliders."
+  },
+  "CopyButton": {
+    "state": "done",
+    "api": "CfCopyButton",
+    "styles": ["cofob", "system"]
+  },
+  "Captcha": {
+    "state": "none",
+    "reason": "Web check."
+  },
+  "Badge": {
+    "state": "done",
+    "api": "CfBadge",
+    "styles": ["cofob", "system"]
+  },
+  "StatusIndicator": {
+    "state": "done",
+    "api": "CfStatusIndicator",
+    "styles": ["cofob", "system"]
+  },
+  "Tag": {
+    "state": "done",
+    "api": "CfTag",
+    "styles": ["cofob", "system"]
+  },
+  "Alert": {
+    "state": "done",
+    "api": "CfAlert",
+    "styles": ["cofob", "system"],
+    "note": "A live region. Errors interrupt the screen reader."
+  },
+  "Card": {
+    "state": "done",
+    "api": "CfCard",
+    "styles": ["cofob", "system"]
+  },
+  "EmptyState": {
+    "state": "done",
+    "api": "CfEmptyState",
+    "styles": ["cofob", "system"]
+  },
+  "CodeBlock": {
+    "state": "done",
+    "api": "CfCodeBlock",
+    "styles": ["cofob", "system"]
+  },
+  "Markdown": {
+    "state": "done",
+    "api": "CfMarkdown",
+    "styles": ["cofob", "system"],
+    "note": "In the markdown module. The application loads the images and highlights the code."
+  },
+  "TerminalCodeBlock": {
+    "state": "done",
+    "api": "CfTerminalCodeBlock",
+    "styles": ["cofob", "system"]
+  },
+  "Log": {
+    "state": "done",
+    "api": "CfLog",
+    "styles": ["cofob", "system"]
+  },
+  "AsciinemaPlayer": {
+    "state": "done",
+    "api": "CfAsciinemaPlayer",
+    "styles": ["cofob", "system"],
+    "note": "The web player in a web view with files of the module."
+  },
+  "Table": {
+    "state": "done",
+    "api": "CfTable",
+    "styles": ["cofob", "system"],
+    "note": "A LazyColumn with a fixed header. CofobDensity makes a dense table."
+  },
+  "TableSortHeader": {
+    "state": "done",
+    "api": "CfTableColumn",
+    "styles": ["cofob", "system"],
+    "note": "With sortKey."
+  },
+  "TableSelection": {
+    "state": "done",
+    "api": "CfTableSelection",
+    "styles": ["cofob", "system"]
+  },
+  "TableCheckbox": {
+    "state": "done",
+    "api": "CfTableSelection",
+    "styles": ["cofob", "system"],
+    "note": "CfTable draws the checkboxes."
+  },
+  "TableSkeleton": {
+    "state": "done",
+    "api": "CfTable",
+    "styles": ["cofob", "system"],
+    "note": "With loadingRows."
+  },
+  "TableEmpty": {
+    "state": "done",
+    "api": "CfTable",
+    "styles": ["cofob", "system"],
+    "note": "With empty."
+  },
+  "DescriptionList": {
+    "state": "done",
+    "api": "CfDescriptionList",
+    "styles": ["cofob", "system"]
+  },
+  "List": {
+    "state": "done",
+    "api": "CfList",
+    "styles": ["cofob", "system"]
+  },
+  "Tree": {
+    "state": "done",
+    "api": "CfTree",
+    "styles": ["cofob", "system"]
+  },
+  "Board": {
+    "state": "done",
+    "api": "CfBoard",
+    "styles": ["cofob", "system"]
+  },
+  "Calendar": {
+    "state": "done",
+    "api": "CfCalendar",
+    "styles": ["cofob", "system"]
+  },
+  "Stat": {
+    "state": "done",
+    "api": "CfStat",
+    "styles": ["cofob", "system"]
+  },
+  "Sparkline": {
+    "state": "done",
+    "api": "CfSparkline",
+    "styles": ["cofob", "system"]
+  },
+  "LineChart": {
+    "state": "done",
+    "api": "CfLineChart",
+    "styles": ["cofob", "system"]
+  },
+  "Swatch": {
+    "state": "done",
+    "api": "CfSwatch",
+    "styles": ["cofob", "system"]
+  },
+  "FormatNumber": {
+    "state": "done",
+    "api": "cfFormatNumber",
+    "styles": ["cofob", "system"],
+    "note": "A function that returns a text, on NumberFormatter."
+  },
+  "FormatBytes": {
+    "state": "done",
+    "api": "cfFormatBytes",
+    "styles": ["cofob", "system"],
+    "note": "A function that returns a text, on NumberFormatter."
+  },
+  "RelativeTime": {
+    "state": "done",
+    "api": "CfRelativeTime",
+    "styles": ["cofob", "system"],
+    "note": "On RelativeDateTimeFormatter. A long press shows the date."
+  },
+  "Timeline": {
+    "state": "done",
+    "api": "CfTimeline",
+    "styles": ["cofob", "system"]
+  },
+  "Kbd": {
+    "state": "done",
+    "api": "CfKbd",
+    "styles": ["cofob", "system"]
+  },
+  "Progress": {
+    "state": "done",
+    "api": "CfProgress",
+    "styles": ["cofob", "system"]
+  },
+  "Meter": {
+    "state": "done",
+    "api": "CfMeter",
+    "styles": ["cofob", "system"]
+  },
+  "UptimeBar": {
+    "state": "done",
+    "api": "CfUptimeBar",
+    "styles": ["cofob", "system"]
+  },
+  "Spinner": {
+    "state": "done",
+    "api": "CfSpinner",
+    "styles": ["cofob", "system"]
+  },
+  "CircularProgress": {
+    "state": "done",
+    "api": "CfCircularProgress",
+    "styles": ["cofob", "system"]
+  },
+  "Skeleton": {
+    "state": "done",
+    "api": "CfSkeleton",
+    "styles": ["cofob", "system"]
+  },
+  "AudioPlayer": {
+    "state": "done",
+    "api": "CfAudioPlayer",
+    "styles": ["cofob", "system"]
+  },
+  "VideoPlayer": {
+    "state": "done",
+    "api": "CfVideoPlayer",
+    "styles": ["cofob", "system"]
+  },
+  "Pagination": {
+    "state": "done",
+    "api": "CfPagination",
+    "styles": ["cofob", "system"]
+  },
+  "PageLinks": {
+    "state": "done",
+    "api": "CfPageLinks",
+    "styles": ["cofob", "system"]
+  },
+  "Breadcrumbs": {
+    "state": "done",
+    "api": "CfBreadcrumbs",
+    "styles": ["cofob", "system"]
+  },
+  "Stepper": {
+    "state": "done",
+    "api": "CfStepper",
+    "styles": ["cofob", "system"]
+  },
+  "TableOfContents": {
+    "state": "done",
+    "api": "CfTableOfContents",
+    "styles": ["cofob", "system"]
+  },
+  "Sidebar": {
+    "state": "done",
+    "api": "CfSidebar",
+    "styles": ["cofob", "system"],
+    "note": "CfSidebarScaffold puts it into a drawer below 768 dp."
+  },
+  "CommandPalette": {
+    "state": "done",
+    "api": "CfCommandPalette",
+    "styles": ["cofob", "system"],
+    "note": "The app opens it. There is no global shortcut."
+  },
+  "Dialog": {
+    "state": "done",
+    "api": "CfDialog",
+    "styles": ["cofob", "system"]
+  },
+  "ConfirmDialog": {
+    "state": "done",
+    "api": "CfConfirmDialog",
+    "styles": ["cofob", "system"],
+    "note": "To ask from code, use CfConfirmState and CfConfirmHost."
+  },
+  "Drawer": {
+    "state": "done",
+    "api": "CfDrawer",
+    "styles": ["cofob", "system"],
+    "note": "The default side is the bottom, with the sheet of Material."
+  },
+  "Popover": {
+    "state": "done",
+    "api": "CfPopover",
+    "styles": ["cofob", "system"]
+  },
+  "DropdownMenu": {
+    "state": "done",
+    "api": "CfDropdownMenu",
+    "styles": ["cofob", "system"],
+    "note": "A submenu replaces the menu."
+  },
+  "ContextMenu": {
+    "state": "done",
+    "api": "CfContextMenu",
+    "styles": ["cofob", "system"],
+    "note": "Opens after a long press, with the right mouse button, and with the menu key."
+  },
+  "MenuBar": {
+    "state": "none",
+    "reason": "Android has no menu bar. Put a DropdownMenu into the Navbar."
+  },
+  "Tabs": {
+    "state": "done",
+    "api": "CfTabs",
+    "styles": ["cofob", "system"]
+  },
+  "TabNav": {
+    "state": "done",
+    "api": "CfTabNav",
+    "styles": ["cofob", "system"]
+  },
+  "Accordion": {
+    "state": "done",
+    "api": "CfAccordion",
+    "styles": ["cofob", "system"]
+  },
+  "Disclosure": {
+    "state": "done",
+    "api": "CfDisclosure",
+    "styles": ["cofob", "system"]
+  },
+  "Tooltip": {
+    "state": "done",
+    "api": "CfTooltip",
+    "styles": ["cofob", "system"]
+  },
+  "ToastProvider": {
+    "state": "done",
+    "api": "rememberCfToastState",
+    "styles": ["cofob", "system"],
+    "note": "One toast at a time, as in Material."
+  },
+  "ToastViewport": {
+    "state": "done",
+    "api": "CfToastHost",
+    "styles": ["cofob", "system"],
+    "note": "The layout of the app sets the position."
+  },
+  "BlueLine": {
+    "state": "done",
+    "api": "CfBlueLine",
+    "styles": ["cofob", "system"]
+  },
+  "Navbar": {
+    "state": "done",
+    "api": "CfNavbar",
+    "styles": ["cofob", "system"],
+    "note": "The links are in CfNavScaffold: a bar at the bottom of a phone, and a rail from 600 dp."
+  },
+  "Footer": {
+    "state": "none",
+    "reason": "Part of a web page."
+  },
+  "PostCard": {
+    "state": "done",
+    "api": "CfPostCard",
+    "styles": ["cofob", "system"]
+  },
+  "LatestPostCard": {
+    "state": "done",
+    "api": "CfLatestPostCard",
+    "styles": ["cofob", "system"]
+  },
+  "SearchResultCard": {
+    "state": "done",
+    "api": "CfSearchResultCard",
+    "styles": ["cofob", "system"]
+  },
+  "ResponsiveImage": {
+    "state": "done",
+    "api": "CfResponsiveImage",
+    "styles": ["cofob", "system"],
+    "note": "Takes a Painter. Load images with a library, for example Coil."
+  },
+  "Avatar": {
+    "state": "done",
+    "api": "CfAvatar",
+    "styles": ["cofob", "system"]
+  },
+  "InlineEmoji": {
+    "state": "done",
+    "api": "CfInlineEmoji",
+    "styles": ["cofob", "system"]
+  },
+  "MediaGrid": {
+    "state": "done",
+    "api": "CfMediaGrid",
+    "styles": ["cofob", "system"]
+  },
+  "Lightbox": {
+    "state": "done",
+    "api": "CfLightbox",
+    "styles": ["cofob", "system"]
+  },
+  "Figure": {
+    "state": "done",
+    "api": "CfFigure",
+    "styles": ["cofob", "system"]
+  },
+  "ChatThread": {
+    "state": "done",
+    "api": "CfChatThread",
+    "styles": ["cofob", "system"]
+  },
+  "MessageComposer": {
+    "state": "done",
+    "api": "CfMessageComposer",
+    "styles": ["cofob", "system"]
+  },
+  "MessageQuote": {
+    "state": "done",
+    "api": "CfMessageQuote",
+    "styles": ["cofob", "system"]
+  },
+  "Reactions": {
+    "state": "done",
+    "api": "CfReactions",
+    "styles": ["cofob", "system"]
+  },
+  "Poll": {
+    "state": "done",
+    "api": "CfPoll",
+    "styles": ["cofob", "system"]
+  },
+  "LinkPreview": {
+    "state": "done",
+    "api": "CfLinkPreview",
+    "styles": ["cofob", "system"]
+  },
+  "AttachmentList": {
+    "state": "done",
+    "api": "CfAttachmentList",
+    "styles": ["cofob", "system"]
+  },
+  "EmojiPicker": {
+    "state": "done",
+    "api": "CfEmojiPicker",
+    "styles": ["cofob", "system"]
+  },
+  "VoiceRecorder": {
+    "state": "done",
+    "api": "CfVoiceRecorder",
+    "styles": ["cofob", "system"]
+  },
+  "Sticker": {
+    "state": "done",
+    "api": "CfSticker",
+    "styles": ["cofob", "system"]
+  },
+  "AnimatedSticker": {
+    "state": "done",
+    "api": "CfAnimatedSticker",
+    "styles": ["cofob", "system"]
+  },
+  "AnimatedEmoji": {
+    "state": "done",
+    "api": "CfAnimatedEmoji",
+    "styles": ["cofob", "system"]
+  },
+  "AnimatedStickerToggle": {
+    "state": "done",
+    "api": "CfAnimatedStickerToggle",
+    "styles": ["cofob", "system"]
+  }
+}

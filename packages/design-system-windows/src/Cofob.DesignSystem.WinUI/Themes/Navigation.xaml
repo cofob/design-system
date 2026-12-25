@@ -1,0 +1,500 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem">
+    <!-- The templates of the controls for navigation and for the areas of an application -->
+
+    <Style TargetType="cf:CfPane">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Background" Value="{ThemeResource CfSurfaceBrush}" />
+        <Setter Property="Padding" Value="{ThemeResource CfPanePadding}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfPane">
+                    <Grid Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Border
+                            x:Name="Bar"
+                            MinHeight="{ThemeResource CfPaneBarHeight}"
+                            Padding="{ThemeResource CfPaneBarPadding}"
+                            BorderBrush="{ThemeResource CfBorderBrush}"
+                            BorderThickness="0,0,0,1">
+                            <cf:CfPaneBar VerticalAlignment="Center">
+                                <ContentPresenter VerticalAlignment="Center" Content="{TemplateBinding Leading}" Visibility="{Binding Leading, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource CfVisibleIfSet}}" />
+                                <StackPanel x:Name="Heading" Margin="{ThemeResource CfPaneTitleMargin}" VerticalAlignment="Center">
+                                    <TextBlock
+                                        x:Name="TitleText"
+                                        FontWeight="SemiBold"
+                                        Foreground="{ThemeResource CfTextStrongBrush}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        x:Name="DescriptionText"
+                                        FontSize="{ThemeResource CfFontXs}"
+                                        Foreground="{ThemeResource CfTextMutedBrush}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <ContentPresenter HorizontalContentAlignment="Stretch" VerticalAlignment="Center" Content="{TemplateBinding Toolbar}" Visibility="{Binding Toolbar, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource CfVisibleIfSet}}" />
+                                <ContentPresenter VerticalAlignment="Center" Content="{TemplateBinding Actions}" Visibility="{Binding Actions, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource CfVisibleIfSet}}" />
+                            </cf:CfPaneBar>
+                        </Border>
+                        <ScrollViewer
+                            x:Name="Scroller"
+                            Grid.Row="1"
+                            HorizontalScrollBarVisibility="Disabled"
+                            HorizontalScrollMode="Disabled"
+                            IsTabStop="False">
+                            <ContentPresenter
+                                Margin="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                TextWrapping="Wrap" />
+                        </ScrollViewer>
+                        <Border x:Name="FooterPart" Grid.Row="2" BorderBrush="{ThemeResource CfBorderBrush}">
+                            <ContentPresenter HorizontalContentAlignment="Stretch" Content="{TemplateBinding Footer}" Visibility="{Binding Footer, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource CfVisibleIfSet}}" />
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfStatusBar">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontXs}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="Background" Value="{ThemeResource CfSurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CfBorderBrush}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Padding" Value="{ThemeResource CfStatusBarPadding}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfStatusBar">
+                    <Grid
+                        Padding="{TemplateBinding Padding}"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        ColumnSpacing="{ThemeResource CfSpace4}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="{ThemeResource CfRowHeightSm}" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border x:Name="Start" VerticalAlignment="Center" />
+                        <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Content="{TemplateBinding End}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfActionBar">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Background" Value="{ThemeResource CfCanvasBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CfBorderBrush}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Padding" Value="{ThemeResource CfActionBarPadding}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfActionBar">
+                    <Grid
+                        Padding="{TemplateBinding Padding}"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        ColumnSpacing="{ThemeResource CfSpace4}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ContentPresenter
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            TextWrapping="Wrap" />
+                        <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Content="{TemplateBinding Actions}" Visibility="{Binding Actions, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource CfVisibleIfSet}}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfSplitterPane">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+
+    <Style TargetType="cf:CfNavbar">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CfBorderBrush}" />
+        <Setter Property="Padding" Value="{ThemeResource CfNavbarPadding}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfNavbar">
+                    <Grid
+                        Padding="{TemplateBinding Padding}"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        ColumnSpacing="{ThemeResource CfSpace4}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ContentPresenter
+                            x:Name="BrandPart"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Brand}"
+                            FontWeight="SemiBold" />
+                        <Border x:Name="Navigation" Grid.Column="1" VerticalAlignment="Center" />
+                        <Button
+                            x:Name="MenuButton"
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            cf:Cf.IsIconOnly="True"
+                            cf:Cf.Variant="Secondary"
+                            Visibility="Collapsed">
+                            <FontIcon Glyph="&#xE700;" />
+                        </Button>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfNavLink">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusMd}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfNavLink">
+                    <Grid x:Name="Root" MinHeight="{ThemeResource CfTargetSize}" Background="Transparent">
+                        <Border x:Name="Layer" CornerRadius="{TemplateBinding CornerRadius}" />
+                        <Grid x:Name="Part" HorizontalAlignment="Left" VerticalAlignment="Center">
+                            <ContentPresenter x:Name="Presenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" LineHeight="{ThemeResource CfLineMd}" />
+                            <Border x:Name="Line" Height="1" Margin="0,0,0,2" VerticalAlignment="Bottom" Background="{TemplateBinding Foreground}" />
+                        </Grid>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfAccentHoverBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfAccentHoverBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="CurrentStates">
+                                <VisualState x:Name="Other" />
+                                <VisualState x:Name="Current">
+                                    <VisualState.Setters>
+                                        <Setter Target="Line.Background" Value="{ThemeResource CfMarkerBrush}" />
+                                        <Setter Target="Line.Height" Value="3" />
+                                        <Setter Target="Line.Margin" Value="0,0,0,-1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CurrentInMenu">
+                                    <VisualState.Setters>
+                                        <Setter Target="Line.Background" Value="{ThemeResource CfMarkerBrush}" />
+                                        <Setter Target="Line.Height" Value="3" />
+                                        <Setter Target="Line.Margin" Value="0,0,0,-1" />
+                                        <Setter Target="Layer.Background" Value="{ThemeResource CfSurfaceMutedBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="PlaceStates">
+                                <VisualState x:Name="Bar" />
+                                <VisualState x:Name="Menu">
+                                    <VisualState.Setters>
+                                        <Setter Target="Part.Margin" Value="{ThemeResource CfNavMenuPadding}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfPagination">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfPagination">
+                    <cf:CfInline x:Name="Parts" Gap="Xs" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfPageLink">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfAccentBrush}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusMd}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfPageLink">
+                    <StackPanel x:Name="Root" Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}">
+                        <TextBlock x:Name="LabelText" FontSize="{ThemeResource CfFontSm}" Foreground="{ThemeResource CfTextMutedBrush}" />
+                        <Grid>
+                            <ContentPresenter
+                                x:Name="Title"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                FontWeight="SemiBold"
+                                TextWrapping="Wrap" />
+                        </Grid>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Title.Foreground" Value="{ThemeResource CfAccentHoverBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Title.Foreground" Value="{ThemeResource CfAccentActiveBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfTabs">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="TabNavigation" Value="Local" />
+        <Setter Property="Padding" Value="{ThemeResource CfTabsPadding}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CfBorderBrush}" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="{ThemeResource CfSpace1}" />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfTabs">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border
+                            x:Name="Strip"
+                            Grid.ColumnSpan="2"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="0,0,0,1">
+                            <ScrollViewer
+                                x:Name="StripScroller"
+                                HorizontalScrollBarVisibility="Hidden"
+                                HorizontalScrollMode="Auto"
+                                IsTabStop="False"
+                                VerticalScrollBarVisibility="Hidden"
+                                VerticalScrollMode="Disabled">
+                                <ItemsPresenter />
+                            </ScrollViewer>
+                        </Border>
+                        <ScrollViewer
+                            x:Name="Scroller"
+                            Grid.Row="1"
+                            Grid.ColumnSpan="2"
+                            HorizontalScrollBarVisibility="Disabled"
+                            HorizontalScrollMode="Disabled"
+                            IsTabStop="False">
+                            <cf:CfTabPanel
+                                x:Name="Presenter"
+                                Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Stretch"
+                                FontFamily="{ThemeResource ContentControlThemeFontFamily}"
+                                FontSize="{ThemeResource CfFontMd}"
+                                Foreground="{ThemeResource CfTextBrush}"
+                                TextWrapping="Wrap" />
+                        </ScrollViewer>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="OrientationStates">
+                                <VisualState x:Name="Horizontal" />
+                                <VisualState x:Name="Vertical">
+                                    <VisualState.Setters>
+                                        <Setter Target="Strip.(Grid.RowSpan)" Value="2" />
+                                        <Setter Target="Strip.(Grid.ColumnSpan)" Value="1" />
+                                        <Setter Target="Strip.BorderThickness" Value="0,0,1,0" />
+                                        <Setter Target="StripScroller.HorizontalScrollMode" Value="Disabled" />
+                                        <Setter Target="StripScroller.HorizontalScrollBarVisibility" Value="Disabled" />
+                                        <Setter Target="StripScroller.VerticalScrollMode" Value="Auto" />
+                                        <Setter Target="Scroller.(Grid.Row)" Value="0" />
+                                        <Setter Target="Scroller.(Grid.RowSpan)" Value="2" />
+                                        <Setter Target="Scroller.(Grid.Column)" Value="1" />
+                                        <Setter Target="Scroller.(Grid.ColumnSpan)" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfTab">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="Padding" Value="{ThemeResource CfTabPadding}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusSm}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfTab">
+                    <Grid x:Name="Root" Background="Transparent">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ContentPresenter
+                            x:Name="Presenter"
+                            Margin="{TemplateBinding Padding}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Header}"
+                            Foreground="{TemplateBinding Foreground}" />
+                        <Border x:Name="Line" Grid.Row="1" Height="3" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                        <Setter Target="Line.Background" Value="{ThemeResource CfMarkerBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedPointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                        <Setter Target="Line.Background" Value="{ThemeResource CfMarkerBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedPressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                        <Setter Target="Line.Background" Value="{ThemeResource CfMarkerBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedDisabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                        <Setter Target="Line.Background" Value="{ThemeResource CfMarkerBrush}" />
+                                        <Setter Target="Root.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Indeterminate" />
+                                <VisualState x:Name="IndeterminatePointerOver" />
+                                <VisualState x:Name="IndeterminatePressed" />
+                                <VisualState x:Name="IndeterminateDisabled" />
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="OrientationStates">
+                                <VisualState x:Name="Horizontal" />
+                                <VisualState x:Name="Vertical">
+                                    <VisualState.Setters>
+                                        <Setter Target="Line.(Grid.Row)" Value="0" />
+                                        <Setter Target="Line.(Grid.Column)" Value="1" />
+                                        <Setter Target="Line.Width" Value="3" />
+                                        <Setter Target="Line.Height" Value="NaN" />
+                                        <Setter Target="Presenter.Margin" Value="{ThemeResource CfTabPaddingVertical}" />
+                                        <Setter Target="Presenter.HorizontalAlignment" Value="Left" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

@@ -1,0 +1,22 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.EmojiPickerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <StackPanel cf:Cf.Gap="Sm">
+            <cf:CfEmojiPicker Groups="{x:Bind Emoji}" ItemClick="Choose" />
+            <TextBlock x:Name="Chosen" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Stickers">
+        <cf:CfEmojiPicker
+            cf:Cf.Size="Lg"
+            EmptyLabel="No stickers found"
+            Groups="{x:Bind Stickers}"
+            SearchLabel="Search stickers" />
+    </local:Example>
+</local:GalleryPage>

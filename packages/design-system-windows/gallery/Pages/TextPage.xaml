@@ -1,0 +1,42 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.TextPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <TextBlock cf:Cf.Size="Md" Text="The menu keeps keyboard focus." />
+    </local:Example>
+
+    <local:Example Title="Sizes">
+        <StackPanel cf:Cf.Gap="Sm">
+            <TextBlock cf:Cf.Size="Sm" Text="Small" />
+            <TextBlock cf:Cf.Size="Md" Text="Medium" />
+            <TextBlock cf:Cf.Size="Lg" Text="Large" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Tones">
+        <StackPanel cf:Cf.Gap="Sm">
+            <TextBlock cf:Cf.Tone="Default" Text="Default" />
+            <TextBlock cf:Cf.Tone="Muted" Text="Muted" />
+            <TextBlock cf:Cf.Tone="Subtle" Text="Subtle" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Number of lines">
+        <StackPanel MaxWidth="384" cf:Cf.Gap="Md">
+            <TextBlock cf:Cf.Size="Md" MaxLines="1" Text="{x:Bind Summary}" />
+            <TextBlock cf:Cf.Size="Md" MaxLines="2" Text="{x:Bind Summary}" />
+            <TextBlock cf:Cf.Size="Md" MaxLines="3" Text="{x:Bind Summary}" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="In a line">
+        <cf:CfInline Gap="Sm">
+            <TextBlock cf:Cf.Size="Md" Text="Version 2.1" />
+            <TextBlock cf:Cf.Size="Sm" cf:Cf.Tone="Muted" Text="20 July 2026" />
+        </cf:CfInline>
+    </local:Example>
+</local:GalleryPage>

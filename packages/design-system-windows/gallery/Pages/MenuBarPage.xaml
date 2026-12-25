@@ -1,0 +1,116 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.MenuBarPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <MenuBar AutomationProperties.Name="Editor">
+            <MenuBarItem Title="File">
+                <MenuFlyoutItem Text="New" />
+                <MenuFlyoutItem Text="Open" />
+            </MenuBarItem>
+            <MenuBarItem Title="Edit">
+                <MenuFlyoutItem Text="Undo" />
+                <MenuFlyoutItem Text="Redo" />
+            </MenuBarItem>
+        </MenuBar>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Shortcuts, states, and submenus">
+        <MenuBar AutomationProperties.Name="Drawing">
+            <MenuBarItem Title="File">
+                <MenuFlyoutItem Text="Save">
+                    <MenuFlyoutItem.KeyboardAccelerators>
+                        <KeyboardAccelerator Key="S" Modifiers="Control" />
+                    </MenuFlyoutItem.KeyboardAccelerators>
+                </MenuFlyoutItem>
+                <MenuFlyoutSubItem Text="Export">
+                    <MenuFlyoutItem Text="PNG" />
+                    <MenuFlyoutItem Text="SVG" />
+                </MenuFlyoutSubItem>
+            </MenuBarItem>
+            <MenuBarItem Title="View">
+                <ToggleMenuFlyoutItem IsChecked="True" Text="Grid" />
+            </MenuBarItem>
+            <MenuBarItem Title="Help">
+                <MenuFlyoutItem Text="About" />
+            </MenuBarItem>
+        </MenuBar>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Sizes">
+        <StackPanel cf:Cf.Gap="Sm">
+            <MenuBar cf:Cf.Size="Sm" AutomationProperties.Name="Small">
+                <MenuBarItem Title="File">
+                    <MenuFlyoutItem Text="New" />
+                </MenuBarItem>
+                <MenuBarItem Title="Edit">
+                    <MenuFlyoutItem Text="Undo" />
+                </MenuBarItem>
+            </MenuBar>
+            <MenuBar cf:Cf.Size="Md" AutomationProperties.Name="Medium">
+                <MenuBarItem Title="File">
+                    <MenuFlyoutItem Text="New" />
+                </MenuBarItem>
+                <MenuBarItem Title="Edit">
+                    <MenuFlyoutItem Text="Undo" />
+                </MenuBarItem>
+            </MenuBar>
+            <MenuBar cf:Cf.Size="Lg" AutomationProperties.Name="Large">
+                <MenuBarItem Title="File">
+                    <MenuFlyoutItem Text="New" />
+                </MenuBarItem>
+                <MenuBarItem Title="Edit">
+                    <MenuFlyoutItem Text="Undo" />
+                </MenuBarItem>
+            </MenuBar>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="In a narrow container">
+        <StackPanel Width="192" cf:Cf.Gap="Md" HorizontalAlignment="Left">
+            <ScrollViewer HorizontalScrollBarVisibility="Hidden" HorizontalScrollMode="Auto" VerticalScrollBarVisibility="Disabled">
+                <MenuBar AutomationProperties.Name="Application">
+                    <MenuBarItem Title="File">
+                        <MenuFlyoutItem Text="New" />
+                    </MenuBarItem>
+                    <MenuBarItem Title="Edit">
+                        <MenuFlyoutItem Text="Undo" />
+                    </MenuBarItem>
+                    <MenuBarItem Title="View">
+                        <MenuFlyoutItem Text="Zoom in" />
+                    </MenuBarItem>
+                    <MenuBarItem Title="Window">
+                        <MenuFlyoutItem Text="Minimize" />
+                    </MenuBarItem>
+                    <MenuBarItem Title="Help">
+                        <MenuFlyoutItem Text="About" />
+                    </MenuBarItem>
+                </MenuBar>
+            </ScrollViewer>
+            <DropDownButton cf:Cf.Variant="Secondary" Content="Menu">
+                <DropDownButton.Flyout>
+                    <MenuFlyout>
+                        <MenuFlyoutSubItem Text="File">
+                            <MenuFlyoutItem Text="New" />
+                        </MenuFlyoutSubItem>
+                        <MenuFlyoutSubItem Text="Edit">
+                            <MenuFlyoutItem Text="Undo" />
+                        </MenuFlyoutSubItem>
+                        <MenuFlyoutSubItem Text="View">
+                            <MenuFlyoutItem Text="Zoom in" />
+                        </MenuFlyoutSubItem>
+                        <MenuFlyoutSubItem Text="Window">
+                            <MenuFlyoutItem Text="Minimize" />
+                        </MenuFlyoutSubItem>
+                        <MenuFlyoutSubItem Text="Help">
+                            <MenuFlyoutItem Text="About" />
+                        </MenuFlyoutSubItem>
+                    </MenuFlyout>
+                </DropDownButton.Flyout>
+            </DropDownButton>
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

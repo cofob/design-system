@@ -1,0 +1,85 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.NavbarPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfNavbar Brand="Field notes">
+            <cf:CfNavLink Content="Blog" IsCurrent="True" />
+            <cf:CfNavLink Content="Projects" />
+            <cf:CfNavLink Content="About" />
+        </cf:CfNavbar>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Brand and actions">
+        <cf:CfNavbar AutomationProperties.Name="Documentation">
+            <cf:CfNavbar.Brand>
+                <HyperlinkButton cf:Cf.IsQuiet="True" AutomationProperties.Name="Docs home">
+                    <cf:CfBlueLine>
+                        <TextBlock Text="Docs" />
+                    </cf:CfBlueLine>
+                </HyperlinkButton>
+            </cf:CfNavbar.Brand>
+            <cf:CfNavbar.Actions>
+                <cf:CfThemeToggle />
+            </cf:CfNavbar.Actions>
+            <cf:CfNavLink Content="Install" />
+            <cf:CfNavLink Content="API" />
+        </cf:CfNavbar>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Collapse width">
+        <StackPanel cf:Cf.Gap="Md">
+            <cf:CfNavbar AutomationProperties.Name="Tablet" CollapseWidth="1024" MenuLabel="Shop menu" Brand="Tablet">
+                <cf:CfNavLink Content="Shop" />
+                <cf:CfNavLink Content="Cart" />
+            </cf:CfNavbar>
+            <cf:CfNavbar AutomationProperties.Name="Never" CollapseWidth="0" Brand="Never">
+                <cf:CfNavLink Content="Shop" />
+                <cf:CfNavLink Content="Cart" />
+            </cf:CfNavbar>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Surface">
+        <cf:CfNavbar AutomationProperties.Name="Gallery" Background="{ThemeResource CfSurfaceBrush}" BorderThickness="0,0,0,1" Brand="Gallery">
+            <cf:CfNavLink Content="Photos" />
+            <cf:CfNavLink Content="Albums" />
+        </cf:CfNavbar>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Sticky">
+        <Grid Height="256">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <cf:CfNavbar AutomationProperties.Name="Messages" BorderThickness="0,0,0,1" Brand="Messages">
+                <cf:CfNavLink Content="News" />
+                <cf:CfNavLink Content="Archive" />
+            </cf:CfNavbar>
+            <ScrollViewer Grid.Row="1" Padding="0,16">
+                <StackPanel cf:Cf.Gap="Md">
+                    <cf:CfCard Content="Your order left the warehouse." />
+                    <cf:CfCard Content="The meeting moved to Thursday." />
+                    <cf:CfCard Content="The invoice for July is ready." />
+                    <cf:CfCard Content="Two new comments on your photo." />
+                    <cf:CfCard Content="The backup finished at 03:12." />
+                    <cf:CfCard Content="Your library books are due on Friday." />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Controlled">
+        <StackPanel cf:Cf.Gap="Md">
+            <cf:CfNavbar x:Name="Mail" AutomationProperties.Name="Mail" CollapseWidth="1024" Brand="Mail">
+                <cf:CfNavLink Content="Inbox" />
+                <cf:CfNavLink Content="Sent" />
+            </cf:CfNavbar>
+            <TextBlock cf:Cf.Size="Md"><Run Text="Small window menu:" /> <Run Text="{x:Bind State(Mail.IsMenuOpen), Mode=OneWay}" /></TextBlock>
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

@@ -1,0 +1,18 @@
+{
+  "pages": {
+    "kotlin": {
+      "Toast": ["ToastProvider", "ToastViewport"]
+    }
+  },
+  "withoutExample": {
+    "macOS": {
+      "AppShell": "The gallery app is the example."
+    },
+    "iOS": {
+      "AppShell": "The gallery app is the example."
+    },
+    "Android": {
+      "ThemeProvider": "The gallery app is the example."
+    }
+  }
+}

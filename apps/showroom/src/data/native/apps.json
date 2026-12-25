@@ -1,0 +1,17 @@
+[
+  {
+    "id": "messenger",
+    "title": "Messenger",
+    "description": "Chats, groups, and channels with photos, voice messages, polls, and stickers."
+  },
+  {
+    "id": "admin",
+    "title": "Admin application",
+    "description": "Services, deployments, logs, backups, and members of a hosting platform."
+  },
+  {
+    "id": "workspace",
+    "title": "Team workspace",
+    "description": "Notes, files, and tasks. The data stays on the device."
+  }
+]

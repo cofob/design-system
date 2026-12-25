@@ -1,0 +1,61 @@
+<UserControl
+    x:Class="Cofob.Messenger.UI.ChatListView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem">
+    <cf:CfPane
+        Padding="0"
+        AutomationProperties.Name="Chats"
+        IsScrollable="False">
+        <cf:CfPane.Toolbar>
+            <AutoSuggestBox
+                x:Name="Search"
+                cf:Cf.Size="Sm"
+                AutomationProperties.Name="Search"
+                PlaceholderText="Search"
+                QueryIcon="Find"
+                QuerySubmitted="GoToResults"
+                TextChanged="ShowResults" />
+        </cf:CfPane.Toolbar>
+        <cf:CfPane.Actions>
+            <StackPanel cf:Cf.Gap="Xs" Orientation="Horizontal">
+                <Button
+                    cf:Cf.IsIconOnly="True"
+                    cf:Cf.Size="Sm"
+                    cf:Cf.Variant="Ghost"
+                    AutomationProperties.Name="New"
+                    ToolTipService.ToolTip="New">
+                    <FontIcon Glyph="&#xE70F;" />
+                    <Button.Flyout>
+                        <MenuFlyout>
+                            <MenuFlyoutItem Click="NewChat" Text="New chat" />
+                            <MenuFlyoutItem Click="NewGroup" Text="New group" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+                <Button
+                    cf:Cf.IsIconOnly="True"
+                    cf:Cf.Size="Sm"
+                    cf:Cf.Variant="Ghost"
+                    AutomationProperties.Name="Settings"
+                    Click="OpenSettings"
+                    ToolTipService.ToolTip="Settings">
+                    <FontIcon Glyph="&#xE713;" />
+                </Button>
+            </StackPanel>
+        </cf:CfPane.Actions>
+        <Grid>
+            <cf:CfTabs
+                x:Name="Folders"
+                Padding="0"
+                AutomationProperties.Name="Folders"
+                IsScrollable="False" />
+            <ContentControl
+                x:Name="Results"
+                HorizontalContentAlignment="Stretch"
+                VerticalContentAlignment="Stretch"
+                IsTabStop="False"
+                Visibility="Collapsed" />
+        </Grid>
+    </cf:CfPane>
+</UserControl>

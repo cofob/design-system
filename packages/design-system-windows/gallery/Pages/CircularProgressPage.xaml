@@ -1,0 +1,34 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.CircularProgressPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <cf:CfCircularProgress Label="Storage used" Value="64" />
+    </local:Example>
+
+    <local:Example Title="Sizes">
+        <cf:CfInline Gap="Md">
+            <cf:CfCircularProgress cf:Cf.Size="Sm" Label="CPU" Value="25" />
+            <cf:CfCircularProgress Label="Memory" Value="50" />
+            <cf:CfCircularProgress cf:Cf.Size="Lg" Label="Disk" Value="75" />
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="Custom value">
+        <cf:CfCircularProgress Label="Completed lessons" Maximum="8" Value="3" ValueText="3 / 8" />
+    </local:Example>
+
+    <local:Example Title="Hidden value">
+        <cf:CfInline Gap="Sm">
+            <cf:CfCircularProgress cf:Cf.Size="Sm" Label="Upload" ShowValue="False" Value="40" />
+            <TextBlock cf:Cf.Size="Md" Text="Uploading 2 of 5 files" />
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="Animated">
+        <cf:CfCircularProgress IsAnimated="True" Label="Synchronization" Value="30" />
+    </local:Example>
+</local:GalleryPage>

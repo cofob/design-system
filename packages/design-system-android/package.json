@@ -1,0 +1,12 @@
+{
+  "name": "@cofob/design-system-android",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Jetpack Compose components of the cofob design system.",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cofob/design-system.git",
+    "directory": "packages/design-system-android"
+  }
+}

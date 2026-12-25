@@ -21,6 +21,11 @@ import PageHeader from "../components/PageHeader.astro";
     <p>
       With <code>prefers-reduced-motion: reduce</code> state changes are immediate.
     </p>
+    <p>
+      The <a href="/native/">native packages</a> follow the motion and contrast settings of the system. gpui does
+      not report them, so the application sets them with <code>cx.set_reduce_motion</code> and{" "}
+      <code>Theme::set_high_contrast</code>.
+    </p>
     <h2>Your part</h2>
     <ul>
       <li>Give every link, control, and image a name that makes sense in its context.</li>

@@ -1,0 +1,66 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.RadioGroupPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <RadioButtons Header="Plan" SelectedIndex="1">
+            <x:String>Starter</x:String>
+            <x:String>Pro</x:String>
+        </RadioButtons>
+    </local:Example>
+
+    <local:Example Title="Descriptions">
+        <RadioButtons cf:Cf.Description="You can change this later." Header="Visibility" SelectedIndex="1">
+            <RadioButton cf:Cf.Description="Anyone can read it." Content="Public" />
+            <RadioButton cf:Cf.Description="Only members can read it." Content="Team" />
+            <RadioButton Content="Private" IsEnabled="False" />
+        </RadioButtons>
+    </local:Example>
+
+    <local:Example Title="Horizontal">
+        <RadioButtons Header="Units" MaxColumns="2" SelectedIndex="0">
+            <x:String>Metric</x:String>
+            <x:String>Imperial</x:String>
+        </RadioButtons>
+    </local:Example>
+
+    <local:Example Title="With an error">
+        <RadioButtons cf:Cf.Error="Choose a contact method." Header="Contact method">
+            <x:String>Email</x:String>
+            <x:String>Phone</x:String>
+        </RadioButtons>
+    </local:Example>
+
+    <local:Example Title="Disabled">
+        <RadioButtons Header="Release channel" IsEnabled="False" SelectedIndex="0">
+            <x:String>Stable</x:String>
+            <x:String>Beta</x:String>
+        </RadioButtons>
+    </local:Example>
+
+    <local:Example Title="Controlled">
+        <StackPanel Spacing="{ThemeResource CfSpace2}">
+            <RadioButtons x:Name="Interval" Header="Summary" SelectedIndex="1">
+                <x:String>Hourly</x:String>
+                <x:String>Daily</x:String>
+            </RadioButtons>
+            <TextBlock cf:Cf.Size="Md">
+                <Run Text="Interval:" />
+                <Run Text="{x:Bind Interval.SelectedItem, Mode=OneWay}" />
+            </TextBlock>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Custom options">
+        <StackPanel Spacing="{ThemeResource CfSpace2}">
+            <RadioButtons Header="Deadline" SelectedIndex="0">
+                <x:String>None</x:String>
+                <x:String>On a date</x:String>
+            </RadioButtons>
+            <CalendarDatePicker AutomationProperties.Name="Deadline date" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

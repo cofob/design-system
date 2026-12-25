@@ -1,0 +1,29 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.InlineEmojiPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfProseText>
+            <Paragraph>The <InlineUIContainer><cf:CfInlineEmoji AutomationProperties.Name="fox" Source="ms-appx:///Assets/fox.png" /></InlineUIContainer> is in the garden.</Paragraph>
+        </cf:CfProseText>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Decorative">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock x:Name="Fox" cf:Cf.Heading="2" Text="Fox" />
+            <cf:CfInlineEmoji VerticalAlignment="Center" FontSize="{x:Bind Fox.FontSize, Mode=OneWay}" Source="ms-appx:///Assets/fox.png" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Text color">
+        <HyperlinkButton Padding="0" AutomationProperties.Name="Support the project">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+                <TextBlock Text="Support the project" />
+                <cf:CfInlineEmoji IsRepainted="True" Source="ms-appx:///Assets/heart.png" />
+            </StackPanel>
+        </HyperlinkButton>
+    </local:Example>
+</local:GalleryPage>

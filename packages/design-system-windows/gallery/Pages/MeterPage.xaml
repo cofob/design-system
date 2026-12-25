@@ -1,0 +1,31 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.MeterPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfMeter Label="Memory" Value="62" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Thresholds">
+        <StackPanel cf:Cf.Gap="Md">
+            <cf:CfMeter High="450" Label="Backups" Low="350" Maximum="500" Optimum="0" Value="120" ValueText="120 of 500 GB" />
+            <cf:CfMeter High="450" Label="Media" Low="350" Maximum="500" Optimum="0" Value="390" ValueText="390 of 500 GB" />
+            <cf:CfMeter High="450" Label="Database" Low="350" Maximum="500" Optimum="0" Value="470" ValueText="470 of 500 GB" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Without marks">
+        <cf:CfMeter High="90" Label="Cache" Low="70" Optimum="0" ShowThresholds="False" Value="64" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Range">
+        <cf:CfMeter Label="Room temperature" Maximum="30" Minimum="10" Value="21" ValueText="21 °C" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Bar only">
+        <cf:CfMeter AutomationProperties.Name="Battery" ShowValue="False" Value="80" />
+    </local:Example>
+</local:GalleryPage>

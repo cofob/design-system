@@ -1,0 +1,127 @@
+<UserControl
+    x:Class="Cofob.Messenger.UI.ConversationView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    KeyDown="OnKey">
+    <cf:CfPane x:Name="Pane" Padding="0" IsScrollable="False">
+        <cf:CfPane.Leading>
+            <PersonPicture x:Name="Avatar" cf:Cf.Size="Sm" AutomationProperties.AccessibilityView="Raw" />
+        </cf:CfPane.Leading>
+        <cf:CfPane.Actions>
+            <StackPanel cf:Cf.Gap="Xs" Orientation="Horizontal">
+                <Button
+                    x:Name="SearchButton"
+                    cf:Cf.IsIconOnly="True"
+                    cf:Cf.Size="Sm"
+                    cf:Cf.Variant="Ghost"
+                    AutomationProperties.Name="Search in this chat"
+                    Click="ToggleSearch"
+                    ToolTipService.ToolTip="Search in this chat (Ctrl+F)">
+                    <FontIcon Glyph="&#xE721;" />
+                    <Button.KeyboardAccelerators>
+                        <KeyboardAccelerator Key="F" Modifiers="Control" />
+                    </Button.KeyboardAccelerators>
+                </Button>
+                <Button
+                    cf:Cf.IsIconOnly="True"
+                    cf:Cf.Size="Sm"
+                    cf:Cf.Variant="Ghost"
+                    AutomationProperties.Name="Information"
+                    Click="ToggleInformation"
+                    ToolTipService.ToolTip="Information">
+                    <FontIcon Glyph="&#xE946;" />
+                </Button>
+                <Button
+                    x:Name="MenuButton"
+                    cf:Cf.IsIconOnly="True"
+                    cf:Cf.Size="Sm"
+                    cf:Cf.Variant="Ghost"
+                    AutomationProperties.Name="Chat menu"
+                    Click="OpenMenu"
+                    ToolTipService.ToolTip="Chat menu">
+                    <FontIcon Glyph="&#xE712;" />
+                </Button>
+            </StackPanel>
+        </cf:CfPane.Actions>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <cf:CfPane
+                x:Name="SearchBar"
+                Padding="0"
+                AutomationProperties.Name="Search in this chat"
+                IsScrollable="False"
+                Visibility="Collapsed">
+                <cf:CfPane.Toolbar>
+                    <AutoSuggestBox
+                        x:Name="SearchField"
+                        cf:Cf.Size="Sm"
+                        AutomationProperties.Name="Search in this chat"
+                        PlaceholderText="Search"
+                        QueryIcon="Find"
+                        QuerySubmitted="ShowNextResult"
+                        TextChanged="Find" />
+                </cf:CfPane.Toolbar>
+                <cf:CfPane.Actions>
+                    <StackPanel cf:Cf.Gap="Xs" Orientation="Horizontal">
+                        <TextBlock
+                            x:Name="ResultText"
+                            cf:Cf.Size="Sm"
+                            cf:Cf.Tone="Muted"
+                            VerticalAlignment="Center"
+                            AutomationProperties.LiveSetting="Polite" />
+                        <Button
+                            x:Name="OlderButton"
+                            cf:Cf.IsIconOnly="True"
+                            cf:Cf.Size="Sm"
+                            cf:Cf.Variant="Ghost"
+                            AutomationProperties.Name="Older result"
+                            Click="ShowOlderResult"
+                            ToolTipService.ToolTip="Older result">
+                            <FontIcon Glyph="&#xE70E;" />
+                        </Button>
+                        <Button
+                            x:Name="NewerButton"
+                            cf:Cf.IsIconOnly="True"
+                            cf:Cf.Size="Sm"
+                            cf:Cf.Variant="Ghost"
+                            AutomationProperties.Name="Newer result"
+                            Click="ShowNewerResult"
+                            ToolTipService.ToolTip="Newer result">
+                            <FontIcon Glyph="&#xE70D;" />
+                        </Button>
+                        <Button
+                            cf:Cf.IsIconOnly="True"
+                            cf:Cf.Size="Sm"
+                            cf:Cf.Variant="Ghost"
+                            AutomationProperties.Name="Close search"
+                            Click="ToggleSearch"
+                            ToolTipService.ToolTip="Close search">
+                            <FontIcon Glyph="&#xE711;" />
+                        </Button>
+                    </StackPanel>
+                </cf:CfPane.Actions>
+            </cf:CfPane>
+            <cf:CfPane
+                x:Name="PinnedBar"
+                Padding="0"
+                AutomationProperties.Name="Pinned message"
+                IsScrollable="False"
+                Visibility="Collapsed" />
+            <cf:CfChatThread
+                x:Name="Thread"
+                Grid.Row="1"
+                IsFullHeight="True"
+                RetryRequested="Retry"
+                SelectedIdsChanged="ShowSelection" />
+            <cf:CfEmptyState
+                x:Name="Empty"
+                Grid.Row="1"
+                Title="No messages"
+                Visibility="Collapsed" />
+        </Grid>
+    </cf:CfPane>
+</UserControl>

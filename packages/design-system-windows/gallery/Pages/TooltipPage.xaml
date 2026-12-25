@@ -1,0 +1,26 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.TooltipPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <Button cf:Cf.IsIconOnly="True" cf:Cf.Variant="Secondary" AutomationProperties.Name="Archive note" ToolTipService.ToolTip="Archived notes stay searchable">
+            <FontIcon Glyph="&#xE7B8;" />
+        </Button>
+    </local:Example>
+
+    <local:Example Title="Placement">
+        <StackPanel cf:Cf.Gap="Sm" Orientation="Horizontal">
+            <Button x:Name="TopButton" cf:Cf.Variant="Secondary" Content="Top" ToolTipService.Placement="Top" ToolTipService.ToolTip="Above the button" />
+            <Button x:Name="RightButton" cf:Cf.Variant="Secondary" Content="Right" ToolTipService.Placement="Right" ToolTipService.ToolTip="After the button" />
+            <Button x:Name="BottomButton" cf:Cf.Variant="Secondary" Content="Bottom" ToolTipService.Placement="Bottom" ToolTipService.ToolTip="Below the button" />
+            <Button x:Name="LeftButton" cf:Cf.Variant="Secondary" Content="Left" ToolTipService.Placement="Left" ToolTipService.ToolTip="Before the button" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Long text">
+        <HyperlinkButton Content="Status" NavigateUri="https://design.cofob.dev/" ToolTipService.ToolTip="All services work. The last change was three days ago, and it took two minutes." />
+    </local:Example>
+</local:GalleryPage>

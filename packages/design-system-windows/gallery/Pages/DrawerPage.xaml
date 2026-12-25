@@ -1,0 +1,34 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.DrawerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <Button cf:Cf.Variant="Secondary" Click="History" Content="Show history" />
+    </local:Example>
+
+    <local:Example Title="With a footer">
+        <Button cf:Cf.Variant="Secondary" Click="Filters" Content="Open filters" />
+    </local:Example>
+
+    <local:Example Title="Sides">
+        <StackPanel cf:Cf.Gap="Sm" Orientation="Horizontal">
+            <Button cf:Cf.Variant="Secondary" Tag="Left" Click="Sides" Content="Left" />
+            <Button cf:Cf.Variant="Secondary" Tag="Top" Click="Sides" Content="Top" />
+            <Button cf:Cf.Variant="Secondary" Tag="Bottom" Click="Sides" Content="Bottom" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Controlled">
+        <StackPanel cf:Cf.Gap="Sm">
+            <TextBlock x:Name="Views" cf:Cf.Size="Md" Text="Opened: 0" />
+            <Button cf:Cf.Variant="Secondary" Click="Cart" Content="Open cart" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Button labels">
+        <Button cf:Cf.Variant="Secondary" Click="Messages" AutomationProperties.Name="Open 5 messages" Content="5" />
+    </local:Example>
+</local:GalleryPage>

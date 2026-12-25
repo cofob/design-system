@@ -1,0 +1,35 @@
+<Window
+    x:Class="Cofob.Messenger.UI.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    Title="Messenger"
+    Activated="OnActivated"
+    Closed="OnClosed">
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+    <Grid
+        x:Name="Root"
+        KeyboardAcceleratorPlacementMode="Hidden"
+        Loaded="OnLoaded"
+        SizeChanged="OnSizeChanged">
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Key="K" Invoked="GoToSearch" Modifiers="Control" />
+            <KeyboardAccelerator Key="Down" Invoked="GoToNextChat" Modifiers="Menu" />
+            <KeyboardAccelerator Key="Up" Invoked="GoToPreviousChat" Modifiers="Menu" />
+            <KeyboardAccelerator Key="Left" Invoked="GoBack" Modifiers="Menu" />
+        </Grid.KeyboardAccelerators>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TitleBar
+            x:Name="Bar"
+            Title="Messenger"
+            BackRequested="OnBack"
+            IsBackButtonVisible="True" />
+        <cf:CfSplitter x:Name="Columns" Grid.Row="1" />
+        <cf:CfToastViewport x:Name="Toasts" Grid.RowSpan="2" />
+    </Grid>
+</Window>

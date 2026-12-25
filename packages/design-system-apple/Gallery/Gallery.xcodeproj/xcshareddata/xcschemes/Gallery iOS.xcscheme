@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Scheme LastUpgradeVersion = "2730" version = "1.7">
+  <BuildAction parallelizeBuildables = "YES" buildImplicitDependencies = "YES">
+    <BuildActionEntries>
+      <BuildActionEntry buildForTesting = "YES" buildForRunning = "YES" buildForProfiling = "YES" buildForArchiving = "YES" buildForAnalyzing = "YES">
+        <BuildableReference
+          BuildableIdentifier = "primary"
+          BlueprintIdentifier = "C0F0B000000000000000001E"
+          BuildableName = "Gallery.app"
+          BlueprintName = "Gallery iOS"
+          ReferencedContainer = "container:Gallery.xcodeproj">
+        </BuildableReference>
+      </BuildActionEntry>
+    </BuildActionEntries>
+  </BuildAction>
+  <TestAction systemAttachmentLifetime = "keepNever" preferredScreenCaptureFormat = "screenshots" buildConfiguration = "Debug" selectedDebuggerIdentifier = "" selectedLauncherIdentifier = "Xcode.IDEFoundation.Launcher.PosixSpawn" shouldUseLaunchSchemeArgsEnv = "YES">
+    <Testables>
+      <TestableReference skipped = "NO">
+        <BuildableReference
+          BuildableIdentifier = "primary"
+          BlueprintIdentifier = "C0F0B0000000000000000026"
+          BuildableName = "Gallery iOS UITests.xctest"
+          BlueprintName = "Gallery iOS UITests"
+          ReferencedContainer = "container:Gallery.xcodeproj">
+        </BuildableReference>
+      </TestableReference>
+    </Testables>
+  </TestAction>
+  <LaunchAction buildConfiguration = "Debug" selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB">
+    <BuildableProductRunnable runnableDebuggingMode = "0">
+        <BuildableReference
+          BuildableIdentifier = "primary"
+          BlueprintIdentifier = "C0F0B000000000000000001E"
+          BuildableName = "Gallery.app"
+          BlueprintName = "Gallery iOS"
+          ReferencedContainer = "container:Gallery.xcodeproj">
+        </BuildableReference>
+    </BuildableProductRunnable>
+  </LaunchAction>
+</Scheme>
