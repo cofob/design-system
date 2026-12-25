@@ -27,18 +27,22 @@ import kotlinx.coroutines.launch
 /**
  * Draws the focus ring outside the bounds of the element.
  *
- * Put it before `alpha` and `clip`, because these cut off the ring. In a scroll container, the ring
- * scrolls into view together with the element.
+ * Put it before `alpha` and `clip`, because these cut off the ring.
  */
 @Composable
-internal fun Modifier.focusRing(interactionSource: InteractionSource, radius: Dp): Modifier = this then
-    FocusRingElement(
+internal fun Modifier.focusRing(interactionSource: InteractionSource, radius: Dp): Modifier = this
+    .focusRingMargin() then FocusRingElement(
         interactionSource,
         radius,
         CofobTheme.colors.focus,
         CofobTheme.metrics.focusWidth,
         CofobTheme.metrics.focusOffset,
     )
+
+/** In a scroll container, the ring scrolls into view together with the focused element inside this one. */
+@Composable
+internal fun Modifier.focusRingMargin(): Modifier = this then
+    MarginElement(CofobTheme.metrics.focusWidth + CofobTheme.metrics.focusOffset)
 
 private data class FocusRingElement(
     val interactionSource: InteractionSource,
@@ -58,8 +62,7 @@ private data class FocusRingElement(
 
 private class FocusRingNode(private var ring: FocusRingElement) :
     Modifier.Node(),
-    DrawModifierNode,
-    BringIntoViewModifierNode {
+    DrawModifierNode {
     private var focused = false
     private var job: Job? = null
 
@@ -104,9 +107,25 @@ private class FocusRingNode(private var ring: FocusRingElement) :
             style = Stroke(width),
         )
     }
+}
 
+private data class MarginElement(val margin: Dp) : ModifierNodeElement<MarginNode>() {
+    override fun create() = MarginNode(margin)
+
+    override fun update(node: MarginNode) {
+        node.margin = margin
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "focusRingMargin"
+    }
+}
+
+private class MarginNode(var margin: Dp) :
+    Modifier.Node(),
+    BringIntoViewModifierNode {
     override suspend fun bringIntoView(childCoordinates: LayoutCoordinates, boundsProvider: () -> Rect?) {
-        val reach = with(requireDensity()) { (ring.offset + ring.width).toPx() }
+        val reach = with(requireDensity()) { margin.toPx() }
         bringIntoView {
             boundsProvider()?.takeIf { isAttached && childCoordinates.isAttached }?.let { bounds ->
                 val origin = requireLayoutCoordinates().localPositionOf(childCoordinates, Offset.Zero)

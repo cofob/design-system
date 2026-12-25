@@ -36,8 +36,9 @@ dependencies {
     api(libs.compose.foundation)
     implementation(libs.compose.material3)
     testImplementation(libs.compose.ui.test)
-    testImplementation(libs.compose.ui.test.accessibility)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.accessibility)
     debugImplementation(libs.compose.ui.test.manifest)
 }

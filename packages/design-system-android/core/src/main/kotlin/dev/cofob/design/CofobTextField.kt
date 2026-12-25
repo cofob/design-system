@@ -46,7 +46,7 @@ internal fun CofobTextField(props: TextFieldProps, modifier: Modifier) {
     val textStyle = cfTextStyle(controlFontSize(props.size))
     BasicTextField(
         state = props.state,
-        modifier = modifier.minimumInteractiveComponentSize(),
+        modifier = modifier.minimumInteractiveComponentSize().focusRingMargin(),
         enabled = props.enabled,
         readOnly = props.readOnly,
         inputTransformation = props.inputTransformation,
