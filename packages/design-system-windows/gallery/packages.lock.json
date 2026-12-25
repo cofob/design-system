@@ -122,6 +122,35 @@
           "Microsoft.WindowsAppSDK.Base": "2.7.2"
         }
       },
+      "SkiaSharp": {
+        "type": "Transitive",
+        "resolved": "4.159.0",
+        "contentHash": "8vtRQYuOVdK9PzZ4R9bdyc9JCDclakO1JmMMSR90ODDaLnPRd1+7R3nAjCNWMIBJfsmPZ9hJNK356o3TETE6RQ==",
+        "dependencies": {
+          "SkiaSharp.NativeAssets.Win32": "4.159.0"
+        }
+      },
+      "SkiaSharp.NativeAssets.Win32": {
+        "type": "Transitive",
+        "resolved": "4.159.0",
+        "contentHash": "CaXGpYyLv7z3NDnZXmT2p+NeDJXFhjmcunNH9Q0rYS98iRYF2cNNK44YoF63oVYarFSNJzIPE+IyobGHG3TzsA=="
+      },
+      "SkiaSharp.Resources": {
+        "type": "Transitive",
+        "resolved": "4.159.0",
+        "contentHash": "FOnLFV96XYlx0oo7JTfx3v9qnL4ZAREdmCI8sL4MjcV75u7y8W1V9sqDY9bXVx3wc7uLfCzz8Hxa2yWY+ykP2A==",
+        "dependencies": {
+          "SkiaSharp": "4.159.0"
+        }
+      },
+      "SkiaSharp.SceneGraph": {
+        "type": "Transitive",
+        "resolved": "4.159.0",
+        "contentHash": "kfQ37ql34uLjlbuD5sCRjAtCVOrL2rRay+Vh7LhlZX52A+nIAwT0lfiTOOPDLp1YEV6X2rGGANc3xOEqxD41lw==",
+        "dependencies": {
+          "SkiaSharp": "4.159.0"
+        }
+      },
       "System.Numerics.Tensors": {
         "type": "Transitive",
         "resolved": "9.0.0",
@@ -141,6 +170,14 @@
           "Microsoft.WindowsAppSDK.WinUI": "[2.7.2, )"
         }
       },
+      "cofob.designsystem.winui.stickers": {
+        "type": "Project",
+        "dependencies": {
+          "Cofob.DesignSystem.WinUI": "[0.1.0, )",
+          "Microsoft.WindowsAppSDK.WinUI": "[2.7.2, )",
+          "SkiaSharp.Skottie": "[4.159.0, )"
+        }
+      },
       "Markdig": {
         "type": "CentralTransitive",
         "requested": "[1.8.0, )",
@@ -157,6 +194,17 @@
           "Microsoft.WindowsAppSDK.Base": "2.7.2",
           "Microsoft.WindowsAppSDK.Foundation": "2.7.2",
           "Microsoft.WindowsAppSDK.InteractiveExperiences": "2.7.2"
+        }
+      },
+      "SkiaSharp.Skottie": {
+        "type": "CentralTransitive",
+        "requested": "[4.159.0, )",
+        "resolved": "4.159.0",
+        "contentHash": "WQ1mOadMQxUfvn4gEsdnib6t9HlhVB6cUKwNTuvbw4Ppirad3uG3Mz15g3qWaHHb8bIrJ+DBqO/kLv2OsSHy/w==",
+        "dependencies": {
+          "SkiaSharp": "4.159.0",
+          "SkiaSharp.Resources": "4.159.0",
+          "SkiaSharp.SceneGraph": "4.159.0"
         }
       }
     },
@@ -182,6 +230,11 @@
           "Microsoft.WindowsAppSDK.Base": "[2.7.2, 3.0.0)",
           "Microsoft.WindowsAppSDK.InteractiveExperiences": "[2.7.2, 3.0.0)"
         }
+      },
+      "SkiaSharp.NativeAssets.Win32": {
+        "type": "Transitive",
+        "resolved": "4.159.0",
+        "contentHash": "CaXGpYyLv7z3NDnZXmT2p+NeDJXFhjmcunNH9Q0rYS98iRYF2cNNK44YoF63oVYarFSNJzIPE+IyobGHG3TzsA=="
       }
     }
   }

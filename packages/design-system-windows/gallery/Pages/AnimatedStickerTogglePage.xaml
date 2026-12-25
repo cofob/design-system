@@ -1,0 +1,41 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.AnimatedStickerTogglePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <ToggleSwitch cf:CfAnimatedStickers.IsSwitch="True" Header="Animated stickers" />
+    </local:Example>
+
+    <local:Example Title="Label and description">
+        <ToggleSwitch cf:CfAnimatedStickers.IsSwitch="True" cf:Cf.Description="Turn this off to show the first frame." Header="Play stickers" />
+    </local:Example>
+
+    <local:Example Title="Sizes">
+        <StackPanel Orientation="Horizontal" Spacing="{ThemeResource CfSpace6}">
+            <ToggleSwitch cf:CfAnimatedStickers.IsSwitch="True" cf:Cf.Size="Sm" Header="Small" />
+            <ToggleSwitch cf:CfAnimatedStickers.IsSwitch="True" cf:Cf.Size="Md" Header="Medium" />
+            <ToggleSwitch cf:CfAnimatedStickers.IsSwitch="True" cf:Cf.Size="Lg" Header="Large" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="With a sticker">
+        <StackPanel Spacing="{ThemeResource CfSpace4}">
+            <cf:CfAnimatedSticker
+                AutomationProperties.Name="A mouse straightens its tie"
+                HorizontalAlignment="Center"
+                FirstFrameSource="https://sticks.cfb.wtf/animated-chris/001.first-frame.b3810a6e15e8.webp"
+                Source="https://sticks.cfb.wtf/animated-chris/001.original.459faa042b14.tgs" />
+            <ToggleSwitch cf:CfAnimatedStickers.IsSwitch="True" HorizontalAlignment="Center" Header="Animate the mouse" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Controlled">
+        <StackPanel Spacing="{ThemeResource CfSpace3}">
+            <ToggleSwitch x:Name="Motion" cf:CfAnimatedStickers.IsSwitch="True" Header="Sticker motion" />
+            <TextBlock Text="{x:Bind Status(Motion.IsOn), Mode=OneWay}" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

@@ -141,6 +141,9 @@ public record PageNames(
         new("Poll", Dark: true, Rtl: true),
         new("EmojiPicker", Sizes: false),
         new("Sticker", Dark: true),
+        new("AnimatedSticker", Sizes: false),
+        new("AnimatedEmoji", Sizes: false),
+        new("AnimatedStickerToggle", Sizes: false),
     ];
 
     /// <summary>The names of the pictures, such as text-field.cofob.light.dense.png.</summary>
