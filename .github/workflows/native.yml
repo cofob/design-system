@@ -177,6 +177,16 @@ jobs:
           path: |
             windows-shots
             packages/design-system-windows/artifacts/*.nupkg
+      # The app is there to try also if a picture changed.
+      - run: dotnet build gallery -c Release -p:SelfContained=true -o showroom
+        if: ${{ !cancelled() }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: windows-showroom
+          path: packages/design-system-windows/showroom
+          if-no-files-found: error
+          retention-days: 7
 
   gpui:
     concurrency:
