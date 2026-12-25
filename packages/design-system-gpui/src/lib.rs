@@ -12,6 +12,7 @@ mod window;
 
 pub use components::{
     button::{Button, ButtonVariant},
+    scroll_area::ScrollArea,
     switch::Switch,
     text_field::{TextField, TextFieldEvent, TextFieldState},
 };

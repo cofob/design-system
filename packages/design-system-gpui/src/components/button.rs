@@ -203,15 +203,16 @@ impl RenderOnce for Button {
                 CursorStyle::PointingHand
             })
             .when(inactive, |this| this.opacity(0.55))
-            .hover(|style| style.bg(hover))
-            .active(|style| {
-                style.shadow(vec![BoxShadow {
-                    color: text.opacity(0.28),
-                    offset: point(px(0.), px(0.)),
-                    blur_radius: px(0.),
-                    spread_radius: px(1.),
-                    inset: true,
-                }])
+            .when(!inactive, |this| {
+                this.hover(|style| style.bg(hover)).active(|style| {
+                    style.shadow(vec![BoxShadow {
+                        color: text.opacity(0.28),
+                        offset: point(px(0.), px(0.)),
+                        blur_radius: px(0.),
+                        spread_radius: px(1.),
+                        inset: true,
+                    }])
+                })
             })
             .when(href.is_some() || on_click.is_some(), |this| {
                 this.on_click(move |event, window, cx| {

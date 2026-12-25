@@ -184,9 +184,10 @@ impl RenderOnce for Switch {
             .h(length(track_height))
             .p(length(2. * scale))
             .border_1()
+            // The background is also below the border, so the accent needs no border.
             .border_color(mix(
                 color(palette.border_strong),
-                color(palette.accent),
+                color(palette.accent).opacity(0.),
                 progress,
             ))
             .rounded_full()

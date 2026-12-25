@@ -4,7 +4,7 @@ use gpui::{
     Role, SharedString, Styled as _, Subscription, Window, div, prelude::FluentBuilder as _, px,
 };
 use gpui_kit::base::input::{
-    Input, InputAccessibility, InputBase, InputEditorStyle, InputEvent, InputState,
+    InputAccessibility, InputBase, InputEditorStyle, InputEvent, InputState,
 };
 
 use crate::{
@@ -258,8 +258,11 @@ impl RenderOnce for TextField {
             .semantic_owner(input.entity_id())
             .disabled(disabled)
             .on_mouse_down(MouseButton::Left, move |_, window, cx| {
-                window.prevent_default();
-                focus_input(window, cx);
+                // The text and the controls in the field handle their own clicks.
+                if !window.default_prevented() {
+                    window.prevent_default();
+                    focus_input(window, cx);
+                }
             })
             .flex()
             .items_center()
@@ -289,7 +292,7 @@ impl RenderOnce for TextField {
             })
             .when(disabled, |this| this.opacity(0.7))
             .children(self.leading)
-            .child(div().flex_1().min_w_0().child(Input::new(&input)))
+            .child(div().flex_1().min_w_0().child(input))
             .children(self.trailing);
 
         let message = FieldMessage::new(self.error, self.hint, &theme);

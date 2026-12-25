@@ -1094,7 +1094,9 @@ version = "0.1.0"
 dependencies = [
  "gpui",
  "gpui-kit",
+ "image",
  "raw-window-handle",
+ "serde_json",
  "windows-sys 0.61.2",
 ]
 
@@ -1105,6 +1107,7 @@ dependencies = [
  "cofob-design-system",
  "gpui",
  "gpui-kit",
+ "image",
 ]
 
 [[package]]
