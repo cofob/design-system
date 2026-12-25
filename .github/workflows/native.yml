@@ -228,7 +228,7 @@ jobs:
           option=$([ '${{ matrix.shard }}' = 1 ] && echo -only-testing || echo -skip-testing)
           tests=()
           for name in $FIRST; do tests+=("$option:Gallery iOS UITests/$name"); done
-          xcodebuild test-without-building -xctestrun Products/*.xctestrun "${tests[@]}" \
+          xcodebuild test-without-building -xctestrun Products/"Gallery iOS"*.xctestrun "${tests[@]}" \
             -destination "platform=iOS Simulator,name=${{ matrix.device }},OS=27.2" -resultBundlePath ios.xcresult
       - uses: actions/upload-artifact@v4
         if: failure()
