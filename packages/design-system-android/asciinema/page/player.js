@@ -7,11 +7,6 @@ addEventListener("message", ({ data, ports: [port] }) => start(JSON.parse(data),
 
 function start({ label, options, style }, port) {
   const send = (event, value) => port.postMessage(JSON.stringify({ event, value }));
-  // The styles need Chrome 111.
-  if (!CSS.supports("color", "color-mix(in srgb, red, blue)")) {
-    send("error");
-    return;
-  }
   setStyle(style);
   root.ariaLabel = label;
   let player;

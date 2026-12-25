@@ -16,13 +16,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.scale
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.PathParser
 import androidx.core.graphics.createBitmap
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
-import com.github.takahirom.roborazzi.LosslessWebPImageIoFormat
-import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import dev.cofob.design.CfColorMode
 import dev.cofob.design.CfDensity
@@ -46,6 +44,7 @@ import dev.cofob.design.gallery.pages.HighlightPage
 import dev.cofob.design.gallery.pages.ListboxPage
 import dev.cofob.design.gallery.pages.NumberFieldPage
 import dev.cofob.design.gallery.pages.PopoverPage
+import dev.cofob.design.gallery.pages.RichTextEditorPage
 import dev.cofob.design.gallery.pages.SegmentedControlPage
 import dev.cofob.design.gallery.pages.SliderPage
 import dev.cofob.design.gallery.pages.SwitchPage
@@ -58,6 +57,7 @@ import dev.cofob.design.stickers.LocalCfStickerLoader
 import java.io.ByteArrayOutputStream
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.ParameterizedRobolectricTestRunner.Parameters
@@ -69,12 +69,15 @@ import org.robolectric.annotation.Config
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h6000dp-xhdpi-finger")
 class ScreenshotTest(private val page: Page, private val look: Look) {
-    @OptIn(ExperimentalRoborazziApi::class)
-    private val options = RoborazziOptions(
-        recordOptions = RoborazziOptions.RecordOptions(imageIoFormat = LosslessWebPImageIoFormat()),
-    )
+    /** Changes the window before the compose rule opens it. Other pages keep their window, because it changes the round corners. */
+    @get:Rule(order = 0)
+    val window = object : ExternalResource() {
+        override fun before() {
+            if (page == RichTextEditorPage) RuntimeEnvironment.setQualifiers("+h9000dp")
+        }
+    }
 
-    @get:Rule
+    @get:Rule(order = 1)
     val rule = createComposeRule()
 
     /** The tests do not use the network. */
@@ -101,7 +104,7 @@ class ScreenshotTest(private val page: Page, private val look: Look) {
         }
         val content = rule.onNodeWithTag("page").assertIsDisplayed()
         if (look.isStored(page)) {
-            content.captureRoboImage("src/test/screenshots/${page.title}.$look.webp", options)
+            content.captureRoboImage("src/test/screenshots/${page.title}.$look.webp", pictureOptions)
         }
     }
 

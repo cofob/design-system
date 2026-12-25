@@ -84,7 +84,10 @@ internal class Page(
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
 
             override fun onPageFinished(view: WebView, url: String) {
-                if (port == null) connect(start)
+                // An old web view cannot read the script of the page, so the page itself cannot report it.
+                evaluateJavascript("CSS.supports('color', 'color-mix(in srgb, red, blue)')") { supported ->
+                    if (supported != "true") state.fail() else if (port == null) connect(start)
+                }
             }
 
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {

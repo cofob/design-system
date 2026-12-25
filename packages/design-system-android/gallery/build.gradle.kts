@@ -25,6 +25,6 @@ dependencies {
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     // Roborazzi needs it for WebP.
-    testRuntimeOnly(libs.webp.imageio)
+    testImplementation(libs.webp.imageio)
     debugImplementation(libs.compose.ui.test.manifest)
 }
