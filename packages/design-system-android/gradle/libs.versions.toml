@@ -5,6 +5,7 @@ compose-bom = "2026.12.00"
 activity = "1.13.1"
 robolectric = "4.18.1"
 roborazzi = "1.84.0"
+webp-imageio = "0.3.3"
 junit = "4.13.2"
 
 [libraries]
@@ -24,3 +25,4 @@ roborazzi-plugin = { module = "io.github.takahirom.roborazzi:roborazzi-gradle-pl
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
 roborazzi-accessibility = { module = "io.github.takahirom.roborazzi:roborazzi-accessibility-check", version.ref = "roborazzi" }
+webp-imageio = { module = "io.github.darkxanter:webp-imageio", version.ref = "webp-imageio" }

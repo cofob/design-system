@@ -6,6 +6,7 @@ import androidx.compose.material3.RippleDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 
 internal object SystemRenderers : CfRenderers {
     // Material draws a focus ring instead of a light overlay.
@@ -27,5 +28,26 @@ internal object SystemRenderers : CfRenderers {
     override fun TextField(props: TextFieldProps, modifier: Modifier) = SystemTextField(props, modifier)
 
     @Composable
-    override fun Switch(props: SwitchProps, modifier: Modifier) = SystemSwitch(props, modifier)
+    override fun Choice(props: ChoiceProps, modifier: Modifier) = SystemChoice(props, modifier)
+
+    @Composable
+    override fun Spinner(diameter: Dp, line: Dp, modifier: Modifier) = SystemSpinner(diameter, line, modifier)
+
+    @Composable
+    override fun IconButton(props: IconButtonProps, modifier: Modifier) = SystemIconButton(props, modifier)
+
+    @Composable
+    override fun ButtonGroup(props: ButtonGroupProps, modifier: Modifier) = SystemButtonGroup(props, modifier)
+
+    @Composable
+    override fun SegmentedControl(props: SegmentsProps, modifier: Modifier) = SystemSegmentedControl(props, modifier)
+
+    @Composable
+    override fun ToggleGroup(props: ToggleGroupProps, modifier: Modifier) = SystemToggleGroup(props, modifier)
+
+    @Composable
+    override fun MenuOption(props: MenuOptionProps, modifier: Modifier) = SystemMenuOption(props, modifier)
+
+    @Composable
+    override fun Chips(chips: List<FieldChip>, enabled: Boolean) = SystemChips(chips, enabled)
 }

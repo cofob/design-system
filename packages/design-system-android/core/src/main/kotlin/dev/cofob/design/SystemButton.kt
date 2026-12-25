@@ -21,8 +21,9 @@ import androidx.compose.ui.unit.sp
 @Composable
 internal fun SystemButton(props: ButtonProps, modifier: Modifier) {
     val height = systemButtonHeight(props.size)
-    val sized = modifier.heightIn(min = height)
-    val shapes = ButtonDefaults.shapesFor(height)
+    val attached = LocalAttachedButton.current
+    val sized = modifier.attachedTargetSize(attached).heightIn(min = height)
+    val shapes = attached?.systemShapes() ?: ButtonDefaults.shapesFor(height)
     val padding = ButtonDefaults.contentPaddingFor(height, props.leading != null || props.loading, props.trailing != null)
     val body: @Composable RowScope.() -> Unit = {
         ProvideTextStyle(ButtonDefaults.textStyleFor(height)) {

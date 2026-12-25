@@ -132,4 +132,5 @@ val ButtonPage = Page(
         Example("Loading") { ButtonLoadingExample(initial = true) },
         Example("In a form") { ButtonFormExample() },
     ),
+    control = true,
 )
