@@ -110,4 +110,21 @@ public class ChartTests
         chart.Series = Array.Empty<CfLineChartSeries>();
         await Ui.Settle();
     });
+
+    /// <summary>This is what a two-way x:Bind does. Without a cursor, the value is NaN, which is not equal to itself.</summary>
+    [TestMethod]
+    public Task Two_line_charts_share_a_cursor() => Ui.Run(async app =>
+    {
+        CfLineChart Create() => new() { Width = 500, Label = "Visits", Series = new[] { Line("Visits", (1, 10), (2, 20), (3, 30)) } };
+        var (first, second) = (Create(), Create());
+        first.RegisterPropertyChangedCallback(CfLineChart.CursorProperty, (_, _) => second.Cursor = first.Cursor);
+        second.RegisterPropertyChangedCallback(CfLineChart.CursorProperty, (_, _) => first.Cursor = second.Cursor);
+        await app.Show(new StackPanel { Children = { first, second } });
+        var plot = second.Part<CfPlot>("Plot");
+        plot.Point(0.5, false);
+        Assert.AreEqual(2, first.Cursor);
+        plot.Leave(true);
+        Assert.AreEqual(double.NaN, first.Cursor);
+        Assert.AreEqual(double.NaN, second.Cursor);
+    });
 }

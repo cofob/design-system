@@ -247,7 +247,18 @@ public sealed partial class CfAsciinemaPlayer : Grid
         settings.IsZoomControlEnabled = false;
         var token = run!.Token;
         page.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All, CoreWebView2WebResourceRequestSourceKinds.All);
-        page.WebResourceRequested += (sender, args) => args.Response = Respond(sender.Environment, args.Request.Uri, recording);
+        page.WebResourceRequested += (sender, args) =>
+        {
+            try
+            {
+                args.Response = Respond(sender.Environment, args.Request.Uri, recording);
+            }
+            catch (Exception error)
+            {
+                // WebView2 hides the error and asks the network.
+                DispatcherQueue.TryEnqueue(() => Fail($"{error.GetType().Name}: {error.Message}", token));
+            }
+        };
         page.NavigationStarting += (_, args) => args.Cancel = args.Uri != origin + "index.html";
         page.NewWindowRequested += (_, args) => args.Handled = true;
         page.PermissionRequested += (_, args) => args.State = CoreWebView2PermissionState.Deny;
@@ -289,15 +300,8 @@ public sealed partial class CfAsciinemaPlayer : Grid
     static CoreWebView2WebResourceResponse Respond(CoreWebView2Environment environment, string address, string recording)
     {
         if (File(address, recording) is not { } file) return environment.CreateWebResourceResponse(null, 404, "Not Found", "");
-        var stream = new InMemoryRandomAccessStream();
-        using (var output = stream.AsStreamForWrite())
-        {
-            file.Content.CopyTo(output);
-            output.Flush();
-        }
-        file.Content.Dispose();
-        stream.Seek(0);
-        return environment.CreateWebResourceResponse(stream, 200, "OK", $"Content-Type: {file.Type}; charset=utf-8");
+        // The page reads the stream later, and closes it.
+        return environment.CreateWebResourceResponse(file.Content.AsRandomAccessStream(), 200, "OK", $"Content-Type: {file.Type}; charset=utf-8");
     }
 
     void Receive(string text)

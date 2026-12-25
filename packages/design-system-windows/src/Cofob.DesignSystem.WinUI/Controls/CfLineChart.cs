@@ -159,7 +159,16 @@ public sealed partial class CfLineChart : Control
     public double Maximum { get => (double)GetValue(MaximumProperty); set => SetValue(MaximumProperty, value); }
     public double Step { get => (double)GetValue(StepProperty); set => SetValue(StepProperty, value); }
     public bool ShowLineLabels { get => (bool)GetValue(ShowLineLabelsProperty); set => SetValue(ShowLineLabelsProperty, value); }
-    public double Cursor { get => (double)GetValue(CursorProperty); set => SetValue(CursorProperty, value); }
+    public double Cursor
+    {
+        get => (double)GetValue(CursorProperty);
+        set
+        {
+            // NaN is not equal to NaN, so a two-way x:Bind would set it without an end. It uses this property and not SetValue.
+            if (!value.Equals(Cursor)) SetValue(CursorProperty, value);
+        }
+    }
+
     public CfLineChartCursorMode CursorMode { get => (CfLineChartCursorMode)GetValue(CursorModeProperty); set => SetValue(CursorModeProperty, value); }
     public string EmptyText { get => (string)GetValue(EmptyTextProperty); set => SetValue(EmptyTextProperty, value ?? ""); }
     public double PlotHeight { get => (double)GetValue(PlotHeightProperty); set => SetValue(PlotHeightProperty, value); }

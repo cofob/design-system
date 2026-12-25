@@ -12,6 +12,7 @@ namespace Cofob.DesignSystem.Tests;
 public static partial class Ui
 {
     static readonly TaskCompletionSource<App> started = new();
+    static TaskCompletionSource? current;
 
     [AssemblyInitialize]
     public static async Task StartApplication(TestContext _)
@@ -39,10 +40,12 @@ public static partial class Ui
     }
 
     /// <summary>Runs a test on the thread of the window with the default theme and an empty window.</summary>
-    public static async Task Run(Func<App, Task> test, CfStyle style = CfStyle.Cofob)
+    public static async Task Run(Func<App, Task> test, CfStyle style = CfStyle.Cofob, [System.Runtime.CompilerServices.CallerMemberName] string name = "")
     {
         var app = await started.Task;
-        var done = new TaskCompletionSource();
+        var done = current = new();
+        // An error in WinUI itself ends the process, and then this file has the name of the test.
+        Log($"{name} {style}");
         app.Window.DispatcherQueue.TryEnqueue(async () =>
         {
             try
@@ -50,16 +53,25 @@ public static partial class Ui
                 app.Theme.Style = style;
                 app.Theme.Density = CfDensity.Compact;
                 app.Theme.ColorMode = CfColorMode.Light;
+                // An element of the test must not have the focus: its list would keep the row, and its page would scroll to it.
+                app.Focus.Focus(FocusState.Programmatic);
                 app.Root.Children.Clear();
                 await test(app);
-                done.SetResult();
+                done.TrySetResult();
             }
             catch (Exception exception)
             {
-                done.SetException(exception);
+                done.TrySetException(exception);
             }
         });
         await done.Task.WaitAsync(TimeSpan.FromSeconds(30));
+    }
+
+    static void Log(string text)
+    {
+        if (Environment.GetEnvironmentVariable("CF_SHOTS") is not { Length: > 0 } folder) return;
+        Directory.CreateDirectory(folder);
+        File.AppendAllText(Path.Combine(folder, "unit-tests.txt"), $"{DateTime.UtcNow:HH:mm:ss.fff} {text}\n");
     }
 
     /// <summary>Adds the control to the window and waits for the layout.</summary>
@@ -111,15 +123,21 @@ public static partial class Ui
 
         public StackPanel Root { get; } = new() { HorizontalAlignment = HorizontalAlignment.Left };
 
+        /// <summary>Has the focus while no control of a test needs it.</summary>
+        public ContentControl Focus { get; } = new() { Width = 1, Height = 1, Opacity = 0, IsTabStop = true, UseSystemFocusVisuals = false };
+
         protected override void Start(LaunchActivatedEventArgs args)
         {
             ElementSoundPlayer.State = ElementSoundPlayerState.Off;
             UnhandledException += (_, error) =>
             {
-                Console.Error.WriteLine($"Unhandled: {error.Message} {error.Exception}");
+                // An event or the layout has no caller that gets the error, so the test that runs fails, and the next one starts.
+                error.Handled = true;
+                Log($"Unhandled: {error.Exception}");
                 started.TrySetException(error.Exception);
+                current?.TrySetException(error.Exception);
             };
-            Window = new() { Content = new Grid { Children = { Root } } };
+            Window = new() { Content = new Grid { Children = { Focus, Root } } };
             Theme.Register(Window);
             Window.AppWindow.IsShownInSwitchers = false;
             Window.AppWindow.MoveAndResize(new(-20000, -20000, 1000, 900));
