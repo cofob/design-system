@@ -1,5 +1,12 @@
 # @cofob/example-scene-editor
 
+## 0.0.2
+
+### Patch Changes
+
+- @cofob/design-system-css@0.6.1
+- @cofob/design-system-react@0.6.1
+
 ## 0.0.1
 
 ### Patch Changes

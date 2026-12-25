@@ -1,5 +1,12 @@
 # @cofob/example-sveltekit-settings
 
+## 0.0.8
+
+### Patch Changes
+
+- @cofob/design-system-css@0.6.1
+- @cofob/design-system-svelte@0.6.1
+
 ## 0.0.7
 
 ### Patch Changes
