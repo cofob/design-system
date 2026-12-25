@@ -425,7 +425,8 @@ public sealed partial class CfBoard : Control
                 if (IsLink)
                 {
                     label.FontWeight = FontWeights.Medium;
-                    var link = new HyperlinkButton { Content = label, HorizontalAlignment = HorizontalAlignment.Left };
+                    // The label starts at the same place as the other texts of the card.
+                    var link = new HyperlinkButton { Content = label, Padding = default, BorderThickness = default, HorizontalAlignment = HorizontalAlignment.Left };
                     AutomationProperties.SetName(link, item.Label);
                     link.Click += (_, _) => board.ItemClick?.Invoke(board, item);
                     PointerEntered += (_, _) => label.TextDecorations = Windows.UI.Text.TextDecorations.Underline;

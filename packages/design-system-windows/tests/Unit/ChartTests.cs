@@ -62,7 +62,8 @@ public class ChartTests
         var ticks = model.Ticks(6).First();
         Assert.IsTrue(ticks.Count is > 2 and <= 7);
         Assert.IsTrue(ticks.All(tick => tick.X % CfChartModel.Day == 0));
-        Assert.AreEqual("Jul 1", ticks[0].Text);
+        // Each second day since the start of the Unix time, as on the web, so the first day of the data has no tick.
+        Assert.AreEqual("Jul 2, Jul 4, Jul 6, Jul 8, Jul 10", string.Join(", ", ticks.Select(tick => tick.Text)));
     }
 
     [TestMethod]

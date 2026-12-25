@@ -41,6 +41,7 @@ public sealed partial class CfLightbox : ContentDialog
     public static readonly DependencyProperty NextLabelProperty = Register(nameof(NextLabel), typeof(string), "Next image");
 
     FlipView? pages;
+    bool isCreating;
     XamlRoot? root;
 
     /// <summary>Creates the viewer.</summary>
@@ -86,7 +87,7 @@ public sealed partial class CfLightbox : ContentDialog
         // A swipe, the wheel, or assistive technology selects a page.
         pages.SelectionChanged += (_, _) =>
         {
-            if (pages.SelectedIndex >= 0 && pages.SelectedIndex != Position) Go(pages.SelectedIndex);
+            if (!isCreating && pages.SelectedIndex >= 0 && pages.SelectedIndex != Position) Go(pages.SelectedIndex);
         };
         Name("Previous", PreviousLabel).Click += (_, _) => Step(-1);
         Name("Next", NextLabel).Click += (_, _) => Step(1);
@@ -115,8 +116,11 @@ public sealed partial class CfLightbox : ContentDialog
     void CreatePages()
     {
         if (pages is null) return;
+        // The list selects its first page itself. That is not a choice of the person.
+        isCreating = true;
         pages.ItemsSource = (Images ?? Array.Empty<CfLightboxImage>()).Select(image => new Page(this, image)).ToList();
         ShowPage();
+        isCreating = false;
     }
 
     /// <summary>Shows the next picture, and the first one after the last one.</summary>

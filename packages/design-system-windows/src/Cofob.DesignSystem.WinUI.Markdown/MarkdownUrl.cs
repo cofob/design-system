@@ -35,7 +35,7 @@ static partial class MarkdownUrl
     public static Uri? Absolute(string url, IReadOnlyList<string> protocols)
     {
         var compact = Ignored.Replace(url, "");
-        if (StartsWithHost(compact)) url = (Contains(protocols, "https") ? "https://" : "http://") + compact.TrimStart('/', '\\');
+        if (StartsWithHost(compact)) url = (Contains(protocols, "https") ? "https://" : "http://") + compact.TrimStart('/', '\\').Replace('\\', '/');
         else if (!Protocol.IsMatch(compact)) return null;
         return Uri.TryCreate(url, UriKind.Absolute, out var address) && Contains(protocols, address.Scheme) ? address : null;
     }
