@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Cofob.DesignSystem</RootNamespace>
+    <PackageId>Cofob.DesignSystem.WinUI</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>cofob</Authors>
+    <Description>WinUI 3 components and themes of the cofob design system</Description>
+    <RepositoryUrl>https://github.com/cofob/design-system</RepositoryUrl>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <CsWinRTAotWarningLevel>2</CsWinRTAotWarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
+    <Content Include="Assets/Fonts/Manrope-Variable.ttf" />
+    <None Include="../../../../LICENSE" Pack="true" PackagePath="/" Visible="false" />
+    <None Include="../../LICENSES/*" Pack="true" PackagePath="/LICENSES" Visible="false" />
+  </ItemGroup>
+</Project>

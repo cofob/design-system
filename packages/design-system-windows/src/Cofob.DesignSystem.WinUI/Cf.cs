@@ -1,0 +1,188 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+
+namespace Cofob.DesignSystem;
+
+/// <summary>The purpose of a button.</summary>
+public enum CfVariant
+{
+    /// <summary>The main action of a view.</summary>
+    Primary,
+
+    /// <summary>Another action.</summary>
+    Secondary,
+
+    /// <summary>An action without a surface.</summary>
+    Ghost,
+
+    /// <summary>An action that deletes data.</summary>
+    Danger,
+}
+
+/// <summary>The size of a control.</summary>
+public enum CfSize
+{
+    /// <summary>Small.</summary>
+    Sm,
+
+    /// <summary>Medium.</summary>
+    Md,
+
+    /// <summary>Large.</summary>
+    Lg,
+}
+
+/// <summary>The properties that the design system adds to the controls of WinUI.</summary>
+public static partial class Cf
+{
+    static DependencyProperty Register(string name, Type type, object? defaultValue, PropertyChangedCallback? changed = null) =>
+        DependencyProperty.RegisterAttached(name, type, typeof(Cf), new(defaultValue, changed));
+
+    /// <summary>The variant of a Button.</summary>
+    public static readonly DependencyProperty VariantProperty =
+        Register("Variant", typeof(CfVariant), CfVariant.Primary, (target, _) => ApplyStyle(target));
+
+    /// <summary>The size of a Button, TextBox, or ToggleSwitch.</summary>
+    public static readonly DependencyProperty SizeProperty =
+        Register("Size", typeof(CfSize), CfSize.Md, (target, _) => ApplyStyle(target));
+
+    /// <summary>
+    /// Shows a spinner and disables the button. The button keeps the focus. While it is true, do not set IsEnabled.
+    /// </summary>
+    public static readonly DependencyProperty LoadingProperty =
+        Register("Loading", typeof(bool), false, OnLoadingChanged);
+
+    /// <summary>An icon or a short text before the content of a Button.</summary>
+    public static readonly DependencyProperty StartIconProperty = Register("StartIcon", typeof(object), null);
+
+    /// <summary>An icon or a short text after the content of a Button.</summary>
+    public static readonly DependencyProperty EndIconProperty = Register("EndIcon", typeof(object), null);
+
+    /// <summary>Content before the text of a TextBox, inside the border.</summary>
+    public static readonly DependencyProperty LeadingProperty = Register("Leading", typeof(object), null);
+
+    /// <summary>Content after the text of a TextBox, inside the border.</summary>
+    public static readonly DependencyProperty TrailingProperty = Register("Trailing", typeof(object), null);
+
+    /// <summary>The error of a TextBox or ToggleSwitch. In a TextBox it replaces the Description.</summary>
+    public static readonly DependencyProperty ErrorProperty =
+        Register("Error", typeof(string), "", OnErrorChanged);
+
+    /// <summary>More text under the Header of a ToggleSwitch.</summary>
+    public static readonly DependencyProperty DescriptionProperty = Register("Description", typeof(string), "");
+
+    /// <summary>Marks the Header of a TextBox and tells assistive technology that the field is required.</summary>
+    public static readonly DependencyProperty RequiredProperty =
+        Register("Required", typeof(bool), false, OnRequiredChanged);
+
+    /// <summary>The density of an element and its children, or of a flyout. The default is the density of the application.</summary>
+    public static readonly DependencyProperty DensityProperty =
+        Register("Density", typeof(object), null, OnDensityChanged);
+
+#pragma warning disable CS1591 // The properties have the documentation.
+    public static CfVariant GetVariant(Button element) => (CfVariant)element.GetValue(VariantProperty);
+    public static void SetVariant(Button element, CfVariant value) => element.SetValue(VariantProperty, value);
+    public static CfSize GetSize(Control element) => (CfSize)element.GetValue(SizeProperty);
+    public static void SetSize(Control element, CfSize value) => element.SetValue(SizeProperty, value);
+    public static bool GetLoading(Button element) => (bool)element.GetValue(LoadingProperty);
+    public static void SetLoading(Button element, bool value) => element.SetValue(LoadingProperty, value);
+    public static object? GetStartIcon(Button element) => element.GetValue(StartIconProperty);
+    public static void SetStartIcon(Button element, object? value) => element.SetValue(StartIconProperty, value);
+    public static object? GetEndIcon(Button element) => element.GetValue(EndIconProperty);
+    public static void SetEndIcon(Button element, object? value) => element.SetValue(EndIconProperty, value);
+    public static object? GetLeading(TextBox element) => element.GetValue(LeadingProperty);
+    public static void SetLeading(TextBox element, object? value) => element.SetValue(LeadingProperty, value);
+    public static object? GetTrailing(TextBox element) => element.GetValue(TrailingProperty);
+    public static void SetTrailing(TextBox element, object? value) => element.SetValue(TrailingProperty, value);
+    public static string GetError(Control element) => (string)element.GetValue(ErrorProperty);
+    public static void SetError(Control element, string? value) => element.SetValue(ErrorProperty, value ?? "");
+    public static string GetDescription(ToggleSwitch element) => (string)element.GetValue(DescriptionProperty);
+    public static void SetDescription(ToggleSwitch element, string? value) => element.SetValue(DescriptionProperty, value ?? "");
+    public static bool GetRequired(TextBox element) => (bool)element.GetValue(RequiredProperty);
+    public static void SetRequired(TextBox element, bool value) => element.SetValue(RequiredProperty, value);
+    public static CfDensity? GetDensity(DependencyObject element) => (CfDensity?)element.GetValue(DensityProperty);
+    public static void SetDensity(DependencyObject element, CfDensity? value) => element.SetValue(DensityProperty, value);
+#pragma warning restore CS1591
+
+    /// <summary>The styles have the names CfButton[variant][size]Style, CfTextField[size]Style, and CfSwitch[size]Style.</summary>
+    static void ApplyStyle(DependencyObject target)
+    {
+        var size = (CfSize)target.GetValue(SizeProperty);
+        var key = target switch
+        {
+            Button button => $"CfButton{GetVariant(button)}{size}Style",
+            TextBox => $"CfTextField{size}Style",
+            ToggleSwitch => $"CfSwitch{size}Style",
+            _ => null,
+        };
+        if (key is not null && Application.Current.Resources.TryGetValue(key, out var style))
+        {
+            ((FrameworkElement)target).Style = (Style)style;
+        }
+    }
+
+    static readonly DependencyProperty EnabledBeforeLoadingProperty =
+        Register("EnabledBeforeLoading", typeof(bool), true);
+
+    static void OnLoadingChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
+    {
+        if (target is not Button button) return;
+        if ((bool)args.NewValue)
+        {
+            button.SetValue(EnabledBeforeLoadingProperty, button.IsEnabled);
+            button.AllowFocusWhenDisabled = true;
+            button.IsEnabled = false;
+        }
+        else
+        {
+            button.IsEnabled = (bool)button.GetValue(EnabledBeforeLoadingProperty);
+            button.ClearValue(FrameworkElement.AllowFocusWhenDisabledProperty);
+        }
+    }
+
+    static void OnErrorChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
+    {
+        AutomationProperties.SetIsDataValidForForm(target, string.IsNullOrEmpty((string)args.NewValue));
+    }
+
+    static void OnRequiredChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
+    {
+        AutomationProperties.SetIsRequiredForForm(target, (bool)args.NewValue);
+    }
+
+    /// <summary>The density resources of one element. A type of its own makes it possible to find them again.</summary>
+    sealed partial class DensityResources : ResourceDictionary;
+
+    static void OnDensityChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
+    {
+        switch (target)
+        {
+            case FrameworkElement element:
+                ApplyDensity(element, (CfDensity?)args.NewValue);
+                break;
+            case FlyoutBase flyout when args.OldValue is null:
+                flyout.Opening += (_, _) => ApplyDensityToFlyout(flyout);
+                break;
+        }
+    }
+
+    static void ApplyDensity(FrameworkElement element, CfDensity? density)
+    {
+        var merged = element.Resources.MergedDictionaries;
+        foreach (var old in merged.OfType<DensityResources>().ToArray()) merged.Remove(old);
+        if (density is { } value)
+        {
+            var resources = new DensityResources();
+            resources.MergedDictionaries.Add(CfTheme.Load($"Density.{value}"));
+            merged.Add(resources);
+        }
+        if (element.IsLoaded) CfTheme.Refresh(element);
+    }
+
+    static void ApplyDensityToFlyout(FlyoutBase flyout)
+    {
+        if (flyout is Flyout { Content: FrameworkElement content }) ApplyDensity(content, GetDensity(flyout));
+    }
+}
