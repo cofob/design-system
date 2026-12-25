@@ -14,6 +14,14 @@
       }
     }
 
+    /// The smallest side of the area that a finger can press.
+    static func targetSize(in environment: EnvironmentValues) -> Double {
+      let isDense =
+        environment.cfDenseTargets && environment.cofobTheme.density == .dense
+        && environment.horizontalSizeClass == .regular
+      return isDense ? 28 : 44
+    }
+
     static func size(_ size: CfFontSize, in environment: EnvironmentValues) -> Double {
       environment.horizontalSizeClass == .regular ? size.large : size.small
     }
@@ -35,11 +43,15 @@
 
     /// The size of a stock control.
     static func controlSize(_ size: CfControlSize, density: CfDensity) -> ControlSize {
-      switch size {
-      case .sm: .small
-      case .md: .regular
-      case .lg: .large
-      }
+      let steps: [ControlSize] = [.mini, .small, .regular, .large]
+      let base = density == .comfortable ? 1 : 0
+      let offset =
+        switch size {
+        case .sm: 0
+        case .md: 1
+        case .lg: 2
+        }
+      return steps[base + offset]
     }
   }
 #endif
