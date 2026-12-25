@@ -245,6 +245,10 @@
             <x:Double x:Key="CfDisabledOpacity">0.55</x:Double>
             <x:Double x:Key="CfFieldDisabledOpacity">0.7</x:Double>
             <SolidColorBrush x:Key="CfFieldDisabledBrush" Color="#FF27272A" />
+            <SolidColorBrush x:Key="CfSwitchBorderDisabledBrush" Color="#FFA1A1AA" />
+            <SolidColorBrush x:Key="CfSwitchTrackDisabledBrush" Color="#FF0369A1" />
+            <SolidColorBrush x:Key="CfSwitchKnobOffDisabledBrush" Color="#FFB1B1B6" />
+            <SolidColorBrush x:Key="CfSwitchKnobOnDisabledBrush" Color="#FFFFFFFF" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Default">
             <Color x:Key="CfTerminalForeground0Color">#FFFAFAFA</Color>
@@ -488,6 +492,10 @@
             <x:Double x:Key="CfDisabledOpacity">0.55</x:Double>
             <x:Double x:Key="CfFieldDisabledOpacity">0.7</x:Double>
             <SolidColorBrush x:Key="CfFieldDisabledBrush" Color="#FFE4E4E7" />
+            <SolidColorBrush x:Key="CfSwitchBorderDisabledBrush" Color="#FF71717A" />
+            <SolidColorBrush x:Key="CfSwitchTrackDisabledBrush" Color="#FF38BDF8" />
+            <SolidColorBrush x:Key="CfSwitchKnobOffDisabledBrush" Color="#FF5D5D62" />
+            <SolidColorBrush x:Key="CfSwitchKnobOnDisabledBrush" Color="#FF081E2D" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
             <StaticResource x:Key="CfTerminalForeground0Color" ResourceKey="SystemColorWindowTextColor" />
@@ -731,6 +739,10 @@
             <x:Double x:Key="CfDisabledOpacity">1</x:Double>
             <x:Double x:Key="CfFieldDisabledOpacity">1</x:Double>
             <SolidColorBrush x:Key="CfFieldDisabledBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="CfSwitchBorderDisabledBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="CfSwitchTrackDisabledBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="CfSwitchKnobOffDisabledBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="CfSwitchKnobOnDisabledBrush" Color="{ThemeResource SystemColorWindowColor}" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
     <FontWeight x:Key="CfFontWeightNormal">400</FontWeight>

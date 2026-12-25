@@ -404,17 +404,19 @@
                                 Height="{ThemeResource CfSwitchHeightMd}"
                                 Control.IsTemplateFocusTarget="True"
                                 CornerRadius="{ThemeResource CfSwitchRadiusMd}">
-                                <Border
-                                    x:Name="TrackOff"
-                                    Background="{ThemeResource CfSurfaceMutedBrush}"
-                                    BorderBrush="{ThemeResource CfBorderStrongBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="{ThemeResource CfSwitchRadiusMd}" />
-                                <Border
-                                    x:Name="TrackOn"
-                                    Background="{ThemeResource CfAccentBrush}"
-                                    CornerRadius="{ThemeResource CfSwitchRadiusMd}"
-                                    Opacity="0" />
+                                <Grid x:Name="Tracks">
+                                    <Border
+                                        x:Name="TrackOff"
+                                        Background="{ThemeResource CfSurfaceMutedBrush}"
+                                        BorderBrush="{ThemeResource CfBorderStrongBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="{ThemeResource CfSwitchRadiusMd}" />
+                                    <Border
+                                        x:Name="TrackOn"
+                                        Background="{ThemeResource CfAccentBrush}"
+                                        CornerRadius="{ThemeResource CfSwitchRadiusMd}"
+                                        Opacity="0" />
+                                </Grid>
                                 <Grid
                                     x:Name="SwitchKnob"
                                     Width="{ThemeResource CfSwitchThumbMd}"
@@ -425,7 +427,7 @@
                                     <Grid.RenderTransform>
                                         <TranslateTransform x:Name="KnobTranslateTransform" />
                                     </Grid.RenderTransform>
-                                    <Ellipse Fill="{ThemeResource CfTextSubtleBrush}" />
+                                    <Ellipse x:Name="KnobOff" Fill="{ThemeResource CfTextSubtleBrush}" />
                                     <Ellipse x:Name="KnobOn" Fill="{ThemeResource CfAccentContrastBrush}" Opacity="0" />
                                 </Grid>
                             </Grid>
@@ -440,7 +442,7 @@
                                 IsHitTestVisible="False"
                                 TextWrapping="Wrap"
                                 Visibility="Collapsed" />
-                            <cf:CfFieldMessage Hint="{TemplateBinding cf:Cf.Description}" IsHitTestVisible="False" />
+                            <cf:CfFieldMessage x:Name="Description" Hint="{TemplateBinding cf:Cf.Description}" IsHitTestVisible="False" />
                         </StackPanel>
                         <Thumb
                             x:Name="SwitchThumb"
@@ -463,7 +465,13 @@
                                 <VisualState x:Name="Pressed" />
                                 <VisualState x:Name="Disabled">
                                     <VisualState.Setters>
-                                        <Setter Target="Root.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                        <Setter Target="Tracks.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                        <Setter Target="TrackOff.BorderBrush" Value="{ThemeResource CfSwitchBorderDisabledBrush}" />
+                                        <Setter Target="TrackOn.Background" Value="{ThemeResource CfSwitchTrackDisabledBrush}" />
+                                        <Setter Target="KnobOff.Fill" Value="{ThemeResource CfSwitchKnobOffDisabledBrush}" />
+                                        <Setter Target="KnobOn.Fill" Value="{ThemeResource CfSwitchKnobOnDisabledBrush}" />
+                                        <Setter Target="HeaderContentPresenter.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                        <Setter Target="Description.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
                                         <Setter Target="HeaderContentPresenter.Foreground" Value="{ThemeResource CfFieldDisabledBrush}" />
                                     </VisualState.Setters>
                                 </VisualState>
@@ -486,6 +494,7 @@
                                             <RepositionThemeAnimation FromHorizontalOffset="{Binding TemplateSettings.KnobOnToOffOffset, RelativeSource={RelativeSource TemplatedParent}}" TargetName="SwitchKnob" />
                                             <DoubleAnimation Storyboard.TargetName="TrackOn" Storyboard.TargetProperty="Opacity" From="1" To="0" Duration="0:0:0.2" />
                                             <DoubleAnimation Storyboard.TargetName="KnobOn" Storyboard.TargetProperty="Opacity" From="1" To="0" Duration="0:0:0.2" />
+                                            <DoubleAnimation Storyboard.TargetName="KnobOff" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.2" />
                                         </Storyboard>
                                     </VisualTransition>
                                     <VisualTransition From="Off" GeneratedDuration="0" To="On">
@@ -493,6 +502,7 @@
                                             <RepositionThemeAnimation FromHorizontalOffset="{Binding TemplateSettings.KnobOffToOnOffset, RelativeSource={RelativeSource TemplatedParent}}" TargetName="SwitchKnob" />
                                             <DoubleAnimation Storyboard.TargetName="TrackOn" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.2" />
                                             <DoubleAnimation Storyboard.TargetName="KnobOn" Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.2" />
+                                            <DoubleAnimation Storyboard.TargetName="KnobOff" Storyboard.TargetProperty="Opacity" From="1" To="0" Duration="0:0:0.2" />
                                         </Storyboard>
                                     </VisualTransition>
                                 </VisualStateGroup.Transitions>
@@ -501,6 +511,8 @@
                                 <VisualState x:Name="On">
                                     <VisualState.Setters>
                                         <Setter Target="KnobTranslateTransform.X" Value="{ThemeResource CfSwitchTravelMd}" />
+                                        <Setter Target="TrackOff.Opacity" Value="0" />
+                                        <Setter Target="KnobOff.Opacity" Value="0" />
                                         <Setter Target="TrackOn.Opacity" Value="1" />
                                         <Setter Target="KnobOn.Opacity" Value="1" />
                                     </VisualState.Setters>

@@ -59,7 +59,7 @@
     <local:Example Title="Validation on submit">
         <StackPanel Width="400" Spacing="{ThemeResource CfSpace4}">
             <TextBox x:Name="Code" Header="Code" />
-            <Button Click="Confirm" Content="Confirm" />
+            <Button HorizontalAlignment="Stretch" Click="Confirm" Content="Confirm" />
         </StackPanel>
     </local:Example>
 

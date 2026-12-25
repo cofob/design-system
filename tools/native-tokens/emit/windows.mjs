@@ -61,6 +61,10 @@ function tokenColors(tokens) {
     `<x:Double x:Key="CfDisabledOpacity">${disabledOpacity}</x:Double>`,
     '<x:Double x:Key="CfFieldDisabledOpacity">0.7</x:Double>',
     brush("CfFieldDisabledBrush", argb(values.text)),
+    brush("CfSwitchBorderDisabledBrush", argb(values["border-strong"])),
+    brush("CfSwitchTrackDisabledBrush", argb(values.accent)),
+    brush("CfSwitchKnobOffDisabledBrush", argb(fade(values["text-subtle"], values.canvas))),
+    brush("CfSwitchKnobOnDisabledBrush", argb(fade(values["accent-contrast"], values.canvas))),
   ];
   const system = [
     ...names.flatMap((name) => {
@@ -77,6 +81,10 @@ function tokenColors(tokens) {
     '<x:Double x:Key="CfDisabledOpacity">1</x:Double>',
     '<x:Double x:Key="CfFieldDisabledOpacity">1</x:Double>',
     systemBrush("CfFieldDisabledBrush", "GrayText"),
+    systemBrush("CfSwitchBorderDisabledBrush", "GrayText"),
+    systemBrush("CfSwitchTrackDisabledBrush", "GrayText"),
+    systemBrush("CfSwitchKnobOffDisabledBrush", "GrayText"),
+    systemBrush("CfSwitchKnobOnDisabledBrush", "Window"),
   ];
   return themes({
     Light: theme(tokens.themes.light),
