@@ -199,7 +199,7 @@ final class DataUITests: GalleryTestCase {
     let isBelow = NSPredicate { _, _ in sketch.frame.minY > self.row("colors.json", in: tree).frame.minY }
     expectation(for: isBelow, evaluatedWith: nil)
     waitForExpectations(timeout: 5)
-    sketch.press(
+    sketch.click(
       forDuration: 0.5, thenDragTo: row("Texts", in: tree), withVelocity: .slow, thenHoldForDuration: 0.5)
     let isInTexts = NSPredicate { _, _ in sketch.frame.minY > self.row("Texts", in: tree).frame.minY }
     expectation(for: isInTexts, evaluatedWith: nil)
