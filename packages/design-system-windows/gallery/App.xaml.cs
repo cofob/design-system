@@ -9,6 +9,7 @@ namespace Cofob.Gallery;
 /// --background 60 shows the window without the focus and outside the screen, and closes it after 60 seconds.
 /// With --on-screen it stays on the screen, because a window outside the screen does not scroll.
 /// --size 1024x768 sets the size of this window.
+/// --colors file compares the colors after a change of the mode, writes the differences, and closes.
 /// --shots folder saves pictures of all pages, or of the pages from --page Button,Switch, and closes.
 /// </summary>
 public partial class App : Application
@@ -37,10 +38,11 @@ public partial class App : Application
         DesignTheme.Density = Enum.Parse<CfDensity>(Read("--density") ?? nameof(CfDensity.Compact));
 
         var shots = Read("--shots");
-        IsSavingPictures = shots is not null;
+        var colors = Read("--colors");
+        IsSavingPictures = shots is not null || colors is not null;
         window = new MainWindow(DesignTheme, Read("--page")?.Split(',')[0] ?? "Button");
         var seconds = Read("--background");
-        if (shots is null && seconds is null)
+        if (shots is null && colors is null && seconds is null)
         {
             window.Activate();
             return;
@@ -48,21 +50,23 @@ public partial class App : Application
         var size = (Read("--size") ?? "1400x1000").Split('x').Select(int.Parse).ToArray();
         window.ShowInBackground(size[0], size[1], arguments.Contains("--on-screen"));
         CfClipboard.Write = _ => { };
-        if (shots is null)
+        if (shots is null && colors is null)
         {
             await Task.Delay(TimeSpan.FromSeconds(int.Parse(seconds!)));
             Exit();
             return;
         }
         // An example that opens a dialog has no caller that gets its error.
-        UnhandledException += (_, error) => File.WriteAllText(Path.Combine(shots, "error.txt"), $"{error.Exception}");
+        var errors = colors ?? Path.Combine(shots!, "error.txt");
+        UnhandledException += (_, error) => File.WriteAllText(errors, $"{error.Exception}");
         try
         {
-            await Shots.Save(window, DesignTheme, shots, Read("--page"));
+            if (colors is not null) await ColorCheck.Save(window, DesignTheme, colors, Read("--page"));
+            else await Shots.Save(window, DesignTheme, shots!, Read("--page"));
         }
         catch (Exception exception)
         {
-            File.WriteAllText(Path.Combine(shots, "error.txt"), exception.ToString());
+            File.WriteAllText(errors, exception.ToString());
             Environment.ExitCode = 1;
         }
         Exit();

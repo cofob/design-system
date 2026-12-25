@@ -241,7 +241,7 @@ static class Shots
         }
     }
 
-    static bool HasList(DependencyObject element) => element is ListViewBase
+    internal static bool HasList(DependencyObject element) => element is ListViewBase
         || Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(element)).Any(index => HasList(VisualTreeHelper.GetChild(element, index)));
 
     static CfFieldFrame? Frame(DependencyObject element) => element as CfFieldFrame

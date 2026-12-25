@@ -101,6 +101,8 @@ public class LayoutPassTests
         await app.Show(bar);
         var scroll = Cf.ScrollView(bar)!;
         Assert.IsGreaterThan(600, scroll.ExtentWidth);
+        // The view creates the items outside the visible part some time later.
+        for (var wait = 0; wait < 50 && !Cf.SelectedOffset(bar, scroll)!.Value.IsExact; wait++) await Task.Delay(100);
         var (offset, _) = Cf.SelectedOffset(bar, scroll)!.Value;
         if (place is 0 or 1)
         {

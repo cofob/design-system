@@ -50,6 +50,29 @@ public class ThemeTests
         return Task.CompletedTask;
     });
 
+    /// <summary>The garbage collector removes the .NET object of an element that only the window uses.</summary>
+    [TestMethod]
+    [DataRow(CfColorMode.Light, CfColorMode.Dark)]
+    [DataRow(CfColorMode.Dark, CfColorMode.Light)]
+    public Task Colors_from_code_follow_the_mode_after_a_garbage_collection(CfColorMode first, CfColorMode second) => Ui.Run(async app =>
+    {
+        app.Theme.ColorMode = first;
+        var panel = new StackPanel();
+        for (var index = 0; index < 20; index++) panel.Children.Add(new Border { Height = 4 }.SetBrush(Border.BackgroundProperty, CfColor.Accent));
+        await app.Show(panel);
+        for (var pass = 0; pass < 2; pass++)
+        {
+            GC.Collect();
+            await Task.Delay(50);
+        }
+        app.Theme.ColorMode = second;
+        await Ui.Settle();
+        var expected = app.Token("Accent", second == CfColorMode.Dark ? "Default" : "Light");
+        foreach (var part in panel.Children.OfType<Border>()) Assert.AreEqual(expected, part.Background.Color());
+        ((Border)panel.Children[0]).ClearResource(Border.BackgroundProperty);
+        Assert.IsNull(((Border)panel.Children[0]).Background);
+    });
+
     [TestMethod]
     public Task Every_theme_has_the_same_keys() => Ui.Run(app =>
     {
