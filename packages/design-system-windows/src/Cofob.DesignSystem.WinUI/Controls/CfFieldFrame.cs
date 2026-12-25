@@ -100,6 +100,7 @@ public sealed partial class CfFieldFrame : Control
 
     /// <summary>The field has a new frame, so this one must not take the content back.</summary>
     bool isReplaced;
+    (Viewbox Box, ContentPresenter Presenter)[] slots = [];
 
     /// <summary>Creates the frame.</summary>
     public CfFieldFrame()
@@ -165,6 +166,7 @@ public sealed partial class CfFieldFrame : Control
     protected override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
+        FindSlots();
         if (GetTemplateChild("Box") is UIElement box)
         {
             box.PointerEntered += (_, _) => SetPointerState("PointerOver");
@@ -225,12 +227,24 @@ public sealed partial class CfFieldFrame : Control
         }
     }
 
+    /// <summary>The places for other elements in the current template. GetTemplateChild does not find those of the last one.</summary>
+    void FindSlots()
+    {
+        foreach (var (box, presenter) in slots)
+        {
+            box.Child = null;
+            presenter.Content = null;
+        }
+        slots = GetTemplateChild("Root") is null ? [] : [Slot("Leading"), Slot("Trailing")];
+
+        (Viewbox, ContentPresenter) Slot(string part) => ((Viewbox)GetTemplateChild($"{part}Icon"), (ContentPresenter)GetTemplateChild(part));
+    }
+
     /// <summary>An icon gets the icon size of the density. Other content keeps its size.</summary>
     void SetSlot(string part, object? content)
     {
         if (isReplaced) return;
-        var box = (Viewbox)GetTemplateChild($"{part}Icon");
-        var presenter = (ContentPresenter)GetTemplateChild(part);
+        var (box, presenter) = slots[part == "Leading" ? 0 : 1];
         var icon = content as IconElement;
         if (content is UIElement element) Take(element);
         if (box.Child != icon)
@@ -260,10 +274,10 @@ public sealed partial class CfFieldFrame : Control
 
     void Release(UIElement element)
     {
-        foreach (var part in (string[])["Leading", "Trailing"])
+        foreach (var (box, presenter) in slots)
         {
-            if (GetTemplateChild($"{part}Icon") is Viewbox box && box.Child == element) box.Child = null;
-            else if (GetTemplateChild(part) is ContentPresenter presenter && ReferenceEquals(presenter.Content, element)) presenter.Content = null;
+            if (box.Child == element) box.Child = null;
+            else if (ReferenceEquals(presenter.Content, element)) presenter.Content = null;
             else continue;
             isReplaced = true;
         }

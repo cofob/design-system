@@ -239,6 +239,28 @@ fn the_device_keeps_the_messages(cx: &mut TestAppContext) {
     assert_eq!(last_texts(&mut cx, "ridge", 1), ["kept"]);
 }
 
+#[gpui_kit::test]
+fn a_damaged_file_stays_on_the_device(cx: &mut TestAppContext) {
+    let folder = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("messenger-damaged");
+    std::fs::remove_dir_all(&folder).ok();
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("state.json"), "{ damaged").unwrap();
+    let mut cx = open(cx, WIDE, Some(folder.clone()));
+    let path = folder.join("state.old.json");
+    assert!(
+        tree(&mut cx)
+            .to_string()
+            .contains(&path.display().to_string())
+    );
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "{ damaged");
+    // The next start reads the new state and leaves the old file.
+    cx.update(|_, cx| assert!(Messenger::get(cx).save_now()));
+    let options = cx.update(|_, cx| Messenger::get(cx).options.clone());
+    cx.update(|_, cx| messenger::init(options, cx));
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "{ damaged");
+    assert!(!folder.join("state.old-2.json").exists());
+}
+
 /// Each control has a name, and each dialog opens.
 #[gpui_kit::test]
 fn everything_has_a_name(cx: &mut TestAppContext) {

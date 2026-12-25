@@ -331,6 +331,17 @@ public class FieldTests
             Assert.AreSame(button, frame.Part<ContentPresenter>("Trailing").Content);
             Assert.IsGreaterThan(0, button.ActualWidth);
         }
+
+        // The frame has a template of its own, which also changes with the style of the theme.
+        var last = field.Descendants().OfType<CfFieldFrame>().Single();
+        var own = last.Template;
+        last.Template = null;
+        field.UpdateLayout();
+        last.Template = own;
+        await Ui.Settle();
+        Assert.AreSame(icon, last.Part<Viewbox>("LeadingIcon").Child);
+        Assert.AreSame(button, last.Part<ContentPresenter>("Trailing").Content);
+        Assert.IsGreaterThan(0, button.ActualWidth);
     }, style);
 
     [TestMethod]
