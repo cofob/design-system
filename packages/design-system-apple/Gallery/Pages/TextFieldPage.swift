@@ -19,12 +19,19 @@ struct TextFieldPage: View {
       }
       Example("Hint and required") {
         CfTextField(
-          "Email", text: $email, prompt: "name@example.com", hint: "We only use this for replies.", required: true
+          "Email", text: $email, prompt: "name@example.com", hint: "We only use this for replies.",
+          required: true
         )
         .textContentType(.emailAddress)
+        #if os(iOS)
+          .keyboardType(.emailAddress)
+        #endif
       }
       Example("With an error") {
         CfTextField("Website", text: $website, error: "Enter a full URL.")
+          #if os(iOS)
+            .keyboardType(.URL)
+          #endif
       }
       Example("Sizes") {
         CfTextField("Small", text: $sizes[0], size: .sm)
@@ -37,6 +44,9 @@ struct TextFieldPage: View {
         } trailing: {
           Text("EUR")
         }
+        #if os(iOS)
+          .keyboardType(.decimalPad)
+        #endif
       }
       Example("Controlled") {
         CfTextField("Address", text: $slug)

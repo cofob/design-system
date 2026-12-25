@@ -16,6 +16,7 @@ export function emitApple(tokens) {
   const shadow = (layers) =>
     `[${layers.map(({ x, y, blur, color }) => `CfShadow(x: ${x}, y: ${y}, blur: ${blur}, color: 0x${rgba(color)})`).join(", ")}]`;
   const source = `// ${notice}
+// swift-format-ignore-file
 
 /// Colors of one theme.
 public struct CfPalette: Sendable, Equatable {
@@ -30,10 +31,10 @@ ${colors.map((color) => `    ${camel(color)}: 0x${rgba(tokens.themes[theme][colo
   .join("\n")}
 }
 
-/// Sizes of one density step, in points.
+/// Sizes of one density step, in points. The package changes some of them for touch devices.
 public struct CfMetrics: Sendable, Equatable {
 ${fonts.map(([name]) => `  public let ${camel(name)}: CfFontSize`).join("\n")}
-${numbers.map(([name]) => `  public let ${camel(name)}: Double`).join("\n")}
+${numbers.map(([name]) => `  public package(set) var ${camel(name)}: Double`).join("\n")}
 ${Object.entries(steps)
   .map(
     ([step, values]) => `

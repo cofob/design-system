@@ -43,14 +43,14 @@ struct SwitchPage: View {
           }
       }
       Example("Sizes") {
-        HStack(spacing: 24) {
+        CfInline(gap: .lg) {
           Toggle("Small", isOn: $sizes[0]).toggleStyle(.cfSwitch(size: .sm))
           Toggle("Medium", isOn: $sizes[1]).toggleStyle(.cfSwitch(size: .md))
           Toggle("Large", isOn: $sizes[2]).toggleStyle(.cfSwitch(size: .lg))
         }
       }
       Example("Disabled") {
-        HStack(spacing: 24) {
+        CfInline(gap: .lg) {
           Toggle("Off", isOn: .constant(false)).toggleStyle(.cfSwitch())
           Toggle("On", isOn: .constant(true)).toggleStyle(.cfSwitch())
         }
