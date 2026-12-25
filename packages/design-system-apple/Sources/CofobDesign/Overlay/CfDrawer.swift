@@ -4,8 +4,9 @@ extension View {
   /// Shows filters or details next to the content. It is the stock `inspector`: a column on a Mac and an iPad, and a
   /// sheet on an iPhone. The rest of the window stays usable.
   ///
-  /// Escape and the close button close it. A window can have several drawers, and shows one at a time. Put the modifier around the content of the window, not in a scroll view. For
-  /// navigation at the other side, use the sidebar of a `NavigationSplitView`.
+  /// Escape and the close button close it. A window can have several drawers, and shows one at a time. Put the
+  /// modifier around the content of the window, not in a scroll view. For navigation at the other side, use the
+  /// sidebar of a `NavigationSplitView`.
   ///
   /// - Parameters:
   ///   - closeLabel: The name of the close button for assistive apps.
@@ -34,8 +35,8 @@ private struct CfDrawer<Drawer: View, Footer: View>: ViewModifier {
   @Environment(\.cfIsInDrawer) private var isInDrawer
   /// The drawers that are inside of the content of this one.
   @State private var inner: [CfDrawerEntry] = []
-  /// It stays visible while the column closes.
-  @State private var last: Namespace.ID?
+  /// The drawer that opened last. It stays visible while the column closes.
+  @State private var current: Namespace.ID?
 
   func body(content: Content) -> some View {
     let entry = CfDrawerEntry(id: id, isPresented: isPresented, binding: $isPresented, panel: AnyView(panel))
@@ -46,24 +47,24 @@ private struct CfDrawer<Drawer: View, Footer: View>: ViewModifier {
     } else {
       let entries = inner + [entry]
       let presented = entries.filter(\.isPresented).map(\.id)
-      let shown = presented.first { $0 != last } ?? presented.first
       content
         .environment(\.cfIsInDrawer, true)
         .onPreferenceChange(CfDrawerEntries.self) { inner = $0 }
         .inspector(
           isPresented: Binding {
-            shown != nil
+            !presented.isEmpty
           } set: { isPresented in
             if !isPresented { for entry in entries { entry.binding.wrappedValue = false } }
           }
         ) {
-          ZStack { entries.first { $0.id == shown ?? last }?.panel }
+          // Each panel is a new view. Escape would else keep the action of the panel before.
+          ForEach(entries.filter { $0.id == current }, id: \.id) { $0.panel }
             .inspectorColumnWidth(min: 220, ideal: 300, max: 440)
         }
-        .onChange(of: shown) {
-          guard let shown else { return }
-          last = shown
-          for entry in entries where entry.id != shown && entry.isPresented {
+        .onChange(of: presented, initial: true) { old, new in
+          guard let opened = new.first(where: { old == new || !old.contains($0) }) else { return }
+          current = opened
+          for entry in entries where entry.id != opened && entry.isPresented {
             entry.binding.wrappedValue = false
           }
         }
