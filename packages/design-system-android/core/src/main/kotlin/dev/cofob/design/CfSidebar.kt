@@ -133,10 +133,11 @@ public fun CfSidebar(
             Modifier.withFocusSpace(metrics.focusWidth + metrics.focusOffset) { verticalScroll(scroll).onPlaced { list = it } },
             Arrangement.spacedBy(metrics.space5),
         ) {
-            val position = Modifier.onPlaced { link ->
+            val onSelectedPlaced = { link: LayoutCoordinates ->
                 list?.takeIf { it.isAttached }?.localBoundingBoxOf(link, clipBounds = false)?.let { selected = it.top..it.bottom }
+                Unit
             }
-            groups.forEach { key(it.id) { SidebarGroup(it, position) } }
+            groups.forEach { key(it.id) { SidebarGroup(it, onSelectedPlaced) } }
         }
     }
 }
@@ -218,7 +219,7 @@ private fun CfSidebarGroup.onEachClick(action: () -> Unit) = CfSidebarGroup(
 )
 
 @Composable
-private fun SidebarGroup(group: CfSidebarGroup, selected: Modifier) {
+private fun SidebarGroup(group: CfSidebarGroup, onSelectedPlaced: (LayoutCoordinates) -> Unit) {
     val metrics = CofobTheme.metrics
     var open by rememberSaveable { mutableStateOf(group.initiallyOpen) }
     Column(verticalArrangement = Arrangement.spacedBy(metrics.space0_5)) {
@@ -227,7 +228,7 @@ private fun SidebarGroup(group: CfSidebarGroup, selected: Modifier) {
         }
         AnimatedVisibility(open || !group.collapsible) {
             Column(Modifier.selectableGroup(), Arrangement.spacedBy(metrics.space0_5)) {
-                group.items.forEach { SidebarItem(it, if (it.selected) selected else Modifier) }
+                group.items.forEach { SidebarItem(it, if (it.selected) Modifier.onPlaced(onSelectedPlaced) else Modifier) }
             }
         }
     }
