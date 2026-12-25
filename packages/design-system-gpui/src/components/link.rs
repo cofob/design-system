@@ -1,5 +1,5 @@
 use gpui::{
-    AnyElement, App, ClickEvent, CursorStyle, ElementId, IntoElement, ParentElement as _,
+    AnyElement, App, ClickEvent, CursorStyle, ElementId, IntoElement, ParentElement as _, Pixels,
     RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, UnderlineStyle,
     Window, div, prelude::FluentBuilder as _,
 };
@@ -138,7 +138,21 @@ impl RenderOnce for Link {
         let href = self.href;
         let on_click = self.on_click;
         let font_size = window.text_style().font_size.to_pixels(window.rem_size());
-        let mut label = div().min_w_0().child(run_text(self.label));
+        let mut label = div().min_w_0();
+        let style = window.text_style();
+        if style.text_overflow.is_some() {
+            // gpui cuts a text by the sum of its characters. With kerning, a text is narrower than that and loses its
+            // end although there is space.
+            let text = cx.text_system();
+            let font = text.resolve_font(&style.font());
+            let width: Pixels = self
+                .label
+                .chars()
+                .map(|char| text.layout_width(font, font_size, char))
+                .sum();
+            label = label.w(width.ceil()).max_w_full();
+        }
+        let mut label = label.child(run_text(self.label));
         label.text_style().underline = line.map(|color| UnderlineStyle {
             thickness: font_size * 0.12,
             color: Some(color),

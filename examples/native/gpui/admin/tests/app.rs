@@ -237,10 +237,6 @@ fn a_narrow_window_has_the_navigation_in_a_menu(cx: &mut TestAppContext) {
     assert!(!has(&mut cx, "Link", "Backups"));
     reach(&mut cx, "Menu");
     press(&mut cx, "enter");
-    for _ in 0..12 {
-        println!("{}", focused(&mut cx));
-        press(&mut cx, "tab");
-    }
     reach(&mut cx, "Backups 90");
     press(&mut cx, "enter");
     wait(&mut cx, 1);

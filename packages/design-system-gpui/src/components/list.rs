@@ -33,7 +33,7 @@ type OpenHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 /// A row of a [`List`].
 pub struct ListItem {
     id: ElementId,
-    title: SharedString,
+    title: TextPart,
     description: Option<TextPart>,
     leading: Option<AnyElement>,
     icon: Option<Box<Icon>>,
@@ -43,7 +43,8 @@ pub struct ListItem {
 }
 
 impl ListItem {
-    pub fn new(id: impl Into<ElementId>, title: impl Into<SharedString>) -> Self {
+    /// The title is a text, or a small element such as a [`crate::Highlight`].
+    pub fn new(id: impl Into<ElementId>, title: impl Into<TextPart>) -> Self {
         Self {
             id: id.into(),
             title: title.into(),
@@ -189,7 +190,7 @@ fn row(
         let surface = base::Button::new((id.clone(), "link"))
             .role(Role::Link)
             .track_focus(&focus)
-            .accessibility_label(item.title.clone())
+            .accessibility_label(item.title.label.clone())
             .size_full()
             .cursor_pointer()
             .on_click(move |event, window, cx| {
@@ -212,12 +213,18 @@ fn row(
             .group_hover(group.clone(), move |style| {
                 style.text_color(hover).underline()
             })
-            .child(item.title)
+            .map(|this| match item.title.element {
+                Some(element) => this.child(element),
+                None => this.child(item.title.label),
+            })
             .into_any_element()
     } else {
         title
             .text_color(color(palette.text_strong))
-            .child(gpui::Text::new("title".into(), item.title))
+            .map(|this| match item.title.element {
+                Some(element) => this.child(element),
+                None => this.child(gpui::Text::new("title".into(), item.title.label)),
+            })
             .into_any_element()
     };
     let padding = length(if variant == ListVariant::Plain {
