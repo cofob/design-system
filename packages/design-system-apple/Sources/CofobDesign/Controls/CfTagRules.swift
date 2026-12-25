@@ -63,8 +63,8 @@ struct CfTagRules {
     return result
   }
 
-  /// A busy app gets several typed characters in one change, so only a longer change is a paste.
-  static func isPaste(from old: String, to new: String) -> Bool { new.count > old.count + 5 }
+  /// The field reports each typed character.
+  static func isPaste(from old: String, to new: String) -> Bool { new.count > old.count + 1 }
 
   /// The values before the last comma of typed text, or nil without a comma. A pasted list is complete.
   func entry(_ text: String, isPasted: Bool, to current: [String]) -> Result? {

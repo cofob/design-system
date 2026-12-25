@@ -39,6 +39,7 @@ public struct CfTagsInput: View {
   @Environment(\.cofobTheme) private var theme
   @Environment(\.cfMetrics) private var metrics
   @State private var text = ""
+  @State private var isPasted = false
   @State private var problem: LocalizedStringResource?
   @FocusState private var isFocused: Bool
 
@@ -62,7 +63,10 @@ public struct CfTagsInput: View {
     } label: {
       CfFieldLabel(text: label, required: required).onTapGesture { isFocused = true }
     }
-    .onChange(of: text) { old, new in edit(from: old, to: new) }
+    .onChange(of: text) { old, new in
+      edit(from: old, to: new)
+      isPasted = false
+    }
     .onChange(of: isFocused) {
       if !isFocused { commit() }
     }
@@ -81,7 +85,7 @@ public struct CfTagsInput: View {
 
   private var editor: some View {
     TextField(
-      text: $text,
+      text: input,
       prompt: Text(verbatim: prompt.map { String(localized: $0) } ?? "").foregroundStyle(.cf(\.textSubtle))
     ) {
       Text(label)
@@ -108,10 +112,20 @@ public struct CfTagsInput: View {
     .frame(minHeight: metrics.targetSize)
   }
 
+  /// A busy app gets several typed characters in one `onChange`, but each of them comes through this binding.
+  private var input: Binding<String> {
+    Binding {
+      text
+    } set: { new in
+      if CfTagRules.isPaste(from: text, to: new) { isPasted = true }
+      text = new
+    }
+  }
+
   private func edit(from old: String, to new: String) {
     guard new != old else { return }
     // A change that the field makes itself keeps the error.
-    if let result = rules.entry(new, isPasted: CfTagRules.isPaste(from: old, to: new), to: values),
+    if let result = rules.entry(new, isPasted: isPasted, to: values),
       result.rest != new
     {
       accept(result)
