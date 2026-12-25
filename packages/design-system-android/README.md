@@ -30,14 +30,22 @@ Android has no menu bar. Put a `CfDropdownMenu` into the `CfNavbar`.
 
 ## Long content
 
-`CfTable`, `CfList`, `CfTree`, and `CfLog` draw only the rows on the screen if they have a limited height. In a page that
+`CfTable`, `CfList`, `CfTree`, `CfLog`, and `CfChatThread` draw only the rows on the screen if they have a limited height. In a page that
 scrolls, set a height, for example `Modifier.height(320.dp)`.
 
 ## Modules
 
+An app adds only the modules that it uses. `core` has no third-party code.
+
 - `core`: the components.
+- `markdown`: `CfMarkdown`, and Markdown for the text editor. It uses commonmark-java.
+- `media`: `rememberCfMediaPlayer` for `CfAudioPlayer` and `CfVideoPlayer`. It uses Media3.
+- `asciinema`: `CfAsciinemaPlayer`, the web player in a `WebView`. It loads nothing from the network. After an update of the
+  player, run `node asciinema/build-page.mjs`.
+- `stickers`: animated stickers and emoji. They come from `https://sticks.cfb.wtf` when the app shows them. It uses Lottie.
 - `gallery`: an app that shows them, and the screenshot tests.
 - `cofob-only`: an app for the check that R8 removes the unused style.
+- `testing`: code that the tests of several modules use.
 - `build-logic`: Gradle plugins with the common settings and the check of the public API.
 
 ## Checks
@@ -49,6 +57,7 @@ something new.
 ```sh
 ./gradlew testDebugUnitTest verifyRoborazziDebug checkAbi
 ./gradlew lintDebug assembleRelease :cofob-only:checkUnusedStyle
+node asciinema/build-page.mjs --check
 ```
 
 - After an intentional change of the look: `./gradlew recordRoborazziDebug`.

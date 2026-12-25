@@ -129,7 +129,7 @@ fun LineChartLineLabelsExample() {
         minY = 0.0,
         maxY = 80.0,
         formatY = { "${it.roundToInt()}°" },
-        lineLabels = true,
+        showLineLabels = true,
         references = listOf(dark),
     )
 }

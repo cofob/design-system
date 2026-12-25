@@ -177,8 +177,9 @@
   },
   "RichTextEditor": {
     "state": "done",
-    "system": "CfRichTextEditor",
-    "styles": ["cofob", "system"]
+    "api": "CfRichTextEditor",
+    "styles": ["cofob", "system"],
+    "note": "A reduced set of formats. The markdown module reads and writes Markdown."
   },
   "PasswordInput": {
     "state": "done",

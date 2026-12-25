@@ -104,7 +104,7 @@ public enum class CfLineChartCursorMode { Hover, Press }
  * @param minY value at the bottom. The default is zero, or the smallest value below it.
  * @param references lines and bands behind the series.
  * @param step distance between two places of the cursor. The default is the points.
- * @param lineLabels shows the names at the lines, where there is space.
+ * @param showLineLabels shows the names at the lines, where there is space.
  * @param emptyLabel text of a missing value.
  * @param plotHeight height without the axes.
  * @param minAxisWidth smallest width of the vertical axis, so that charts under each other start at the same place.
@@ -126,7 +126,7 @@ public fun CfLineChart(
     maxY: Double? = null,
     references: List<CfLineChartReference> = emptyList(),
     step: Double? = null,
-    lineLabels: Boolean = false,
+    showLineLabels: Boolean = false,
     cursorMode: CfLineChartCursorMode = CfLineChartCursorMode.Hover,
     emptyLabel: String = stringResource(R.string.cf_no_data),
     timeZone: ZoneId = ZoneId.systemDefault(),
@@ -186,7 +186,7 @@ public fun CfLineChart(
             Column {
                 yLabel?.let { Text(it, Modifier.clearAndSetSemantics {}, style = small) }
                 LineChartPlot(
-                    data, formats, looks, xType, lineLabels, at, position, values.map { it.second }, emptyLabel, small, timeZone,
+                    data, formats, looks, xType, showLineLabels, at, position, values.map { it.second }, emptyLabel, small, timeZone,
                     plotHeight, minAxisWidth,
                 ) { plotPlace ->
                     val interactionSource = remember { MutableInteractionSource() }
@@ -230,7 +230,7 @@ public fun CfLineChart(
     maxY: Double? = null,
     references: List<CfLineChartReference> = emptyList(),
     step: Double? = null,
-    lineLabels: Boolean = false,
+    showLineLabels: Boolean = false,
     cursorMode: CfLineChartCursorMode = CfLineChartCursorMode.Hover,
     emptyLabel: String = stringResource(R.string.cf_no_data),
     timeZone: ZoneId = ZoneId.systemDefault(),
@@ -241,7 +241,7 @@ public fun CfLineChart(
     var cursor by remember { mutableStateOf<Double?>(null) }
     CfLineChart(
         series, label, cursor, { cursor = it }, modifier, labelHidden, xType, xLabel, yLabel, formatX, formatY, minY, maxY,
-        references, step, lineLabels, cursorMode, emptyLabel, timeZone, locale, plotHeight, minAxisWidth,
+        references, step, showLineLabels, cursorMode, emptyLabel, timeZone, locale, plotHeight, minAxisWidth,
     )
 }
 
@@ -281,7 +281,7 @@ private fun LineChartPlot(
     formats: LineChartFormats,
     looks: List<LineLook>,
     xType: CfLineChartXType,
-    lineLabels: Boolean,
+    showLineLabels: Boolean,
     cursor: Double?,
     position: Double?,
     values: List<Double?>,
@@ -296,11 +296,11 @@ private fun LineChartPlot(
     val measurer = rememberTextMeasurer(64)
     BoxWithConstraints {
         val density = LocalDensity.current
-        val chart = remember(data, formats, lineLabels, maxWidth, plotHeight, minAxisWidth, style, density) {
+        val chart = remember(data, formats, showLineLabels, maxWidth, plotHeight, minAxisWidth, style, density) {
             val measure = { text: String -> measurer.measure(text, style, maxLines = 1) }
             with(density) {
                 LineChartLayout(
-                    data, formats, xType, timeZone, lineLabels, maxWidth.toPx(), plotHeight.toPx(), minAxisWidth.toPx(),
+                    data, formats, xType, timeZone, showLineLabels, maxWidth.toPx(), plotHeight.toPx(), minAxisWidth.toPx(),
                     axisGap = 8.dp.toPx(), measure,
                 )
             }
