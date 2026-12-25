@@ -178,7 +178,7 @@ public sealed partial class CfTabs : ItemsControl
         /// </summary>
         protected override IList<AutomationPeer> GetChildrenCore() =>
             owner.Tabs.Where(tab => tab.Visibility == Visibility.Visible).Select(CreatePeerForElement)
-                .Concat(base.GetChildrenCore().Where(peer => peer is not FrameworkElementAutomationPeer { Owner: ScrollViewer { Name: "StripScroller" } }))
+                .Concat((base.GetChildrenCore() ?? (IEnumerable<AutomationPeer>)[]).Where(peer => peer is not FrameworkElementAutomationPeer { Owner: ScrollViewer { Name: "StripScroller" } }))
                 .ToList();
 
         protected override AutomationOrientation GetOrientationCore() =>
