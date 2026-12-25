@@ -324,14 +324,16 @@ jobs:
           if [ "$PART" = package ]; then
             args=(-xctestrun Products/design-system-apple-Package*.xctestrun)
           else
-            args=(-xctestrun Products/"Gallery iOS"*.xctestrun)
+            # A test that hangs fails after five minutes, and the next one starts.
+            args=(-xctestrun Products/"Gallery iOS"*.xctestrun -test-timeouts-enabled YES
+              -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 300)
             while read -r test; do args+=("-only-testing:$test"); done \
               < <(awk -v part="$PART" 'NR % 4 == part % 4' Products/tests.txt)
           fi
           xcodebuild test-without-building "${args[@]}" -destination "platform=iOS Simulator,id=$UDID" \
             -parallel-testing-enabled NO -resultBundlePath ios.xcresult
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: failure() || cancelled()
         with:
           name: ios-results-${{ strategy.job-index }}
           path: ${{ runner.temp }}/ios.xcresult
