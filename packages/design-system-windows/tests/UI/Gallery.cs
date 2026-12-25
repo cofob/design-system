@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using FlaUI.Core.AutomationElements;
@@ -17,10 +18,11 @@ sealed class Gallery : IDisposable
 
     readonly Process process;
     readonly UIA3Automation automation = new();
+    readonly string report = Path.GetTempFileName();
 
     public Gallery(string page, params string[] arguments)
     {
-        process = Start(["--page", page, "--background", "900", .. arguments]);
+        process = Start(["--page", page, "--background", "900", "--report", report, .. arguments]);
         try
         {
             Window = Ask(() => Retry.WhileNull(
@@ -28,12 +30,17 @@ sealed class Gallery : IDisposable
                 TimeSpan.FromSeconds(20)).Result ?? throw new TimeoutException("The gallery did not open."));
             Find(page);
         }
-        catch
+        catch (Exception error)
         {
+            var reason = Error;
             Dispose();
-            throw;
+            if (reason is null) throw;
+            throw new InvalidOperationException(reason, error);
         }
     }
+
+    /// <summary>The error that stopped the gallery.</summary>
+    public string? Error => File.Exists(report + ".error") ? File.ReadAllText(report + ".error") : null;
 
     public int ProcessId => process.Id;
 
@@ -49,6 +56,47 @@ sealed class Gallery : IDisposable
         info.Environment["DOTNET_DISABLE_GUI_ERRORS"] = "1";
         foreach (var argument in arguments) info.ArgumentList.Add(argument);
         return Process.Start(info)!;
+    }
+
+    /// <summary>
+    /// Runs the gallery for some pages in three processes, because one would need more than 15 minutes for all of them. An
+    /// error costs only its page: a new process continues after it. The result has the pages with errors.
+    /// </summary>
+    /// <param name="pages">The pages in the order of the gallery.</param>
+    /// <param name="limit">The time for all pages.</param>
+    /// <param name="arguments">The arguments of a process. The number is different for each one.</param>
+    public static async Task<Dictionary<string, string>> Run(string[] pages, TimeSpan limit, Func<int, string[]> arguments)
+    {
+        var count = 0;
+        var errors = new ConcurrentDictionary<string, string>();
+        using var time = new CancellationTokenSource(limit);
+        await Task.WhenAll(pages.Index().GroupBy(page => page.Index % 3, page => page.Item).Select(part => RunPart([.. part])));
+        return new(errors);
+
+        async Task RunPart(string[] rest)
+        {
+            while (rest.Length > 0)
+            {
+                var report = Path.GetTempFileName();
+                using var gallery = Start([.. arguments(Interlocked.Increment(ref count)), "--report", report, "--page", string.Join(',', rest)]);
+                try
+                {
+                    await gallery.WaitForExitAsync(time.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    gallery.Kill();
+                    foreach (var page in rest.Except(File.ReadAllLines(report).SkipLast(1))) errors[page] = "The gallery did not finish in time.";
+                    return;
+                }
+                var error = File.Exists(report + ".error") ? File.ReadAllText(report + ".error") : null;
+                if (gallery.ExitCode == 0 && error is null) return;
+                // Without a page, the gallery did not start.
+                var index = Math.Max(0, Array.IndexOf(rest, File.ReadAllLines(report).LastOrDefault()));
+                errors[rest[index]] = error ?? $"The gallery stopped with the code {gallery.ExitCode}.";
+                rest = rest[(index + 1)..];
+            }
+        }
     }
 
     /// <summary>Opens another page.</summary>
@@ -103,5 +151,7 @@ sealed class Gallery : IDisposable
         process.WaitForExit();
         process.Dispose();
         automation.Dispose();
+        File.Delete(report);
+        File.Delete(report + ".error");
     }
 }

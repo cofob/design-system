@@ -176,6 +176,30 @@ public class ContentTests
     });
 
     [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public Task Prose_makes_space_for_a_picture_in_a_text(bool isInSpan) => Ui.Run(async app =>
+    {
+        // The height of a line from its baseline was below zero, which stops the application.
+        Inline picture = new InlineUIContainer { Child = new Border { Width = 60, Height = 120 } };
+        if (isInSpan) picture = new Span { Inlines = { picture } };
+        var mixed = new CfProseText { Blocks = { new Paragraph { Inlines = { new Run { Text = "A " }, picture, new Run { Text = " in the text." } } } } };
+        await app.Show(new CfProse { Width = 400, Children = { mixed } });
+        Assert.IsGreaterThanOrEqualTo(120, mixed.ActualHeight);
+        Assert.IsLessThan(160, mixed.ActualHeight);
+    });
+
+    [TestMethod]
+    public Task Prose_can_have_no_text() => Ui.Run(async app =>
+    {
+        var none = new CfProseText();
+        var empty = new CfProseText { Blocks = { new Paragraph() } };
+        await app.Show(new CfProse { Width = 400, Children = { none, empty } });
+        Assert.IsLessThanOrEqualTo(30, none.ActualHeight);
+        Assert.IsLessThanOrEqualTo(30, empty.ActualHeight);
+    });
+
+    [TestMethod]
     public Task Prose_puts_a_text_with_code_on_the_same_line_as_other_text() => Ui.Run(async app =>
     {
         var code = new Run { Text = "code" };

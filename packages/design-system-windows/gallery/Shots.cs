@@ -20,6 +20,7 @@ static class Shots
         CfRing.AnimationsEnabled = false;
         foreach (var names in PageNames.All.Where(names => page is null || page.Split(',').Contains(names.Name)))
         {
+            Report.Page(names.Name);
             foreach (var picture in names.Pictures)
             {
                 var parts = picture.Split('.');

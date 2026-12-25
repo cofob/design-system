@@ -11,6 +11,7 @@ namespace Cofob.Gallery;
 /// --size 1024x768 sets the size of this window.
 /// --colors file compares the colors after a change of the mode, writes the differences, and closes.
 /// --shots folder saves pictures of all pages, or of the pages from --page Button,Switch, and closes.
+/// --report file gets the names of the pages. The file with the end .error gets an error that nothing catches.
 /// </summary>
 public partial class App : Application
 {
@@ -40,6 +41,9 @@ public partial class App : Application
         var shots = Read("--shots");
         var colors = Read("--colors");
         IsSavingPictures = shots is not null || colors is not null;
+        Report.Path = Read("--report") ?? (shots is null ? null : Path.Combine(shots, "report.txt"));
+        // An example that opens a dialog has no caller that gets its error.
+        if (Report.Path is not null) UnhandledException += (_, error) => Report.Error(error.Exception);
         window = new MainWindow(DesignTheme, Read("--page")?.Split(',')[0] ?? "Button");
         var seconds = Read("--background");
         if (shots is null && colors is null && seconds is null)
@@ -56,9 +60,6 @@ public partial class App : Application
             Exit();
             return;
         }
-        // An example that opens a dialog has no caller that gets its error.
-        var errors = colors ?? Path.Combine(shots!, "error.txt");
-        UnhandledException += (_, error) => File.WriteAllText(errors, $"{error.Exception}");
         try
         {
             if (colors is not null) await ColorCheck.Save(window, DesignTheme, colors, Read("--page"));
@@ -66,7 +67,7 @@ public partial class App : Application
         }
         catch (Exception exception)
         {
-            File.WriteAllText(errors, exception.ToString());
+            Report.Error(exception);
             Environment.ExitCode = 1;
         }
         Exit();

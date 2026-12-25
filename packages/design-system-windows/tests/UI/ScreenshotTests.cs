@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Cofob.Gallery;
 using Windows.Graphics.Imaging;
@@ -32,24 +31,25 @@ public class ScreenshotTests
     [ClassInitialize]
     public static async Task TakeScreenshots(TestContext _)
     {
-        if (Directory.Exists(shots)) foreach (var old in Directory.GetFiles(shots, "*.png", SearchOption.AllDirectories)) File.Delete(old);
+        if (Directory.Exists(shots)) foreach (var old in Directory.GetFiles(shots, "*", SearchOption.AllDirectories)) File.Delete(old);
         Directory.CreateDirectory(shots);
-        // One gallery would need more than 15 minutes for all pages.
-        var pages = PageNames.All.Select((page, index) => (page.Name, Part: index % 3)).GroupBy(page => page.Part, page => page.Name);
-        Process[] galleries = [.. pages.Select(part => Gallery.Start("--shots", shots, "--page", string.Join(',', part)))];
-        using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(15));
-        try
-        {
-            await Task.WhenAll(galleries.Select(gallery => gallery.WaitForExitAsync(limit.Token)));
-        }
-        finally
-        {
-            foreach (var gallery in galleries.Where(gallery => !gallery.HasExited)) gallery.Kill();
-        }
-        var error = Path.Combine(shots, "error.txt");
-        Assert.IsTrue(galleries.All(gallery => gallery.ExitCode == 0), File.Exists(error) ? File.ReadAllText(error) : "The gallery stopped.");
+        errors = await Gallery.Run([.. PageNames.All.Select(page => page.Name)], TimeSpan.FromMinutes(15), _ => ["--shots", shots]);
+        if (errors.Count > 0) File.WriteAllLines(Path.Combine(shots, "errors.txt"), errors.Select(error => $"{error.Key}: {error.Value}"));
         var next = Directory.CreateDirectory(Path.Combine(shots, "baselines")).FullName;
-        foreach (var name in stored) File.Copy(Path.Combine(shots, name), Path.Combine(next, name), true);
+        foreach (var name in stored.Where(name => File.Exists(Path.Combine(shots, name)))) File.Copy(Path.Combine(shots, name), Path.Combine(next, name), true);
+    }
+
+    static Dictionary<string, string> errors = [];
+
+    static readonly Dictionary<string, string> pages = PageNames.All
+        .SelectMany(page => page.Pictures.Select(picture => (picture, page.Name))).ToDictionary(pair => pair.picture, pair => pair.Name);
+
+    /// <summary>The path of a new picture. A page with an error does not have all of them.</summary>
+    static string Shot(string name)
+    {
+        var path = Path.Combine(shots, name);
+        if (!File.Exists(path)) Assert.Fail(errors.GetValueOrDefault(pages[name], "The gallery did not save the picture."));
+        return path;
     }
 
     static readonly HashSet<string> stored = [.. PageNames.All.SelectMany(page => page.Baselines)];
@@ -63,7 +63,7 @@ public class ScreenshotTests
     [DynamicData(nameof(Names))]
     public async Task Picture_is_not_empty(string name)
     {
-        var picture = await Read(Path.Combine(shots, name));
+        var picture = await Read(Shot(name));
         Assert.IsTrue(picture.Pixels.Chunk(4).Any(pixel => !pixel.SequenceEqual(picture.Pixels[..4])), "The picture is empty.");
     }
 
@@ -71,7 +71,7 @@ public class ScreenshotTests
     [DynamicData(nameof(StoredNames))]
     public async Task Picture_did_not_change(string name)
     {
-        var actual = Path.Combine(shots, name);
+        var actual = Shot(name);
         var expected = Path.Combine(baselines, name);
         if (Environment.GetEnvironmentVariable("CF_UPDATE") == "1")
         {
