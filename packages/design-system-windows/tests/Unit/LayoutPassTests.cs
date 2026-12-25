@@ -89,10 +89,13 @@ public class LayoutPassTests
         await Check(app, element, name);
     }, style);
 
-    /// <summary>A window outside the screen does not scroll, so this measures only the place. The test of the gallery scrolls.</summary>
+    /// <summary>
+    /// A window outside the screen does not scroll, so this measures only the place. The test of the gallery scrolls. Without
+    /// scrolling the view creates only the items near the start, so the item in the middle must begin in the visible part.
+    /// </summary>
     [TestMethod]
     [DataRow(0, 0)]
-    [DataRow(5, 0.5)]
+    [DataRow(3, 0.5)]
     [DataRow(9, 1)]
     public Task Tab_nav_scrolls_to_the_selected_item(int selected, double place) => Ui.Run(async app =>
     {

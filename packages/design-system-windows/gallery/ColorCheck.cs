@@ -57,6 +57,8 @@ static class ColorCheck
             await Task.Delay(300);
             // The items of a list come in later.
             if (Shots.HasList(window.Page.Panel)) await Task.Delay(1000);
+            // On a busy computer, the last elements can still wait for their first frame.
+            for (var frame = 0; frame < 3; frame++) await Shots.NextFrame();
             return Read(window.Page.Panel);
         }
     }

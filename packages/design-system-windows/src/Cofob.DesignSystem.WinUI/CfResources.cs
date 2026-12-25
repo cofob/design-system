@@ -39,6 +39,8 @@ public static class CfResources
             bindings = new();
             element.SetValue(bindingsProperty, bindings);
             element.ActualThemeChanged += (sender, _) => Update(sender);
+            // Outside the tree, an element has the color mode of the application. This comes before its first frame.
+            element.Loading += (sender, _) => Update(sender);
             element.Loaded += (sender, _) => Update((FrameworkElement)sender);
         }
         bindings.Values[property] = (key, convert);
