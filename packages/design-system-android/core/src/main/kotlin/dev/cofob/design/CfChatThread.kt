@@ -407,6 +407,7 @@ private fun UnreadLine(text: String) {
     )
 }
 
+/** @param modifier for the bubble, which opens the menu. */
 @Composable
 private fun MessageRow(
     row: ChatRow,
@@ -415,7 +416,7 @@ private fun MessageRow(
     onSelect: (() -> Unit)?,
     onRetry: ((CfChatMessage) -> Unit)?,
     actions: (@Composable (CfChatMessage) -> Unit)?,
-    bubbleModifier: Modifier,
+    modifier: Modifier,
 ) {
     val colors = CofobTheme.colors
     val metrics = CofobTheme.metrics
@@ -439,7 +440,7 @@ private fun MessageRow(
         val parts = buildList<@Composable RowScope.() -> Unit> {
             if (row.showsAuthor) add { MessageAvatar(row) }
             add {
-                Bubble(row, labels, onRetry, bubbleModifier.weight(1f, fill = false))
+                Bubble(row, labels, onRetry, modifier.weight(1f, fill = false))
             }
             if (actions != null) add { Box(Modifier.align(Alignment.Top)) { actions(message) } }
         }

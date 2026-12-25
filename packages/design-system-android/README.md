@@ -48,6 +48,8 @@ An app adds only the modules that it uses. `core` has no third-party code.
 - `testing`: code that the tests of several modules use.
 - `build-logic`: Gradle plugins with the common settings and the check of the public API.
 
+Complete apps are in [`examples/native/android`](../../examples/native/android).
+
 ## Checks
 
 The screenshots are made in the `cimg/android:2026.12.1` image. Compare and record them only there. They are
