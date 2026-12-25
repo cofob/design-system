@@ -1,0 +1,31 @@
+[workspace]
+members = ["gallery"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.101"
+repository = "https://github.com/cofob/design-system"
+
+[workspace.dependencies]
+gpui = "=0.3.0"
+gpui-kit = { version = "~1.1", default-features = false, features = ["gpui-pre", "x11"] }
+
+[package]
+name = "cofob-design-system"
+version = "0.1.0"
+description = "The cofob design system for gpui."
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[dependencies]
+gpui.workspace = true
+gpui-kit.workspace = true
+
+[dev-dependencies]
+gpui-kit = { workspace = true, features = ["test-support"] }
+
+[target.'cfg(windows)'.dependencies]
+raw-window-handle = "0.6"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Dwm"] }

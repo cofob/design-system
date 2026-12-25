@@ -1,0 +1,10 @@
+[package]
+name = "cofob-design-system-gallery"
+version = "0.0.0"
+publish = false
+edition.workspace = true
+
+[dependencies]
+cofob-design-system.path = ".."
+gpui.workspace = true
+gpui-kit.workspace = true
