@@ -1,0 +1,98 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.CodePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <RichTextBlock>
+            <Paragraph>
+                <Run Text="Run" />
+                <InlineUIContainer>
+                    <cf:CfCode Text="npm ci" />
+                </InlineUIContainer>
+                <Run Text="before the build." />
+            </Paragraph>
+        </RichTextBlock>
+    </local:Example>
+
+    <local:Example Title="Copy with a click">
+        <RichTextBlock>
+            <Paragraph>
+                <Run Text="Run" />
+                <InlineUIContainer>
+                    <cf:CfCode Copyable="Click" Text="npm ci" />
+                </InlineUIContainer>
+                <Run Text="before the build." />
+            </Paragraph>
+        </RichTextBlock>
+    </local:Example>
+
+    <local:Example Title="Copy with a button">
+        <RichTextBlock>
+            <Paragraph>
+                <Run Text="Run" />
+                <InlineUIContainer>
+                    <cf:CfCode Copyable="Button" Text="npm run build" />
+                </InlineUIContainer>
+                <Run Text="before the build." />
+            </Paragraph>
+        </RichTextBlock>
+    </local:Example>
+
+    <local:Example Title="Copy button on hover">
+        <StackPanel cf:Cf.Gap="Sm">
+            <StackPanel>
+                <TextBlock cf:Cf.Size="Sm" cf:Cf.Tone="Muted" Text="Address" />
+                <cf:CfCode Copyable="Hover" Text="relay-01.example.com" />
+            </StackPanel>
+            <StackPanel>
+                <TextBlock cf:Cf.Size="Sm" cf:Cf.Tone="Muted" Text="Fingerprint" />
+                <cf:CfCode Copyable="Hover" Text="SHA256:9f2b6c1d04e7a35c8b1f" />
+            </StackPanel>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Another value">
+        <RichTextBlock>
+            <Paragraph>
+                <Run Text="The change is in commit" />
+                <InlineUIContainer>
+                    <cf:CfCode CopyValue="4f1c2ab9d07e35c8b1f6a2d4e90c7b8135fa6e02" Copyable="Button" Text="4f1c2ab" />
+                </InlineUIContainer>
+                <Run Text="" />
+            </Paragraph>
+        </RichTextBlock>
+    </local:Example>
+
+    <local:Example Title="Labels">
+        <StackPanel>
+            <cf:CfInline Gap="Xs">
+                <TextBlock cf:Cf.Size="Md" Text="Use the image" />
+                <cf:CfCode
+                    CopiedLabel="Image name copied"
+                    CopyErrorLabel="Copy it by hand"
+                    CopyLabel="Copy the image name"
+                    Copyable="Button"
+                    ResetAfter="0:0:4"
+                    StateChanged="OnStateChanged"
+                    Text="relay:2.4.0" />
+            </cf:CfInline>
+            <TextBlock x:Name="Count" cf:Cf.Tone="Muted" Text="Copied: 0" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="List">
+        <StackPanel cf:Cf.Gap="Sm">
+            <StackPanel>
+                <TextBlock cf:Cf.Size="Sm" cf:Cf.Tone="Muted" Text="Branch" />
+                <cf:CfCode Text="main" />
+            </StackPanel>
+            <StackPanel>
+                <TextBlock cf:Cf.Size="Sm" cf:Cf.Tone="Muted" Text="Image" />
+                <cf:CfCode Text="registry.example.com/relay@sha256:9f2b6c1d04e7a35c8b1f" />
+            </StackPanel>
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

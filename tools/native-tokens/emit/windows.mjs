@@ -161,6 +161,14 @@ function density(values) {
       ...Object.entries(fontSize).map(([name, { small }]) =>
         double(`line-${name}`, round(small * lineHeight.normal)),
       ),
+      // The web has a larger size on wide pages. A window has the sizes of a narrow page.
+      ...["lg", "xl", "2xl", "3xl", "4xl", "5xl"].flatMap((name) => {
+        const heading = fontSize[name].small;
+        return [
+          double(`heading-${name}`, heading),
+          double(`heading-line-${name}`, round(heading * lineHeight.tight)),
+        ];
+      }),
       ...numbers.map(([name, value]) =>
         name.startsWith("radius")
           ? `    <CornerRadius x:Key="Cf${pascal(name)}">${value}</CornerRadius>`
@@ -175,10 +183,88 @@ function density(values) {
       ...["sm", "md", "lg"].map((step) =>
         thickness(`input-padding-${step}`, space[3], control[`padding-block-${step}`]),
       ),
+      // The marks of CheckBox and RadioButton. In CSS the mark is in the middle of the first line.
+      ...Object.entries(switchSizes).flatMap(([step, scale]) => {
+        const mark = round(size["4-5"] * scale);
+        const line = fontSize[step].small * lineHeight.normal;
+        return [
+          double(`choice-${step}`, mark),
+          thickness(`choice-margin-${step}`, 0, round((Math.max(values.targetSize, line) - mark) / 2), 0, 0),
+        ];
+      }),
+      thickness(
+        "choice-content-margin",
+        0,
+        round(Math.max(0, values.targetSize - fontSize.md.small * lineHeight.normal) / 2),
+      ),
+      // A small label is in the middle of the same line.
+      double("choice-content-height", round(fontSize.md.small * lineHeight.normal)),
+      double(
+        "choice-gap",
+        round(Math.max(0, space[2] - Math.max(0, values.targetSize - fontSize.md.small * lineHeight.normal))),
+      ),
+      ...Object.entries({ sm: 3, md: 4, lg: 5 }).flatMap(([step, side]) => [
+        double(`segment-height-${step}`, control[`height-${step}`] - 2 * space["0-5"] - 2),
+        thickness(`segment-padding-${step}`, space[side], control["padding-block-sm"]),
+      ]),
+      thickness("toggle-padding", space[3], space[1]),
+      thickness("toggle-padding-xs", space[2], 0),
+      thickness("list-item-padding", space[3], control["padding-block-sm"]),
+      thickness("list-item-lines-padding", 0, Math.max(0, space[2] - control["padding-block-sm"])),
+      thickness("option-padding", space[3], control["padding-block-md"]),
+      thickness("option-group-padding", space[3], space["1-5"]),
+      thickness("chip-padding", space[2], Math.max(0, control["padding-block-sm"] - 1)),
+      thickness("popup-padding", space[1], space[1]),
+      double("line-chip", round(fontSize.sm.small * 1.25)),
+      thickness("list-item-leading-margin", 0, 0, space[2], 0),
+      thickness("list-item-picture-margin", 0, 0, space[3], 0),
+      thickness("list-item-end-margin", space[2], 0, 0, 0),
+      thickness("chips-padding", space[1], control["padding-block-sm"]),
+      thickness("chips-input-padding", space[2], control["padding-block-md"] / 2),
+      double("chips-row-gap", Math.max(space[1], values.targetSize - 18)),
+      thickness("swatch-padding", space[1], space[1]),
+      // FileUpload. In CSS the drop area is 8rem high.
+      double("drop-zone-height", round(8 * 16 * values.scale)),
+      thickness("drop-zone-padding", space[5], space[5]),
+      thickness("upload-row-padding", space[3], space[2]),
+      double("upload-picture", size[10]),
+      thickness("upload-picture-margin", 0, 0, space[3], 0),
+      thickness("upload-action-padding", space[1], 0),
+      thickness("upload-actions-margin", space[2], 0, 0, 0),
+      thickness("upload-progress-margin", 0, space[1], 0, 0),
+      double("slider-value-width", round(fontSize.md.small * 1.2)),
+      thickness("summary-padding", space[4], space[3]),
+      // Textarea. In CSS the heights are 5, 7, and 9rem.
+      ...Object.entries({ sm: [5, space[1]], md: [7, space[2]], lg: [9, space[3]] }).flatMap(
+        ([step, [height, block]]) => [
+          double(`textarea-height-${step}`, round(height * 16 * values.scale)),
+          thickness(`textarea-padding-${step}`, space[3], block),
+        ],
+      ),
       thickness("input-leading-margin", space[3], 0, space[2] - space[3], 0),
       thickness("input-trailing-margin", space[2] - space[3], 0, space[3], 0),
       thickness("field-label-margin", 0, 0, 0, space["1-5"]),
       thickness("field-message-margin", 0, space["1-5"], 0, 0),
+      // CfBadgeMark, with an outline of 2
+      double("badge-outline", size["4-5"] + 4),
+      double("badge-dot", round(10 * values.scale) + 4),
+      double("badge-font", round(Math.max(10, 11 * values.scale))),
+      thickness("badge-padding", round((size["4-5"] - 8) / 2), 0),
+      `    <CornerRadius x:Key="CfBadgeRadius">${round((size["4-5"] + 4) / 2)}</CornerRadius>`,
+      // CfCode. The line height is the natural one, so the block padding is smaller than in CSS.
+      double("font-code", round(fontSize.md.small * 0.9)),
+      thickness("code-padding", space[1], space["0-5"] / 2),
+      thickness(
+        "code-click-padding",
+        space[1],
+        space["0-5"] / 2,
+        space["1-5"] + fontSize.md.small + 2,
+        space["0-5"] / 2,
+      ),
+      thickness("container-margin", space[4], 0),
+      thickness("counter-margin", space[2], space["1-5"], 0, 0),
+      thickness("section-padding", space[6]),
+      double("section-text-width", 38 * fontSize.md.small),
       ...Object.entries(switchSizes).flatMap(([step, scale]) => {
         const track = (size["4-5"] + 4) * scale;
         return [
@@ -191,9 +277,120 @@ function density(values) {
       }),
       // Sizes of WinUI
       `    <x:Double x:Key="ControlContentThemeFontSize">${fontSize.md.small}</x:Double>`,
+      ...["Pre", "Post"].map(
+        (side) =>
+          `    <GridLength x:Key="Slider${side}ContentMargin">${(control["height-md"] - 4) / 2}</GridLength>`,
+      ),
+      `    <x:Double x:Key="SliderHorizontalHeight">${control["height-md"]}</x:Double>`,
+      `    <x:Double x:Key="SliderVerticalWidth">${control["height-md"]}</x:Double>`,
       `    <x:Double x:Key="TextControlThemeMinHeight">${control["height-md"]}</x:Double>`,
     ].join("\n"),
   );
+}
+
+const setter = (property, value) => `        <Setter Property="${property}" Value="${value}" />`;
+const theme = (key) => `{ThemeResource ${key}}`;
+const style = (key, target, base, setters) =>
+  `    <Style x:Key="${key}" BasedOn="{StaticResource ${base}}" TargetType="${target}">
+${setters.join("\n")}
+    </Style>`;
+
+/**
+ * The styles of the buttons: CfButton[variant][size]Style and CfIconButton[variant][size]Style. The templates and the
+ * base styles are in Style.Cofob.xaml and Style.System.xaml. In the system style, CfButton has the template of WinUI,
+ * and CfAnyButton has the same look for a HyperlinkButton or a ToggleButton.
+ */
+function buttonStyles(system) {
+  const brushes = (variant) => {
+    const key = (part) => theme(`CfButton${pascal(variant)}${part}Brush`);
+    const winuiName = { primary: "AccentButton", secondary: "Button" }[variant];
+    if (system && winuiName) {
+      const own = (part) => theme(`${winuiName}${part}`);
+      return [
+        setter("Background", own("Background")),
+        setter("Foreground", own("Foreground")),
+        setter("BorderBrush", own("BorderBrush")),
+        setter("cf:CfTemplate.HoverBackground", own("BackgroundPointerOver")),
+        setter("cf:CfTemplate.PressedBackground", own("BackgroundPressed")),
+        setter("cf:CfTemplate.DisabledBackground", own("BackgroundDisabled")),
+        setter("cf:CfTemplate.DisabledForeground", own("ForegroundDisabled")),
+      ];
+    }
+    return [
+      setter("Background", key("Background")),
+      setter("Foreground", key("Foreground")),
+      setter("BorderBrush", key("Border")),
+      setter("cf:CfTemplate.HoverBackground", key("Hover")),
+      ...(system ? [setter("cf:CfTemplate.PressedBackground", key("Hover"))] : []),
+      setter("cf:CfTemplate.DisabledBackground", key("DisabledBackground")),
+      setter("cf:CfTemplate.DisabledForeground", key("Disabled")),
+      ...(variant === "link"
+        ? [
+            setter("MinHeight", 0),
+            setter("Padding", 0),
+            setter("BorderThickness", 0),
+            setter("Template", "{StaticResource CfButtonLinkTemplate}"),
+          ]
+        : []),
+    ];
+  };
+  const text = (step, link) => [
+    ...(link
+      ? []
+      : [
+          setter("MinHeight", theme(`CfControlHeight${step}`)),
+          setter("Padding", theme(`CfButtonPadding${step}`)),
+        ]),
+    setter("FontSize", theme(`CfFont${step}`)),
+  ];
+  const square = (step) => [
+    ...["Width", "MinWidth", "MinHeight"].map((name) => setter(name, theme(`CfControlHeight${step}`))),
+    ...(step === "Xs"
+      ? [setter("CornerRadius", theme("CfRadiusSm")), setter("FontSize", theme("CfFontXs"))]
+      : []),
+    ...(step === "Sm" || step === "Lg" ? [setter("FontSize", theme(`CfFont${step}`))] : []),
+  ];
+  const lines = Object.keys(buttons).flatMap((variant) => {
+    const name = pascal(variant);
+    const any = system ? `CfAnyButton${name}` : `CfButton${name}`;
+    const icon = `CfIconButton${name}`;
+    const own = system && { primary: "AccentButtonStyle", secondary: "DefaultButtonStyle" }[variant];
+    return [
+      style(`${any}MdStyle`, "ButtonBase", "CfButtonBaseStyle", brushes(variant)),
+      ...["Sm", "Lg"].map((step) =>
+        style(`${any}${step}Style`, "ButtonBase", `${any}MdStyle`, text(step, variant === "link")),
+      ),
+      ...(system
+        ? ["Md", "Sm", "Lg"].map((step) =>
+            own
+              ? style(`CfButton${name}${step}Style`, "Button", own, [
+                  ...text(step, false),
+                  setter("ContentTemplate", "{StaticResource CfButtonContentTemplate}"),
+                ])
+              : style(`CfButton${name}${step}Style`, "ButtonBase", `${any}${step}Style`, []),
+          )
+        : []),
+      ...(variant === "link"
+        ? []
+        : ["Md", "Xs", "Sm", "Lg"].map((step) =>
+            style(
+              `${icon}${step}Style`,
+              "ButtonBase",
+              step === "Md" ? "CfIconButtonBaseStyle" : `${icon}MdStyle`,
+              [...(step === "Md" ? brushes(variant) : []), ...square(step)],
+            ),
+          )),
+    ];
+  });
+  return `<!-- ${notice} -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem">
+${lines.join("\n")}
+    <Style BasedOn="{StaticResource CfButtonPrimaryMdStyle}" TargetType="Button" />
+</ResourceDictionary>
+`;
 }
 
 export function emitWindows(tokens) {
@@ -204,6 +401,19 @@ export function emitWindows(tokens) {
   );
   return {
     [`${directory}/Themes/Tokens.xaml`]: dictionary([tokenColors(tokens), ...values].join("\n")),
+    [`${directory}/Themes/Buttons.Cofob.xaml`]: buttonStyles(false),
+    [`${directory}/Themes/Buttons.System.xaml`]: buttonStyles(true),
+    [`${directory}/CfColor.cs`]: `// ${notice}
+namespace Cofob.DesignSystem;
+
+/// <summary>The color tokens, for <see cref="CfResources.SetBrush"/>.</summary>
+public enum CfColor
+{
+${Object.keys(tokens.themes.light)
+  .map((name) => `    /// <summary>The token ${name}.</summary>\n    ${pascal(name)},`)
+  .join("\n\n")}
+}
+`,
     [`${directory}/Themes/SystemColors.xaml`]: dictionary(systemColors(tokens)),
     ...Object.fromEntries(
       Object.entries(tokens.density).map(([step, stepValues]) => [

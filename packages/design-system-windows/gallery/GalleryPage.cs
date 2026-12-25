@@ -11,13 +11,30 @@ public partial class GalleryPage : Page
 {
     public GalleryPage()
     {
-        Panel = new() { MaxWidth = 720, Spacing = 24, Padding = new(24) };
+        Panel = new() { MaxWidth = 720, Spacing = 24, Padding = new(24), VerticalAlignment = VerticalAlignment.Top };
         Content = new ScrollViewer { Content = Panel };
         Examples.CollectionChanged += (_, args) =>
         {
             foreach (UIElement example in args.NewItems ?? Array.Empty<UIElement>()) Panel.Children.Add(example);
         };
+        Loaded += (_, _) => Ready();
     }
+
+    /// <summary>The values that XAML cannot set.</summary>
+    protected virtual void Ready()
+    {
+    }
+
+    /// <summary>Pages with a layout for a wide window need more than the default of 720.</summary>
+    public double PanelWidth { get => Panel.MaxWidth; set => Panel.MaxWidth = value; }
+
+    /// <summary>Opens the lists for their picture.</summary>
+    public virtual void ShowPopup()
+    {
+    }
+
+    /// <summary>The controls in the picture of the states.</summary>
+    public virtual IEnumerable<Func<Control>> States() => [];
 
     public ObservableCollection<UIElement> Examples { get; } = [];
 

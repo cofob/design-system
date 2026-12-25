@@ -19,7 +19,7 @@ sealed class Gallery : IDisposable
 
     public Gallery(string page, params string[] arguments)
     {
-        process = Start(["--page", page, "--background", "60", .. arguments]);
+        process = Start(["--page", page, "--background", "900", .. arguments]);
         Window = Retry.WhileNull(
             () => automation.GetDesktop().FindFirstChild(find => find.ByProcessId(process.Id))?.AsWindow(),
             TimeSpan.FromSeconds(20)).Result ?? throw new TimeoutException("The gallery did not open.");
@@ -40,6 +40,13 @@ sealed class Gallery : IDisposable
         info.Environment["DOTNET_DISABLE_GUI_ERRORS"] = "1";
         foreach (var argument in arguments) info.ArgumentList.Add(argument);
         return Process.Start(info)!;
+    }
+
+    /// <summary>Opens another page.</summary>
+    public void Open(string page)
+    {
+        Find<AutomationElement>(page, FlaUI.Core.Definitions.ControlType.ListItem).Patterns.SelectionItem.Pattern.Select();
+        Find<AutomationElement>(page, FlaUI.Core.Definitions.ControlType.Pane);
     }
 
     /// <summary>Finds a control by its accessible name.</summary>

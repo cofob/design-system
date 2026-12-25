@@ -1,0 +1,52 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.SearchFieldPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <AutoSuggestBox Width="400" Header="Search" QueryIcon="Find" />
+    </local:Example>
+
+    <local:Example Title="Placeholder and hint">
+        <AutoSuggestBox
+            Width="400"
+            Description="Press Escape to clear."
+            Header="Search orders"
+            PlaceholderText="Number or customer"
+            QueryIcon="Find"
+            Text="Mira" />
+    </local:Example>
+
+    <local:Example Title="With an error">
+        <AutoSuggestBox
+            Width="400"
+            cf:Cf.Error="Enter a value after the colon."
+            Header="Search logs"
+            QueryIcon="Find"
+            Text="status:" />
+    </local:Example>
+
+    <local:Example Title="Sizes">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace4}">
+            <AutoSuggestBox cf:Cf.Size="Sm" Header="Small" QueryIcon="Find" />
+            <AutoSuggestBox Header="Medium" QueryIcon="Find" />
+            <AutoSuggestBox cf:Cf.Size="Lg" Header="Large" QueryIcon="Find" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Filter">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace2}">
+            <AutoSuggestBox x:Name="Filter" Header="Filter cities" QueryIcon="Find" TextChanged="ShowCities" />
+            <TextBlock x:Name="Cities" cf:Cf.Size="Md" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Search on Enter">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace2}">
+            <AutoSuggestBox Header="Search documents" QueryIcon="Find" QuerySubmitted="Search" />
+            <TextBlock x:Name="Results" cf:Cf.Size="Md" Text="Press Enter to search." />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

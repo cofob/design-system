@@ -1,0 +1,69 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.CopyButtonPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <cf:CfCopyButton Value="npm install" />
+    </local:Example>
+
+    <local:Example Title="Variants">
+        <cf:CfInline Gap="Sm">
+            <cf:CfCopyButton cf:Cf.Variant="Primary" CopyLabel="Primary" Value="primary" />
+            <cf:CfCopyButton cf:Cf.Variant="Secondary" CopyLabel="Secondary" Value="secondary" />
+            <cf:CfCopyButton cf:Cf.Variant="Ghost" CopyLabel="Ghost" Value="ghost" />
+            <cf:CfCopyButton cf:Cf.Variant="Danger" CopyLabel="Danger" Value="danger" />
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="Sizes">
+        <cf:CfInline Gap="Sm">
+            <cf:CfCopyButton cf:Cf.Size="Sm" CopyLabel="Small" Value="small" />
+            <cf:CfCopyButton cf:Cf.Size="Md" CopyLabel="Medium" Value="medium" />
+            <cf:CfCopyButton cf:Cf.Size="Lg" CopyLabel="Large" Value="large" />
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="Icon only">
+        <cf:CfInline Gap="Sm">
+            <cf:CfCode Text="8f3c2ab" />
+            <cf:CfCopyButton
+                cf:Cf.IsIconOnly="True"
+                cf:Cf.Size="Sm"
+                cf:Cf.Variant="Ghost"
+                CopyLabel="Copy commit"
+                Value="8f3c2ab" />
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="Labels">
+        <cf:CfCopyButton
+            CopiedLabel="Email copied"
+            CopiedMessage="Email address copied."
+            CopyErrorLabel="Not copied"
+            CopyErrorMessage="Allow clipboard access and try again."
+            CopyLabel="Copy email"
+            Value="hello@example.com" />
+    </local:Example>
+
+    <local:Example Title="With a field">
+        <cf:CfInline Align="End" Gap="Sm">
+            <TextBox
+                x:Name="InviteLink"
+                Width="280"
+                Header="Invite link"
+                IsReadOnly="True"
+                Text="https://example.com/join/k3v9" />
+            <cf:CfCopyButton Value="{x:Bind InviteLink.Text}" />
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="State">
+        <StackPanel cf:Cf.Gap="Sm">
+            <cf:CfCopyButton ResetAfter="0:0:5" StateChanged="OnStateChanged" Value="K7QM-42PX" />
+            <TextBlock x:Name="CopyStateText" cf:Cf.Size="Md" Text="State: Idle" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

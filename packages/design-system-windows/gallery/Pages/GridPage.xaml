@@ -1,0 +1,45 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.GridPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfGrid Columns="3" MinColumnWidth="160">
+            <local:Card Content="Drafts" />
+            <local:Card Content="Published" />
+            <local:Card Content="Archived" />
+        </cf:CfGrid>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Column width">
+        <cf:CfGrid MinColumnWidth="128">
+            <local:Card Content="January" />
+            <local:Card Content="February" />
+            <local:Card Content="March" />
+            <local:Card Content="April" />
+        </cf:CfGrid>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="List">
+        <cf:CfGrid Columns="2" Gap="Sm">
+            <local:Card Content="CSS" />
+            <local:Card Content="React" />
+            <local:Card Content="Svelte" />
+            <local:Card Content="Stickers" />
+        </cf:CfGrid>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Alignment">
+        <cf:CfGrid Align="Center" Columns="2">
+            <local:Card>
+                <StackPanel>
+                    <TextBlock cf:Cf.Heading="3" cf:Cf.HeadingSize="Sm" Text="Version 2.1" />
+                    <TextBlock cf:Cf.Size="Md" Text="Fixes keyboard focus in the menu and adds a file upload." />
+                </StackPanel>
+            </local:Card>
+            <Button cf:Cf.Variant="Secondary" Content="Read more" />
+        </cf:CfGrid>
+    </local:Example>
+</local:GalleryPage>

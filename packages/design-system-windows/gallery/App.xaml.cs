@@ -6,7 +6,7 @@ namespace Cofob.Gallery;
 /// <summary>
 /// Arguments: --page Button, --style System, --color Dark, --density Comfortable.
 /// --background 60 shows the window without the focus and outside the screen, and closes it after 60 seconds.
-/// --shots folder saves pictures of all pages, or of the page from --page, and closes.
+/// --shots folder saves pictures of all pages, or of the pages from --page Button,Switch, and closes.
 /// </summary>
 public partial class App : Application
 {
@@ -29,7 +29,7 @@ public partial class App : Application
         DesignTheme.ColorMode = Enum.Parse<CfColorMode>(Read("--color") ?? nameof(CfColorMode.System));
         DesignTheme.Density = Enum.Parse<CfDensity>(Read("--density") ?? nameof(CfDensity.Compact));
 
-        window = new MainWindow(DesignTheme, Read("--page") ?? "Button");
+        window = new MainWindow(DesignTheme, Read("--page")?.Split(',')[0] ?? "Button");
         var shots = Read("--shots");
         var seconds = Read("--background");
         if (shots is null && seconds is null)
@@ -38,6 +38,7 @@ public partial class App : Application
             return;
         }
         window.ShowInBackground();
+        CfClipboard.Write = _ => { };
         if (shots is null)
         {
             await Task.Delay(TimeSpan.FromSeconds(int.Parse(seconds!)));

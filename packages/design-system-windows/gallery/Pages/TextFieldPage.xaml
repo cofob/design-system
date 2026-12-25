@@ -27,6 +27,15 @@
             Text="example" />
     </local:Example>
 
+    <local:Example Title="Character counter">
+        <TextBox
+            Width="400"
+            cf:Cf.ShowCount="True"
+            Description="Shown in search results."
+            Header="Title"
+            MaxLength="60" />
+    </local:Example>
+
     <local:Example Title="Sizes">
         <StackPanel Width="400" Spacing="{ThemeResource CfSpace4}">
             <TextBox cf:Cf.Size="Sm" Header="Small" />

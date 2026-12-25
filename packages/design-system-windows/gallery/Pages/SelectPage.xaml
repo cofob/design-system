@@ -1,0 +1,75 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.SelectPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <ComboBox Width="400" Header="Region" SelectedIndex="0">
+            <x:String>Europe</x:String>
+            <x:String>North America</x:String>
+            <x:String>Asia Pacific</x:String>
+        </ComboBox>
+    </local:Example>
+
+    <local:Example Title="Placeholder and hint">
+        <ComboBox
+            Width="400"
+            cf:Cf.IsRequired="True"
+            Description="You can change it later."
+            Header="Role"
+            PlaceholderText="Choose a role">
+            <x:String>Editor</x:String>
+            <x:String>Viewer</x:String>
+        </ComboBox>
+    </local:Example>
+
+    <local:Example Title="Groups">
+        <ComboBox x:Name="Font" Width="400" Header="Font" SelectedIndex="1">
+            <ComboBoxItem Content="Sans serif" Style="{StaticResource CfSelectGroupStyle}" />
+            <ComboBoxItem Content="Manrope" />
+            <ComboBoxItem Content="Inter" />
+            <ComboBoxItem Content="Monospace" Style="{StaticResource CfSelectGroupStyle}" />
+            <ComboBoxItem Content="IBM Plex Mono" />
+        </ComboBox>
+    </local:Example>
+
+    <local:Example Title="With an error">
+        <ComboBox
+            Width="400"
+            cf:Cf.Error="This plan does not include private notes."
+            Header="Plan"
+            SelectedIndex="0">
+            <x:String>Free</x:String>
+            <x:String>Team</x:String>
+        </ComboBox>
+    </local:Example>
+
+    <local:Example Title="Sizes">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace4}">
+            <ComboBox HorizontalAlignment="Stretch" cf:Cf.Size="Sm" Header="Small" SelectedIndex="0">
+                <x:String>10 rows</x:String>
+            </ComboBox>
+            <ComboBox HorizontalAlignment="Stretch" Header="Medium" SelectedIndex="0">
+                <x:String>10 rows</x:String>
+            </ComboBox>
+            <ComboBox HorizontalAlignment="Stretch" cf:Cf.Size="Lg" Header="Large" SelectedIndex="0">
+                <x:String>10 rows</x:String>
+            </ComboBox>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Controlled">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace2}">
+            <ComboBox x:Name="Order" HorizontalAlignment="Stretch" Header="Order" SelectedIndex="0">
+                <x:String>Newest first</x:String>
+                <x:String>Oldest first</x:String>
+            </ComboBox>
+            <TextBlock cf:Cf.Size="Md">
+                <Run Text="Order:" />
+                <Run Text="{x:Bind Order.SelectedItem, Mode=OneWay}" />
+            </TextBlock>
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

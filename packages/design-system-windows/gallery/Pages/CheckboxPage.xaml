@@ -1,0 +1,51 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.CheckboxPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <CheckBox Content="Include archived notes" />
+    </local:Example>
+
+    <local:Example Title="Description and default value">
+        <CheckBox cf:Cf.Description="Show notes that are not published." Content="Include drafts" IsChecked="True" />
+    </local:Example>
+
+    <local:Example Title="With an error">
+        <CheckBox cf:Cf.Error="Accept the policy to continue." Content="I accept the privacy policy" />
+    </local:Example>
+
+    <local:Example Title="Link in the label">
+        <CheckBox cf:Cf.IsRequired="True" AutomationProperties.Name="I accept the terms of use">
+            <TextBlock>
+                I accept the
+                <Hyperlink NavigateUri="https://example.com/terms/">terms of use</Hyperlink>
+            </TextBlock>
+        </CheckBox>
+    </local:Example>
+
+    <local:Example Title="Sizes">
+        <cf:CfInline Gap="Lg">
+            <CheckBox cf:Cf.Size="Sm" Content="Small" />
+            <CheckBox cf:Cf.Size="Md" Content="Medium" />
+            <CheckBox cf:Cf.Size="Lg" Content="Large" />
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="Controlled">
+        <StackPanel Spacing="{ThemeResource CfSpace4}">
+            <CheckBox x:Name="Confirmed" Content="I saved the recovery codes" />
+            <Button Content="Continue" IsEnabled="{x:Bind IsOn(Confirmed.IsChecked), Mode=OneWay}" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Select all">
+        <StackPanel Spacing="{ThemeResource CfSpace2}">
+            <CheckBox x:Name="All" Click="SelectAll" Content="All folders" IsThreeState="True" />
+            <CheckBox x:Name="Inbox" Click="UpdateAll" Content="Inbox" IsChecked="True" />
+            <CheckBox x:Name="Projects" Click="UpdateAll" Content="Projects" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

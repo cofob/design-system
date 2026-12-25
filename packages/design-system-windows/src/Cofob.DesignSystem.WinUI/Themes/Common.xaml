@@ -11,12 +11,148 @@
         <Setter Property="FontFamily" Value="{StaticResource CfFontFamily}" />
     </Style>
 
+    <!-- Text and headings. Both styles of the library use them. -->
+    <FontFamily x:Key="CfFontMono">Cascadia Mono, Consolas</FontFamily>
+    <Style x:Key="CfTextMdStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource CfFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfLineMd}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style x:Key="CfTextXsStyle" BasedOn="{StaticResource CfTextMdStyle}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{ThemeResource CfFontXs}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfLineXs}" />
+    </Style>
+    <Style x:Key="CfTextSmStyle" BasedOn="{StaticResource CfTextMdStyle}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfLineSm}" />
+    </Style>
+    <Style x:Key="CfTextLgStyle" BasedOn="{StaticResource CfTextMdStyle}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{ThemeResource CfFontLg}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfLineLg}" />
+    </Style>
+    <!-- For a text with a CfCode -->
+    <Style x:Key="CfRichTextStyle" TargetType="RichTextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource CfFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfLineMd}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="IsTextSelectionEnabled" Value="False" />
+    </Style>
+    <Style BasedOn="{StaticResource CfRichTextStyle}" TargetType="RichTextBlock" />
+    <Style x:Key="CfHeading2Style" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource CfFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfHeading4xl}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfHeadingLine4xl}" />
+        <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+        <Setter Property="CharacterSpacing" Value="-25" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style x:Key="CfHeading1Style" BasedOn="{StaticResource CfHeading2Style}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{ThemeResource CfHeading5xl}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfHeadingLine5xl}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="CfHeading3Style" BasedOn="{StaticResource CfHeading2Style}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{ThemeResource CfHeading3xl}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfHeadingLine3xl}" />
+    </Style>
+    <Style x:Key="CfHeading4Style" BasedOn="{StaticResource CfHeading2Style}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{ThemeResource CfHeading2xl}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfHeadingLine2xl}" />
+    </Style>
+    <Style x:Key="CfHeading5Style" BasedOn="{StaticResource CfHeading2Style}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{ThemeResource CfHeadingXl}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfHeadingLineXl}" />
+    </Style>
+    <Style x:Key="CfHeading6Style" BasedOn="{StaticResource CfHeading2Style}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{ThemeResource CfHeadingLg}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfHeadingLineLg}" />
+    </Style>
+
+    <!-- CfBlueLine -->
+    <LinearGradientBrush x:Key="CfRainbowBrush" StartPoint="0,0.6" EndPoint="1,0.4">
+        <GradientStop Offset="0" Color="#90FF0000" />
+        <GradientStop Offset="0.14" Color="#90FF0000" />
+        <GradientStop Offset="0.18" Color="#90FFA500" />
+        <GradientStop Offset="0.3" Color="#90FFA500" />
+        <GradientStop Offset="0.34" Color="#90FFFF00" />
+        <GradientStop Offset="0.46" Color="#90FFFF00" />
+        <GradientStop Offset="0.5" Color="#90008000" />
+        <GradientStop Offset="0.62" Color="#90008000" />
+        <GradientStop Offset="0.66" Color="#900000FF" />
+        <GradientStop Offset="0.78" Color="#900000FF" />
+        <GradientStop Offset="0.82" Color="#904C0082" />
+        <GradientStop Offset="1" Color="#904B0082" />
+    </LinearGradientBrush>
+
+    <!-- The button of CfCode -->
+    <Style x:Key="CfCodeButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusXs}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+                        <Border
+                            x:Name="Hover"
+                            Background="{ThemeResource CfTextBrush}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Opacity="0" />
+                        <ContentPresenter
+                            x:Name="ContentPresenter"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="Center"
+                            AutomationProperties.AccessibilityView="Raw"
+                            Content="{TemplateBinding Content}"
+                            Foreground="{TemplateBinding Foreground}" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Hover.Opacity" Value="0.12" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Hover.Opacity" Value="0.2" />
+                                        <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <DataTemplate x:Key="CfButtonContentTemplate">
-        <cf:CfButtonContent Content="{Binding}" />
+        <cf:CfButtonContent />
     </DataTemplate>
 
     <!-- Both styles of the library use the link variant of Button. -->
-    <ControlTemplate x:Key="CfButtonLinkTemplate" TargetType="Button">
+    <ControlTemplate x:Key="CfButtonLinkTemplate" TargetType="ButtonBase">
         <ContentPresenter
             x:Name="ContentPresenter"
             AutomationProperties.AccessibilityView="Raw"
@@ -55,27 +191,122 @@
         No control uses these styles. The XAML compiler lists only the attached properties that it finds in a setter
         or on an element. Without them, a TemplateBinding to such a property stops the application.
     -->
-    <Style x:Key="CfButtonProperties" TargetType="Button">
+    <Style x:Key="CfButtonProperties" TargetType="ButtonBase">
         <Setter Property="cf:Cf.Variant" Value="Primary" />
-        <Setter Property="cf:Cf.Size" Value="Md" />
+        <Setter Property="cf:Cf.IsIconOnly" Value="False" />
         <Setter Property="cf:Cf.IsLoading" Value="False" />
         <Setter Property="cf:Cf.StartIcon" Value="{x:Null}" />
         <Setter Property="cf:Cf.EndIcon" Value="{x:Null}" />
+        <Setter Property="cf:Cf.Badge" Value="{x:Null}" />
+        <Setter Property="cf:Cf.BadgeLabel" Value="" />
+    </Style>
+    <Style x:Key="CfLinkProperties" TargetType="HyperlinkButton">
+        <Setter Property="cf:Cf.Underline" Value="Hover" />
+        <Setter Property="cf:Cf.IsQuiet" Value="False" />
+        <Setter Property="cf:Cf.IsExternal" Value="False" />
+    </Style>
+    <Style x:Key="CfElementProperties" TargetType="FrameworkElement">
+        <Setter Property="cf:Cf.Size" Value="Md" />
+        <Setter Property="cf:Cf.Tone" Value="Default" />
         <Setter Property="cf:Cf.Density" Value="{x:Null}" />
     </Style>
-    <Style x:Key="CfTextFieldProperties" TargetType="TextBox">
+    <Style x:Key="CfStackProperties" TargetType="StackPanel">
+        <Setter Property="cf:Cf.Gap" Value="Md" />
+    </Style>
+    <Style x:Key="CfTextProperties" TargetType="TextBlock">
+        <Setter Property="cf:Cf.Heading" Value="0" />
+        <Setter Property="cf:Cf.HeadingSize" Value="Md" />
+        <Setter Property="cf:Cf.Highlight" Value="" />
+        <Setter Property="cf:Cf.IsHighlightCaseSensitive" Value="False" />
+    </Style>
+    <Style x:Key="CfFieldProperties" TargetType="Control">
         <Setter Property="cf:Cf.Leading" Value="{x:Null}" />
         <Setter Property="cf:Cf.Trailing" Value="{x:Null}" />
+        <Setter Property="cf:Cf.Description" Value="" />
         <Setter Property="cf:Cf.Error" Value="" />
         <Setter Property="cf:Cf.IsRequired" Value="False" />
+        <Setter Property="cf:CfTemplate.LabelWidth" Value="0" />
+        <Setter Property="cf:CfTemplate.TextMaxHeight" Value="0" />
+        <Setter Property="cf:CfTemplate.IsTall" Value="False" />
+        <Setter Property="cf:CfTemplate.GroupErrorVisibility" Value="Collapsed" />
+        <Setter Property="cf:CfTemplate.MarkMargin" Value="0" />
+    </Style>
+    <Style x:Key="CfPasswordInputProperties" TargetType="PasswordBox">
+        <Setter Property="cf:Cf.RevealLabel" Value="" />
+    </Style>
+    <Style x:Key="CfSliderProperties" TargetType="Slider">
+        <Setter Property="cf:Cf.ShowValue" Value="True" />
+        <Setter Property="cf:Cf.ValueFormat" Value="" />
+    </Style>
+    <Style x:Key="CfNumberFieldProperties" TargetType="NumberBox">
+        <Setter Property="cf:Cf.IsScrubEnabled" Value="False" />
+        <Setter Property="cf:Cf.MaxFractionDigits" Value="-1" />
+    </Style>
+    <Style x:Key="CfTextFieldProperties" TargetType="TextBox">
+        <Setter Property="cf:Cf.Rows" Value="0" />
+        <Setter Property="cf:Cf.MaxRows" Value="0" />
+        <Setter Property="cf:Cf.ShowCount" Value="False" />
+        <Setter Property="cf:Cf.CountLabel" Value="" />
         <Setter Property="cf:CfTemplate.ErrorVisibility" Value="Collapsed" />
         <Setter Property="cf:CfTemplate.RequiredVisibility" Value="Collapsed" />
     </Style>
-    <Style x:Key="CfSwitchProperties" TargetType="ToggleSwitch">
-        <Setter Property="cf:Cf.Description" Value="" />
-    </Style>
+
+    <!-- The same for the types that have the style of their base type -->
+    <Style x:Key="CfFieldRowType" TargetType="cf:CfFieldRow" />
+    <Style x:Key="CfFieldsetType" TargetType="cf:CfFieldset" />
+    <Style x:Key="CfFieldListType" TargetType="cf:CfFieldList" />
+    <Style x:Key="CfFieldListRowType" TargetType="cf:CfFieldListRow" />
 
     <cf:CfVisibleIfSet x:Key="CfVisibleIfSet" />
+
+    <!-- The buttons at the ends of a NumberBox -->
+    <Style x:Key="CfStepButtonStyle" TargetType="RepeatButton">
+        <Setter Property="MinWidth" Value="{ThemeResource CfTargetSize}" />
+        <Setter Property="Width" Value="{ThemeResource CfControlHeightMd}" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="FontFamily" Value="{ThemeResource SymbolThemeFontFamily}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RepeatButton">
+                    <Grid x:Name="Root" Background="Transparent" CornerRadius="{ThemeResource CfRadiusSm}">
+                        <ContentPresenter
+                            x:Name="Glyph"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Content}"
+                            FontFamily="{TemplateBinding FontFamily}"
+                            FontSize="{TemplateBinding FontSize}"
+                            Foreground="{TemplateBinding Foreground}" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="Glyph.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Root.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="Glyph.Foreground" Value="{ThemeResource CfAccentBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Glyph.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                                        <Setter Target="Glyph.Foreground" Value="{ThemeResource CfTextSubtleBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 
     <!-- The button that clears a TextBox -->
     <Style x:Key="CfDeleteButtonStyle" TargetType="Button">
@@ -105,4 +336,12 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- The content of a button in a CfToggleGroup -->
+    <DataTemplate x:Key="CfToggleItemTemplate">
+        <cf:CfToggleItemContent />
+    </DataTemplate>
+    <Style x:Key="CfCheckboxGroupType" TargetType="cf:CfCheckboxGroup" />
+    <Style x:Key="CfSegmentedControlType" TargetType="cf:CfSegmentedControl" />
+    <Style x:Key="CfToggleGroupType" TargetType="cf:CfToggleGroup" />
 </ResourceDictionary>

@@ -28,7 +28,7 @@ public class SwitchTests
         foreach (var density in Enum.GetValues<CfDensity>())
         {
             app.Theme.Density = density;
-            foreach (var size in Enum.GetValues<CfSize>())
+            foreach (var size in (CfSize[])[CfSize.Sm, CfSize.Md, CfSize.Lg])
             {
                 var toggle = await app.Show(new ToggleSwitch { Header = "Backup", IsOn = true, Size = size });
                 await Task.Delay(250);

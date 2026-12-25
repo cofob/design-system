@@ -1,56 +1,89 @@
 {
   "ThemeProvider": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTheme",
+    "styles": ["cofob", "system"]
   },
   "ThemeScript": {
     "state": "none",
     "reason": "There is no page paint."
   },
   "ThemeToggle": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfThemeToggle",
+    "styles": ["cofob", "system"]
   },
   "SkipLink": {
     "state": "none",
     "reason": "Screen readers move between headings and areas."
   },
   "AppShell": {
-    "state": "planned"
+    "state": "done",
+    "system": "TitleBar, NavigationView",
+    "styles": ["cofob", "system"]
   },
   "Heading": {
-    "state": "planned"
+    "state": "done",
+    "api": "HeadingProperty",
+    "system": "TextBlock",
+    "styles": ["cofob", "system"]
   },
   "Text": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTextMdStyle",
+    "system": "TextBlock",
+    "styles": ["cofob", "system"]
   },
   "Link": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLinkStyle",
+    "system": "HyperlinkButton",
+    "styles": ["cofob", "system"]
   },
   "Prose": {
     "state": "planned"
   },
   "Code": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCode",
+    "styles": ["cofob", "system"]
   },
   "Highlight": {
-    "state": "planned"
+    "state": "done",
+    "api": "HighlightProperty",
+    "system": "TextBlock",
+    "styles": ["cofob", "system"]
   },
   "Container": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfContainer",
+    "styles": ["cofob", "system"]
   },
   "Section": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSection",
+    "styles": ["cofob", "system"]
   },
   "Stack": {
-    "state": "planned"
+    "state": "done",
+    "api": "GapProperty",
+    "system": "StackPanel",
+    "styles": ["cofob", "system"]
   },
   "Inline": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfInline",
+    "styles": ["cofob", "system"]
   },
   "Grid": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfGrid",
+    "styles": ["cofob", "system"]
   },
   "Split": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSplit",
+    "styles": ["cofob", "system"]
   },
   "Splitter": {
     "state": "planned"
@@ -65,7 +98,9 @@
     "state": "planned"
   },
   "Separator": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSeparator",
+    "styles": ["cofob", "system"]
   },
   "VisuallyHidden": {
     "state": "none",
@@ -78,28 +113,45 @@
     "styles": ["cofob", "system"]
   },
   "IconButton": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfIconButtonSecondaryMdStyle",
+    "system": "Button",
+    "styles": ["cofob", "system"]
   },
   "ButtonGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfButtonGroup",
+    "styles": ["cofob", "system"]
   },
   "Form": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfForm",
+    "styles": ["cofob", "system"]
   },
   "Field": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfField",
+    "styles": ["cofob", "system"]
   },
   "Fieldset": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFieldset",
+    "styles": ["cofob", "system"]
   },
   "FieldLayout": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFieldLayout",
+    "styles": ["cofob", "system"]
   },
   "FieldRow": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFieldRow",
+    "styles": ["cofob", "system"]
   },
   "FieldList": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFieldList",
+    "styles": ["cofob", "system"]
   },
   "TextField": {
     "state": "done",
@@ -108,28 +160,49 @@
     "styles": ["cofob", "system"]
   },
   "Textarea": {
-    "state": "planned"
+    "state": "done",
+    "api": "RowsProperty",
+    "system": "TextBox",
+    "styles": ["cofob", "system"]
   },
   "RichTextEditor": {
     "state": "planned"
   },
   "PasswordInput": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPasswordInputMdStyle",
+    "system": "PasswordBox",
+    "styles": ["cofob", "system"]
   },
   "SearchField": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSearchFieldMdStyle",
+    "system": "AutoSuggestBox",
+    "styles": ["cofob", "system"]
   },
   "DateField": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfDateFieldMdStyle",
+    "system": "CalendarDatePicker",
+    "styles": ["cofob", "system"]
   },
   "TimeField": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTimeFieldMdStyle",
+    "system": "TimePicker",
+    "styles": ["cofob", "system"]
   },
   "Select": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSelectMdStyle",
+    "system": "ComboBox",
+    "styles": ["cofob", "system"]
   },
   "Checkbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCheckboxMdStyle",
+    "system": "CheckBox",
+    "styles": ["cofob", "system"]
   },
   "Switch": {
     "state": "done",
@@ -138,43 +211,74 @@
     "styles": ["cofob", "system"]
   },
   "Radio": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfRadioMdStyle",
+    "system": "RadioButton",
+    "styles": ["cofob", "system"]
   },
   "RadioGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfRadioGroupStyle",
+    "system": "RadioButtons",
+    "styles": ["cofob", "system"]
   },
   "Combobox": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCombobox",
+    "styles": ["cofob", "system"]
   },
   "Listbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfListItem",
+    "system": "ListView",
+    "styles": ["cofob", "system"]
   },
   "TagsInput": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTagsInput",
+    "styles": ["cofob", "system"]
   },
   "FileUpload": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFileUpload",
+    "styles": ["cofob", "system"]
   },
   "Slider": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSliderStyle",
+    "system": "Slider",
+    "styles": ["cofob", "system"]
   },
   "SegmentedControl": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSegmentedControl",
+    "styles": ["cofob", "system"]
   },
   "ToggleGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfToggleGroup",
+    "styles": ["cofob", "system"]
   },
   "CheckboxGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCheckboxGroup",
+    "styles": ["cofob", "system"]
   },
   "NumberField": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfNumberFieldMdStyle",
+    "system": "NumberBox",
+    "styles": ["cofob", "system"]
   },
   "ColorField": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfColorField",
+    "styles": ["cofob", "system"]
   },
   "CopyButton": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCopyButton",
+    "styles": ["cofob", "system"]
   },
   "Captcha": {
     "state": "none",
@@ -283,7 +387,10 @@
     "state": "planned"
   },
   "Spinner": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSpinnerMdStyle",
+    "system": "ProgressRing",
+    "styles": ["cofob", "system"]
   },
   "CircularProgress": {
     "state": "planned"
@@ -361,7 +468,9 @@
     "state": "planned"
   },
   "BlueLine": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfBlueLine",
+    "styles": ["cofob", "system"]
   },
   "Navbar": {
     "state": "planned"

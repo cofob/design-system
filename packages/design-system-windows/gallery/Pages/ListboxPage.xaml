@@ -1,0 +1,101 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.ListboxPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <ListView Width="400" AutomationProperties.Name="Region" SelectedIndex="0">
+            <x:String>Frankfurt</x:String>
+            <x:String>Paris</x:String>
+            <x:String>Tokyo</x:String>
+        </ListView>
+    </local:Example>
+
+    <local:Example Title="Several options">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace2}">
+            <ListView
+                x:Name="Reviewers"
+                AutomationProperties.Name="Reviewers"
+                IsMultiSelectCheckBoxEnabled="False"
+                SelectionChanged="ShowReviewers"
+                SelectionMode="Multiple">
+                <ListViewItem Content="Mira" />
+                <ListViewItem Content="Noor" />
+                <ListViewItem Content="Sam" IsEnabled="False" />
+                <ListViewItem Content="Tariq" />
+            </ListView>
+            <TextBlock x:Name="Selected" cf:Cf.Size="Md" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Leading content and details">
+        <ListView Width="400" AutomationProperties.Name="Device" SelectedIndex="0">
+            <cf:CfListItem Description="Last backup today" Label="Laptop" Trailing="212 GB">
+                <cf:CfListItem.Leading>
+                    <FontIcon Glyph="&#xE7F8;" />
+                </cf:CfListItem.Leading>
+            </cf:CfListItem>
+            <cf:CfListItem Description="Last backup on Monday" Label="Desktop" Trailing="1.4 TB">
+                <cf:CfListItem.Leading>
+                    <FontIcon Glyph="&#xE7F4;" />
+                </cf:CfListItem.Leading>
+            </cf:CfListItem>
+            <cf:CfListItem Description="No backup" Label="Phone" Trailing="0 GB">
+                <cf:CfListItem.Leading>
+                    <FontIcon Glyph="&#xE8EA;" />
+                </cf:CfListItem.Leading>
+            </cf:CfListItem>
+        </ListView>
+    </local:Example>
+
+    <local:Example Title="History">
+        <ListView
+            x:Name="History"
+            Width="400"
+            AutomationProperties.Name="History"
+            SelectedIndex="2"
+            SelectionChanged="ShowHistory">
+            <cf:CfListItem Label="Delete lamp" Trailing="14:06" />
+            <cf:CfListItem Label="Change color" Trailing="14:05" />
+            <cf:CfListItem Label="Add lamp" Trailing="14:02" />
+            <cf:CfListItem Label="Open scene" Trailing="14:00" />
+        </ListView>
+    </local:Example>
+
+    <local:Example Title="Open an option">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace2}">
+            <ListView
+                x:Name="Reports"
+                AutomationProperties.Name="Reports"
+                DoubleTapped="Open"
+                KeyDown="OpenWithEnter">
+                <x:String>January</x:String>
+                <x:String>February</x:String>
+            </ListView>
+            <TextBlock x:Name="Opened" cf:Cf.Size="Md" Text="Opened: none" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Two lines">
+        <ListView Width="400" AutomationProperties.Name="Mail" SelectedIndex="0">
+            <cf:CfListItem
+                Description="The drawings are ready. Can you look at the second page?"
+                Label="Ada Reyes"
+                Meta="09:41">
+                <cf:CfListItem.Leading>
+                    <PersonPicture Width="32" DisplayName="Ada Reyes" />
+                </cf:CfListItem.Leading>
+                <cf:CfListItem.Trailing>
+                    <InfoBadge Value="2" />
+                </cf:CfListItem.Trailing>
+            </cf:CfListItem>
+            <cf:CfListItem Description="Thank you!" Label="Noor Haddad" Meta="Mon">
+                <cf:CfListItem.Leading>
+                    <PersonPicture Width="32" DisplayName="Noor Haddad" />
+                </cf:CfListItem.Leading>
+            </cf:CfListItem>
+        </ListView>
+    </local:Example>
+</local:GalleryPage>

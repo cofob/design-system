@@ -16,12 +16,15 @@ public class ThemeTests
     [DataRow(CfStyle.System)]
     public Task Every_variant_and_size_has_a_style(CfStyle style) => Ui.Run(app =>
     {
-        foreach (var size in Enum.GetNames<CfSize>())
+        foreach (var size in (string[])["Sm", "Md", "Lg"])
         {
             string[] keys =
             [
                 .. Enum.GetNames<CfVariant>().Select(variant => $"CfButton{variant}{size}Style"),
+                .. Enum.GetNames<CfVariant>().Where(variant => variant != "Link").Select(variant => $"CfIconButton{variant}{size}Style"),
                 $"CfTextField{size}Style",
+                $"CfSpinner{size}Style",
+                $"CfText{size}Style",
                 $"CfSwitch{size}Style",
             ];
             foreach (var key in keys) Assert.IsInstanceOfType<Style>(app.Resources[key], key);
@@ -87,7 +90,7 @@ public class ThemeTests
         var check = await app.Show(new CheckBox { IsChecked = true, Content = "Check" });
         var toggle = await app.Show(new ToggleButton { IsChecked = true, Content = "Toggle" });
         Assert.AreEqual(app.Token("SurfaceRaised", theme), combo.Background.Color());
-        Assert.AreEqual(app.Token("Accent", theme), check.Part<Grid>("RootGrid").Descendants().OfType<Microsoft.UI.Xaml.Shapes.Rectangle>().First().Fill.Color());
+        Assert.AreEqual(app.Token("Accent", theme), check.Part<Border>("CheckedBox").Background.Color());
         Assert.AreEqual(app.Token("Accent", theme), toggle.Part<ContentPresenter>("ContentPresenter").Background.Color());
         Assert.AreEqual((FontFamily)app.Resources["CfFontFamily"] is { } font ? font.Source : "", combo.FontFamily.Source);
     });

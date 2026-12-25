@@ -1,0 +1,42 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.TimeFieldPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <TimePicker Width="400" ClockIdentifier="24HourClock" Header="Start time" />
+    </local:Example>
+
+    <local:Example Title="Range and step">
+        <TimePicker
+            x:Name="Appointment"
+            Width="400"
+            cf:Cf.Description="From 9:00 to 17:00, every 15 minutes."
+            ClockIdentifier="24HourClock"
+            Header="Appointment"
+            MinuteIncrement="15"
+            SelectedTime="9:30"
+            SelectedTimeChanged="CheckRange" />
+    </local:Example>
+
+    <local:Example Title="With an error">
+        <TimePicker Width="400" cf:Cf.Error="Enter a time after 8:00." ClockIdentifier="24HourClock" Header="Closing time" SelectedTime="7:00" />
+    </local:Example>
+
+    <local:Example Title="Sizes">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace4}">
+            <TimePicker cf:Cf.Size="Sm" ClockIdentifier="24HourClock" Header="Small" />
+            <TimePicker ClockIdentifier="24HourClock" Header="Medium" />
+            <TimePicker cf:Cf.Size="Lg" ClockIdentifier="24HourClock" Header="Large" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Controlled">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace2}">
+            <TimePicker ClockIdentifier="24HourClock" Header="Reminder" SelectedTime="18:00" SelectedTimeChanged="ShowReminder" />
+            <TextBlock x:Name="Reminder" cf:Cf.Size="Md" Text="Every day at 18:00" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

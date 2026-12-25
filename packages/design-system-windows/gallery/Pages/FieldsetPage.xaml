@@ -1,0 +1,28 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.FieldsetPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <cf:CfFieldset Width="400" Description="We send the invoice to this address." Header="Address">
+            <TextBox Header="Street" />
+            <TextBox Header="City" />
+        </cf:CfFieldset>
+    </local:Example>
+
+    <local:Example Title="With an error">
+        <cf:CfFieldset Width="400" cf:Cf.Error="Enter an email address or a phone number." Header="Contact">
+            <TextBox Header="Work email" InputScope="EmailSmtpAddress" />
+            <TextBox Header="Phone" InputScope="TelephoneNumber" />
+        </cf:CfFieldset>
+    </local:Example>
+
+    <local:Example Title="Disabled">
+        <cf:CfFieldset Width="400" Description="Your plan has no custom domain." Header="Custom domain" IsEnabled="False">
+            <TextBox Header="Domain" />
+            <CheckBox Content="Redirect from www" />
+        </cf:CfFieldset>
+    </local:Example>
+</local:GalleryPage>

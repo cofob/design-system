@@ -45,16 +45,23 @@ public enum CfColorMode
 /// </summary>
 public sealed partial class CfTheme : ResourceDictionary
 {
+    static CfTheme? current;
     readonly List<Window> windows = [];
+
+    /// <summary>The theme of the application.</summary>
+    public static CfTheme Current => current ?? throw new InvalidOperationException("Add CfTheme to the resources of the application.");
 
     /// <summary>Loads the resources.</summary>
     public CfTheme()
     {
+        current = this;
         MergedDictionaries.Add(Load("Tokens"));
         MergedDictionaries.Add(Load("SystemColors"));
         MergedDictionaries.Add(Load($"Density.{Density}"));
         MergedDictionaries.Add(Load("Common"));
+        MergedDictionaries.Add(Load("Fields"));
         MergedDictionaries.Add(Load($"Style.{Style}"));
+        MergedDictionaries.Add(Load($"Buttons.{Style}"));
     }
 
     /// <summary>The look of the controls. A change has no effect on controls that are loaded.</summary>
@@ -65,7 +72,8 @@ public sealed partial class CfTheme : ResourceDictionary
         {
             if (field == value) return;
             field = value;
-            MergedDictionaries[4] = Load($"Style.{value}");
+            MergedDictionaries[5] = Load($"Style.{value}");
+            MergedDictionaries[6] = Load($"Buttons.{value}");
         }
     }
 
@@ -91,8 +99,12 @@ public sealed partial class CfTheme : ResourceDictionary
             if (field == value) return;
             field = value;
             foreach (var window in windows) ApplyColorMode(window);
+            ColorModeChanged?.Invoke(this, value);
         }
     }
+
+    /// <summary>The color mode changed. An application can save it here and set it at the next start.</summary>
+    public event EventHandler<CfColorMode>? ColorModeChanged;
 
     /// <summary>
     /// Makes the window follow <see cref="ColorMode"/> and <see cref="Density"/>. Call it after you set the content.

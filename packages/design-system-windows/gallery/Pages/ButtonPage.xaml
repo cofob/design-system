@@ -60,6 +60,14 @@
         </StackPanel>
     </local:Example>
 
+    <local:Example Title="Link">
+        <cf:CfInline Gap="Sm">
+            <HyperlinkButton cf:Cf.Variant="Primary" Content="Prices" />
+            <HyperlinkButton cf:Cf.Variant="Secondary" Content="Download the report" />
+            <HyperlinkButton cf:Cf.Variant="Secondary" Content="Archive" IsEnabled="False" />
+        </cf:CfInline>
+    </local:Example>
+
     <local:Example Title="In a form">
         <StackPanel Width="400" Spacing="{ThemeResource CfSpace4}">
             <TextBox cf:Cf.IsRequired="True" Header="Email" InputScope="EmailSmtpAddress" />

@@ -16,7 +16,7 @@ public class ButtonTests
         foreach (var density in Enum.GetValues<CfDensity>())
         {
             app.Theme.Density = density;
-            foreach (var size in Enum.GetValues<CfSize>())
+            foreach (var size in (CfSize[])[CfSize.Sm, CfSize.Md, CfSize.Lg])
             {
                 foreach (var variant in Enum.GetValues<CfVariant>().Where(variant => variant != CfVariant.Link))
                 {
@@ -24,6 +24,22 @@ public class ButtonTests
                     Assert.AreEqual(app.Number($"CfControlHeight{size}"), button.ActualHeight, 0.6, $"{variant} {size} {density}");
                     app.Root.Children.Clear();
                 }
+            }
+        }
+    }, style);
+
+    [TestMethod]
+    [DataRow(CfStyle.Cofob)]
+    [DataRow(CfStyle.System)]
+    public Task The_color_fills_the_whole_button(CfStyle style) => Ui.Run(async app =>
+    {
+        foreach (var variant in (CfVariant[])[CfVariant.Primary, CfVariant.Danger])
+        {
+            foreach (var button in (Control[])[new Button { Content = "Save", Variant = variant }, new HyperlinkButton { Content = "Save", Variant = variant }])
+            {
+                await app.Show(button);
+                // The border is transparent, so a background in it would make the button smaller.
+                Assert.IsTrue(button.BorderThickness == default || button.BackgroundSizing == BackgroundSizing.OuterBorderEdge, $"{button.GetType().Name} {variant}");
             }
         }
     }, style);
@@ -72,7 +88,7 @@ public class ButtonTests
         await Ui.Settle();
         Assert.IsFalse(button.IsEnabled);
         Assert.AreSame(button, FocusManager.GetFocusedElement(button.XamlRoot));
-        Assert.AreEqual(Visibility.Visible, button.Part<Viewbox>("Spinner").Visibility);
+        Assert.AreEqual(Visibility.Visible, button.Part<CfRing>("Spinner").Visibility);
         Assert.AreEqual(Visibility.Collapsed, button.Part<ContentPresenter>("StartText").Visibility);
         Assert.AreEqual(Visibility.Collapsed, button.Part<ContentPresenter>("EndText").Visibility);
 
@@ -81,7 +97,7 @@ public class ButtonTests
         Assert.IsTrue(button.IsEnabled);
         Assert.IsFalse(button.AllowFocusWhenDisabled);
         Assert.AreSame(button, FocusManager.GetFocusedElement(button.XamlRoot));
-        Assert.AreEqual(Visibility.Collapsed, button.Part<Viewbox>("Spinner").Visibility);
+        Assert.AreEqual(Visibility.Collapsed, button.Part<CfRing>("Spinner").Visibility);
         Assert.AreEqual(Visibility.Visible, button.Part<ContentPresenter>("StartText").Visibility);
     }, style);
 
