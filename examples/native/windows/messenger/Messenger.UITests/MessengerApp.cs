@@ -79,13 +79,19 @@ sealed class MessengerApp : IDisposable
 
     public AutomationElement Focused => automation.FocusedElement();
 
-    public static T Until<T>(Func<T?> read, string error) where T : class =>
-        Retry.WhileNull(read, limit, ignoreException: true).Result ?? throw new TimeoutException(error);
+    public static T Until<T>(Func<T?> read, string error) where T : class
+    {
+        var result = Retry.WhileNull(read, limit, ignoreException: true);
+        return result.Result ?? throw Error(error, result.LastException);
+    }
 
     public static void Until(Func<bool> condition, string error)
     {
-        if (!Retry.WhileFalse(condition, limit, ignoreException: true).Success) throw new TimeoutException(error);
+        var result = Retry.WhileFalse(condition, limit, ignoreException: true);
+        if (!result.Success) throw Error(error, result.LastException);
     }
+
+    static TimeoutException Error(string error, Exception? last) => new(last is null ? error : $"{error} The last error: {last.Message}", last);
 
     /// <summary>Waits until the window has the same elements for a moment.</summary>
     public void WaitUntilStill()
