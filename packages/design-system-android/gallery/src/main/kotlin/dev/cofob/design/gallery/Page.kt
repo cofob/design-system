@@ -18,6 +18,7 @@ import dev.cofob.design.gallery.pages.CardPage
 import dev.cofob.design.gallery.pages.CheckboxGroupPage
 import dev.cofob.design.gallery.pages.CheckboxPage
 import dev.cofob.design.gallery.pages.CircularProgressPage
+import dev.cofob.design.gallery.pages.CodeBlockPage
 import dev.cofob.design.gallery.pages.CodePage
 import dev.cofob.design.gallery.pages.ColorFieldPage
 import dev.cofob.design.gallery.pages.ComboboxPage
@@ -38,6 +39,7 @@ import dev.cofob.design.gallery.pages.FieldListPage
 import dev.cofob.design.gallery.pages.FieldPage
 import dev.cofob.design.gallery.pages.FieldRowPage
 import dev.cofob.design.gallery.pages.FieldsetPage
+import dev.cofob.design.gallery.pages.FigurePage
 import dev.cofob.design.gallery.pages.FileUploadPage
 import dev.cofob.design.gallery.pages.FormPage
 import dev.cofob.design.gallery.pages.FormatBytesPage
@@ -62,6 +64,7 @@ import dev.cofob.design.gallery.pages.PanelPage
 import dev.cofob.design.gallery.pages.PasswordInputPage
 import dev.cofob.design.gallery.pages.PopoverPage
 import dev.cofob.design.gallery.pages.ProgressPage
+import dev.cofob.design.gallery.pages.ProsePage
 import dev.cofob.design.gallery.pages.RadioGroupPage
 import dev.cofob.design.gallery.pages.RadioPage
 import dev.cofob.design.gallery.pages.RelativeTimePage
@@ -88,6 +91,7 @@ import dev.cofob.design.gallery.pages.SwitchPage
 import dev.cofob.design.gallery.pages.TabNavPage
 import dev.cofob.design.gallery.pages.TableCheckboxPage
 import dev.cofob.design.gallery.pages.TableEmptyPage
+import dev.cofob.design.gallery.pages.TableOfContentsPage
 import dev.cofob.design.gallery.pages.TablePage
 import dev.cofob.design.gallery.pages.TableSelectionPage
 import dev.cofob.design.gallery.pages.TableSkeletonPage
@@ -95,6 +99,7 @@ import dev.cofob.design.gallery.pages.TableSortHeaderPage
 import dev.cofob.design.gallery.pages.TabsPage
 import dev.cofob.design.gallery.pages.TagPage
 import dev.cofob.design.gallery.pages.TagsInputPage
+import dev.cofob.design.gallery.pages.TerminalCodeBlockPage
 import dev.cofob.design.gallery.pages.TextFieldPage
 import dev.cofob.design.gallery.pages.TextPage
 import dev.cofob.design.gallery.pages.TextareaPage
@@ -203,6 +208,11 @@ val pages = listOf(
     UptimeBarPage,
     CalendarPage,
     BoardPage,
+    ProsePage,
+    CodeBlockPage,
+    TerminalCodeBlockPage,
+    TableOfContentsPage,
+    FigurePage,
     FormatNumberPage,
     FormatBytesPage,
     RelativeTimePage,

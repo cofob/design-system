@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.text.Paragraph
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziATFAccessibilityCheckOptions
@@ -379,5 +380,27 @@ class AccessibilityTest(private val style: CfStyle, private val colorMode: CfCol
     fun board() = check {
         val items = listOf(CfBoardItem("1", "Tent"), CfBoardItem("2", "Dark theme", onClick = {}) { Text("Due on Monday") })
         CfBoard(listOf(CfBoardColumn("a", "Open", items), CfBoardColumn("b", "Done", emptyList())), onMove = {}, empty = "No tasks")
+    }
+
+    @Test
+    fun prose() = check {
+        CfProse {
+            Heading("Guide")
+            NumberedList { Item("First") }
+            BulletList { Item("Task", checked = true) }
+            Quote { Paragraph("Name the source.") }
+            Code("npm ci")
+            Table(listOf("save"), listOf(CfProseColumn("Command") { Text(it) }))
+        }
+        CfFigure(caption = "The lake", number = "1", credit = "Ada") { CfCodeBlock("npm start", language = "bash") }
+    }
+
+    @Test
+    fun code() = check {
+        CfCodeBlock(listOf(CfCodeFile("a.yaml", "a: 1", highlightLines = setOf(1)), CfCodeFile("b.yaml", "b: 1")), lineNumbers = true)
+        val output = "\u001b[1;31m2 failed\u001b[0m \u001b]8;;https://example.com\u0007Report\u001b]8;;\u0007"
+        CfTerminalCodeBlock(listOf(CfTerminalEntry("npm test --force", output)))
+        val section = CfTableOfContentsItem("a", "Theme", listOf(CfTableOfContentsItem("b", "Colors")))
+        CfTableOfContents(listOf(section), "b", {})
     }
 }
