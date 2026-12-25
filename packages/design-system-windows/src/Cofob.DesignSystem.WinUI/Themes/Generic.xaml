@@ -9,6 +9,8 @@
         <ResourceDictionary Source="ms-appx:///Cofob.DesignSystem.WinUI/Themes/Overlays.xaml" />
         <ResourceDictionary Source="ms-appx:///Cofob.DesignSystem.WinUI/Themes/Data.xaml" />
         <ResourceDictionary Source="ms-appx:///Cofob.DesignSystem.WinUI/Themes/Content.xaml" />
+        <ResourceDictionary Source="ms-appx:///Cofob.DesignSystem.WinUI/Themes/Charts.xaml" />
+        <ResourceDictionary Source="ms-appx:///Cofob.DesignSystem.WinUI/Themes/Collections.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <Style TargetType="cf:CfButtonContent">

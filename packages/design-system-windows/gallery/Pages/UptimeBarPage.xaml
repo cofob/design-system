@@ -1,0 +1,19 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.UptimeBarPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfUptimeBar Label="API" Periods="{x:Bind Week}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="90 days">
+        <cf:CfUptimeBar Label="Website" Periods="{x:Bind Days}" ValueText="99.97%" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Summary">
+        <cf:CfUptimeBar Label="Database" Periods="{x:Bind Hours}" Summary="One hour of maintenance today" />
+    </local:Example>
+</local:GalleryPage>

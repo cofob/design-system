@@ -1,0 +1,49 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.SparklinePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery"
+    xmlns:pages="using:Cofob.Gallery.Pages">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfSparkline Label="Requests: up from 12 to 48" Values="{x:Bind Requests}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Area and tone">
+        <cf:CfSparkline
+            cf:Cf.Tone="Danger"
+            HasArea="True"
+            Label="Errors: up from 2 to 11"
+            Values="{x:Bind Errors}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Fixed range">
+        <cf:CfSparkline
+            HasArea="True"
+            Label="CPU load: steady at 43%"
+            Maximum="100"
+            Minimum="0"
+            Values="{x:Bind Load}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Gaps">
+        <cf:CfSparkline Label="Temperature: 18 to 24 °C, with missing values" Values="{x:Bind Temperature}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="In a table">
+        <cf:CfTable AutomationProperties.Name="Page views" ItemsSource="{x:Bind Views}">
+            <cf:CfTableColumn Header="Page" IsRowHeader="True" Path="Name" />
+            <cf:CfTableColumn Header="Views" Path="Last" />
+            <cf:CfTableColumn Header="This week">
+                <DataTemplate x:DataType="pages:PageViews">
+                    <cf:CfSparkline
+                        Width="96"
+                        HorizontalAlignment="Left"
+                        Label="{x:Bind Label}"
+                        Values="{x:Bind Values}" />
+                </DataTemplate>
+            </cf:CfTableColumn>
+        </cf:CfTable>
+    </local:Example>
+</local:GalleryPage>

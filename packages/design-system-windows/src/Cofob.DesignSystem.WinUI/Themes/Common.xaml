@@ -1753,6 +1753,15 @@
     </Style>
 
     <!-- CfPostCard, CfLatestPostCard, and CfSearchResultCard. The code gives the colors under the pointer. -->
+    <!-- The names of the days of a CfCalendar -->
+    <Style x:Key="CfCalendarNameStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{ThemeResource CfFontXs}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfLineXs}" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+    </Style>
+
     <Style x:Key="CfPostTitleStyle" BasedOn="{StaticResource CfTextMdStyle}" TargetType="TextBlock">
         <Setter Property="FontSize" Value="{ThemeResource CfFontXl}" />
         <Setter Property="LineHeight" Value="{ThemeResource CfProseHeadingLineXl}" />

@@ -236,6 +236,10 @@
     <x:Double x:Key="CfContentsLine">17.55</x:Double>
     <Thickness x:Key="CfContentsTitleMargin">0,0,0,6</Thickness>
     <x:Double x:Key="CfPostPictureHeight">168</x:Double>
+    <Thickness x:Key="CfLinkPreviewPadding">9,6</Thickness>
+    <Thickness x:Key="CfAttachmentPadding">3</Thickness>
+    <Thickness x:Key="CfAttachmentProgressMargin">0,3</Thickness>
+    <Thickness x:Key="CfLightboxPadding">9</Thickness>
     <x:Double x:Key="CfTreeToggle">21</x:Double>
     <x:Double x:Key="CfTreeGlyph">10.5</x:Double>
     <Thickness x:Key="CfTreeRowPadding">3,0</Thickness>

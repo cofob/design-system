@@ -1,0 +1,69 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.MediaGridPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfMediaGrid>
+            <cf:CfMediaGridItem
+                AutomationProperties.Name="A ridge at sunset"
+                Source="ms-appx:///Assets/ridge.png" />
+            <cf:CfMediaGridItem
+                AutomationProperties.Name="A lake between two hills"
+                Source="ms-appx:///Assets/lake.png" />
+        </cf:CfMediaGrid>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="With captions">
+        <cf:CfMediaGrid>
+            <cf:CfMediaGridItem
+                AutomationProperties.Name="Green trees"
+                Caption="Summer"
+                Source="ms-appx:///Assets/forest.png" />
+            <cf:CfMediaGridItem
+                AutomationProperties.Name="An orange sky"
+                Caption="Autumn"
+                Source="ms-appx:///Assets/ridge.png" />
+        </cf:CfMediaGrid>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="With links">
+        <StackPanel cf:Cf.Gap="Sm">
+            <cf:CfMediaGrid>
+                <cf:CfMediaGridItem
+                    AutomationProperties.Name="Lakes"
+                    Click="Open"
+                    IsClickEnabled="True"
+                    Source="ms-appx:///Assets/lake.png" />
+                <cf:CfMediaGridItem
+                    AutomationProperties.Name="Forests"
+                    Click="Open"
+                    IsClickEnabled="True"
+                    Source="ms-appx:///Assets/forest.png" />
+            </cf:CfMediaGrid>
+            <TextBlock x:Name="Opened" cf:Cf.Size="Sm" cf:Cf.Tone="Muted" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Tiles">
+        <cf:CfMediaGrid Variant="Tiles">
+            <cf:CfMediaGridItem AutomationProperties.Name="Orange">
+                <Border Background="#FDBA74" />
+            </cf:CfMediaGridItem>
+            <cf:CfMediaGridItem AutomationProperties.Name="Green">
+                <Border Background="#86EFAC" />
+            </cf:CfMediaGridItem>
+            <cf:CfMediaGridItem AutomationProperties.Name="Blue">
+                <Border Background="#7DD3FC" />
+            </cf:CfMediaGridItem>
+            <cf:CfMediaGridItem AutomationProperties.Name="Purple">
+                <Border Background="#D8B4FE" />
+            </cf:CfMediaGridItem>
+            <cf:CfMediaGridItem AutomationProperties.Name="Red">
+                <Border Background="#FCA5A5" />
+            </cf:CfMediaGridItem>
+        </cf:CfMediaGrid>
+    </local:Example>
+</local:GalleryPage>
