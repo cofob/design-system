@@ -2,7 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { libraries } from "../../src/native/api.ts";
 import { galleries } from "../../src/native/examples.ts";
 import { nativeTabs, readApis, readPages, readState, sortExamples } from "../../src/native/platforms.ts";
-import { cloneCommand, nativeSetup } from "../../src/native/setup.ts";
+import { cloneCommand, nativeSetup, platformFolder } from "../../src/native/setup.ts";
 import { readNativeAccessibility, readNativeApps, readNativeRules } from "./data.mjs";
 import { bundlePath, fence, join, nest, SITE_URL, usageText } from "./pages.mjs";
 
@@ -38,14 +38,14 @@ export const readNative = () =>
         setup,
         rules: await readNativeRules(tab.id),
         accessibility: await readNativeAccessibility(tab.id),
-        // The folders of the packages and of the example apps have the same names.
-        apps: await readNativeApps(setup.directory.replace("packages/design-system-", "")),
+        apps: await readNativeApps(platformFolder(setup)),
         pages,
         api: await readNativeApi(tab.id, pages),
       };
     }),
   );
 
+const sourceUrl = (path) => `https://github.com/cofob/design-system/tree/main/${path}`;
 const pagePath = (tab, { slug }) => `/llms/native/${tab.id}/${slug}.md`;
 const isDone = (tab, { name }) => tab.platforms.some(({ states }) => states[name].state === "done");
 
@@ -111,6 +111,9 @@ export function renderNativeBundle(tab, components) {
   const missing = components
     .filter((component) => !isDone(tab, component))
     .map((component) => `- ${component.name}. ${stateText(tab, component).join(" ")}`);
+  const apps = tab.apps.map(
+    ({ title, description, path }) => `- [${title}](${sourceUrl(path)}): ${description}`,
+  );
   return `${join(
     `# cofob Design System for ${title}`,
     `The code is ${tab.label}. The components have the names and the use of the web components. Web frameworks and guides: ${SITE_URL}/llms.txt`,
@@ -121,6 +124,7 @@ export function renderNativeBundle(tab, components) {
     "Theme:",
     fence(theme.language, theme.code),
     options,
+    apps.length > 0 && ["## Example apps", apps.join("\n")],
     "## Rules",
     tab.rules,
     "## Accessibility",
