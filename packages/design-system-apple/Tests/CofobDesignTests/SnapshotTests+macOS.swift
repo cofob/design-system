@@ -167,22 +167,36 @@
 
       private func check(_ view: some View, appearance: NSAppearance?, name: String) throws {
         if let output = ProcessInfo.processInfo.environment["SNAPSHOT_OUTPUT"] {
-          try draw(view, appearance: appearance, scale: 2).png.write(
+          try draw(view, name: name, appearance: appearance, scale: 2).png.write(
             to: URL(filePath: output).appending(path: "\(name).png"))
           return
         }
-        try draw(view, appearance: appearance, scale: 1).check(name, platform: "macOS")
+        try draw(view, name: name, appearance: appearance, scale: 1).check(name, platform: "macOS")
       }
 
-      private func draw(_ view: some View, appearance: NSAppearance?, scale: Int) throws -> SnapshotImage {
+      /// The pages with two drawings.
+      private static var drawnAgain: Set<String> = []
+
+      /// A fault outside of this package: in about one page of 500, SwiftUI gives a text field the height of another
+      /// font size, although its `intrinsicContentSize` is right. It differs between processes, and only a new view
+      /// corrects it. The images cannot decide this, because a fault of our own controls must fail.
+      private static func wrongField(in view: NSView) -> String? {
+        if let field = view as? NSTextField, field.isEditable,
+          abs(field.frame.height - field.intrinsicContentSize.height) > 0.5
+        {
+          return
+            "\(type(of: field)) is \(field.frame.height) and not \(field.intrinsicContentSize.height) pt high"
+        }
+        return view.subviews.lazy.compactMap(wrongField).first
+      }
+
+      private func draw(
+        _ view: some View, name: String, appearance: NSAppearance?, scale: Int, isSecond: Bool = false
+      ) throws -> SnapshotImage {
         let host = NSHostingView(rootView: view)
         host.appearance = appearance
         let window = Self.needsWindow ? SnapshotWindow(host) : nil
         defer { window?.close() }
-        // Known problem: about one page in 300 has text fields or stock controls that are 1 to 4 pt too high or too low.
-        // All of them get the same wrong height, often that of another font size, although their
-        // `intrinsicContentSize` is right. It depends on the process and not on the page or the load. More turns,
-        // `invalidateIntrinsicContentSize()`, and fonts that stay in memory do not correct it. A new view usually does.
         // A text field gets its final size and position some turns of the run loop after the first layout.
         // A text area measures its text, so a page with many of them needs more turns.
         var turns = 0
@@ -194,6 +208,12 @@
           host.frame.origin = .zero
           host.layoutSubtreeIfNeeded()
           RunLoop.main.run(until: .now + 0.02)
+        }
+        if !isSecond, let field = Self.wrongField(in: host) {
+          print("NOTE \(name) again: \(field)")
+          Self.drawnAgain.insert(name)
+          #expect(Self.drawnAgain.count <= 5, "Too many pages have a field with a wrong height.")
+          return try draw(view, name: name, appearance: appearance, scale: scale, isSecond: true)
         }
         let size = host.frame.size
         let image = try #require(
