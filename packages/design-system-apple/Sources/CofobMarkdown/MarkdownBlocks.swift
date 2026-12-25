@@ -166,7 +166,7 @@ struct MarkdownFootnotes: View {
     var blocks = notes[index].children
     let link = MarkdownNode(kind: .backLink(index + 1))
     if let last = blocks.last, last.kind == .paragraph {
-      blocks[blocks.count - 1].children += [MarkdownNode(kind: .text(" ")), link]
+      blocks[blocks.count - 1].children.append(link)
     } else {
       blocks.append(MarkdownNode(kind: .paragraph, children: [link]))
     }
