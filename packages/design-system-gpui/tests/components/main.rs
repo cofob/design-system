@@ -2,6 +2,7 @@
 
 mod button;
 mod buttons;
+mod charts;
 mod choice;
 mod common;
 mod data;

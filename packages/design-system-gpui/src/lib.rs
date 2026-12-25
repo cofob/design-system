@@ -35,6 +35,7 @@ pub use components::{
     breadcrumbs::Breadcrumbs,
     button::{Button, ButtonVariant},
     button_group::ButtonGroup,
+    calendar::{Calendar, CalendarLabels},
     card::{Card, CardPadding, CardVariant},
     checkbox::Checkbox,
     checkbox_group::CheckboxGroup,
@@ -79,6 +80,10 @@ pub use components::{
     inline_emoji::InlineEmoji,
     kbd::Kbd,
     layout::{Align, Gap},
+    line_chart::{
+        LineChart, LineChartAxis, LineChartCursorMode, LineChartPoint, LineChartPosition,
+        LineChartReference, LineChartSeries, LineChartTimeField, LineChartXType,
+    },
     link::{Link, LinkUnderline},
     link_item::LinkItem,
     list::{List, ListItem, ListVariant},
@@ -109,6 +114,7 @@ pub use components::{
     sidebar::{Sidebar, SidebarGroup},
     skeleton::{Skeleton, SkeletonVariant},
     slider::{Slider, SliderLayout},
+    sparkline::Sparkline,
     spinner::Spinner,
     split::{NarrowSide, SidePosition, Split},
     splitter::{Splitter, SplitterPane, SplitterSize, SplitterValue},
@@ -148,6 +154,7 @@ pub use components::{
         TreeAction, TreeDirection, TreeItem, TreeMove, TreePlace, find_tree_move, move_tree_items,
     },
     trigger::Trigger,
+    uptime_bar::{UptimeBar, UptimePeriod},
 };
 pub use icon::Icon;
 pub use scope::{DensityExt, Scoped, ThemeProvider};
