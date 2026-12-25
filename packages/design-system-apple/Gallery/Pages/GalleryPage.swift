@@ -42,10 +42,14 @@ struct GalleryPage: Identifiable, Sendable {
     GalleryPage("ButtonGroup") { ButtonGroupPage() },
     GalleryPage("CopyButton") { CopyButtonPage() },
     GalleryPage("Spinner") { SpinnerPage() },
+    GalleryPage("ToggleGroup") { ToggleGroupPage() },
   ]
 
   static let forms = [
     GalleryPage("TextField") { TextFieldPage() },
+    GalleryPage("NumberField") { NumberFieldPage() },
+    GalleryPage("SegmentedControl") { SegmentedControlPage() },
+    GalleryPage("Slider") { SliderPage() },
     GalleryPage("Switch") { SwitchPage() },
   ]
 }

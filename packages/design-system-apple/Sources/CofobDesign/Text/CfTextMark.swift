@@ -55,6 +55,8 @@ extension View {
   }
 }
 
+/// Draws the marks behind the texts inside. A `TextRenderer` with display padding moves the text in right-to-left
+/// layouts.
 struct CfTextMarks: ViewModifier {
   @Environment(\.self) private var environment
   @State private var progress: Double?
@@ -62,12 +64,21 @@ struct CfTextMarks: ViewModifier {
   func body(content: Content) -> some View {
     let animates = environment.cfAnimatesBlueLine && !environment.accessibilityReduceMotion
     content
-      .textRenderer(
-        CfMarkRenderer(
-          palette: environment.cfPalette, radius: environment.cfMetrics.radiusXs,
-          isRightToLeft: environment.layoutDirection == .rightToLeft,
-          progress: animates ? progress ?? 0 : 1)
-      )
+      .backgroundPreferenceValue(Text.LayoutKey.self) { texts in
+        GeometryReader { geometry in
+          let texts = texts.filter { $0.layout.contains { $0.contains { $0[CfTextMark.self] != nil } } }
+          if !texts.isEmpty {
+            CfMarkDrawing(
+              texts: texts.map { (geometry[$0.origin], $0.layout) },
+              palette: environment.cfPalette, radius: environment.cfMetrics.radiusXs,
+              isRightToLeft: environment.layoutDirection == .rightToLeft,
+              progress: animates ? progress ?? 0 : 1)
+          }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+      }
+      // A container with the same modifier must not draw the marks again.
+      .transformPreference(Text.LayoutKey.self) { $0 = [] }
       .onAppear {
         guard animates else { return }
         withAnimation(.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.75)) { progress = 1 }
@@ -75,24 +86,34 @@ struct CfTextMarks: ViewModifier {
   }
 }
 
-private struct CfMarkRenderer: TextRenderer {
+private struct CfMarkDrawing: View, Animatable {
+  let texts: [(origin: CGPoint, layout: Text.Layout)]
   let palette: CfPalette
   let radius: Double
   let isRightToLeft: Bool
   var progress: Double
 
-  var animatableData: Double {
+  /// The blue line is a little larger than its text.
+  private static let overflow = 12.0
+
+  nonisolated var animatableData: Double {
     get { progress }
     set { progress = newValue }
   }
 
-  var displayPadding: EdgeInsets { EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8) }
-
-  func draw(layout: Text.Layout, in context: inout GraphicsContext) {
-    for line in layout {
-      for (mark, rect) in marks(in: line) { draw(mark, in: rect, context: context) }
-      context.draw(line)
+  var body: some View {
+    Canvas { context, _ in
+      for text in texts {
+        var context = context
+        context.translateBy(x: text.origin.x + Self.overflow, y: text.origin.y + Self.overflow)
+        for line in text.layout {
+          for (mark, rect) in marks(in: line) { draw(mark, in: rect, context: context) }
+        }
+      }
     }
+    .padding(-Self.overflow)
+    .allowsHitTesting(false)
+    .accessibilityHidden(true)
   }
 
   /// The marks of a line. Runs next to each other with the same mark are one.
