@@ -107,12 +107,12 @@ public annotation class CfProseMarker
 public class CfProseScope internal constructor(private val em: Dp, private val textWidth: Dp) {
     /** Heading. [level] is from 1 to 6. */
     @Composable
-    public fun Heading(text: String, level: Int = 2, modifier: Modifier = Modifier) {
-        Heading(AnnotatedString(text), level, modifier)
+    public fun Heading(text: String, modifier: Modifier = Modifier, level: Int = 2) {
+        Heading(AnnotatedString(text), modifier, level)
     }
 
     @Composable
-    public fun Heading(text: AnnotatedString, level: Int = 2, modifier: Modifier = Modifier) {
+    public fun Heading(text: AnnotatedString, modifier: Modifier = Modifier, level: Int = 2) {
         val metrics = CofobTheme.metrics
         val colors = CofobTheme.colors
         val size = when (level) {

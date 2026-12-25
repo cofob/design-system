@@ -188,7 +188,7 @@ public fun CfMessageComposer(
     }
     val receiver = remember { mutableStateOf(false) }
     Column(modifier.widthIn(max = 704.dp).fillMaxWidth(), Arrangement.spacedBy(metrics.space1_5)) {
-        Column(composerFrame(interactionSource, enabled, error != null, receiver.value)) {
+        Column(Modifier.composerFrame(interactionSource, enabled, error != null, receiver.value)) {
             header?.let { Box(Modifier.padding(bottom = metrics.space1)) { it() } }
             Row(verticalAlignment = Alignment.Bottom) {
                 ComposerField(
@@ -236,7 +236,7 @@ public fun CfMessageComposer(
 }
 
 @Composable
-private fun composerFrame(interactionSource: InteractionSource, enabled: Boolean, invalid: Boolean, dragging: Boolean): Modifier {
+private fun Modifier.composerFrame(interactionSource: InteractionSource, enabled: Boolean, invalid: Boolean, dragging: Boolean): Modifier {
     val colors = CofobTheme.colors
     val metrics = CofobTheme.metrics
     val cofob = CofobTheme.style == CfStyle.Cofob
@@ -254,8 +254,7 @@ private fun composerFrame(interactionSource: InteractionSource, enabled: Boolean
         cofob -> colors.borderStrong
         else -> Color.Transparent
     }
-    return Modifier
-        .fillMaxWidth()
+    return fillMaxWidth()
         .then(if (cofob) Modifier.focusRing(interactionSource, radius) else Modifier)
         .background(background, shape)
         .border(1.dp, border, shape)

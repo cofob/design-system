@@ -102,7 +102,7 @@ public fun CfCalendar(
 ) {
     val metrics = CofobTheme.metrics
     val direction = LocalLayoutDirection.current
-    val requesters = remember(month) { mutableMapOf<LocalDate, FocusRequester>() }
+    val requesters = remember(month) { (1..month.lengthOfMonth()).associate { month.atDay(it) to FocusRequester() } }
     // A key can go to a day of another month, so the day takes the focus after the change.
     var target by remember { mutableStateOf<LocalDate?>(null) }
     LaunchedEffect(target, month) {
@@ -147,7 +147,7 @@ public fun CfCalendar(
                         if (date == null) {
                             Spacer(place)
                         } else {
-                            Day(date, days, place.focusRequester(requesters.getOrPut(date) { FocusRequester() }))
+                            Day(date, days, place.focusRequester(requesters.getValue(date)))
                         }
                     }
                 }

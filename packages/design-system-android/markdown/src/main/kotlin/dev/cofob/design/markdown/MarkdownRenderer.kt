@@ -101,7 +101,7 @@ internal class MarkdownRenderer(
             is Heading -> {
                 val id = text.headings[node]?.id
                 val section = if (sections != null && id != null) Modifier.cfSection(sections, id) else Modifier
-                Heading(inline(node), (node.level + headingOffset).coerceIn(1, 6), section)
+                Heading(inline(node), section, (node.level + headingOffset).coerceIn(1, 6))
             }
             is BulletList -> BulletList { Items(node) }
             is OrderedList -> NumberedList(start = node.markerStartNumber ?: 1) { Items(node) }

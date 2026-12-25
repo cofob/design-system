@@ -31,9 +31,9 @@ fun TableOfContentsExample() {
         { CfTableOfContents(listOf(CfTableOfContentsItem("install", "Install"), CfTableOfContentsItem("configure", "Configure")), sections) },
     ) {
         CfProse(Modifier.cfSections(sections)) {
-            Heading("Install", 3, Modifier.cfSection(sections, "install"))
+            Heading("Install", Modifier.cfSection(sections, "install"), level = 3)
             Paragraph("Add the package.")
-            Heading("Configure", 3, Modifier.cfSection(sections, "configure"))
+            Heading("Configure", Modifier.cfSection(sections, "configure"), level = 3)
             Paragraph("Set the theme.")
         }
     }
@@ -52,12 +52,12 @@ fun TableOfContentsNestedExample() {
     )
     TwoColumns({ CfTableOfContents(items, sections, label = "Contents") }) {
         CfProse(Modifier.cfSections(sections)) {
-            Heading("Theme", 3, Modifier.cfSection(sections, "theme"))
-            Heading("Colors", 4, Modifier.cfSection(sections, "colors"))
+            Heading("Theme", Modifier.cfSection(sections, "theme"), level = 3)
+            Heading("Colors", Modifier.cfSection(sections, "colors"), level = 4)
             Paragraph("Use the color tokens.")
-            Heading("Dark mode", 4, Modifier.cfSection(sections, "dark-mode"))
+            Heading("Dark mode", Modifier.cfSection(sections, "dark-mode"), level = 4)
             Paragraph("It follows the system.")
-            Heading("Release", 3, Modifier.cfSection(sections, "release"))
+            Heading("Release", Modifier.cfSection(sections, "release"), level = 3)
             Paragraph("Build and publish.")
         }
     }
@@ -69,9 +69,9 @@ fun TableOfContentsInitialExample() {
     val items = listOf(CfTableOfContentsItem("summary", "Summary"), CfTableOfContentsItem("results", "Results"))
     TwoColumns({ CfTableOfContents(items, sections, label = "Report") }) {
         CfProse(Modifier.cfSections(sections)) {
-            Heading("Summary", 3, Modifier.cfSection(sections, "summary"))
+            Heading("Summary", Modifier.cfSection(sections, "summary"), level = 3)
             Paragraph("Pages load faster.")
-            Heading("Results", 3, Modifier.cfSection(sections, "results"))
+            Heading("Results", Modifier.cfSection(sections, "results"), level = 3)
             Paragraph("The median is 0.8 s.")
         }
     }
@@ -94,11 +94,11 @@ fun TableOfContentsScrollAreaExample() {
         },
     ) {
         CfProse(Modifier.height(192.dp).verticalScroll(scroll).cfSections(sections)) {
-            Heading("Delivery", 3, Modifier.cfSection(sections, "delivery"))
+            Heading("Delivery", Modifier.cfSection(sections, "delivery"), level = 3)
             Paragraph("Orders leave the next day.")
-            Heading("Returns", 3, Modifier.cfSection(sections, "returns"))
+            Heading("Returns", Modifier.cfSection(sections, "returns"), level = 3)
             Paragraph("You have 30 days.")
-            Heading("Warranty", 3, Modifier.cfSection(sections, "warranty"))
+            Heading("Warranty", Modifier.cfSection(sections, "warranty"), level = 3)
             Paragraph("It lasts two years.")
         }
     }
