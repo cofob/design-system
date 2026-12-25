@@ -470,7 +470,7 @@ public sealed partial class CfRichTextEditor : CfField, ICfField
         var style = text.StyleFor(start, end);
         if (ReadsPastedMarkdown && !style.IsCode && RichText.Parse(pasted) is var parsed
             && Allowed(parsed) is var own && own.Lines.Any(line => line.Kind != RichTextKind.Paragraph || line.Runs.Any(run => run.Style != default))
-            && (MaxLength == 0 || text.Text.Length - (end - start) + own.Text.Length < MaxLength))
+            && (MaxLength == 0 || text.Text.Length - (end - start) + own.Text.Length <= MaxLength))
         {
             var (next, after) = text.Replace(start, end, own);
             Commit(next, after, after);
