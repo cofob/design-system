@@ -44,7 +44,7 @@ public fun CfRelativeTime(
             .withLocale(locale)
             .format(value.atZone(timeZone))
     }
-    TooltipArea(date, modifier) { Text(formatRelativeTime(value, time, locale)) }
+    CfTooltip(date, modifier) { Text(formatRelativeTime(value, time, locale)) }
 }
 
 private const val MINUTE = 60_000L

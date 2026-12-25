@@ -87,6 +87,8 @@ class CfIconButtonTest(style: CfStyle) : StyleTest(style) {
         val button = rule.onNodeWithContentDescription("Delete")
         rule.onNode(isPopup()).assertDoesNotExist()
         button.performMouseInput { enter(center) }
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(1100)
         rule.onNode(isPopup()).assertExists()
         button.performMouseInput { exit() }
         rule.onNode(isPopup()).assertDoesNotExist()

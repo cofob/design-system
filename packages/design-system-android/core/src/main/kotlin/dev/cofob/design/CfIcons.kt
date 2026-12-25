@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 /** Lucide icons in the components. */
 internal object CfIcons {
     val ArrowDown = icon("M12 5v14", "m19 12-7 7-7-7")
+    val ArrowLeft = mirrored("m12 19-7-7 7-7", "M19 12H5")
     val ArrowUp = icon("m5 12 7-7 7 7", "M12 19V5")
     val Calendar = icon(
         "M8 2v4",
@@ -20,6 +21,7 @@ internal object CfIcons {
     )
     val Check = icon("M20 6 9 17l-5-5")
     val ChevronDown = icon("m6 9 6 6 6-6")
+    val ChevronRight = mirrored("m9 18 6-6-6-6")
     val CircleAlert = icon("M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0", "M12 8L12 12", "M12 16L12.01 16")
     val Clock = icon("M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0", "M12 6 12 12 16 14")
     val Copy = icon(
@@ -59,8 +61,17 @@ internal object CfIcons {
     val Upload = icon("M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", "M17 8 12 3 7 8", "M12 3L12 15")
     val X = icon("M18 6 6 18", "m6 6 12 12")
 
-    private fun icon(vararg paths: String): ImageVector =
-        ImageVector.Builder(defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
+    /** Points to the other side in a right-to-left layout. */
+    private fun mirrored(vararg paths: String) = icon(*paths, autoMirror = true)
+
+    private fun icon(vararg paths: String, autoMirror: Boolean = false): ImageVector =
+        ImageVector.Builder(
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+            autoMirror = autoMirror,
+        )
             .apply {
                 paths.forEach { path ->
                     addPath(

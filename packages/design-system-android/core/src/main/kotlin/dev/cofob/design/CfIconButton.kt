@@ -85,7 +85,7 @@ public fun CfIconButton(
         }
     }
     val button: @Composable () -> Unit = { CofobTheme.style.renderers.IconButton(props, named) }
-    if (tooltip) TooltipArea(label, content = button) else button()
+    if (tooltip) CfTooltip(label, content = button) else button()
 }
 
 /** Null shows nothing, and an empty text is a dot. */

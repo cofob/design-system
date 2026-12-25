@@ -467,25 +467,44 @@
     "state": "planned"
   },
   "CommandPalette": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCommandPalette",
+    "styles": ["cofob", "system"],
+    "note": "The app opens it. There is no global shortcut."
   },
   "Dialog": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfDialog",
+    "styles": ["cofob", "system"]
   },
   "ConfirmDialog": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfConfirmDialog",
+    "styles": ["cofob", "system"],
+    "note": "To ask from code, use CfConfirmState and CfConfirmHost."
   },
   "Drawer": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfDrawer",
+    "styles": ["cofob", "system"],
+    "note": "The default side is the bottom, with the sheet of Material."
   },
   "Popover": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPopover",
+    "styles": ["cofob", "system"]
   },
   "DropdownMenu": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfDropdownMenu",
+    "styles": ["cofob", "system"],
+    "note": "A submenu replaces the menu."
   },
   "ContextMenu": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfContextMenu",
+    "styles": ["cofob", "system"],
+    "note": "Opens after a long press, with the right mouse button, and with the menu key."
   },
   "MenuBar": {
     "state": "planned"
@@ -507,13 +526,21 @@
     "styles": ["cofob", "system"]
   },
   "Tooltip": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTooltip",
+    "styles": ["cofob", "system"]
   },
   "ToastProvider": {
-    "state": "planned"
+    "state": "done",
+    "api": "rememberCfToastState",
+    "styles": ["cofob", "system"],
+    "note": "One toast at a time, as in Material."
   },
   "ToastViewport": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfToastHost",
+    "styles": ["cofob", "system"],
+    "note": "The layout of the app sets the position."
   },
   "BlueLine": {
     "state": "done",

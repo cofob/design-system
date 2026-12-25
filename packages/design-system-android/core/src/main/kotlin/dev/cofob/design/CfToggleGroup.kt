@@ -86,7 +86,7 @@ internal class ToggleGroupProps(
 ) {
     @Composable
     fun WithTooltip(segment: Segment, content: @Composable () -> Unit) {
-        if (tooltip) TooltipArea(segment.label, content = content) else content()
+        if (tooltip) CfTooltip(segment.label, content = content) else content()
     }
 }
 

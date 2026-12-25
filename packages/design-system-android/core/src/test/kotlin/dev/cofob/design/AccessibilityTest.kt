@@ -14,8 +14,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziATFAccessibilityCheckOptions
@@ -27,6 +28,7 @@ import com.google.android.apps.common.testing.accessibility.framework.checks.Tex
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 import org.hamcrest.Description
 import org.hamcrest.TypeSafeMatcher
 import org.junit.Assert.assertThrows
@@ -36,6 +38,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.ParameterizedRobolectricTestRunner.Parameters
+import org.robolectric.shadows.ShadowLooper
 
 /** Checks names, touch targets, and text contrast with the Accessibility Test Framework. */
 @OptIn(ExperimentalRoborazziApi::class)
@@ -55,7 +58,10 @@ class AccessibilityTest(private val style: CfStyle, private val colorMode: CfCol
                 }
             }
         }
-        rule.onRoot().checkRoboAccessibility(
+        // Draws a new window.
+        ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS)
+        // The last root is the open dialog or menu.
+        rule.onAllNodes(isRoot()).onLast().checkRoboAccessibility(
             RoborazziATFAccessibilityCheckOptions(
                 RoborazziATFAccessibilityChecker(AccessibilityCheckPreset.LATEST, suppressions = borderAsText),
                 failureLevel = RoborazziATFAccessibilityChecker.CheckLevel.Warning,
@@ -188,6 +194,28 @@ class AccessibilityTest(private val style: CfStyle, private val colorMode: CfCol
         CfPagination(2, 3, {})
         CfPageLinks(previous = CfPageLink("Installation") {}, next = CfPageLink("Backups") {})
         CfBreadcrumbs(listOf(CfBreadcrumb("Home") {}, CfBreadcrumb("Photos")))
+    }
+
+    @Test
+    fun dialog() = check {
+        CfDialog({}, title = "Rename", footer = { CfButton(onClick = {}) { Text("Save") } }) { Text("Name of the project") }
+    }
+
+    /** Without the popup, because the check of the contrast reads the pixels of the window below it. */
+    @Test
+    fun menu() = check {
+        val groups = listOf(
+            CfMenuGroup("view", "View", listOf(CfMenuItem("grid", "Grid", type = CfMenuItemType.Checkbox, checked = true))),
+            CfMenuGroup("edit", items = listOf(CfMenuItem("copy", "Copy", shortcut = "mod+c"))),
+            CfMenuGroup("delete", items = listOf(CfMenuItem("delete", "Delete", destructive = true))),
+        )
+        CofobTheme.style.renderers.MenuItems(groups, CfSize.Md) {}
+    }
+
+    @Test
+    fun commandPalette() = check {
+        val commands = listOf(CfCommand("new", "New note", description = "Start an empty note", shortcut = "N"))
+        CfCommandPalette({}, {}, groups = listOf(CfCommandGroup("a", "Actions", commands)))
     }
 
     @Test

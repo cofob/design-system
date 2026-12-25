@@ -18,11 +18,17 @@ import dev.cofob.design.gallery.pages.CircularProgressPage
 import dev.cofob.design.gallery.pages.CodePage
 import dev.cofob.design.gallery.pages.ColorFieldPage
 import dev.cofob.design.gallery.pages.ComboboxPage
+import dev.cofob.design.gallery.pages.CommandPalettePage
+import dev.cofob.design.gallery.pages.ConfirmDialogPage
 import dev.cofob.design.gallery.pages.ContainerPage
+import dev.cofob.design.gallery.pages.ContextMenuPage
 import dev.cofob.design.gallery.pages.CopyButtonPage
 import dev.cofob.design.gallery.pages.DateFieldPage
 import dev.cofob.design.gallery.pages.DescriptionListPage
+import dev.cofob.design.gallery.pages.DialogPage
 import dev.cofob.design.gallery.pages.DisclosurePage
+import dev.cofob.design.gallery.pages.DrawerPage
+import dev.cofob.design.gallery.pages.DropdownMenuPage
 import dev.cofob.design.gallery.pages.EmptyStatePage
 import dev.cofob.design.gallery.pages.FieldLayoutPage
 import dev.cofob.design.gallery.pages.FieldListPage
@@ -46,6 +52,7 @@ import dev.cofob.design.gallery.pages.NumberFieldPage
 import dev.cofob.design.gallery.pages.PageLinksPage
 import dev.cofob.design.gallery.pages.PaginationPage
 import dev.cofob.design.gallery.pages.PasswordInputPage
+import dev.cofob.design.gallery.pages.PopoverPage
 import dev.cofob.design.gallery.pages.ProgressPage
 import dev.cofob.design.gallery.pages.RadioGroupPage
 import dev.cofob.design.gallery.pages.RadioPage
@@ -74,7 +81,9 @@ import dev.cofob.design.gallery.pages.TextareaPage
 import dev.cofob.design.gallery.pages.ThemeTogglePage
 import dev.cofob.design.gallery.pages.TimeFieldPage
 import dev.cofob.design.gallery.pages.TimelinePage
+import dev.cofob.design.gallery.pages.ToastPage
 import dev.cofob.design.gallery.pages.ToggleGroupPage
+import dev.cofob.design.gallery.pages.TooltipPage
 
 /**
  * The examples of one component.
@@ -174,5 +183,14 @@ val pages = listOf(
     PaginationPage,
     PageLinksPage,
     BreadcrumbsPage,
+    DialogPage,
+    ConfirmDialogPage,
+    DrawerPage,
+    PopoverPage,
+    DropdownMenuPage,
+    ContextMenuPage,
+    TooltipPage,
+    CommandPalettePage,
+    ToastPage,
     SpinnerPage,
 )

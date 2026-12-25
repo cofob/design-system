@@ -59,4 +59,19 @@
     <string name="cf_previous">Previous</string>
     <string name="cf_step_complete">Completed</string>
     <string name="cf_step_error">Failed</string>
+    <string name="cf_back">Back</string>
+    <string name="cf_cancel">Cancel</string>
+    <string name="cf_close_dialog">Close dialog</string>
+    <string name="cf_close_drawer">Close drawer</string>
+    <string name="cf_close_palette">Close command palette</string>
+    <string name="cf_close_toast">Dismiss notification</string>
+    <string name="cf_command_palette">Command palette</string>
+    <string name="cf_commands_empty">No commands found</string>
+    <string name="cf_commands_error">Could not load results</string>
+    <string name="cf_commands_loading">Loading results</string>
+    <string name="cf_commands_search">Search commands</string>
+    <string name="cf_confirm">Confirm</string>
+    <string name="cf_confirm_error">The action failed. Try again.</string>
+    <string name="cf_menu">Menu</string>
+    <string name="cf_popover">Details</string>
 </resources>
