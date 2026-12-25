@@ -113,3 +113,19 @@ final class MediaPageTests: PageTestCase {
   func testAnimatedStickerToggle() throws { try check("AnimatedStickerToggle") }
   func testInlineEmoji() throws { try check("InlineEmoji") }
 }
+
+final class ChatPageTests: PageTestCase {
+  // The page is long, and a test has a limit of time.
+  func testChatThread() throws { try checkNormalText("ChatThread", style: "cofob") }
+  func testChatThreadSystem() throws { try checkNormalText("ChatThread", style: "system") }
+  func testChatThreadLargestText() throws { try checkLargestText("ChatThread", style: "cofob") }
+  func testChatThreadSystemLargestText() throws { try checkLargestText("ChatThread", style: "system") }
+  func testMessageComposer() throws { try check("MessageComposer") }
+  func testMessageQuote() throws { try check("MessageQuote") }
+  func testReactions() throws { try check("Reactions") }
+  func testPoll() throws { try check("Poll") }
+  func testLinkPreview() throws { try check("LinkPreview") }
+  func testAttachmentList() throws { try check("AttachmentList") }
+  func testEmojiPicker() throws { try check("EmojiPicker") }
+  func testVoiceRecorder() throws { try check("VoiceRecorder") }
+}

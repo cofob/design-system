@@ -2,7 +2,9 @@
   "sourceLanguage": "en",
   "strings": {
     "%@ added": {},
+    "%@ are typing": {},
     "%@ is already added": {},
+    "%@ is typing": {},
     "%@ moved to %@, position %lld of %lld": {},
     "%@ removed": {},
     "%@, %@": {},
@@ -51,13 +53,59 @@
         }
       }
     },
+    "%lld suggestions": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld suggestion"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld suggestions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld votes": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld vote"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld votes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Actual size": {},
     "Add": {},
     "Add no more than %lld.": {},
     "Animated stickers": {},
+    "Attachments": {},
     "Back": {},
     "Breadcrumb": {},
     "Cancel": {},
+    "Change vote": {},
     "Characters left": {},
     "Choose a date": {},
     "Choose a time": {},
@@ -66,11 +114,13 @@
     "Clear": {},
     "Clear search": {},
     "Close": {},
+    "Closed": {},
     "Collapsed": {},
     "Color picker": {},
     "Command output": {},
     "Commands": {},
     "Completed": {},
+    "Conversation": {},
     "Copied": {},
     "Copied to clipboard.": {},
     "Copy": {},
@@ -85,6 +135,7 @@
     "Down": {},
     "Down, favorable": {},
     "Down, unfavorable": {},
+    "Edited": {},
     "Error": {},
     "Expanded": {},
     "Failed": {},
@@ -93,15 +144,18 @@
     "Image viewer": {},
     "Increase %@": {},
     "Information": {},
+    "Latest messages": {},
     "Latest post": {},
     "Level %lld": {},
     "Light": {},
     "Loading": {},
+    "Message": {},
     "Move %@": {},
     "Move down": {},
     "Move to %@": {},
     "Move up": {},
     "New": {},
+    "New messages": {},
     "Next": {},
     "Next image": {},
     "Next month": {},
@@ -110,6 +164,8 @@
     "No results found": {},
     "Not available": {},
     "Not done": {},
+    "Not sent": {},
+    "Nothing found": {},
     "Notifications": {},
     "On this page": {},
     "Open": {},
@@ -122,16 +178,26 @@
     "Previous month": {},
     "Progress": {},
     "Published %@": {},
+    "Reactions": {},
+    "Read": {},
     "Read article": {},
     "Remove": {},
     "Remove %@": {},
+    "Remove the quote": {},
     "Removed %@": {},
     "Resize": {},
     "Resize %@": {},
     "Retry": {},
     "Row %lld": {},
+    "Search": {},
     "Search commands": {},
+    "Select the message": {},
     "Selected files": {},
+    "Send": {},
+    "Send again": {},
+    "Sending": {},
+    "Sent": {},
+    "Several people are typing": {},
     "Show password": {},
     "Some files exceed the upload limit.": {},
     "Sort": {},
@@ -140,14 +206,20 @@
     "System": {},
     "Take a photo": {},
     "Terminal": {},
+    "The microphone is not available.": {},
     "Theme": {},
     "Today": {},
+    "Try %@ again": {},
     "Try again": {},
     "Up": {},
     "Up, favorable": {},
     "Up, unfavorable": {},
     "Updated %@": {},
+    "Upload": {},
     "Uploaded": {},
+    "Voice message": {},
+    "Vote": {},
+    "Waiting for the microphone": {},
     "Warning": {},
     "Zoom in": {},
     "Zoom out": {}

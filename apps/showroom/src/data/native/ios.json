@@ -622,31 +622,51 @@
     "styles": ["cofob", "system"]
   },
   "ChatThread": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfChatThread",
+    "styles": ["cofob", "system"],
+    "note": "The actions of a message are in its context menu."
   },
   "MessageComposer": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMessageComposer",
+    "styles": ["cofob", "system"]
   },
   "MessageQuote": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMessageQuote",
+    "styles": ["cofob", "system"]
   },
   "Reactions": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfReactions",
+    "styles": ["cofob", "system"]
   },
   "Poll": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPoll",
+    "styles": ["cofob", "system"]
   },
   "LinkPreview": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLinkPreview",
+    "styles": ["cofob", "system"],
+    "note": "Use LPLinkView if the system loads the preview."
   },
   "AttachmentList": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAttachmentList",
+    "styles": ["cofob", "system"]
   },
   "EmojiPicker": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfEmojiPicker",
+    "styles": ["cofob", "system"]
   },
   "VoiceRecorder": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfVoiceRecorder",
+    "styles": ["cofob", "system"]
   },
   "Sticker": {
     "state": "done",

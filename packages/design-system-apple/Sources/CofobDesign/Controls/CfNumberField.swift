@@ -460,7 +460,7 @@ private struct StepButtonBody: View {
 
   /// The corners of the field.
   private var shape: UnevenRoundedRectangle {
-    let attachment = CfAttachment(axis: .horizontal, isFirst: !isIncrement, isLast: isIncrement)
+    let attachment = CfButtonAttachment(axis: .horizontal, isFirst: !isIncrement, isLast: isIncrement)
     return UnevenRoundedRectangle(cornerRadii: attachment.radii(metrics.radiusMd))
   }
 }

@@ -22,7 +22,7 @@ struct GalleryPage: Identifiable, Sendable {
   }
 
   static let all =
-    foundations + layout + actions + forms + status + content + media + data + records + articles
+    foundations + layout + actions + forms + status + content + media + chat + data + records + articles
     + navigation + overlays
 
   static let articles = [
@@ -142,6 +142,18 @@ struct GalleryPage: Identifiable, Sendable {
     GalleryPage("AnimatedEmoji") { AnimatedEmojiPage() },
     GalleryPage("AnimatedStickerToggle") { AnimatedStickerTogglePage() },
     GalleryPage("InlineEmoji") { InlineEmojiPage() },
+  ]
+
+  static let chat = [
+    GalleryPage("ChatThread") { ChatThreadPage() },
+    GalleryPage("MessageComposer") { MessageComposerPage() },
+    GalleryPage("MessageQuote") { MessageQuotePage() },
+    GalleryPage("Reactions") { ReactionsPage() },
+    GalleryPage("Poll") { PollPage() },
+    GalleryPage("LinkPreview") { LinkPreviewPage() },
+    GalleryPage("AttachmentList") { AttachmentListPage() },
+    GalleryPage("EmojiPicker") { EmojiPickerPage() },
+    GalleryPage("VoiceRecorder") { VoiceRecorderPage() },
   ]
 
   static let data = [
