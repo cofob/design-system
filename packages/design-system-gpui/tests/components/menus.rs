@@ -1,15 +1,13 @@
 use std::{cell::RefCell, rc::Rc, time::Duration};
 
 use cofob_design_system::{
-    Button, ContextMenu, DropdownMenu, Link, MenuBar, MenuGroup, MenuItem, Table, TableCell,
-    TableRow,
+    Button, ContextMenu, DropdownMenu, Link, MenuGroup, MenuItem, Table, TableCell, TableRow,
 };
 use gpui::{
     IntoElement as _, ParentElement as _, SharedString, Styled as _, TestAppContext,
     VisualTestContext, Window, div,
 };
 use gpui_kit::test::TestWindowExt as _;
-use serde_json::Value;
 
 use crate::common::{act, focused, labels, nodes, option, press, show};
 
@@ -197,7 +195,7 @@ fn menu_bar_uses_the_keyboard(cx: &mut TestAppContext) {
     let mut cx = show(cx, move |_, _| {
         div()
             .child(
-                MenuBar::new("bar", "Drawing")
+                cofob_design_system::MenuBar::new("bar", "Drawing")
                     .item(MenuItem::new("file", "File").submenu([
                         MenuItem::new("save", "Save"),
                         MenuItem::new("export", "Export").submenu([MenuItem::new("png", "PNG")]),
@@ -258,6 +256,6 @@ fn menu_bar_uses_the_keyboard(cx: &mut TestAppContext) {
     assert_eq!(events.take(), ["grid"]);
     // The focus is again where it was before the click.
     assert_eq!(focused(&mut cx), "After");
-    let bar: &Value = &nodes(&mut cx, "MenuBar")[0];
+    let bar = &nodes(&mut cx, "MenuBar")[0];
     assert_eq!(bar["label"], "Drawing");
 }
