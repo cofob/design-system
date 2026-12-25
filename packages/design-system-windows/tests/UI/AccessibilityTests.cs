@@ -48,6 +48,7 @@ public class AccessibilityTests
     /// <summary>The errors of Axe in the open page.</summary>
     internal static string Errors(Gallery gallery, string page = "")
     {
+        ElementTree.Check(page.Length > 0 ? gallery.Find<AutomationElement>(page, ControlType.Pane) : gallery.Window);
         gallery.WaitUntilStill();
         return string.Join("\n", Scan(gallery).WindowScanOutputs
             .SelectMany(window => window.Errors)

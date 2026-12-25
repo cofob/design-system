@@ -175,6 +175,23 @@ public class NavigationTests
         Assert.AreEqual((2, 1), (stepper.CurrentIndex, changed));
     });
 
+    /// <summary>WinUI can replace a ScrollViewer in the tree with the control around it. The tree then has no end.</summary>
+    [TestMethod]
+    public Task Tabs_are_the_children_of_their_control() => Ui.Run(async app =>
+    {
+        var tabs = await app.Show(Tabs("One", "Two"));
+        var peer = Peer(tabs);
+        for (var turn = 0; turn < 2; turn++)
+        {
+            var children = peer.GetChildren();
+            CollectionAssert.AreEqual((AutomationPeer[])[Peer(Tab(tabs, 0)), Peer(Tab(tabs, 1))], children.Take(2).ToArray());
+            Assert.HasCount(3, children);
+            Assert.AreEqual("Scroller", ((FrameworkElement)((FrameworkElementAutomationPeer)children[2]).Owner).Name);
+            Assert.AreEqual(peer, children[0].GetParent());
+            Assert.IsNull(children[2].EventsSource);
+        }
+    });
+
     [TestMethod]
     public Task Tabs_select_with_the_arrow_keys() => Ui.Run(async app =>
     {

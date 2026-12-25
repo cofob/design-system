@@ -171,6 +171,16 @@ public sealed partial class CfTabs : ItemsControl
     sealed partial class Peer(CfTabs owner) : FrameworkElementAutomationPeer(owner), ISelectionProvider
     {
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Tab;
+
+        /// <summary>
+        /// The tabs, and then the panel. The ScrollViewer around the tabs must not be here: WinUI replaces the ScrollViewer in the
+        /// template of an ItemsControl with the control when it looks for the parent of a tab, and the control would then be in itself.
+        /// </summary>
+        protected override IList<AutomationPeer> GetChildrenCore() =>
+            owner.Tabs.Where(tab => tab.Visibility == Visibility.Visible).Select(CreatePeerForElement)
+                .Concat(base.GetChildrenCore().Where(peer => peer is not FrameworkElementAutomationPeer { Owner: ScrollViewer { Name: "StripScroller" } }))
+                .ToList();
+
         protected override AutomationOrientation GetOrientationCore() =>
             owner.Orientation == Orientation.Vertical ? AutomationOrientation.Vertical : AutomationOrientation.Horizontal;
         protected override object? GetPatternCore(PatternInterface patternInterface) =>
@@ -226,7 +236,12 @@ public sealed partial class CfTab : ToggleButton
     }
 
     /// <inheritdoc/>
-    protected override AutomationPeer OnCreateAutomationPeer() => new Peer(this);
+    protected override AutomationPeer OnCreateAutomationPeer()
+    {
+        var peer = new Peer(this);
+        if (Owner is { } owner) peer.SetParent(FrameworkElementAutomationPeer.CreatePeerForElement(owner));
+        return peer;
+    }
 
     sealed partial class Peer(CfTab tab) : FrameworkElementAutomationPeer(tab), ISelectionItemProvider
     {
