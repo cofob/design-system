@@ -185,13 +185,15 @@ public sealed partial class CfChatThread : Control
     /// Goes to a message, moves the focus to it, and marks it for a moment. The result is false if the thread does not have the
     /// message.
     /// </summary>
-    public bool ShowMessage(string id)
+    /// <param name="id">The key of the message.</param>
+    /// <param name="movesFocus">False leaves the focus where it is, for example in a search.</param>
+    public bool ShowMessage(string id, bool movesFocus = true)
     {
         if (entries.FirstOrDefault(entry => entry.Id == id) is not { } entry) return false;
         Mark(id);
         timer ??= CreateTimer();
         timer.Start();
-        Place(entry, height => Math.Max(0, (scroller!.ViewportHeight - height) / 2), true);
+        Place(entry, height => Math.Max(0, (scroller!.ViewportHeight - height) / 2), movesFocus);
         return true;
 
         DispatcherQueueTimer CreateTimer()
