@@ -16,7 +16,7 @@ public sealed partial class ColorFieldPage : GalleryPage
 
     protected override void Ready() => Show(null, EventArgs.Empty);
 
-    public override void ShowPopup() => Accent.IsPickerOpen = true;
+    public override Action[] Popups() => [() => Accent.IsPickerOpen = true];
 
     void Show(object? sender, EventArgs e) => Result?.Text = $"Current: {LabelColor.Value}. Saved: {saved}";
 

@@ -1,0 +1,87 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.PopoverPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <Button x:Name="Storage" cf:Cf.Variant="Secondary" Content="Storage details">
+            <Button.Flyout>
+                <Flyout>
+                    <StackPanel cf:Cf.Gap="Sm">
+                        <TextBlock cf:Cf.Size="Md" Text="4.2 GB of 10 GB used." />
+                        <HyperlinkButton Content="Manage storage" NavigateUri="https://design.cofob.dev/" />
+                    </StackPanel>
+                </Flyout>
+            </Button.Flyout>
+        </Button>
+    </local:Example>
+
+    <local:Example Title="Placement">
+        <StackPanel cf:Cf.Gap="Sm" Orientation="Horizontal">
+            <Button cf:Cf.Variant="Secondary" Content="Top">
+                <Button.Flyout>
+                    <Flyout Placement="Top">
+                        <TextBlock cf:Cf.Size="Md" Text="Above the button" TextWrapping="Wrap" />
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+            <Button cf:Cf.Variant="Secondary" Content="Right">
+                <Button.Flyout>
+                    <Flyout Placement="Right">
+                        <TextBlock cf:Cf.Size="Md" Text="After the button" TextWrapping="Wrap" />
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+            <Button cf:Cf.Variant="Secondary" Content="Bottom">
+                <Button.Flyout>
+                    <Flyout Placement="Bottom">
+                        <TextBlock cf:Cf.Size="Md" Text="Below the button" TextWrapping="Wrap" />
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+            <Button cf:Cf.Variant="Secondary" Content="Left">
+                <Button.Flyout>
+                    <Flyout Placement="Left">
+                        <TextBlock cf:Cf.Size="Md" Text="Before the button" TextWrapping="Wrap" />
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Icon button">
+        <Button x:Name="Drafts" cf:Cf.IsIconOnly="True" cf:Cf.Variant="Secondary" AutomationProperties.Name="About drafts">
+            <FontIcon Glyph="&#xE946;" />
+            <Button.Flyout>
+                <Flyout>
+                    <TextBlock cf:Cf.Size="Md" Text="Only you can see drafts." />
+                </Flyout>
+            </Button.Flyout>
+        </Button>
+    </local:Example>
+
+    <local:Example Title="Controlled">
+        <StackPanel cf:Cf.Gap="Sm">
+            <TextBlock x:Name="State" cf:Cf.Size="Md" Text="Closed" />
+            <Button cf:Cf.Variant="Secondary" Content="Share">
+                <Button.Flyout>
+                    <Flyout x:Name="Share" Closed="ShareClosed" Opened="ShareOpened">
+                        <Button Click="Copy" Content="Copy link" />
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Trigger label">
+        <Button cf:Cf.Variant="Secondary" AutomationProperties.Name="Show 2 warnings" Content="2">
+            <Button.Flyout>
+                <Flyout>
+                    <TextBlock cf:Cf.Size="Md" Text="Two links do not work." TextWrapping="Wrap" />
+                </Flyout>
+            </Button.Flyout>
+        </Button>
+    </local:Example>
+</local:GalleryPage>

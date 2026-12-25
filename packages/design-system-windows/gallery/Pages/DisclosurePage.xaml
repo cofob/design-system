@@ -1,0 +1,38 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.DisclosurePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <Expander Header="System requirements">
+            <TextBlock Text="Node.js 24 and 2 GB of memory." TextWrapping="Wrap" />
+        </Expander>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Open at first">
+        <Expander IsExpanded="True" Header="Changes in this version">
+            <TextBlock Text="Faster search and fewer requests." TextWrapping="Wrap" />
+        </Expander>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Controlled">
+        <StackPanel cf:Cf.Gap="Sm">
+            <Button x:Name="Toggle" cf:Cf.Variant="Secondary" Click="Switch" Content="Show log" />
+            <Expander x:Name="Log" Collapsed="Closed" Expanding="Opened" Header="Build log">
+                <TextBlock Text="Built 42 pages in 3 seconds." />
+            </Expander>
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="In a form">
+        <cf:CfForm>
+            <TextBox Header="Branch" Text="main" />
+            <Expander HorizontalContentAlignment="Stretch" Header="Advanced settings">
+                <TextBox Header="Build command" Text="npm run build" />
+            </Expander>
+            <Button Content="Deploy" />
+        </cf:CfForm>
+    </local:Example>
+</local:GalleryPage>

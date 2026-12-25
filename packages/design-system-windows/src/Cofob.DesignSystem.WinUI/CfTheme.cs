@@ -1,5 +1,8 @@
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 
 namespace Cofob.DesignSystem;
 
@@ -107,7 +110,8 @@ public sealed partial class CfTheme : ResourceDictionary
     public event EventHandler<CfColorMode>? ColorModeChanged;
 
     /// <summary>
-    /// Makes the window follow <see cref="ColorMode"/> and <see cref="Density"/>. Call it after you set the content.
+    /// Makes the window follow <see cref="ColorMode"/> and <see cref="Density"/>, and lets Escape close a ToolTip. Call it after
+    /// you set the content.
     /// </summary>
     public void Register(Window window)
     {
@@ -116,7 +120,25 @@ public sealed partial class CfTheme : ResourceDictionary
             windows.Add(window);
             window.Closed += (_, _) => windows.Remove(window);
         }
+        if (window.Content is { } root)
+        {
+            root.PreviewKeyDown -= CloseToolTip;
+            root.PreviewKeyDown += CloseToolTip;
+        }
         ApplyColorMode(window);
+    }
+
+    /// <summary>A ToolTip of WinUI has no key that closes it, but it can cover the content that a person reads.</summary>
+    static void CloseToolTip(object sender, KeyRoutedEventArgs args)
+    {
+        if (args.Key != Windows.System.VirtualKey.Escape) return;
+        foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(((UIElement)sender).XamlRoot))
+        {
+            if (popup.Child is not ToolTip { IsOpen: true } tip) continue;
+            tip.IsOpen = false;
+            // The same press does not close a dialog.
+            args.Handled = true;
+        }
     }
 
     internal static ResourceDictionary Load(string name) =>

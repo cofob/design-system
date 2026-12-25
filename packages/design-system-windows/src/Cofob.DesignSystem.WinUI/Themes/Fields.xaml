@@ -1504,6 +1504,23 @@
         </Setter>
     </Style>
 
+    <!-- The rows of CfCommandPalette -->
+    <Style x:Key="CfPaletteItemStyle" BasedOn="{StaticResource CfOptionItemStyle}" TargetType="ListViewItem">
+        <Setter Property="Padding" Value="{ThemeResource CfPaletteItemPadding}" />
+        <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightMd}" />
+    </Style>
+    <DataTemplate x:Key="CfPaletteGroupTemplate">
+        <Border Padding="{ThemeResource CfPaletteGroupPadding}">
+            <TextBlock
+                Padding="{ThemeResource CfOptionGroupPadding}"
+                FontSize="{ThemeResource CfFontXs}"
+                FontWeight="SemiBold"
+                Foreground="{ThemeResource CfTextMutedBrush}"
+                Text="{Binding Label}"
+                Visibility="{Binding Label, Converter={StaticResource CfVisibleIfSet}}" />
+        </Border>
+    </DataTemplate>
+
     <!-- CfCombobox -->
     <Style TargetType="cf:CfCombobox">
         <Setter Property="IsTabStop" Value="False" />

@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 
@@ -51,6 +52,13 @@ public static partial class CfTemplate
     public static readonly DependencyProperty RequiredVisibilityProperty =
         Register("RequiredVisibility", typeof(Visibility), Visibility.Collapsed);
 
+    /// <summary>Visible if a dialog has a button in its corner.</summary>
+    public static readonly DependencyProperty DismissVisibilityProperty =
+        Register("DismissVisibility", typeof(Visibility), Visibility.Collapsed);
+
+    /// <summary>Closes the dialog.</summary>
+    public static readonly DependencyProperty DismissCommandProperty = Register("DismissCommand", typeof(ICommand), null);
+
 #pragma warning disable CS1591 // The properties have the documentation.
     public static Brush? GetHoverBackground(DependencyObject element) => (Brush?)element.GetValue(HoverBackgroundProperty);
     public static void SetHoverBackground(DependencyObject element, Brush? value) => element.SetValue(HoverBackgroundProperty, value);
@@ -78,5 +86,9 @@ public static partial class CfTemplate
     public static void SetMarkMargin(DependencyObject element, Thickness value) => element.SetValue(MarkMarginProperty, value);
     public static Visibility GetRequiredVisibility(DependencyObject element) => (Visibility)element.GetValue(RequiredVisibilityProperty);
     public static void SetRequiredVisibility(DependencyObject element, Visibility value) => element.SetValue(RequiredVisibilityProperty, value);
+    public static Visibility GetDismissVisibility(DependencyObject element) => (Visibility)element.GetValue(DismissVisibilityProperty);
+    public static void SetDismissVisibility(DependencyObject element, Visibility value) => element.SetValue(DismissVisibilityProperty, value);
+    public static ICommand? GetDismissCommand(DependencyObject element) => (ICommand?)element.GetValue(DismissCommandProperty);
+    public static void SetDismissCommand(DependencyObject element, ICommand? value) => element.SetValue(DismissCommandProperty, value);
 #pragma warning restore CS1591
 }

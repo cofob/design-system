@@ -6,6 +6,7 @@
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="ms-appx:///Cofob.DesignSystem.WinUI/Themes/Display.xaml" />
         <ResourceDictionary Source="ms-appx:///Cofob.DesignSystem.WinUI/Themes/Navigation.xaml" />
+        <ResourceDictionary Source="ms-appx:///Cofob.DesignSystem.WinUI/Themes/Overlays.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <Style TargetType="cf:CfButtonContent">

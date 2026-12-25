@@ -30,11 +30,11 @@ public static class CfExtensions
         /// <inheritdoc cref="Cf.SizeProperty"/>
         public CfSize Size { get => Cf.GetSize(frameworkElement); set => Cf.SetSize(frameworkElement, value); }
 
-        /// <inheritdoc cref="Cf.ToneProperty"/>
-        public CfTone Tone { get => Cf.GetTone(frameworkElement); set => Cf.SetTone(frameworkElement, value); }
-
         /// <inheritdoc cref="Cf.DensityProperty"/>
         public CfDensity? Density { get => Cf.GetDensity(frameworkElement); set => Cf.SetDensity(frameworkElement, value); }
+
+        /// <inheritdoc cref="Cf.ToneProperty"/>
+        public CfTone Tone { get => Cf.GetTone(frameworkElement); set => Cf.SetTone(frameworkElement, value); }
     }
 
     extension(Control control)
@@ -122,6 +122,12 @@ public static class CfExtensions
     {
         /// <inheritdoc cref="Cf.GapProperty"/>
         public CfGap? Gap { get => Cf.GetGap(stackPanel); set => Cf.SetGap(stackPanel, value); }
+    }
+
+    extension(ContentDialog contentDialog)
+    {
+        /// <inheritdoc cref="Cf.CloseLabelProperty"/>
+        public string CloseLabel { get => Cf.GetCloseLabel(contentDialog); set => Cf.SetCloseLabel(contentDialog, value); }
     }
 
     extension(HyperlinkButton hyperlinkButton)

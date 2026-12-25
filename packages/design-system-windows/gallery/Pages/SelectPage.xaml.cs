@@ -12,5 +12,5 @@ public sealed partial class SelectPage : GalleryPage
         yield return () => new ComboBox { Items = { "Europe" }, SelectedIndex = 0, Width = 120 };
     }
 
-    public override void ShowPopup() => Font.IsDropDownOpen = true;
+    public override Action[] Popups() => [() => Font.IsDropDownOpen = true];
 }

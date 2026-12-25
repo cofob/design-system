@@ -53,6 +53,8 @@ public partial class App : Application
             Exit();
             return;
         }
+        // An example that opens a dialog has no caller that gets its error.
+        UnhandledException += (_, error) => File.WriteAllText(Path.Combine(shots, "error.txt"), $"{error.Exception}");
         try
         {
             await Shots.Save(window, DesignTheme, shots, Read("--page"));

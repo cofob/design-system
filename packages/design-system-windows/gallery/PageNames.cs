@@ -93,6 +93,19 @@ public record PageNames(
         new("Stepper", Dark: true, Rtl: true),
         new("Tabs", States: true, Dense: true),
         new("TabNav", Dark: true, Rtl: true),
+        new("Dialog", Sizes: false, Popup: true),
+        new("ConfirmDialog", Sizes: false, Popup: true),
+        new("Drawer", Sizes: false, Popup: true),
+        new("Popover", Sizes: false, Popup: true),
+        new("DropdownMenu", States: true, Popup: true),
+        new("ContextMenu", Sizes: false, Popup: true),
+        new("MenuBar", States: true),
+        new("Tooltip", Sizes: false, Popup: true),
+        new("ToastProvider", Dark: true, Rtl: true),
+        new("ToastViewport", Sizes: false),
+        new("CommandPalette", Sizes: false, Popup: true),
+        new("Accordion", Dark: true, Rtl: true),
+        new("Disclosure", Sizes: false),
     ];
 
     /// <summary>The names of the pictures, such as text-field.cofob.light.dense.png.</summary>
