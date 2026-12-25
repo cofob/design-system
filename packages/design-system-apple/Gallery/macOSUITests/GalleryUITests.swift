@@ -29,7 +29,7 @@ final class GalleryUITests: XCTestCase {
 
   private func checkButton(_ style: String) {
     open("Button", style: style)
-    let loading = app.buttons.matching(NSPredicate(format: "label == 'Publish' AND value == 'Loading'"))
+    let loading = app.buttons.matching(NSPredicate(format: "label == 'Upload' AND value == 'Loading'"))
     XCTAssertTrue(pressesWithTheKeyboard { loading.count > 0 })
   }
 

@@ -13,7 +13,7 @@ struct TextFieldPage: View {
   @State private var title = ""
 
   var body: some View {
-    Examples {
+    Examples(maxWidth: 360) {
       Example("Basic") {
         CfTextField("Name", text: $name)
       }
