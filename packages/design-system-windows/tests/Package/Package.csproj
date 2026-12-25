@@ -12,6 +12,7 @@
   <ItemGroup>
     <PackageReference Include="Cofob.DesignSystem.WinUI" />
     <PackageReference Include="Cofob.DesignSystem.WinUI.Markdown" />
+    <PackageReference Include="Cofob.DesignSystem.WinUI.Stickers" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />
   </ItemGroup>
 </Project>

@@ -9,6 +9,7 @@ on:
       - packages/design-system-gpui/**
       - packages/design-system-windows/**
       - scripts/apple-mirror.mjs
+      - tools/native-docs/**
       - tools/native-tokens/**
   workflow_dispatch:
 
@@ -18,10 +19,36 @@ permissions:
 # Each job waits for the same job of an older push and does not stop it, because the runners for macOS can have a long
 # queue. The other jobs do not wait.
 jobs:
+  # The texts of the showroom apps. The galleries also build without them.
+  docs:
+    concurrency:
+      group: native-docs-${{ github.event.pull_request.number || github.sha }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.11.0
+          cache: npm
+      - run: npm ci
+      - run: npm run docs:native
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-docs
+          path: |
+            packages/design-system-android/gallery/src/main/assets/docs.json
+            packages/design-system-apple/Gallery/Pages/docs.json
+            packages/design-system-gpui/gallery/docs.json
+            packages/design-system-windows/gallery/Assets/docs.json
+          if-no-files-found: error
+          retention-days: 1
+
   macos-build:
     concurrency:
       group: native-macos-build-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
     name: macos (package)
+    needs: docs
     runs-on: xcode-27
     timeout-minutes: 25
     env:
@@ -31,6 +58,10 @@ jobs:
         working-directory: packages/design-system-apple
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-docs
+          path: packages
       - run: swift format lint --strict --recursive Package.swift Sources Tests Gallery
       # The new images of snapshots that differ are attachments.
       - run: mkdir -p "$RUNNER_TEMP/attachments" && swift test --attachments-path "$RUNNER_TEMP/attachments"
@@ -106,6 +137,7 @@ jobs:
   windows:
     concurrency:
       group: native-windows-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
+    needs: docs
     runs-on: windows-2025
     timeout-minutes: 60
     defaults:
@@ -119,6 +151,10 @@ jobs:
       CF_SHOTS: ${{ github.workspace }}/windows-shots
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-docs
+          path: packages
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: packages/design-system-windows/global.json
@@ -131,6 +167,7 @@ jobs:
       - run: node ../../tools/native-tokens/windows/read-winui.mjs "$env:NUGET_PACKAGES" --check
       - run: dotnet pack src/Cofob.DesignSystem.WinUI -c Release -o artifacts -p:Version=0.0.0-ci
       - run: dotnet pack src/Cofob.DesignSystem.WinUI.Markdown -c Release -o artifacts -p:Version=0.0.0-ci
+      - run: dotnet pack src/Cofob.DesignSystem.WinUI.Stickers -c Release -o artifacts -p:Version=0.0.0-ci
       - run: dotnet run --project tests/Package -c Release -p:CfPackageVersion=0.0.0-ci
       - uses: actions/upload-artifact@v4
         if: always()
@@ -143,6 +180,7 @@ jobs:
   gpui:
     concurrency:
       group: native-gpui-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
+    needs: docs
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # The stored screenshots come from the Mesa version of this image.
@@ -155,6 +193,10 @@ jobs:
       CARGO_DENY_SHA256: f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-docs
+          path: packages
       - run: >-
           apt-get update && apt-get install -y --no-install-recommends
           fonts-noto-color-emoji libfontconfig-dev libwayland-dev libx11-xcb-dev libxcb-randr0-dev libxcb-xfixes0-dev
@@ -181,10 +223,42 @@ jobs:
           name: gpui-screenshots
           path: packages/design-system-gpui/target/tmp/*.png
 
+  # The apps that a person can start. The artifact has one file for each app.
+  gpui-apps:
+    concurrency:
+      group: native-gpui-apps-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
+    needs: docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container: rust:1.100.0-bookworm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-docs
+          path: packages
+      - run: >-
+          apt-get update && apt-get install -y --no-install-recommends
+          libfontconfig-dev libwayland-dev libx11-xcb-dev libxcb-randr0-dev libxcb-xfixes0-dev libxkbcommon-dev
+          libxkbcommon-x11-dev
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/design-system-gpui
+      - run: cargo build --release --locked -p cofob-design-system-gallery
+        working-directory: packages/design-system-gpui
+      - run: mkdir apps && strip -o apps/showroom packages/design-system-gpui/target/release/cofob-design-system-gallery
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpui-apps-linux
+          path: apps
+          if-no-files-found: error
+          retention-days: 7
+
   gpui-build:
     concurrency:
       group: native-gpui-build-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
     name: gpui-build (${{ matrix.os }})
+    needs: docs
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
@@ -196,6 +270,10 @@ jobs:
         working-directory: packages/design-system-gpui
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-docs
+          path: packages
       - run: rustup toolchain install 1.101.0 --profile minimal --component clippy,rustfmt
       - uses: Swatinem/rust-cache@v2
         with:
@@ -206,6 +284,7 @@ jobs:
   android:
     concurrency:
       group: native-android-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
+    needs: docs
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
@@ -219,6 +298,10 @@ jobs:
         working-directory: packages/design-system-android
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-docs
+          path: packages
       - uses: actions/cache@v4
         with:
           path: |
@@ -244,6 +327,7 @@ jobs:
   ios-build:
     concurrency:
       group: native-ios-build-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
+    needs: docs
     runs-on: xcode-27
     timeout-minutes: 45
     env:
@@ -253,6 +337,10 @@ jobs:
         working-directory: packages/design-system-apple
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-docs
+          path: packages
       - run: >-
           xcodebuild build-for-testing -scheme design-system-apple-Package
           -destination "generic/platform=iOS Simulator" -derivedDataPath "$RUNNER_TEMP/DerivedData"
@@ -323,14 +411,16 @@ jobs:
           if [ "$PART" = package ]; then
             args=(-xctestrun Products/design-system-apple-Package*.xctestrun)
           else
-            args=(-xctestrun Products/"Gallery iOS"*.xctestrun)
+            # A test that hangs fails after five minutes, and the next one starts.
+            args=(-xctestrun Products/"Gallery iOS"*.xctestrun -test-timeouts-enabled YES
+              -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 300)
             while read -r test; do args+=("-only-testing:$test"); done \
               < <(awk -v part="$PART" 'NR % 4 == part % 4' Products/tests.txt)
           fi
           xcodebuild test-without-building "${args[@]}" -destination "platform=iOS Simulator,id=$UDID" \
             -parallel-testing-enabled NO -resultBundlePath ios.xcresult
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: failure() || cancelled()
         with:
           name: ios-results-${{ strategy.job-index }}
           path: ${{ runner.temp }}/ios.xcresult

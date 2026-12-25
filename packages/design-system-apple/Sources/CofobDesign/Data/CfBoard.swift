@@ -25,7 +25,7 @@ public struct CfBoard<Item: Identifiable, Content: View>: View {
   @Environment(\.layoutDirection) private var direction
   @State private var width: Double?
   @State private var target: CfBoardMove<Item.ID>?
-  @State private var board = CfBoardDrag.Board()
+  @State private var board = CfLocalDrag.Source()
   @State private var frames: [Item.ID: CGRect] = [:]
   @FocusState private var focus: Item.ID?
   /// The card that takes the focus in its new column, where it is a new view.
@@ -112,8 +112,8 @@ public struct CfBoard<Item: Identifiable, Content: View>: View {
     }
     .contentShape(shape)
     .onDrop(
-      of: [CfBoardDrag.type],
-      delegate: CfBoardDrop(board: board, isEnabled: onMove != nil) { id, point in
+      of: [CfLocalDrag.type],
+      delegate: CfLocalDrop(source: board, isEnabled: onMove != nil) { id, point in
         self.target = point.flatMap { move(id, to: column, at: $0) }
       } drop: {
         move(self.target)
@@ -181,8 +181,7 @@ public struct CfBoard<Item: Identifiable, Content: View>: View {
     .accessibilityLabel(Text(verbatim: item[keyPath: label]))
     if onMove != nil {
       face.onDrag {
-        CfBoardDrag.current = (ObjectIdentifier(board), item.id)
-        return CfBoardDrag.provider()
+        CfLocalDrag.start(item.id, from: board)
       }
     } else {
       face
@@ -328,58 +327,5 @@ private struct CfBoardLink: ViewModifier {
     } else {
       content
     }
-  }
-}
-
-// MARK: Drag
-
-/// The card that a person drags. It is only for the board that it comes from.
-@MainActor private enum CfBoardDrag {
-  final class Board {}
-
-  static let type = UTType.data
-  static var current: (board: ObjectIdentifier, id: AnyHashable)?
-
-  /// Without data for other apps.
-  static func provider() -> NSItemProvider {
-    let provider = NSItemProvider()
-    provider.registerDataRepresentation(forTypeIdentifier: type.identifier, visibility: .ownProcess) {
-      $0(Data(), nil)
-      return nil
-    }
-    return provider
-  }
-}
-
-private struct CfBoardDrop: DropDelegate {
-  let board: CfBoardDrag.Board
-  let isEnabled: Bool
-  /// A card is at a point of the column, or it left the column.
-  let move: (AnyHashable, CGPoint?) -> Void
-  let drop: () -> Void
-
-  private var id: AnyHashable? {
-    guard isEnabled, let current = CfBoardDrag.current, current.board == ObjectIdentifier(board) else {
-      return nil
-    }
-    return current.id
-  }
-
-  func validateDrop(info: DropInfo) -> Bool { id != nil }
-
-  func dropUpdated(info: DropInfo) -> DropProposal? {
-    if let id { move(id, info.location) }
-    return DropProposal(operation: .move)
-  }
-
-  func dropExited(info: DropInfo) {
-    if let id { move(id, nil) }
-  }
-
-  func performDrop(info: DropInfo) -> Bool {
-    guard id != nil else { return false }
-    drop()
-    CfBoardDrag.current = nil
-    return true
   }
 }

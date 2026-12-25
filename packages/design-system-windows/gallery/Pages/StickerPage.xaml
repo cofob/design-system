@@ -1,0 +1,36 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.StickerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <cf:CfSticker Content="New" />
+    </local:Example>
+
+    <local:Example Title="Tones">
+        <cf:CfInline>
+            <cf:CfSticker cf:Cf.Tone="Muted" Content="Draft" />
+            <cf:CfSticker cf:Cf.Tone="Accent" Content="Featured" />
+            <cf:CfSticker cf:Cf.Tone="Info" Content="Beta" />
+            <cf:CfSticker cf:Cf.Tone="Success" Content="Shipped" />
+            <cf:CfSticker cf:Cf.Tone="Warning" Content="Unstable" />
+            <cf:CfSticker cf:Cf.Tone="Danger" Content="Removed" />
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="Rotation">
+        <cf:CfInline>
+            <cf:CfSticker Angle="-6" Content="-6" />
+            <cf:CfSticker Angle="-3" Content="-3" />
+            <cf:CfSticker Angle="0" Content="0" />
+            <cf:CfSticker Angle="3" Content="3" />
+            <cf:CfSticker Angle="6" Content="6" />
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="Image">
+        <cf:CfSticker AutomationProperties.Name="A smiling fox" Source="ms-appx:///Assets/fox.png" />
+    </local:Example>
+</local:GalleryPage>

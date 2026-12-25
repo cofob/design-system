@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use cofob_design_system::{ColorMode, Density, Theme, length, open_window};
-use cofob_design_system_gallery::{Gallery, PAGES};
+use cofob_design_system_gallery::{Gallery, PAGES, Place};
 use gpui::{
     AnyView, App, AppContext as _, Context, HeadlessAppContext, IntoElement, ParentElement as _,
     Render, Styled as _, Window, WindowBounds, WindowOptions, div, px, size,
@@ -72,6 +72,39 @@ const OPEN: &[(&str, &[&str])] = &[
     ("lightbox", &["tab", "enter"]),
     ("listbox", &["tab"]),
     ("select", &["tab", "tab", "tab", "space", "down"]),
+];
+
+/// Pictures of the whole app: the name, the page, the width of the window, the theme, and the keys.
+const APP: &[(&str, &str, f32, ColorMode, &[&str])] = &[
+    ("start", "start", 1100., ColorMode::Light, &[]),
+    ("installation", "installation", 1100., ColorMode::Dark, &[]),
+    ("rules", "rules", 1100., ColorMode::Light, &[]),
+    ("foundations", "foundations", 1100., ColorMode::Light, &[]),
+    (
+        "foundations-dark",
+        "foundations",
+        1100.,
+        ColorMode::Dark,
+        &[],
+    ),
+    (
+        "accessibility",
+        "accessibility",
+        1100.,
+        ColorMode::Light,
+        &[],
+    ),
+    ("component", "button", 1100., ColorMode::Light, &[]),
+    ("component-800", "table", 800., ColorMode::Dark, &[]),
+    ("component-480", "card", 480., ColorMode::Light, &[]),
+    ("missing", "captcha", 1100., ColorMode::Light, &[]),
+    (
+        "search",
+        "start",
+        1100.,
+        ColorMode::Light,
+        &["ctrl-k", "d", "a", "t", "e"],
+    ),
 ];
 
 /// The page with many different controls. It also has an image with high contrast.
@@ -183,21 +216,25 @@ pub fn run() {
             check(picture);
         }
     }
+    // The whole app. These images are not stored, because each change of a text of the documentation changes them.
     if wanted("gallery") {
-        check(Picture {
-            name: "gallery.light.png".into(),
-            width: 1100.,
-            height: 700.,
-            color_mode: ColorMode::Light,
-            density: Density::Compact,
-            high_contrast: false,
-            keys: &[],
-            scale,
-            open: Box::new(|window, cx| {
-                let page = PAGES.iter().position(|page| page.id == "button");
-                cx.new(|cx| Gallery::new(page.unwrap(), window, cx)).into()
-            }),
-        });
+        for (name, page, width, color_mode, keys) in APP {
+            let image = capture(Picture {
+                name: String::new(),
+                width: *width,
+                height: 800.,
+                color_mode: *color_mode,
+                density: Density::Compact,
+                high_contrast: false,
+                keys,
+                scale,
+                open: Box::new(|window, cx| {
+                    let place = Place::find(page).unwrap_or_else(Place::first);
+                    cx.new(|cx| Gallery::new(place, |_| (), window, cx)).into()
+                }),
+            });
+            save(&image, &output.join(format!("gallery.{name}.png")));
+        }
     }
     assert!(
         failures.is_empty(),

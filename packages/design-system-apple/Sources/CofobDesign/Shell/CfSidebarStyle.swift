@@ -22,6 +22,7 @@ private struct CfSidebarStyle: ViewModifier {
   func body(content: Content) -> some View {
     content
       .listStyle(.sidebar)
+      .cfFocusOnClick()
       .cfFont(\.fontMd)
       .environment(\.defaultMinListRowHeight, max(metrics.controlHeightSm, metrics.targetSize))
       // The header of a section opens and closes it.

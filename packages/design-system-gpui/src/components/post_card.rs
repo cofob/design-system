@@ -207,7 +207,7 @@ impl Card {
         let palette = theme.palette;
         let size = theme.font_size(look.font, window);
         let mut title = div()
-            .id("title")
+            .id((self.id.clone(), "title"))
             .role(Role::Heading)
             .aria_level(self.heading_level)
             .aria_label(self.post.title.clone())
@@ -432,7 +432,7 @@ impl RenderOnce for LatestPostCard {
                         image.rounded_bl(inside)
                     };
                     div()
-                        .id("image")
+                        .id((card.id.clone(), "image"))
                         .when(!alt.is_empty(), |this| {
                             this.role(Role::Image).aria_label(alt)
                         })

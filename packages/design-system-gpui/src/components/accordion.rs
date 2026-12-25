@@ -91,7 +91,8 @@ impl Accordion {
 
 impl RenderOnce for Accordion {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let border = color(Theme::current(window, cx).palette.border);
+        let theme = Theme::current(window, cx);
+        let border = color(theme.palette.border);
         let (open, set_open) = value(&self.id, self.value, || self.default_value, window, cx);
         let multiple = self.multiple;
         let items: Vec<_> = self
@@ -112,6 +113,7 @@ impl RenderOnce for Accordion {
                     item.heading,
                     is_open,
                     true,
+                    theme.metrics.space_4,
                     item.children,
                     move |window, cx| {
                         set_open(next.clone(), cx);

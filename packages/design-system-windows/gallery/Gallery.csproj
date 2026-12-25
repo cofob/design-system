@@ -14,7 +14,9 @@
     <PackageReference Include="Microsoft.WindowsAppSDK" />
     <ProjectReference Condition="'$(CfPackageVersion)' == ''" Include="../src/Cofob.DesignSystem.WinUI/Cofob.DesignSystem.WinUI.csproj" />
     <ProjectReference Condition="'$(CfPackageVersion)' == ''" Include="../src/Cofob.DesignSystem.WinUI.Markdown/Cofob.DesignSystem.WinUI.Markdown.csproj" />
+    <ProjectReference Condition="'$(CfPackageVersion)' == ''" Include="../src/Cofob.DesignSystem.WinUI.Stickers/Cofob.DesignSystem.WinUI.Stickers.csproj" />
     <PackageReference Condition="'$(CfPackageVersion)' != ''" Include="Cofob.DesignSystem.WinUI" />
     <PackageReference Condition="'$(CfPackageVersion)' != ''" Include="Cofob.DesignSystem.WinUI.Markdown" />
+    <PackageReference Condition="'$(CfPackageVersion)' != ''" Include="Cofob.DesignSystem.WinUI.Stickers" />
   </ItemGroup>
 </Project>

@@ -98,10 +98,12 @@ final class DataUITests: GalleryTestCase {
     for style in ["cofob", "system"] {
       open("TableSortHeader", style: style)
       let table = table("Files")
+      // For the hit test of the accessibility tree, the table is above its header.
+      let size = app.buttons["Size"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
       XCTAssertEqual(firstRow(table), "notes.md", style)
-      app.buttons["Size"].firstMatch.click()
+      size.click()
       XCTAssertEqual(firstRow(table), "notes.md", style)
-      app.buttons["Size"].firstMatch.click()
+      size.click()
       XCTAssertEqual(firstRow(table), "photo.jpg", style)
     }
   }
@@ -197,7 +199,7 @@ final class DataUITests: GalleryTestCase {
     let isBelow = NSPredicate { _, _ in sketch.frame.minY > self.row("colors.json", in: tree).frame.minY }
     expectation(for: isBelow, evaluatedWith: nil)
     waitForExpectations(timeout: 5)
-    sketch.press(
+    sketch.click(
       forDuration: 0.5, thenDragTo: row("Texts", in: tree), withVelocity: .slow, thenHoldForDuration: 0.5)
     let isInTexts = NSPredicate { _, _ in sketch.frame.minY > self.row("Texts", in: tree).frame.minY }
     expectation(for: isInTexts, evaluatedWith: nil)

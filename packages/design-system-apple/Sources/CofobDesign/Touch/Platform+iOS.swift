@@ -123,6 +123,11 @@
       gesture(CfScrubGesture(action: action))
     }
     func cfResizePointer() -> some View { self }
+    func cfFocusOnClick() -> some View { self }
+    func cfMeterElement(_ label: Text, fraction: Double) -> some View {
+      accessibilityElement(children: .ignore).accessibilityLabel(label)
+    }
+    func cfOnExit(_ action: @escaping () -> Void) -> some View { self }
     func cfListRowBackground(isSelected: Bool) -> some View {
       modifier(CfListRowBackground(isSelected: isSelected))
     }

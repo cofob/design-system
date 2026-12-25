@@ -151,13 +151,13 @@ private struct CfTabStrip<Value: Hashable & Sendable>: View {
       Group {
         if orientation == .horizontal {
           ScrollView(.horizontal) {
-            HStack(spacing: metrics.space1) { tabs }
+            control { HStack(spacing: metrics.space1) { tabs } }
           }
           .scrollIndicators(.hidden)
           .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
           .fixedSize(horizontal: false, vertical: true)
         } else {
-          VStack(alignment: .leading, spacing: metrics.space1) { tabs }
+          control { VStack(alignment: .leading, spacing: metrics.space1) { tabs } }
         }
       }
       .onAppear { scroll.scrollTo(selection) }
@@ -166,20 +166,25 @@ private struct CfTabStrip<Value: Hashable & Sendable>: View {
     .background(alignment: orientation == .horizontal ? .bottom : .trailing) {
       CfHairline(vertical: orientation == .vertical)
     }
-    // One focus stop with arrow keys, like the stock segmented control.
-    .focusable(isEnabled, interactions: .activate)
-    .focused($isFocused)
-    .focusEffectDisabled()
-    .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow, .home, .end], action: move)
-    .onKeyPress(keys: [.space, .return]) { _ in
-      guard let cursor else { return .ignored }
-      selection = cursor
-      return .handled
-    }
-    .onChange(of: isFocused) { cursor = nil }
-    .accessibilityElement(children: .contain)
-    .accessibilityAddTraits(.isTabBar)
-    .accessibilityLabel(Text(label))
+  }
+
+  /// One focus stop with arrow keys, like the stock segmented control. It is inside of the scroll view, because a
+  /// scroll view with these modifiers does not report the focus to assistive apps.
+  private func control(@ViewBuilder _ content: () -> some View) -> some View {
+    content()
+      .focusable(isEnabled, interactions: .activate)
+      .focused($isFocused)
+      .focusEffectDisabled()
+      .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow, .home, .end], action: move)
+      .onKeyPress(keys: [.space, .return]) { _ in
+        guard let cursor else { return .ignored }
+        selection = cursor
+        return .handled
+      }
+      .onChange(of: isFocused) { cursor = nil }
+      .accessibilityElement(children: .contain)
+      .accessibilityAddTraits(.isTabBar)
+      .accessibilityLabel(Text(label))
   }
 
   private var tabs: some View {

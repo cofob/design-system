@@ -11,6 +11,7 @@
         <ResourceDictionary Source="ms-appx:///Cofob.DesignSystem.WinUI/Themes/Content.xaml" />
         <ResourceDictionary Source="ms-appx:///Cofob.DesignSystem.WinUI/Themes/Charts.xaml" />
         <ResourceDictionary Source="ms-appx:///Cofob.DesignSystem.WinUI/Themes/Collections.xaml" />
+        <ResourceDictionary Source="ms-appx:///Cofob.DesignSystem.WinUI/Themes/Chat.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <Style TargetType="cf:CfButtonContent">

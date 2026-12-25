@@ -34,7 +34,10 @@ sealed partial class App : CfApplication
         var field = new TextBox { Header = "Website", Error = "Enter a full URL." };
         var toggle = new ToggleSwitch { Header = "Daily backup", IsOn = true };
         var markdown = new CfMarkdown { Source = "One\n\n~~~\ntwo\n~~~" };
-        var window = new Window { Content = new StackPanel { Children = { button, plain, field, toggle, markdown } } };
+        // A WebP file with one gray pixel. It needs the library of SkiaSharp.
+        CfAnimatedStickers.Load = (_, _) => Task.FromResult(Convert.FromBase64String("UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAdQxCIWsf+BiOh/AAA="));
+        var sticker = new CfAnimatedSticker { Source = new("https://example.com/sticker.webp"), Placeholder = new Border() };
+        var window = new Window { Content = new StackPanel { Children = { button, plain, field, toggle, markdown, sticker } } };
         Theme.Register(window);
         window.AppWindow.IsShownInSwitchers = false;
         window.AppWindow.MoveAndResize(new(-20000, -20000, 600, 600));
@@ -49,6 +52,7 @@ sealed partial class App : CfApplication
         Check("The field shows the error", field.ActualHeight > 70);
         Check("The package contains Manrope", Width(((FontFamily)Resources["CfFontFamily"]).Source) != Width("Segoe UI"));
         Check("The package for Markdown works", markdown.ActualHeight > 60);
+        Check("The package for stickers works", sticker.Children is [Image { Source: not null }, ..]);
         Failures = failures;
         Exit();
 

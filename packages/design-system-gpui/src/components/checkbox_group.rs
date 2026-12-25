@@ -180,15 +180,16 @@ impl RenderOnce for CheckboxGroup {
         };
         let about = self.error.clone().or(self.description.clone());
         let group = div()
-            .id(self.id)
+            .id(self.id.clone())
             .role(Role::Group)
             .aria_label(self.label.clone())
             .when_some(about, |this, about| this.aria_description(about))
             .child(options);
         Field::new(self.label)
+            .id(self.id.clone())
             .group()
             .error(self.error)
-            .children(FieldMessage::new(None, self.description, &theme))
+            .children(FieldMessage::new(&self.id, None, self.description, &theme))
             .child(scoped(group, move |values| {
                 values.field = FieldPlace::Column;
                 values.disabled |= disabled;

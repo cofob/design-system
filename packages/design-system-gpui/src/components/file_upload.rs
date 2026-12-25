@@ -523,7 +523,7 @@ impl RenderOnce for FileUpload {
                 length(metrics.radius_lg),
                 &theme,
             ))
-            .children(FieldMessage::new(error, None, &theme))
+            .children(FieldMessage::new(&self.id, error, None, &theme))
             .when(count > 0, |this| {
                 this.child(
                     div()

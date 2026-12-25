@@ -1,0 +1,36 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.ReactionsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <cf:CfReactions x:Name="Message" Items="{x:Bind Chosen}" Toggled="Toggle" />
+    </local:Example>
+
+    <local:Example Title="Read-only">
+        <cf:CfReactions Items="{x:Bind Hearts}" Label="Reactions to the photo" />
+    </local:Example>
+
+    <local:Example Title="Add a reaction">
+        <cf:CfReactions x:Name="Plan" Label="Reactions to the plan" Toggled="Remove">
+            <Button
+                cf:Cf.IsIconOnly="True"
+                cf:Cf.Size="Xs"
+                cf:Cf.Variant="Ghost"
+                AutomationProperties.Name="Add a reaction">
+                <FontIcon Glyph="&#xE76E;" />
+                <Button.Flyout>
+                    <Flyout x:Name="Picker">
+                        <cf:CfEmojiPicker
+                            Width="320"
+                            AutomationProperties.Name="Add a reaction"
+                            Groups="{x:Bind Emoji}"
+                            ItemClick="Add" />
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+        </cf:CfReactions>
+    </local:Example>
+</local:GalleryPage>

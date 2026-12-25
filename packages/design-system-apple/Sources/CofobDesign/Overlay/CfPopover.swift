@@ -33,6 +33,7 @@ extension View {
         .frame(width: 1, height: 1)
         .accessibilityHidden(true)
     }
+    .cfOnExit(action)
   }
 }
 

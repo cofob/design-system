@@ -1,7 +1,10 @@
+use std::{cell::RefCell, rc::Rc};
+
 use gpui::{
     AnyElement, App, CursorStyle, Div, ElementId, FontWeight, InteractiveElement as _, IntoElement,
-    ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
-    Styled as _, Window, accesskit::AriaCurrent, div, prelude::FluentBuilder as _,
+    ParentElement as _, RenderOnce, Role, ScrollHandle, SharedString,
+    StatefulInteractiveElement as _, Styled as _, Window, accesskit::AriaCurrent, canvas, div,
+    point, prelude::FluentBuilder as _, px, relative,
 };
 use gpui_kit::base;
 
@@ -15,6 +18,7 @@ use crate::{
         open_state::{OpenProps, OpenState},
         scroll_area::{ScrollArea, inner_ring, scroll_focus},
         tooltip::Side,
+        trigger::Trigger,
     },
     scope,
     theme::{Size, Theme, color, length},
@@ -64,6 +68,7 @@ pub struct Sidebar {
     groups: Vec<SidebarGroup>,
     header: Option<AnyElement>,
     footer: Option<AnyElement>,
+    trigger: Option<Trigger>,
     trigger_label: SharedString,
     close_label: SharedString,
 }
@@ -76,6 +81,7 @@ impl Sidebar {
             groups: Vec::new(),
             header: None,
             footer: None,
+            trigger: None,
             trigger_label: "Menu".into(),
             close_label: "Close menu".into(),
         }
@@ -107,7 +113,14 @@ impl Sidebar {
         self
     }
 
-    /// The button in a narrow window.
+    /// The button in a narrow window, for example an [`crate::IconButton`]. The default is a button with the
+    /// [`Sidebar::trigger_label`].
+    pub fn trigger(mut self, trigger: impl Into<Trigger>) -> Self {
+        self.trigger = Some(trigger.into());
+        self
+    }
+
+    /// The text of the button in a narrow window.
     pub fn trigger_label(mut self, label: impl Into<SharedString>) -> Self {
         self.trigger_label = label.into();
         self
@@ -120,18 +133,60 @@ impl Sidebar {
     }
 }
 
+/// Scrolls the list to the link of the open page when another page opens.
+#[derive(Clone, Default)]
+struct CurrentLink {
+    scroll: ScrollHandle,
+    shown: Rc<RefCell<Option<SharedString>>>,
+}
+
+impl CurrentLink {
+    fn marker(&self, label: SharedString) -> impl IntoElement + use<> {
+        let this = self.clone();
+        canvas(
+            move |link, window, _| {
+                let area = this.scroll.bounds();
+                let mut shown = this.shown.borrow_mut();
+                // Before the first layout, the area has no size.
+                if area.size.height <= px(0.) {
+                    window.request_animation_frame();
+                    return;
+                }
+                if shown.as_ref() == Some(&label) {
+                    return;
+                }
+                *shown = Some(label);
+                if link.top() < area.top() || link.bottom() > area.bottom() {
+                    let offset = this.scroll.offset();
+                    let y = offset.y + area.center().y - link.center().y;
+                    let y = y.clamp(-this.scroll.max_offset().y, px(0.));
+                    this.scroll.set_offset(point(offset.x, y));
+                    window.request_animation_frame();
+                }
+            },
+            |_, (), _, _| {},
+        )
+        .absolute()
+        .inset_0()
+    }
+}
+
 impl RenderOnce for Sidebar {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = Theme::current(window, cx);
         let (palette, metrics) = (theme.palette, theme.metrics);
         let narrow = window.viewport_size().width < length(768.).to_pixels(window.rem_size());
+        let current = window.use_keyed_state((self.id.clone(), "current"), cx, |_, _| {
+            CurrentLink::default()
+        });
+        let current = current.read(cx).clone();
         let groups: Vec<AnyElement> = self
             .groups
             .into_iter()
             .enumerate()
             .map(|(index, group)| {
                 let id = ElementId::from((self.id.clone(), format!("group-{index}")));
-                sidebar_group(id, group, narrow, window, cx)
+                sidebar_group(id, group, (!narrow).then_some(&current), window, cx)
             })
             .collect();
         let nav = div()
@@ -171,22 +226,26 @@ impl RenderOnce for Sidebar {
                 .border_r_1()
                 .border_color(color(palette.border))
                 .child(
-                    ScrollArea::new((self.id, "scroll")).child(
-                        div()
-                            .flex()
-                            .flex_col()
-                            .min_h_full()
-                            .p(length(metrics.space_4))
-                            .child(nav),
-                    ),
+                    ScrollArea::new((self.id, "scroll"))
+                        .track_scroll(&current.scroll)
+                        .child(
+                            div()
+                                .flex()
+                                .flex_col()
+                                .min_h_full()
+                                .p(length(metrics.space_4))
+                                .child(nav),
+                        ),
                 );
         }
+        let trigger = self.trigger.unwrap_or_else(|| {
+            Button::new((self.id.clone(), "toggle"), self.trigger_label)
+                .variant(crate::ButtonVariant::Secondary)
+                .into()
+        });
         let mut drawer = Drawer::new(drawer_id, self.label)
             .side(Side::Left)
-            .trigger(
-                Button::new((self.id.clone(), "toggle"), self.trigger_label)
-                    .variant(crate::ButtonVariant::Secondary),
-            )
+            .trigger(trigger)
             .close_label(self.close_label);
         drawer.width = 320.;
         let beside_header = scope::values().beside_header;
@@ -208,7 +267,7 @@ impl RenderOnce for Sidebar {
 fn sidebar_group(
     id: ElementId,
     group: SidebarGroup,
-    in_drawer: bool,
+    current: Option<&CurrentLink>,
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
@@ -230,6 +289,7 @@ fn sidebar_group(
             .px(length(metrics.space_3))
             .py(length(metrics.space_1_5))
             .text_size(length(metrics.font_sm.large))
+            .line_height(relative(metrics.line_height_normal))
             .font_weight(FontWeight(FONT_WEIGHT_SEMIBOLD))
     };
     let label = group.label.clone().map(|label| {
@@ -270,7 +330,7 @@ fn sidebar_group(
             sidebar_link(
                 (id.clone(), format!("{index}")).into(),
                 link,
-                in_drawer,
+                current,
                 window,
                 cx,
             )
@@ -297,13 +357,17 @@ fn sidebar_group(
 fn sidebar_link(
     id: ElementId,
     link: LinkItem,
-    in_drawer: bool,
+    current: Option<&CurrentLink>,
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
     let theme = Theme::current(window, cx);
     let (palette, metrics) = (theme.palette, theme.metrics);
     let focus = scroll_focus(&id, window, cx);
+    let in_drawer = current.is_none();
+    let marker = current
+        .filter(|_| link.current)
+        .map(|current| current.marker(link.label.clone()));
     let follow = link.follow();
     let hover = color(palette.surface_muted);
     let mut name = link.label.to_string();
@@ -350,5 +414,6 @@ fn sidebar_link(
         .child(div().flex_auto().min_w_0().child(link.label))
         .children(link.badge.map(|badge| Badge::new(badge).size(Size::Sm)))
         .children(ring)
+        .children(marker)
         .into_any_element()
 }

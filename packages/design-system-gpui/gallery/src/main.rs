@@ -1,5 +1,5 @@
 use cofob_design_system::{ColorMode, Density, Theme};
-use cofob_design_system_gallery::{Gallery, PAGES};
+use cofob_design_system_gallery::{Gallery, Place, last_page};
 use gpui::{
     AppContext as _, Bounds, KeyBinding, Menu, MenuItem, TitlebarOptions, WindowBounds,
     WindowOptions, actions, px, size,
@@ -7,11 +7,16 @@ use gpui::{
 
 actions!(gallery, [Quit]);
 
-/// `gallery [page] [light|dark] [comfortable|compact|dense]`
+/// `gallery [page] [light|dark] [comfortable|compact|dense]`. Without a page, the last one opens.
 fn main() {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
     let has = |name: &str| arguments.iter().any(|argument| argument == name);
-    let page = PAGES.iter().position(|page| has(page.id)).unwrap_or(0);
+    let last = || Place::find(&last_page::read()?);
+    let place = arguments
+        .iter()
+        .find_map(|argument| Place::find(argument))
+        .or_else(last)
+        .unwrap_or_else(Place::first);
     let color_mode = match (has("light"), has("dark")) {
         (true, _) => ColorMode::Light,
         (_, true) => ColorMode::Dark,
@@ -58,7 +63,7 @@ fn main() {
             ..Default::default()
         };
         let window = cofob_design_system::open_window(options, cx, move |window, cx| {
-            cx.new(|cx| Gallery::new(page, window, cx))
+            cx.new(|cx| Gallery::new(place, last_page::write, window, cx))
         });
         cx.spawn(async move |_| window.await.expect("the window opens"))
             .detach();
