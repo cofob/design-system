@@ -48,7 +48,7 @@ fun CalendarLimitsExample() {
         min = LocalDate.of(2026, 7, 6),
         max = LocalDate.of(2026, 8, 14),
         today = LocalDate.of(2026, 7, 6),
-        isDateDisabled = { it.dayOfWeek >= DayOfWeek.SATURDAY },
+        isDateEnabled = { it.dayOfWeek < DayOfWeek.SATURDAY },
     )
 }
 

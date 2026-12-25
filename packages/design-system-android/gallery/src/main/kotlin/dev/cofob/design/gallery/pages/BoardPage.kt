@@ -14,7 +14,7 @@ import dev.cofob.design.CofobTheme
 import dev.cofob.design.cfBoardLabels
 import dev.cofob.design.gallery.Example
 import dev.cofob.design.gallery.Page
-import dev.cofob.design.moveBoardItems
+import dev.cofob.design.cfMoveBoardItems
 
 @Composable
 fun BoardExample() {
@@ -27,7 +27,7 @@ fun BoardExample() {
             ),
         )
     }
-    CfBoard(columns, onMove = { columns = moveBoardItems(columns, it) }, empty = "No tasks")
+    CfBoard(columns, onMove = { columns = cfMoveBoardItems(columns, it) }, emptyLabel = "No tasks")
 }
 
 @Composable
@@ -47,7 +47,7 @@ fun BoardLinksExample() {
             ),
         )
     }
-    CfBoard(columns, onMove = { columns = moveBoardItems(columns, it) }, headingLevel = 3)
+    CfBoard(columns, onMove = { columns = cfMoveBoardItems(columns, it) }, headingLevel = 3)
 }
 
 @Composable
@@ -72,8 +72,8 @@ fun BoardLabelsExample() {
     }
     CfBoard(
         columns,
-        onMove = { columns = moveBoardItems(columns, it) },
-        empty = "Keine Aufgaben",
+        onMove = { columns = cfMoveBoardItems(columns, it) },
+        emptyLabel = "Keine Aufgaben",
         labels = cfBoardLabels(
             move = { "$it verschieben" },
             up = "Nach oben",

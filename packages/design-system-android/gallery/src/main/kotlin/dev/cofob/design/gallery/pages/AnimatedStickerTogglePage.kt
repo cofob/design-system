@@ -55,7 +55,7 @@ fun AnimatedStickerToggleStickerExample() {
 fun AnimatedStickerToggleControlledExample() {
     var enabled by remember { mutableStateOf(true) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        CfAnimatedStickerToggle(label = "Sticker motion", enabled = enabled, onEnabledChange = { enabled = it })
+        CfAnimatedStickerToggle(label = "Sticker motion", checked = enabled, onCheckedChange = { enabled = it })
         Text(if (enabled) "On" else "Off")
     }
 }

@@ -112,9 +112,9 @@ public enum class CfLineChartCursorMode { Hover, Press }
 @Composable
 public fun CfLineChart(
     series: List<CfLineChartSeries>,
-    label: String,
     cursor: Double?,
     onCursorChange: (Double?) -> Unit,
+    label: String,
     modifier: Modifier = Modifier,
     labelHidden: Boolean = false,
     xType: CfLineChartXType = CfLineChartXType.Number,
@@ -240,7 +240,7 @@ public fun CfLineChart(
 ) {
     var cursor by remember { mutableStateOf<Double?>(null) }
     CfLineChart(
-        series, label, cursor, { cursor = it }, modifier, labelHidden, xType, xLabel, yLabel, formatX, formatY, minY, maxY,
+        series, cursor, { cursor = it }, label, modifier, labelHidden, xType, xLabel, yLabel, formatX, formatY, minY, maxY,
         references, step, showLineLabels, cursorMode, emptyLabel, timeZone, locale, plotHeight, minAxisWidth,
     )
 }

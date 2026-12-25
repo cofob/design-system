@@ -52,7 +52,7 @@ private fun movedLabel(): (String, String, Int, Int) -> String {
 }
 
 /** Returns the columns after a move. Use it in `onMove` of [CfBoard]. */
-public fun moveBoardItems(columns: List<CfBoardColumn>, move: CfBoardMove): List<CfBoardColumn> {
+public fun cfMoveBoardItems(columns: List<CfBoardColumn>, move: CfBoardMove): List<CfBoardColumn> {
     val moved = columns.flatMap { it.items }.find { it.id == move.id }
     if (moved == null || move.before == move.id || columns.none { it.id == move.column }) return columns
     return columns.map { column ->

@@ -98,7 +98,7 @@ class CfChartTest(style: CfStyle) : StyleTest(style) {
     @Test
     fun lineChartCursor() {
         var cursor by mutableStateOf<Double?>(null)
-        setContent { CfLineChart(listOf(line(1.0, 2.0, null)), "Chart", cursor, { cursor = it }, Modifier.width(300.dp), xLabel = "Week") }
+        setContent { CfLineChart(listOf(line(1.0, 2.0, null)), cursor, { cursor = it }, "Chart", Modifier.width(300.dp), xLabel = "Week") }
         val plot = rule.onNodeWithContentDescription("Chart").assert(state("Week 2: Line No data"))
         plot.requestFocus().performKeyInput { pressKey(Key.DirectionLeft) }.assert(state("Week 1: Line 2"))
         assertEquals(1.0, cursor!!, 0.0)
@@ -125,7 +125,7 @@ class CfChartTest(style: CfStyle) : StyleTest(style) {
     @Test
     fun uptimeBar() {
         val periods = listOf(CfUptimePeriod("Monday", "Up", CfTone.Success), CfUptimePeriod("Tuesday", "Down", CfTone.Danger, "14 minutes"))
-        setContent { CfUptimeBar("API", periods, Modifier.width(200.dp)) }
+        setContent { CfUptimeBar(periods, "API", Modifier.width(200.dp)) }
         val bar = rule.onNodeWithContentDescription("API, Up: 1, Down: 1").assert(state("Tuesday: Down, 14 minutes"))
         bar.requestFocus().performKeyInput { pressKey(Key.DirectionLeft) }.assert(state("Monday: Up"))
         bar.performTouchInput { down(centerRight - Offset(2f, 0f)) }.assert(state("Tuesday: Down, 14 minutes"))
@@ -138,7 +138,7 @@ class CfChartTest(style: CfStyle) : StyleTest(style) {
         setContent {
             CfCalendar(
                 date, { date = it }, initialMonth = july, min = LocalDate.of(2026, 7, 6), max = LocalDate.of(2026, 8, 14),
-                isDateDisabled = { it.dayOfWeek == DayOfWeek.SUNDAY }, locale = Locale.UK,
+                isDateEnabled = { it.dayOfWeek != DayOfWeek.SUNDAY }, locale = Locale.UK,
             )
         }
         val format = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.UK)
@@ -173,7 +173,7 @@ class CfChartTest(style: CfStyle) : StyleTest(style) {
     @Test
     fun boardMoves() {
         var columns by mutableStateOf(board)
-        setContent { CfBoard(columns, Modifier.width(300.dp), onMove = { columns = moveBoardItems(columns, it) }, empty = "No tasks") }
+        setContent { CfBoard(columns, Modifier.width(300.dp), onMove = { columns = cfMoveBoardItems(columns, it) }, emptyLabel = "No tasks") }
         rule.onNodeWithText("No tasks").assertIsDisplayed()
         rule.onNodeWithContentDescription("Move Tent").performClick()
         rule.onNodeWithText("Down").performClick()
@@ -204,7 +204,7 @@ class CfChartTest(style: CfStyle) : StyleTest(style) {
     fun boardDrag() {
         var columns by mutableStateOf(board)
         setContent {
-            CfBoard(columns, Modifier.testTag("board").width(300.dp), onMove = { columns = moveBoardItems(columns, it) }, empty = "No tasks")
+            CfBoard(columns, Modifier.testTag("board").width(300.dp), onMove = { columns = cfMoveBoardItems(columns, it) }, emptyLabel = "No tasks")
         }
         val end = rule.onNodeWithText("No tasks").getUnclippedBoundsInRoot()
         val start = rule.onNodeWithText("Tent").getUnclippedBoundsInRoot()
@@ -223,7 +223,7 @@ class CfChartTest(style: CfStyle) : StyleTest(style) {
         assertNull(findBoardMove(board, "1", BoardDirection.Up))
         assertEquals(CfBoardMove("1", "a", null), findBoardMove(board, "1", BoardDirection.Down))
         assertNull(findBoardMove(board, "1", BoardDirection.Previous))
-        assertEquals("a1, b2", shape(moveBoardItems(board, CfBoardMove("2", "b", null))))
-        assertEquals(board, moveBoardItems(board, CfBoardMove("2", "missing", null)))
+        assertEquals("a1, b2", shape(cfMoveBoardItems(board, CfBoardMove("2", "b", null))))
+        assertEquals(board, cfMoveBoardItems(board, CfBoardMove("2", "missing", null)))
     }
 }

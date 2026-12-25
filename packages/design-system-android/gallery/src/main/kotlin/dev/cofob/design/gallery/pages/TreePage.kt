@@ -18,11 +18,11 @@ import dev.cofob.design.CfTreeAction
 import dev.cofob.design.CfTreeDirection
 import dev.cofob.design.CfTreeItem
 import dev.cofob.design.CfTreePlace
-import dev.cofob.design.findTreeMove
+import dev.cofob.design.cfFindTreeMove
 import dev.cofob.design.gallery.Example
 import dev.cofob.design.gallery.Icons
 import dev.cofob.design.gallery.Page
-import dev.cofob.design.moveTreeItems
+import dev.cofob.design.cfMoveTreeItems
 import dev.cofob.design.rememberCfTreeState
 
 private val folder: @Composable () -> Unit = { Icon(Icons.Folder, contentDescription = null) }
@@ -149,7 +149,7 @@ fun TreeMoveExample() {
         label = "Project",
         state = rememberCfTreeState(initiallyExpanded = folders),
         multiple = true,
-        onMove = { items = moveTreeItems(items, it) },
+        onMove = { items = cfMoveTreeItems(items, it) },
         canMove = { it.place != CfTreePlace.Inside || it.target in folders },
     )
 }
@@ -178,11 +178,11 @@ fun TreeMoveMenuExample() {
                 CfMenuItem("Out", "Move out"),
             ),
             onSelect = { item ->
-                findTreeMove(items, state.selected, CfTreeDirection.valueOf(item.id))?.let { items = moveTreeItems(items, it) }
+                cfFindTreeMove(items, state.selected, CfTreeDirection.valueOf(item.id))?.let { items = cfMoveTreeItems(items, it) }
             },
         )
     }
-    CfTree(items, label = "Tracks", state = state, onMove = { items = moveTreeItems(items, it) })
+    CfTree(items, label = "Tracks", state = state, onMove = { items = cfMoveTreeItems(items, it) })
 }
 
 @Composable

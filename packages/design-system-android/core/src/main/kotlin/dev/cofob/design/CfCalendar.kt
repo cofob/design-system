@@ -81,7 +81,7 @@ import java.util.Locale
  *
  * @param min first day that can be selected.
  * @param max last day that can be selected.
- * @param isDateDisabled returns true for a day that cannot be selected.
+ * @param isDateEnabled returns false for a day that cannot be selected.
  * @param today day to mark as today.
  * @param renderDay content of a day, below its number, or null.
  */
@@ -94,7 +94,7 @@ public fun CfCalendar(
     modifier: Modifier = Modifier,
     min: LocalDate? = null,
     max: LocalDate? = null,
-    isDateDisabled: (LocalDate) -> Boolean = { false },
+    isDateEnabled: (LocalDate) -> Boolean = { true },
     today: LocalDate? = null,
     locale: Locale = currentLocale(),
     firstDayOfWeek: DayOfWeek = WeekFields.of(locale).firstDayOfWeek,
@@ -110,7 +110,7 @@ public fun CfCalendar(
         target = null
     }
     val focus = remember { mutableStateOf<LocalDate?>(null) }
-    val days = CalendarDays(value, onValueChange, min, max, isDateDisabled, today, locale, renderDay, focus)
+    val days = CalendarDays(value, onValueChange, min, max, isDateEnabled, today, locale, renderDay, focus)
     Column(
         modifier.widthIn(max = if (renderDay == null) 352.dp else Dp.Unspecified).fillMaxWidth().onKeyEvent { event ->
             val focused = days.focused ?: return@onKeyEvent false
@@ -165,7 +165,7 @@ public fun CfCalendar(
     initialMonth: YearMonth? = null,
     min: LocalDate? = null,
     max: LocalDate? = null,
-    isDateDisabled: (LocalDate) -> Boolean = { false },
+    isDateEnabled: (LocalDate) -> Boolean = { true },
     today: LocalDate? = null,
     locale: Locale = currentLocale(),
     firstDayOfWeek: DayOfWeek = WeekFields.of(locale).firstDayOfWeek,
@@ -175,7 +175,7 @@ public fun CfCalendar(
         val start = value ?: (today ?: LocalDate.now()).let { if (min != null && it < min) min else if (max != null && it > max) max else it }
         mutableStateOf(initialMonth ?: YearMonth.from(start))
     }
-    CfCalendar(value, onValueChange, month, { month = it }, modifier, min, max, isDateDisabled, today, locale, firstDayOfWeek, renderDay)
+    CfCalendar(value, onValueChange, month, { month = it }, modifier, min, max, isDateEnabled, today, locale, firstDayOfWeek, renderDay)
 }
 
 private class CalendarDays(
@@ -183,7 +183,7 @@ private class CalendarDays(
     val onValueChange: (LocalDate) -> Unit,
     val min: LocalDate?,
     val max: LocalDate?,
-    val isDateDisabled: (LocalDate) -> Boolean,
+    val isDateEnabled: (LocalDate) -> Boolean,
     val today: LocalDate?,
     val locale: Locale,
     val renderDay: ((LocalDate) -> (@Composable () -> Unit)?)?,
@@ -197,7 +197,7 @@ private class CalendarDays(
         else -> date
     }
 
-    fun isDisabled(date: LocalDate) = clamp(date) != date || isDateDisabled(date)
+    fun isDisabled(date: LocalDate) = clamp(date) != date || !isDateEnabled(date)
 }
 
 @Composable

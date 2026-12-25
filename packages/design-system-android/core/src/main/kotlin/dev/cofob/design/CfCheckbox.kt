@@ -94,10 +94,10 @@ public fun <T> CfCheckboxGroup(
     onSelectedChange: (Set<T>) -> Unit,
     label: String,
     modifier: Modifier = Modifier,
+    size: CfSize = CfSize.Md,
+    enabled: Boolean = true,
     description: String? = null,
     error: String? = null,
-    enabled: Boolean = true,
-    size: CfSize = CfSize.Md,
     orientation: CfOrientation = CfOrientation.Vertical,
     minColumnWidth: Dp = Dp.Unspecified,
 ) {

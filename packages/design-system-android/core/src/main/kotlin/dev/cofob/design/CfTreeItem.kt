@@ -34,7 +34,7 @@ public enum class CfTreeDirection { Up, Down, In, Out }
 public data class CfTreeMove(val ids: List<String>, val target: String, val place: CfTreePlace)
 
 /** The items after [move]. */
-public fun moveTreeItems(items: List<CfTreeItem>, move: CfTreeMove): List<CfTreeItem> {
+public fun cfMoveTreeItems(items: List<CfTreeItem>, move: CfTreeMove): List<CfTreeItem> {
     val moved = mutableListOf<CfTreeItem>()
     var placed = false
     fun take(siblings: List<CfTreeItem>): List<CfTreeItem> = siblings.mapNotNull { item ->
@@ -61,7 +61,7 @@ public fun moveTreeItems(items: List<CfTreeItem>, move: CfTreeMove): List<CfTree
 }
 
 /** The move of the items [ids] in one [direction], or null at the end of the list. Use it for menus. */
-public fun findTreeMove(items: List<CfTreeItem>, ids: Collection<String>, direction: CfTreeDirection): CfTreeMove? {
+public fun cfFindTreeMove(items: List<CfTreeItem>, ids: Collection<String>, direction: CfTreeDirection): CfTreeMove? {
     val path = findPath(items, ids.lastOrNull() ?: return null)
     val item = path.lastOrNull() ?: return null
     val parent = path.getOrNull(path.size - 2)

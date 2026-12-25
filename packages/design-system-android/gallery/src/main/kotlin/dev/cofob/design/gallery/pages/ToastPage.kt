@@ -21,13 +21,15 @@ import dev.cofob.design.gallery.Example
 import dev.cofob.design.gallery.Page
 import dev.cofob.design.gallery.Wrap
 import dev.cofob.design.rememberCfToastState
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** An example with the toasts at its end. In an app, one host is at the bottom of the screen. */
 @Composable
-private fun WithToasts(durationMillis: Long = 5000, content: @Composable (CfToastState) -> Unit) {
-    val toasts = rememberCfToastState(durationMillis)
+private fun WithToasts(duration: Duration = 5.seconds, content: @Composable (CfToastState) -> Unit) {
+    val toasts = rememberCfToastState(duration)
     Column {
         content(toasts)
         CfToastHost(toasts)
@@ -116,10 +118,10 @@ fun ToastUpdateExample() {
 
 @Composable
 fun ToastDurationExample() {
-    WithToasts(durationMillis = 2000) { toasts ->
+    WithToasts(duration = 2.seconds) { toasts ->
         Wrap {
             CfButton(onClick = { toasts.show("Link copied") }) { Text("Copy link") }
-            CfButton(onClick = { toasts.show("Offline", durationMillis = null) }, variant = CfButtonVariant.Secondary) {
+            CfButton(onClick = { toasts.show("Offline", duration = null) }, variant = CfButtonVariant.Secondary) {
                 Text("Go offline")
             }
         }

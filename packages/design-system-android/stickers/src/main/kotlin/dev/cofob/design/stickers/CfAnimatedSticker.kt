@@ -89,10 +89,11 @@ private val Empty = ColorPainter(Color.Transparent)
 public fun CfAnimatedStickerToggle(
     modifier: Modifier = Modifier,
     label: String = stringResource(R.string.cf_animated_stickers),
+    checked: Boolean = CfAnimatedStickers.enabled,
+    onCheckedChange: (Boolean) -> Unit = { CfAnimatedStickers.enabled = it },
     size: CfSize = CfSize.Md,
+    enabled: Boolean = true,
     description: String? = null,
-    enabled: Boolean = CfAnimatedStickers.enabled,
-    onEnabledChange: (Boolean) -> Unit = { CfAnimatedStickers.enabled = it },
 ) {
-    CfSwitch(enabled, onEnabledChange, label, modifier, size, description = description)
+    CfSwitch(checked, onCheckedChange, label, modifier, size, enabled, description)
 }

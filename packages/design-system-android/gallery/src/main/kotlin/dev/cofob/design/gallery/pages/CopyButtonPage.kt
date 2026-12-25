@@ -19,6 +19,7 @@ import dev.cofob.design.CfCopyState
 import dev.cofob.design.CfSize
 import dev.cofob.design.gallery.Example
 import dev.cofob.design.gallery.Page
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun CopyButtonExample() {
@@ -77,7 +78,7 @@ fun CopyButtonLabelsExample() {
 fun CopyButtonStateExample() {
     var state by remember { mutableStateOf(CfCopyState.Idle) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        CfCopyButton("K7QM-42PX", copyResetAfter = 5000, onCopyStateChange = { state = it })
+        CfCopyButton("K7QM-42PX", copyResetAfter = 5.seconds, onCopyStateChange = { state = it })
         Text("State: $state")
     }
 }

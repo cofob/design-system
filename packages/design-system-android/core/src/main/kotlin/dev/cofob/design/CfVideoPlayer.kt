@@ -64,9 +64,11 @@ import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
@@ -82,7 +84,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 
-/** Names of the parts of a [CfVideoPlayer] for screen readers. */
+/** Names of the parts of a [CfVideoPlayer] for screen readers, and the visible text after an error. */
 @Immutable
 public class CfVideoPlayerLabels(
     public val play: String,
@@ -93,6 +95,7 @@ public class CfVideoPlayerLabels(
     public val volume: String,
     public val fullscreen: String,
     public val exitFullscreen: String,
+    public val error: String,
 )
 
 @Composable
@@ -105,7 +108,8 @@ public fun cfVideoPlayerLabels(
     volume: String = stringResource(R.string.cf_volume),
     fullscreen: String = stringResource(R.string.cf_fullscreen),
     exitFullscreen: String = stringResource(R.string.cf_exit_fullscreen),
-): CfVideoPlayerLabels = CfVideoPlayerLabels(play, pause, timeline, mute, unmute, volume, fullscreen, exitFullscreen)
+    error: String = stringResource(R.string.cf_video_error),
+): CfVideoPlayerLabels = CfVideoPlayerLabels(play, pause, timeline, mute, unmute, volume, fullscreen, exitFullscreen, error)
 
 /**
  * A video with controls. A tap shows and hides them. Keys: Space or K plays, the arrows change the position and the volume,
@@ -176,7 +180,7 @@ private fun VideoFrame(
     val metrics = CofobTheme.metrics
     val player = playback.player
     var started by remember(player) { mutableStateOf(player.playing || player.position > Duration.ZERO) }
-    if (player.playing && !started) started = true
+    if ((player.playing || player.failed) && !started) started = true
     var controls by remember { mutableStateOf(true) }
     var used by remember { mutableIntStateOf(0) }
     var focused by remember { mutableStateOf(false) }
@@ -210,7 +214,10 @@ private fun VideoFrame(
                 StartButton(labels.play, enabled) { player.play() }
             }
             val bar = controls || hovered || focused || !player.playing
-            Subtitles(player.subtitles, Modifier.align(Alignment.BottomCenter).padding(bottom = if (started && bar) 64.dp else metrics.space3))
+            VideoText(player.subtitles, Modifier.align(Alignment.BottomCenter).padding(bottom = if (started && bar) 64.dp else metrics.space3))
+            if (player.failed) {
+                VideoText(labels.error, Modifier.align(Alignment.Center).semantics { liveRegion = LiveRegionMode.Polite })
+            }
             if (started && bar) {
                 Controls(playback, enabled, fullscreen, labels, onFullscreen, Modifier.align(Alignment.BottomCenter)) { used++ }
             }
@@ -266,7 +273,7 @@ private fun BoxScope.StartButton(label: String, enabled: Boolean, onClick: () ->
 }
 
 @Composable
-private fun Subtitles(text: String, modifier: Modifier) {
+private fun VideoText(text: String, modifier: Modifier) {
     if (text.isEmpty()) return
     val metrics = CofobTheme.metrics
     Text(

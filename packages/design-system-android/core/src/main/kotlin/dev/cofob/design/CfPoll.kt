@@ -60,7 +60,7 @@ public fun cfPollLabels(
 /**
  * Question with answers and votes. The results are visible after the vote.
  *
- * @param value the answers of the user. Empty before the vote.
+ * @param selected the answers of the user. Empty before the vote.
  * @param multiple more than one answer is possible.
  * @param closed shows the results, and nobody can vote.
  */
@@ -68,8 +68,8 @@ public fun cfPollLabels(
 public fun CfPoll(
     question: String,
     options: List<CfPollOption>,
-    value: Set<String>,
-    onValueChange: (Set<String>) -> Unit,
+    selected: Set<String>,
+    onSelectedChange: (Set<String>) -> Unit,
     modifier: Modifier = Modifier,
     multiple: Boolean = false,
     closed: Boolean = false,
@@ -77,10 +77,10 @@ public fun CfPoll(
 ) {
     val colors = CofobTheme.colors
     val metrics = CofobTheme.metrics
-    var draft by rememberSaveable(stateSaver = IdsSaver) { mutableStateOf(value) }
-    val voted = value.isNotEmpty()
+    var draft by rememberSaveable(stateSaver = IdsSaver) { mutableStateOf(selected) }
+    val voted = selected.isNotEmpty()
     val shown = voted || closed
-    val results = pollResults(options, value)
+    val results = pollResults(options, selected)
     Column(modifier, Arrangement.spacedBy(metrics.space2)) {
         Text(
             question,
@@ -90,7 +90,7 @@ public fun CfPoll(
         )
         Column(if (multiple) Modifier else Modifier.selectableGroup()) {
             options.forEachIndexed { index, option ->
-                val checked = option.id in (if (shown) value else draft)
+                val checked = option.id in (if (shown) selected else draft)
                 val props = ChoiceProps(
                     role = if (multiple) Role.Checkbox else Role.RadioButton,
                     state = ToggleableState(checked),
@@ -121,8 +121,8 @@ public fun CfPoll(
             if (!closed) {
                 CfButton(
                     onClick = {
-                        if (voted) draft = value
-                        onValueChange(if (voted) emptySet() else draft)
+                        if (voted) draft = selected
+                        onSelectedChange(if (voted) emptySet() else draft)
                     },
                     variant = if (voted) CfButtonVariant.Ghost else CfButtonVariant.Secondary,
                     size = CfSize.Sm,
@@ -139,13 +139,13 @@ public fun CfPoll(
     question: String,
     options: List<CfPollOption>,
     modifier: Modifier = Modifier,
-    initialValue: Set<String> = emptySet(),
+    initiallySelected: Set<String> = emptySet(),
     multiple: Boolean = false,
     closed: Boolean = false,
     labels: CfPollLabels = cfPollLabels(),
 ) {
-    var value by rememberSaveable(stateSaver = IdsSaver) { mutableStateOf(initialValue) }
-    CfPoll(question, options, value, { value = it }, modifier, multiple, closed, labels)
+    var selected by rememberSaveable(stateSaver = IdsSaver) { mutableStateOf(initiallySelected) }
+    CfPoll(question, options, selected, { selected = it }, modifier, multiple, closed, labels)
 }
 
 private val IdsSaver = listSaver<Set<String>, String>({ it.toList() }, { it.toSet() })

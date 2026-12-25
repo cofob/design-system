@@ -9,6 +9,7 @@ import dev.cofob.design.CfTabs
 import dev.cofob.design.cfTokenizeBash
 import dev.cofob.design.gallery.Example
 import dev.cofob.design.gallery.Page
+import kotlin.time.Duration.Companion.seconds
 
 private val setup = """
     import { initDesignSystem } from "@cofob/design-system-css";
@@ -75,7 +76,7 @@ fun CodeBlockLabelsExample() {
         "export API_URL=https://api.example.com",
         language = "bash",
         copyLabels = CfCopyLabels("Copy variable", "Variable copied", "Copy failed"),
-        copyResetAfter = 4000,
+        copyResetAfter = 4.seconds,
     )
 }
 

@@ -46,7 +46,7 @@ public class CfTimelineItem(
     public val tone: CfTone = CfTone.Neutral,
     public val toneLabel: String? = null,
     public val marker: (@Composable () -> Unit)? = null,
-    public val body: (@Composable () -> Unit)? = null,
+    public val content: (@Composable () -> Unit)? = null,
 )
 
 /** Events in the order of time. For steps that people do, use [CfStepper]. */
@@ -94,7 +94,7 @@ private fun TimelineRow(item: CfTimelineItem, last: Boolean, modifier: Modifier,
                 color = colors.textStrong,
                 fontWeight = CfConstants.fontWeightSemibold,
             )
-            item.body?.let {
+            item.content?.let {
                 CompositionLocalProvider(LocalContentColor provides colors.textMuted) {
                     Box(Modifier.padding(top = metrics.space1)) { it() }
                 }

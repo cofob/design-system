@@ -46,6 +46,10 @@ public interface CfMediaPlayer {
     public val subtitles: String
         get() = ""
 
+    /** After an error. [play] tries again. */
+    public val failed: Boolean
+        get() = false
+
     public fun play()
 
     public fun pause()

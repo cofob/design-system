@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.cofob.design.CfButton
 import dev.cofob.design.CfButtonVariant
+import dev.cofob.design.CfOrientation
 import dev.cofob.design.CfPaneSize
 import dev.cofob.design.CfPanel
 import dev.cofob.design.CfSplitter
@@ -38,7 +39,7 @@ fun SplitterVerticalExample() {
             CfSplitterPane("result") { CfPanel { Text("Result") } },
         ),
         Modifier.height(224.dp),
-        vertical = true,
+        orientation = CfOrientation.Vertical,
     )
 }
 
@@ -108,7 +109,7 @@ fun SplitterNestedExample() {
                         },
                         CfSplitterPane("colors") { CfPanel(title = "Colors") { Text("Blue, Gray") } },
                     ),
-                    vertical = true,
+                    orientation = CfOrientation.Vertical,
                 )
             },
         ),

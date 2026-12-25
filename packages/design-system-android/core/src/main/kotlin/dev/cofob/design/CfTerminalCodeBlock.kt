@@ -23,6 +23,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import dev.cofob.design.tokens.CfConstants
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 /** Command and its [output]. The output can have ANSI colors and links. */
 @Immutable
@@ -44,7 +46,7 @@ public fun CfTerminalCodeBlock(
     outputLabel: String = stringResource(R.string.cf_command_output),
     copyable: Boolean = true,
     copyLabels: CfCopyLabels = cfCopyLabels(copy = stringResource(R.string.cf_copy_command)),
-    copyResetAfter: Long = 1800,
+    copyResetAfter: Duration = 1800.milliseconds,
 ) {
     val colors = CofobTheme.colors
     val metrics = CofobTheme.metrics
@@ -69,7 +71,7 @@ public fun CfTerminalCodeBlock(
 }
 
 @Composable
-private fun Command(command: String, prompt: String, copyLabels: CfCopyLabels?, copyResetAfter: Long, number: Int) {
+private fun Command(command: String, prompt: String, copyLabels: CfCopyLabels?, copyResetAfter: Duration, number: Int) {
     val colors = CofobTheme.colors
     val metrics = CofobTheme.metrics
     val style = codeStyle(metrics.fontSm.small)

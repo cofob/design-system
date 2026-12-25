@@ -58,10 +58,10 @@ public fun <T : Any> CfRadioGroup(
     onSelectedChange: (T) -> Unit,
     label: String,
     modifier: Modifier = Modifier,
+    size: CfSize = CfSize.Md,
+    enabled: Boolean = true,
     description: String? = null,
     error: String? = null,
-    enabled: Boolean = true,
-    size: CfSize = CfSize.Md,
     orientation: CfOrientation = CfOrientation.Vertical,
 ) {
     GroupParts(label, description, error, enabled, modifier, sideLabel = true) {

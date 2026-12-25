@@ -30,20 +30,22 @@ import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 
 /**
  * Shows [text] on hover, on keyboard focus, and after a long press. The control in [content] needs its own name,
  * because people cannot find the tooltip on a touch screen.
  *
- * @param delayMillis time until the text shows on hover.
+ * @param delay time until the text shows on hover.
  */
 @Composable
 public fun CfTooltip(
     text: String,
     modifier: Modifier = Modifier,
     placement: CfPlacement = CfPlacement.Top,
-    delayMillis: Long = 1000,
+    delay: Duration = 1.seconds,
     content: @Composable () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -53,7 +55,7 @@ public fun CfTooltip(
     var held by remember { mutableStateOf(false) }
     var rested by remember { mutableStateOf(false) }
     LaunchedEffect(hovered) {
-        if (hovered) delay(delayMillis)
+        if (hovered) delay(delay)
         rested = hovered
     }
     Box(

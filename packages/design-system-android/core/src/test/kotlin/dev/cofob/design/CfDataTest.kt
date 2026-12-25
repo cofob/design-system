@@ -172,7 +172,7 @@ class CfDataTest(style: CfStyle) : StyleTest(style) {
     @Test
     fun treeWith10000Items() {
         val items = List(100) { folder -> CfTreeItem("$folder", "Folder $folder", List(100) { CfTreeItem("$folder.$it", "File $folder.$it") }) }
-        val state = CfTreeState(expanded = items.map { it.id }.toSet())
+        val state = CfTreeState(initiallyExpanded = items.map { it.id }.toSet())
         setContent { CfTree(items, "Tree", Modifier.requiredSize(300.dp), state) }
         rule.onNodeWithText("File 0.50").assertDoesNotExist()
         rule.onNodeWithContentDescription("Tree").performScrollToIndex(10_099)
@@ -200,7 +200,7 @@ class CfDataTest(style: CfStyle) : StyleTest(style) {
 
     @Test
     fun treeSelectsSeveralItems() {
-        val state = CfTreeState(expanded = setOf("a"))
+        val state = CfTreeState(initiallyExpanded = setOf("a"))
         setContent { CfTree(files, "Tree", state = state, multiple = true) }
         rule.onNodeWithText("File").performClick()
         rule.onNodeWithText("Last").performClick()
@@ -229,8 +229,8 @@ class CfDataTest(style: CfStyle) : StyleTest(style) {
     @Test
     fun treeMoves() {
         var items by mutableStateOf(files)
-        val state = CfTreeState(expanded = setOf("a"))
-        setContent { CfTree(items, "Tree", state = state, onMove = { items = moveTreeItems(items, it) }) }
+        val state = CfTreeState(initiallyExpanded = setOf("a"))
+        setContent { CfTree(items, "Tree", state = state, onMove = { items = cfMoveTreeItems(items, it) }) }
         fun shape() = items.joinToString { item -> item.id + item.children.orEmpty().joinToString("") { it.id } }
         rule.onNodeWithText("Last").requestFocus().performKeyInput { withKeyDown(Key.AltLeft) { pressKey(Key.DirectionUp) } }
         assertEquals("d, abc", shape())
@@ -261,10 +261,10 @@ class CfDataTest(style: CfStyle) : StyleTest(style) {
 
     @Test
     fun treeMoveRules() {
-        assertNull(findTreeMove(files, listOf("a"), CfTreeDirection.Up))
-        assertEquals(CfTreeMove(listOf("b"), "a", CfTreePlace.After), findTreeMove(files, listOf("b"), CfTreeDirection.Out))
-        assertEquals(CfTreeMove(listOf("d"), "a", CfTreePlace.Inside), findTreeMove(files, listOf("d"), CfTreeDirection.In))
+        assertNull(cfFindTreeMove(files, listOf("a"), CfTreeDirection.Up))
+        assertEquals(CfTreeMove(listOf("b"), "a", CfTreePlace.After), cfFindTreeMove(files, listOf("b"), CfTreeDirection.Out))
+        assertEquals(CfTreeMove(listOf("d"), "a", CfTreePlace.Inside), cfFindTreeMove(files, listOf("d"), CfTreeDirection.In))
         assertFalse(isMoveInTree(files, CfTreeMove(listOf("a"), "b", CfTreePlace.After)))
-        assertEquals(files, moveTreeItems(files, CfTreeMove(listOf("d"), "missing", CfTreePlace.After)))
+        assertEquals(files, cfMoveTreeItems(files, CfTreeMove(listOf("d"), "missing", CfTreePlace.After)))
     }
 }

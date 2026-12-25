@@ -84,9 +84,9 @@ public fun CfFieldRow(
 public fun CfFieldset(
     label: String,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     description: String? = null,
     error: String? = null,
-    enabled: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     GroupParts(label, description, error, enabled, modifier) {

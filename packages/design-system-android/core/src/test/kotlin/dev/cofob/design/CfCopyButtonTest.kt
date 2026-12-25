@@ -10,13 +10,17 @@ import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertAll
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertRangeInfoEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.isNotEnabled
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import kotlin.time.Duration.Companion.seconds
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
@@ -31,7 +35,7 @@ class CfCopyButtonTest(style: CfStyle) : StyleTest(style) {
 
     @Test
     fun copy() {
-        setContent { CfCopyButton("npm install", copyResetAfter = 1000, onCopyStateChange = { states += it }) }
+        setContent { CfCopyButton("npm install", copyResetAfter = 1.seconds, onCopyStateChange = { states += it }) }
         rule.mainClock.autoAdvance = false
         rule.onNodeWithText("Copy").performClick()
         rule.mainClock.advanceTimeBy(100)
@@ -78,6 +82,16 @@ class CfCopyButtonTest(style: CfStyle) : StyleTest(style) {
         button.assertContentDescriptionEquals("System theme. Switch to Light theme.").performClick()
         button.assertContentDescriptionEquals("Light theme. Switch to Dark theme.").performClick()
         button.assertContentDescriptionEquals("Dark theme. Switch to System theme.")
+    }
+
+    @Test
+    fun disabledButtons() {
+        setContent {
+            CfCopyButton("npm install", enabled = false)
+            CfCopyButton("npm install", enabled = false, iconOnly = true, copyLabel = "Copy the command")
+            CfThemeToggle(CfColorMode.Dark, {}, enabled = false)
+        }
+        rule.onAllNodes(hasClickAction()).assertCountEquals(3).assertAll(isNotEnabled())
     }
 
     @Test

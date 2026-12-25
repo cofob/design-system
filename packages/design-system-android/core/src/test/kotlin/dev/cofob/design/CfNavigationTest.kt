@@ -129,7 +129,7 @@ class CfNavigationTest(style: CfStyle) : StyleTest(style) {
         setContent {
             Column {
                 CfTabs(tabs)
-                CfTabs(tabs.map { CfTab(it.id, "Side ${it.label}", it.enabled) { Text("Side ${it.id}") } }, vertical = true)
+                CfTabs(tabs.map { CfTab(it.id, "Side ${it.label}", it.enabled) { Text("Side ${it.id}") } }, orientation = CfOrientation.Vertical)
             }
         }
         rule.onNodeWithText("First").assertIsSelected()

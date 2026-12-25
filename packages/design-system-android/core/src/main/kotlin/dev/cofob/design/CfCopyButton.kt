@@ -24,6 +24,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -37,7 +39,7 @@ public enum class CfCopyState { Idle, Copied, Error }
  *
  * @param copyLabel text of the button.
  * @param copiedMessage text for screen readers after the copy.
- * @param copyResetAfter milliseconds until the button shows [copyLabel] again.
+ * @param copyResetAfter time until the button shows [copyLabel] again.
  */
 @Composable
 public fun CfCopyButton(
@@ -45,13 +47,14 @@ public fun CfCopyButton(
     modifier: Modifier = Modifier,
     variant: CfButtonVariant = CfButtonVariant.Secondary,
     size: CfSize = CfSize.Md,
+    enabled: Boolean = true,
     iconOnly: Boolean = false,
     copyLabel: String = stringResource(R.string.cf_copy),
     copiedLabel: String = stringResource(R.string.cf_copied),
     copyErrorLabel: String = stringResource(R.string.cf_copy_error),
     copiedMessage: String = stringResource(R.string.cf_copied_message),
     copyErrorMessage: String = stringResource(R.string.cf_copy_error_message),
-    copyResetAfter: Long = 1800,
+    copyResetAfter: Duration = 1800.milliseconds,
     onCopyStateChange: (CfCopyState) -> Unit = {},
 ) {
     val copier = rememberCopier(value, copyResetAfter, onCopyStateChange)
@@ -70,11 +73,11 @@ public fun CfCopyButton(
         )
         // A solid button keeps its colors.
         val solid = variant == CfButtonVariant.Primary || variant == CfButtonVariant.Danger
-        CfIconButton(copier::copy, label, named, variant, if (solid) CfTone.Neutral else tone, iconSize) {
+        CfIconButton(copier::copy, label, named, variant, if (solid) CfTone.Neutral else tone, iconSize, enabled) {
             CopyIcon(copier.state)
         }
     } else {
-        CfButton(copier::copy, named, variant, size, leading = { TextSizedIcon { CopyIcon(copier.state) } }) {
+        CfButton(copier::copy, named, variant, size, enabled, leading = { TextSizedIcon { CopyIcon(copier.state) } }) {
             Text(label, color = copyColor(variant, copier.state))
         }
     }
@@ -121,7 +124,7 @@ internal class Copier(private val scope: CoroutineScope) {
         private set
     lateinit var write: suspend () -> Unit
     lateinit var onStateChange: (CfCopyState) -> Unit
-    var resetAfter = 0L
+    var resetAfter = Duration.ZERO
     private var job: Job? = null
 
     fun copy() {
@@ -147,7 +150,7 @@ internal class Copier(private val scope: CoroutineScope) {
 }
 
 @Composable
-internal fun rememberCopier(value: String, resetAfter: Long, onStateChange: (CfCopyState) -> Unit): Copier {
+internal fun rememberCopier(value: String, resetAfter: Duration, onStateChange: (CfCopyState) -> Unit): Copier {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val copier = remember(scope) { Copier(scope) }

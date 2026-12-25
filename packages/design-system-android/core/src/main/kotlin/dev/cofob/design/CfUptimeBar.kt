@@ -41,8 +41,8 @@ public class CfUptimePeriod(
  */
 @Composable
 public fun CfUptimeBar(
-    label: String,
     periods: List<CfUptimePeriod>,
+    label: String,
     modifier: Modifier = Modifier,
     valueLabel: String? = null,
     summary: String = uptimeSummary(periods),
