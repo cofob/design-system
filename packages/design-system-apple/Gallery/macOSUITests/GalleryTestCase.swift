@@ -28,7 +28,8 @@ class GalleryTestCase: XCTestCase {
   func reveal(_ element: XCUIElement, in area: XCUIElement? = nil) {
     let area = area ?? page
     let pointer = area.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
-    if !element.exists { pointer.scroll(byDeltaX: 0, deltaY: 20_000) }
+    // A row of a stock list that is not visible exists, but has no size. It can be above the visible rows.
+    if !element.exists || element.frame.height == 0 { pointer.scroll(byDeltaX: 0, deltaY: 20_000) }
     // The toolbar covers the top of a scroll view that has the height of the window.
     let top = max(area.frame.minY, app.windows.firstMatch.frame.minY + 52) + 8
     let bottom = area.frame.maxY - 8
@@ -73,14 +74,19 @@ class GalleryTestCase: XCTestCase {
       NSPredicate(format: "(label == %@ OR title == %@) AND hasKeyboardFocus == true", label, label))
   }
 
-  /// A stock text has its characters as the value.
+  /// A stock text has its characters as the value, and a heading has them as the label.
   func text(_ value: String) -> XCUIElement {
-    app.staticTexts.matching(NSPredicate(format: "value == %@", value)).firstMatch
+    app.staticTexts.matching(NSPredicate(format: "value == %@ OR label == %@", value, value)).firstMatch
   }
 
   func press(_ key: XCUIKeyboardKey) { app.typeKey(key, modifierFlags: []) }
 
-  func hasValue(_ value: String, _ element: XCUIElement) -> Bool { "\(element.value ?? "")" == value }
+  /// The value changes some time after a press.
+  func hasValue(_ value: String, _ element: XCUIElement) -> Bool {
+    let predicate = NSPredicate { _, _ in "\(element.value ?? "")" == value }
+    let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
+    return XCTWaiter.wait(for: [expectation], timeout: 5) == .completed
+  }
 
   func audit(_ page: String, prepare: () -> Void = {}) throws {
     for style in ["cofob", "system"] {
@@ -118,6 +124,10 @@ class GalleryTestCase: XCTestCase {
   enum Press {
     /// Opens the address with this path.
     case link(path: String)
+    /// The page shows this text after the press.
+    case shows(String)
+    /// The page scrolls to the link with this name.
+    case scrolls(to: String)
     /// Opens a menu with this item.
     case menu(item: String)
     /// Opens a list with this option.
@@ -131,7 +141,8 @@ class GalleryTestCase: XCTestCase {
     "TerminalCodeBlock": ["Open the report": .link(path: "/report")],
     "Markdown": [
       "setup guide": .link(path: ""), "https://design.cofob.dev": .link(path: ""),
-      "source": .link(path: "/cofob/design-system"),
+      "1": .scrolls(to: "Back to the text"),
+      "source": .shows("Opened: https://github.com/cofob/design-system"),
     ],
     "Board": [
       "Move Buy a tent": .menu(item: "Move to Done"), "Move Print the map": .menu(item: "Move to Done"),
@@ -163,12 +174,15 @@ class GalleryTestCase: XCTestCase {
       return ["List", "Log", "Panel"].contains(page) && type == .sufficientElementDescription
         && element.label.isEmpty
     case .staticText:
-      // The audit takes the text "In a heading" for the name of the role.
+      // The audit takes the word "heading" in a text of the example for the name of the role.
+      let headings = ["Badge": "In a heading", "LatestPostCard": "Eyebrow and heading level"]
       return type == .sufficientElementDescription
-        && (page == "Tree" && Self.fileNames.contains(element.label)
-          || page == "Badge" && element.label == "In a heading")
+        && (page == "Tree" && Self.fileNames.contains(element.label) || headings[page] == element.label)
     // The thumb of a stock `Slider`. The slider has the name.
     case .valueIndicator: return type == .sufficientElementDescription
+    // The example shows an address as text. Its author can write a link with words.
+    case .link where type == .sufficientElementDescription:
+      return page == "Markdown" && element.label == "https://design.cofob.dev"
     case .menuButton, .popUpButton, .link:
       let presses = Self.stockPresses[page] ?? [:]
       return type == .action && (presses[element.label] ?? presses[element.title]) != nil

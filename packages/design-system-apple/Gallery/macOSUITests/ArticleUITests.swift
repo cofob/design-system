@@ -29,11 +29,16 @@ final class ArticleUITests: GalleryTestCase {
 
   func testMarkdownScrollsToAHeading() {
     open("Markdown", style: "cofob")
-    let link = app.links["Install"].firstMatch
-    reveal(link)
+    let guide = app.scrollViews["Guide"].firstMatch
+    // The table of contents has a link with the same name. This one is at the end of the text.
+    let link = guide.links["Install"].firstMatch
+    reveal(guide)
+    // The heading is then a little above the visible part.
+    guide.scroll(byDeltaX: 0, deltaY: -1000)
+    let heading = guide.staticTexts["Install"].firstMatch
+    let top = heading.frame.minY
     link.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).click()
-    let isAtTheTop = NSPredicate { _, _ in self.text("Install").frame.minY < self.page.frame.minY + 120 }
-    expectation(for: isAtTheTop, evaluatedWith: nil)
-    waitForExpectations(timeout: 5)
+    let isVisible = NSPredicate { _, _ in heading.frame.minY > top && heading.frame.minY >= guide.frame.minY }
+    wait(for: [XCTNSPredicateExpectation(predicate: isVisible, object: nil)], timeout: 5)
   }
 }

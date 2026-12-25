@@ -72,15 +72,26 @@ final class GalleryUITests: GalleryTestCase {
 
   private func check(_ press: Press, name: String, page: String) {
     switch press {
-    case .link(let path):
-      reveal(app.links[name].firstMatch)
-      // The text around the link is above it for the hit test of the accessibility tree.
-      app.links[name].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).click()
-      let opened = NSPredicate(format: "value == %@", "Opened \(path)")
-      XCTAssertTrue(app.staticTexts.matching(opened).firstMatch.waitForExistence(timeout: 5), page)
+    case .link(let path): check(app.links[name].firstMatch, shows: "Opened \(path)", page: page)
+    case .scrolls(let target):
+      let target = app.links[target].firstMatch
+      let link = app.links[name].firstMatch
+      reveal(link)
+      let top = target.frame.minY
+      link.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).click()
+      let moves = NSPredicate { _, _ in target.frame.minY < top - 20 }
+      wait(for: [XCTNSPredicateExpectation(predicate: moves, object: nil)], timeout: 5)
+    case .shows(let text): check(app.links[name].firstMatch, shows: text, page: page)
     case .menu(let item): check(app.menuButtons[name].firstMatch, opens: item, page: page)
     case .picker(let option): check(app.popUpButtons[name].firstMatch, opens: option, page: page)
     }
+  }
+
+  private func check(_ link: XCUIElement, shows text: String, page: String) {
+    reveal(link)
+    // The text around the link is above it for the hit test of the accessibility tree.
+    link.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).click()
+    XCTAssertTrue(self.text(text).waitForExistence(timeout: 5), page)
   }
 
   private func check(_ button: XCUIElement, opens item: String, page: String) {
