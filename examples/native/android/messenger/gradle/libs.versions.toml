@@ -1,0 +1,44 @@
+[versions]
+agp = "9.5.3"
+kotlin = "2.5.0"
+design-system = "0.1.0"
+compose-bom = "2026.12.00"
+activity = "1.13.1"
+core = "1.20.0"
+lifecycle = "2.11.1"
+navigation = "1.2.2"
+serialization = "1.13.0"
+junit = "4.13.2"
+test-core = "1.7.0"
+robolectric = "4.18.1"
+roborazzi = "1.84.0"
+webp-imageio = "0.3.3"
+
+[libraries]
+design-core = { module = "dev.cofob.design:core", version.ref = "design-system" }
+design-markdown = { module = "dev.cofob.design:markdown", version.ref = "design-system" }
+design-media = { module = "dev.cofob.design:media", version.ref = "design-system" }
+design-stickers = { module = "dev.cofob.design:stickers", version.ref = "design-system" }
+compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
+compose-material3 = { module = "androidx.compose.material3:material3" }
+compose-ui-test = { module = "androidx.compose.ui:ui-test-junit4" }
+compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
+activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+core = { module = "androidx.core:core-ktx", version.ref = "core" }
+lifecycle-runtime = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+navigation-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation" }
+navigation-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation" }
+serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+test-core = { module = "androidx.test:core", version.ref = "test-core" }
+junit = { module = "junit:junit", version.ref = "junit" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
+roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
+roborazzi-accessibility = { module = "io.github.takahirom.roborazzi:roborazzi-accessibility-check", version.ref = "roborazzi" }
+webp-imageio = { module = "io.github.darkxanter:webp-imageio", version.ref = "webp-imageio" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }

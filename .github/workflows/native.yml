@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/native.yml
+      - examples/native/android/**
       - packages/design-system-android/**
       - packages/design-system-apple/**
       - packages/design-system-gpui/**
@@ -322,6 +323,43 @@ jobs:
           path: |
             packages/design-system-android/*/build/reports
             packages/design-system-android/*/build/outputs/roborazzi
+
+  android-examples:
+    concurrency:
+      group: native-android-examples-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: cimg/android:2026.12.1
+      options: --user root
+    env:
+      GRADLE_USER_HOME: /tmp/gradle
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/gradle/caches/modules-2
+            /tmp/gradle/wrapper
+          key: gradle-examples-${{ hashFiles('examples/native/android/*/app/build.gradle.kts', 'examples/native/android/*/gradle/**', 'packages/design-system-android/gradle/**') }}
+          restore-keys: gradle-
+      - name: Test and build
+        run: |
+          for app in examples/native/android/*/; do
+            (cd "$app" && ./gradlew testDebugUnitTest verifyRoborazziDebug lintDebug assembleDebug assembleRelease && ./gradlew --stop)
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-examples
+          path: examples/native/android/*/app/build/outputs/apk/debug/*.apk
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: android-examples-reports
+          path: |
+            examples/native/android/*/app/build/reports
+            examples/native/android/*/app/build/outputs/roborazzi
 
   # Builds only, so that a simulator that hangs cannot stop the tests of the other jobs.
   ios-build:
