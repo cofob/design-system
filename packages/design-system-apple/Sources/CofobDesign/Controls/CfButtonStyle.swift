@@ -72,10 +72,19 @@ private struct CfButton: View {
   @ViewBuilder private var systemButton: some View {
     switch style.variant {
     case .primary: button.buttonStyle(.borderedProminent).tint(Color(palette.accentSolid))
-    case .secondary: button.buttonStyle(.bordered).tint(Color(palette.accent))
+    case .secondary: button.buttonStyle(.bordered).tint(secondaryTint)
     case .ghost: button.buttonStyle(.borderless).tint(Color(palette.accent))
     case .danger: button.buttonStyle(.borderedProminent).tint(Color(palette.dangerSolid))
     }
+  }
+
+  /// The Mac draws a neutral button without a tint. iOS colors the text with the tint around the button.
+  private var secondaryTint: Color? {
+    #if os(macOS)
+      nil
+    #else
+      Color(palette.accent)
+    #endif
   }
 }
 
