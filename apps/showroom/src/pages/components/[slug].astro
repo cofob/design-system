@@ -30,7 +30,7 @@ const examples = getComponentExamples(component.name);
 <Layout title={component.name} description={component.description}>
   <PageHeader title={component.name} description={component.description} />
 
-  <ComponentDocs>
+  <ComponentDocs component={component.name}>
     <Fragment slot="native">
       <ExampleList {examples} framework="native" />
       {
