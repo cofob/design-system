@@ -94,6 +94,8 @@ private class Media3Player(private val player: Player) : CfMediaPlayer, Player.L
         private set
     override var subtitles: String by mutableStateOf("")
         private set
+    override var failed: Boolean by mutableStateOf(player.playerError != null)
+        private set
     private var ratio by mutableFloatStateOf(0f)
 
     override fun onEvents(player: Player, events: Player.Events) = update()
@@ -112,6 +114,7 @@ private class Media3Player(private val player: Player) : CfMediaPlayer, Player.L
         position = player.currentPosition.milliseconds
         duration = player.duration.takeIf { it != C.TIME_UNSET }?.milliseconds ?: Duration.ZERO
         volume = player.volume
+        failed = player.playerError != null
     }
 
     override fun play() {

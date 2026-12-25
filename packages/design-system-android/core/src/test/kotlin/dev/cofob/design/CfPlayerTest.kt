@@ -1,12 +1,16 @@
 package dev.cofob.design
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
@@ -33,8 +37,10 @@ class SilentPlayer(length: Duration = 60.seconds) : CfMediaPlayer {
     override var duration by mutableStateOf(length)
     override var volume by mutableFloatStateOf(0.8f)
     override var subtitles by mutableStateOf("")
+    override var failed by mutableStateOf(false)
 
     override fun play() {
+        failed = false
         playing = true
     }
 
@@ -119,6 +125,25 @@ class CfPlayerTest(style: CfStyle) : StyleTest(style) {
         rule.runOnIdle { player.pause() }
         rule.mainClock.advanceTimeBy(3500)
         rule.onNodeWithContentDescription("Play video").assertExists()
+    }
+
+    @Test
+    fun playbackError() {
+        setContent {
+            Column {
+                CfAudioPlayer(player)
+                CfAudioPlayer(player, waveform = listOf(0.2f, 1f), labels = cfAudioPlayerLabels(error = "Message is damaged"))
+                CfVideoPlayer(player, "Walk")
+            }
+        }
+        rule.onNodeWithText("Video cannot be played").assertDoesNotExist()
+        rule.runOnIdle { player.failed = true }
+        for (text in listOf("Audio cannot be played", "Message is damaged", "Video cannot be played")) {
+            rule.onNodeWithText(text).assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        }
+        rule.onNodeWithContentDescription("Play video").performClick()
+        rule.onNodeWithText("Video cannot be played").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Pause video").assertExists()
     }
 
     @Test

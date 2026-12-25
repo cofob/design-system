@@ -152,6 +152,8 @@
     <string name="cf_pause_video">Pause video</string>
     <string name="cf_mute_video">Mute video</string>
     <string name="cf_unmute_video">Unmute video</string>
+    <string name="cf_audio_error">Audio cannot be played</string>
+    <string name="cf_video_error">Video cannot be played</string>
     <string name="cf_playback_position">Playback position</string>
     <string name="cf_volume">Volume</string>
     <string name="cf_time_of">%1$s of %2$s</string>

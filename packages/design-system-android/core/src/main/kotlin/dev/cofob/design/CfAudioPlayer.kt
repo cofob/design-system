@@ -44,7 +44,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.time.Duration
 
-/** Names of the parts of a [CfAudioPlayer] for screen readers. */
+/** Names of the parts of a [CfAudioPlayer] for screen readers, and the visible text after an error. */
 @Immutable
 public class CfAudioPlayerLabels(
     public val play: String,
@@ -53,6 +53,7 @@ public class CfAudioPlayerLabels(
     public val mute: String,
     public val unmute: String,
     public val volume: String,
+    public val error: String,
 )
 
 @Composable
@@ -63,7 +64,8 @@ public fun cfAudioPlayerLabels(
     mute: String = stringResource(R.string.cf_mute_audio),
     unmute: String = stringResource(R.string.cf_unmute_audio),
     volume: String = stringResource(R.string.cf_volume),
-): CfAudioPlayerLabels = CfAudioPlayerLabels(play, pause, timeline, mute, unmute, volume)
+    error: String = stringResource(R.string.cf_audio_error),
+): CfAudioPlayerLabels = CfAudioPlayerLabels(play, pause, timeline, mute, unmute, volume, error)
 
 /**
  * Controls for audio.
@@ -137,6 +139,7 @@ private fun FullPlayer(playback: Playback, enabled: Boolean, labels: CfAudioPlay
                 style = timeStyle(),
             )
         }
+        if (player.failed) Box(Modifier.padding(start = metrics.space2, end = metrics.space2, bottom = metrics.space2)) { ErrorText(labels.error) }
     }
 }
 
@@ -163,37 +166,39 @@ private fun VoiceMessage(
     val metrics = CofobTheme.metrics
     val player = playback.player
     val interactionSource = remember { MutableInteractionSource() }
-    Row(
-        modifier.widthIn(min = 224.dp).fillMaxWidth(),
-        Arrangement.spacedBy(metrics.space2),
-        Alignment.CenterVertically,
-    ) {
-        Box(
-            Modifier
-                .clickable(interactionSource, clickIndication(), enabled, role = Role.Button) { playback.toggle() }
-                .semantics { contentDescription = if (player.playing) labels.pause else labels.play }
-                .minimumInteractiveComponentSize()
-                .focusRing(interactionSource, metrics.radiusFull)
-                .alpha(if (enabled) 1f else 0.5f)
-                .background(if (interactionSource.isHighlighted()) colors.accentHover else colors.accent, CircleShape)
-                .size(metrics.controlHeightSm),
-            Alignment.Center,
+    Column(modifier.widthIn(min = 224.dp).fillMaxWidth()) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(metrics.space2),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            val icon = if (player.playing) CfIcons.Pause else CfIcons.Play
-            Icon(icon, contentDescription = null, Modifier.size(metrics.icon4), colors.accentContrast)
+            Box(
+                Modifier
+                    .clickable(interactionSource, clickIndication(), enabled, role = Role.Button) { playback.toggle() }
+                    .semantics { contentDescription = if (player.playing) labels.pause else labels.play }
+                    .minimumInteractiveComponentSize()
+                    .focusRing(interactionSource, metrics.radiusFull)
+                    .alpha(if (enabled) 1f else 0.5f)
+                    .background(if (interactionSource.isHighlighted()) colors.accentHover else colors.accent, CircleShape)
+                    .size(metrics.controlHeightSm),
+                Alignment.Center,
+            ) {
+                val icon = if (player.playing) CfIcons.Pause else CfIcons.Play
+                Icon(icon, contentDescription = null, Modifier.size(metrics.icon4), colors.accentContrast)
+            }
+            MediaSlider(
+                playback.progress,
+                playback::seek,
+                labels.timeline,
+                playback.timeText(),
+                Modifier.weight(1f),
+                enabled,
+                track = { Waveform(levels, it) },
+            )
+            // A short recording shows its length until it plays.
+            val time = if (!player.playing && player.position <= Duration.ZERO) playback.duration else player.position
+            Text(formatTime(time), Modifier.clearAndSetSemantics {}, colors.textMuted, style = timeStyle())
         }
-        MediaSlider(
-            playback.progress,
-            playback::seek,
-            labels.timeline,
-            playback.timeText(),
-            Modifier.weight(1f),
-            enabled,
-            track = { Waveform(levels, it) },
-        )
-        // A short recording shows its length until it plays.
-        val time = if (!player.playing && player.position <= Duration.ZERO) playback.duration else player.position
-        Text(formatTime(time), Modifier.clearAndSetSemantics {}, colors.textMuted, style = timeStyle())
+        if (player.failed) ErrorText(labels.error)
     }
 }
 
