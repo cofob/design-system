@@ -29,6 +29,7 @@ pub use components::{
     },
     app_shell::{AppShell, AppShellWidth},
     attachment_list::{Attachment, AttachmentLabels, AttachmentList},
+    audio_player::{AudioPlayer, AudioPlayerLabels, Playback, PlaybackAction},
     avatar::Avatar,
     badge::{Badge, BadgeVariant},
     bash::{CodeToken, CodeTokenKind, tokenize_bash_command},
@@ -86,6 +87,7 @@ pub use components::{
     inline_emoji::InlineEmoji,
     kbd::Kbd,
     layout::{Align, Gap},
+    lightbox::{Lightbox, LightboxLinks},
     line_chart::{
         LineChart, LineChartAxis, LineChartCursorMode, LineChartPoint, LineChartPosition,
         LineChartReference, LineChartSeries, LineChartTimeField, LineChartXType,
@@ -96,6 +98,7 @@ pub use components::{
     list::{List, ListItem, ListVariant},
     listbox::{Listbox, ListboxItem},
     log::{Log, LogLine, LogTone},
+    media_grid::{MediaGrid, MediaGridVariant, MediaItem},
     menu::{MenuEntry, MenuGroup, MenuItem},
     menu_bar::MenuBar,
     message_composer::{MessageComposer, MessageFile, MessageSuggestion, MessageSuggestions},
@@ -110,6 +113,7 @@ pub use components::{
     password_input::PasswordInput,
     poll::{Poll, PollLabels, PollOption},
     popover::Popover,
+    post_card::{LatestPostCard, PostCard, PostSummary, SearchResultCard},
     progress::Progress,
     prose::{Prose, ProseItem, ProseList, ProseSize, ProseText},
     radio::Radio,
@@ -166,6 +170,8 @@ pub use components::{
     },
     trigger::Trigger,
     uptime_bar::{UptimeBar, UptimePeriod},
+    video_player::{VideoPlayer, VideoSource},
+    voice_recorder::{VoiceRecorder, VoiceRecorderLabels, VoiceRecorderState},
 };
 pub use icon::Icon;
 pub use scope::{DensityExt, Scoped, ThemeProvider};

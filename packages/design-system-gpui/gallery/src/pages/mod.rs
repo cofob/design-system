@@ -127,6 +127,8 @@ pages! {
         spinner "spinner" "Spinner" state true false,
         circular_progress "circular-progress" "CircularProgress" plain true false,
         skeleton "skeleton" "Skeleton" plain false true,
+        audio_player "audio-player" "AudioPlayer" plain false true,
+        video_player "video-player" "VideoPlayer" plain false false,
     }
     "Navigation and interaction" {
         pagination "pagination" "Pagination" plain true false,
@@ -154,9 +156,14 @@ pages! {
     "Brand and content" {
         blue_line "blue-line" "BlueLine" plain false false,
         navbar "navbar" "Navbar" plain false false,
+        post_card "post-card" "PostCard" plain false false,
+        latest_post_card "latest-post-card" "LatestPostCard" plain false false,
+        search_result_card "search-result-card" "SearchResultCard" plain false false,
         responsive_image "responsive-image" "ResponsiveImage" plain false true,
         avatar "avatar" "Avatar" plain true true,
         inline_emoji "inline-emoji" "InlineEmoji" plain false false,
+        media_grid "media-grid" "MediaGrid" plain false false,
+        lightbox "lightbox" "Lightbox" plain false false,
         figure "figure" "Figure" plain false false,
         chat_thread "chat-thread" "ChatThread" plain false true,
         message_composer "message-composer" "MessageComposer" plain false false,
@@ -166,6 +173,7 @@ pages! {
         link_preview "link-preview" "LinkPreview" plain false false,
         attachment_list "attachment-list" "AttachmentList" plain false false,
         emoji_picker "emoji-picker" "EmojiPicker" state false false,
+        voice_recorder "voice-recorder" "VoiceRecorder" plain false false,
         sticker "sticker" "Sticker" plain false true,
         animated_sticker "animated-sticker" "AnimatedSticker" plain false false,
         animated_emoji "animated-emoji" "AnimatedEmoji" plain false false,

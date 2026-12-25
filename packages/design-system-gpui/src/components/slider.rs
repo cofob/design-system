@@ -11,12 +11,16 @@ use gpui_kit::base::{
 };
 
 use crate::{
-    components::field::{FieldMessage, FieldPlace, field_label},
+    components::{
+        field::{FieldMessage, FieldPlace, field_label},
+        waveform::waveform,
+    },
     focus_ring::{focus_ring, focus_visible},
     focus_target::{focus_target, forward_focus},
     number::NumberRules,
     scope,
-    theme::{Theme, color, length, tabular_numbers},
+    theme::{Theme, color, length, mix, shadow, tabular_numbers},
+    tokens::{SHADOW_XS_DARK, SHADOW_XS_LIGHT},
 };
 
 type NumberHandler = Rc<dyn Fn(f64, &mut Window, &mut App)>;
@@ -50,7 +54,14 @@ pub struct Slider {
     on_value_commit: Option<NumberHandler>,
     focus: Option<FocusHandle>,
     colors: Vec<Hsla>,
+    media: Option<Media>,
     focus_target: Option<FocusHandle>,
+}
+
+/// A slider of a player: a thin line, or the levels of the sound. It has no label and no steps.
+struct Media {
+    name: SharedString,
+    levels: Option<Rc<[f32]>>,
 }
 
 focus_target!(Slider);
@@ -74,6 +85,7 @@ impl Slider {
             on_value_commit: None,
             focus: None,
             colors: Vec::new(),
+            media: None,
             focus_target: None,
         }
     }
@@ -161,6 +173,19 @@ impl Slider {
         self.colors = colors;
         self
     }
+
+    /// Shows only the track of a player. The name has the text of the value.
+    pub(crate) fn media(
+        mut self,
+        name: impl Into<SharedString>,
+        levels: Option<Rc<[f32]>>,
+    ) -> Self {
+        self.media = Some(Media {
+            name: name.into(),
+            levels,
+        });
+        self
+    }
 }
 
 struct SliderValue {
@@ -205,12 +230,15 @@ impl SliderValue {
 
     fn change(&mut self, value: f32, window: &mut Window, cx: &mut Context<Self>) {
         // The slider of gpui-base has less precision. One step from the nearest lower number is the exact value.
-        let (min, step) = (self.rules.min.unwrap_or(0.), self.rules.step.unwrap_or(1.));
-        let steps = ((f64::from(value) - min) / step).round();
-        let value = if steps < 1. {
-            min
-        } else {
-            self.rules.step(Some(min), steps)
+        let min = self.rules.min.unwrap_or(0.);
+        let steps = self
+            .rules
+            .step
+            .map(|step| ((f64::from(value) - min) / step).round());
+        let value = match steps {
+            None => f64::from(value),
+            Some(steps) if steps < 1. => min,
+            Some(steps) => self.rules.step(Some(min), steps),
         };
         if value == self.value {
             return;
@@ -253,7 +281,7 @@ impl RenderOnce for Slider {
         let rules = NumberRules {
             min: Some(self.min),
             max: Some(self.max),
-            step: Some(self.step),
+            step: self.media.is_none().then_some(self.step),
             ..Default::default()
         };
         let state = window.use_keyed_state((self.id.clone(), "slider"), cx, |window, cx| {
@@ -273,17 +301,32 @@ impl RenderOnce for Slider {
             None => value.to_string(),
         });
 
-        let track = track(&slider, self.colors, &focus, disabled, &theme, window, cx);
+        let track = match &self.media {
+            Some(media) => media_track(
+                &slider,
+                media.levels.clone(),
+                &focus,
+                disabled,
+                &theme,
+                window,
+                cx,
+            ),
+            None => track(&slider, self.colors, &focus, disabled, &theme, window, cx),
+        };
         let control = base::Slider::new(&slider)
             .disabled(disabled)
             // The slider of gpui-base gives screen readers only the number, so the name has the text.
-            .accessibility_label(match self.format_value {
-                Some(_) => format!("{}, {shown}", self.label).into(),
-                None => self.label.clone(),
+            .accessibility_label(match (&self.media, self.format_value) {
+                (Some(media), _) => media.name.clone(),
+                (None, Some(_)) => format!("{}, {shown}", self.label).into(),
+                (None, None) => self.label.clone(),
             })
             .when(!disabled, |this| this.track_focus(&focus))
             .w_full()
             .child(track);
+        if self.media.is_some() {
+            return control.into_any_element();
+        }
 
         let place = scope::values().field;
         let inline = self.layout == SliderLayout::Inline || matches!(place, FieldPlace::Side(_));
@@ -339,6 +382,7 @@ impl RenderOnce for Slider {
                 }
             })
             .children(hint.map(|hint| div().pl(length(place.indent(&theme))).child(hint)))
+            .into_any_element()
     }
 }
 
@@ -426,6 +470,104 @@ fn track(
                 .left(length(thumb / 2.))
                 .right(length(thumb / 2.))
                 .children(filled)
+                .child(
+                    SliderThumb::new(slider)
+                        .disabled(disabled)
+                        .absolute()
+                        .top(length((height - thumb) / 2.))
+                        .left(relative(part))
+                        .ml(length(-thumb / 2.))
+                        .child(focus_ring(dot, ring, length(thumb / 2.), theme)),
+                ),
+        )
+        .into_any_element()
+}
+
+/// The track of a player.
+fn media_track(
+    slider: &Entity<SliderState>,
+    levels: Option<Rc<[f32]>>,
+    focus: &FocusHandle,
+    disabled: bool,
+    theme: &Theme,
+    window: &mut Window,
+    cx: &mut App,
+) -> AnyElement {
+    let (palette, metrics) = (theme.palette, theme.metrics);
+    let part = slider.read(cx).percentage().end;
+    let ring = focus_visible(focus, window);
+    // The parts are on top of each other, so a disabled slider has mixed colors and no opacity.
+    let shown = |value| {
+        let value = color(value);
+        if disabled {
+            mix(value, color(palette.surface_muted), 0.5)
+        } else {
+            value
+        }
+    };
+    let (accent, rest) = (shown(palette.accent), shown(palette.border_strong));
+    let track = SliderTrack::new(slider)
+        .disabled(disabled)
+        .relative()
+        .w_full()
+        .cursor(if disabled {
+            CursorStyle::OperationNotAllowed
+        } else {
+            CursorStyle::PointingHand
+        });
+    if let Some(levels) = levels {
+        let drawing = div()
+            .size_full()
+            .child(waveform(levels, Some(part), accent, rest));
+        return track
+            .h(length(28. * metrics.density_scale))
+            .child(SliderIndicator::new(slider).size_full().child(focus_ring(
+                drawing,
+                ring,
+                length(metrics.radius_sm),
+                theme,
+            )))
+            .into_any_element();
+    }
+    let (height, line, thumb) = (24., metrics.icon_4 - 10., metrics.icon_4);
+    let place = (height - line) / 2.;
+    let bar = |fill: Hsla| {
+        div()
+            .absolute()
+            .top(length(place))
+            .h(length(line))
+            .rounded_full()
+            .bg(fill)
+    };
+    let dot = div()
+        .size(length(thumb))
+        .rounded_full()
+        .bg(accent)
+        .border_2()
+        .border_color(color(palette.surface_raised))
+        .shadow(shadow(if theme.dark {
+            SHADOW_XS_DARK
+        } else {
+            SHADOW_XS_LIGHT
+        }));
+    track
+        .h(length(height))
+        .child(bar(rest).left_0().w_full())
+        .child(
+            // The center of the thumb moves along this part.
+            SliderIndicator::new(slider)
+                .absolute()
+                .top_0()
+                .h_full()
+                .left(length(thumb / 2.))
+                .right(length(thumb / 2.))
+                .child(
+                    bar(accent)
+                        .left(length(-thumb / 2.))
+                        .pr(length(thumb / 2.))
+                        .w(relative(part))
+                        .min_w(length(thumb / 2.)),
+                )
                 .child(
                     SliderThumb::new(slider)
                         .disabled(disabled)

@@ -89,3 +89,24 @@ pub fn map() -> Arc<Image> {
         r##"viewBox="0 0 16 8" width="640" height="320"><path fill="#d9f99d" d="M0 0h16v8H0"/><path stroke="#fff" fill="none" d="M0 6 9 3l7 1M7 0l2 8"/>"##,
     )
 }
+
+/// A ridge at sunset.
+pub fn ridge() -> Arc<Image> {
+    landscape("#fdba74", "#475569", "m0 9 7-7 9 7")
+}
+
+/// A lake between two hills.
+pub fn lake() -> Arc<Image> {
+    landscape("#7dd3fc", "#166534", "m0 9 5-5 4 3 3-3 4 5")
+}
+
+/// Green trees.
+pub fn trees() -> Arc<Image> {
+    landscape("#bbf7d0", "#15803d", "m1 9 3-7 3 7 2-5 3 5 2-6 2 6")
+}
+
+fn landscape(sky: &str, ground: &str, path: &str) -> Arc<Image> {
+    drawing(&format!(
+        r##"viewBox="0 0 16 9" width="1280" height="720"><path fill="{sky}" d="M0 0h16v9H0"/><path fill="{ground}" d="{path}"/>"##
+    ))
+}

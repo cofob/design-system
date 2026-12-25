@@ -6,7 +6,10 @@ use gpui::{
     img,
 };
 
-use crate::example::{drawing, example, page, wide_example};
+use crate::{
+    drawings::{lake, ridge},
+    example::{example, page, wide_example},
+};
 
 fn photo(image: Arc<Image>) -> impl IntoElement {
     div()
@@ -16,21 +19,15 @@ fn photo(image: Arc<Image>) -> impl IntoElement {
 }
 
 pub fn examples(window: &mut Window, cx: &mut App) -> Div {
-    let ridge = drawing(
-        r##"viewBox="0 0 16 9" width="1280" height="720"><path fill="#fdba74" d="M0 0h16v9H0"/><path fill="#475569" d="m0 9 7-7 9 7"/>"##,
-    );
-    let lake = drawing(
-        r##"viewBox="0 0 16 9" width="1280" height="720"><path fill="#7dd3fc" d="M0 0h16v9H0"/><path fill="#166534" d="m0 9 5-5 4 3 3-3 4 5"/>"##,
-    );
     let code = CodeBlock::new("code", "npm start").language("bash");
     page(window, cx)
         .child(wide_example(
             "Basic",
-            Figure::new("basic", photo(ridge)).caption("The ridge at sunset."),
+            Figure::new("basic", photo(ridge())).caption("The ridge at sunset."),
         ))
         .child(wide_example(
             "Number and credit",
-            Figure::new("credit", photo(lake))
+            Figure::new("credit", photo(lake()))
                 .number("1")
                 .caption("The lake in July.")
                 .credit("Photo: Ada Lovelace"),

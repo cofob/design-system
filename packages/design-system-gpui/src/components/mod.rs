@@ -4,6 +4,7 @@ pub mod alert;
 pub mod animated_sticker;
 pub mod app_shell;
 pub mod attachment_list;
+pub mod audio_player;
 pub mod avatar;
 pub mod badge;
 pub mod bash;
@@ -63,6 +64,7 @@ pub mod inline_emoji;
 mod input_action;
 pub mod kbd;
 pub mod layout;
+pub mod lightbox;
 pub mod line_chart;
 pub mod link;
 pub mod link_item;
@@ -72,6 +74,7 @@ pub mod listbox;
 pub mod log;
 #[cfg(feature = "markdown")]
 pub mod markdown;
+pub mod media_grid;
 pub mod menu;
 pub mod menu_bar;
 pub mod message_composer;
@@ -90,6 +93,7 @@ mod picture;
 mod pointer_track;
 pub mod poll;
 pub mod popover;
+pub mod post_card;
 pub mod progress;
 pub mod prose;
 pub mod radio;
@@ -149,6 +153,9 @@ pub mod trigger;
 mod typed_input;
 pub mod uptime_bar;
 mod value;
+pub mod video_player;
+pub mod voice_recorder;
+pub mod waveform;
 
 /// Children and styles for an element with the fields `children` and `style`.
 macro_rules! children_and_styles {

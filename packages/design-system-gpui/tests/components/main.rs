@@ -16,6 +16,7 @@ mod layout;
 mod lists;
 #[cfg(feature = "markdown")]
 mod markdown;
+mod media;
 mod menus;
 mod messages;
 mod navigation;

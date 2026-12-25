@@ -20,6 +20,7 @@ const LAYERS: &[&str] = &[
     "confirm-dialog",
     "dialog",
     "drawer",
+    "lightbox",
     "sidebar",
     "toast-provider",
 ];
@@ -63,6 +64,7 @@ const OPEN: &[(&str, &[&str])] = &[
     ("navbar", &["tab", "enter"]),
     ("popover", &["tab", "enter"]),
     ("sidebar", &["tab", "tab", "tab", "enter"]),
+    ("lightbox", &["tab", "enter"]),
     ("listbox", &["tab"]),
     ("select", &["tab", "tab", "tab", "space", "down"]),
 ];
