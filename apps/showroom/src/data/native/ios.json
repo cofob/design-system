@@ -363,10 +363,14 @@
     "styles": ["cofob", "system"]
   },
   "Board": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfBoard",
+    "styles": ["cofob", "system"]
   },
   "Calendar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCalendar",
+    "styles": ["cofob", "system"]
   },
   "Stat": {
     "state": "done",
@@ -374,10 +378,14 @@
     "styles": ["cofob", "system"]
   },
   "Sparkline": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSparkline",
+    "styles": ["cofob", "system"]
   },
   "LineChart": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLineChart",
+    "styles": ["cofob", "system"]
   },
   "Swatch": {
     "state": "done",
@@ -420,7 +428,9 @@
     "styles": ["cofob", "system"]
   },
   "UptimeBar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfUptimeBar",
+    "styles": ["cofob", "system"]
   },
   "Spinner": {
     "state": "done",
@@ -464,7 +474,9 @@
     "styles": ["cofob", "system"]
   },
   "TableOfContents": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTableOfContents",
+    "styles": ["cofob", "system"]
   },
   "Sidebar": {
     "state": "done",
@@ -563,13 +575,19 @@
     "reason": "Part of a web page."
   },
   "PostCard": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPostCard",
+    "styles": ["cofob", "system"]
   },
   "LatestPostCard": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLatestPostCard",
+    "styles": ["cofob", "system"]
   },
   "SearchResultCard": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSearchResultCard",
+    "styles": ["cofob", "system"]
   },
   "ResponsiveImage": {
     "state": "done",
