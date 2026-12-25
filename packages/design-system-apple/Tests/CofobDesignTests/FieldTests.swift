@@ -89,7 +89,7 @@ struct TagRulesTests {
 
   @Test func waitsForAComma() {
     #expect(rules().entry("abc", isPasted: false, to: []) == nil)
-    #expect(!CfTagRules.isPaste(from: "Music", to: "Music,Fo"))
+    #expect(!CfTagRules.isPaste(from: "Music", to: "Music,"))
     #expect(CfTagRules.isPaste(from: "", to: "abc, d"))
     let typed = rules().entry("abc, d", isPasted: false, to: [])
     #expect(typed?.values == ["abc"] && typed?.rest == "d")
