@@ -182,11 +182,34 @@ pub use scope::{DensityExt, Scoped, ThemeProvider};
 pub use theme::{ColorMode, Density, Size, Theme, color, length};
 pub use window::open_window;
 
-use gpui::App;
-use std::borrow::Cow;
+use gpui::{App, FontFallbacks, Styled};
+use std::{borrow::Cow, sync::LazyLock};
 
 /// The font family of the design system.
 pub const FONT_FAMILY: &str = "Manrope";
+
+/// Fonts for signs that Manrope does not have, such as ⌘ and ✓.
+///
+/// Without names, gpui on Linux chooses the font of a semibold sign by the order of the font files on the disk, which is
+/// different on each machine.
+static SIGN_FONTS: LazyLock<Option<FontFallbacks>> = LazyLock::new(|| {
+    let families = [
+        "DejaVu Sans",
+        "DejaVu Sans Mono",
+        "Noto Sans Symbols",
+        "Noto Sans Symbols 2",
+        "Noto Sans Symbols2",
+        "FreeSans",
+    ];
+    cfg!(any(target_os = "linux", target_os = "freebsd"))
+        .then(|| FontFallbacks::from_fonts(families.map(String::from).into()))
+});
+
+/// Sets the fonts for signs. Use it for each element that shows a sign as text.
+pub(crate) fn sign_fonts<E: Styled>(mut element: E) -> E {
+    element.text_style().font_fallbacks.clone_from(&SIGN_FONTS);
+    element
+}
 
 /// Loads the fonts and sets the theme. Call it before you open a window.
 pub fn init(cx: &mut App) {

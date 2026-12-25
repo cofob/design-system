@@ -1,12 +1,12 @@
 use gpui::{
     App, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div, px,
-    relative,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
+    prelude::FluentBuilder as _, px, relative,
 };
 
 use crate::{
     components::text_flow::{TextPart, raise},
-    shortcut,
+    shortcut, sign_fonts,
     theme::{Theme, color, length},
     tokens::{FONT_WEIGHT_NORMAL, FONT_WEIGHT_SEMIBOLD},
 };
@@ -106,6 +106,7 @@ impl RenderOnce for Kbd {
             .text_size(size)
             .font_weight(FontWeight(FONT_WEIGHT_SEMIBOLD))
             .line_height(relative(1.35))
+            .map(sign_fonts)
             .children(self.keys.into_iter().enumerate().flat_map(|(index, key)| {
                 let separator = (index > 0).then(|| {
                     div()

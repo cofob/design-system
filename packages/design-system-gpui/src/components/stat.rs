@@ -9,6 +9,7 @@ use crate::{
         text_flow::{TextPart, line},
         tone::Tone,
     },
+    sign_fonts,
     theme::{Size, Theme, color, length},
     tokens::{FONT_WEIGHT_BOLD, FONT_WEIGHT_MEDIUM, FONT_WEIGHT_SEMIBOLD},
 };
@@ -176,6 +177,7 @@ impl RenderOnce for Stat {
                 .text_color(colors.text)
                 .text_size(theme.font_size(metrics.font_xs, window))
                 .font_weight(FontWeight(FONT_WEIGHT_SEMIBOLD))
+                .map(sign_fonts)
                 .child(match trend.direction {
                     TrendDirection::Up => "↑",
                     TrendDirection::Down => "↓",
