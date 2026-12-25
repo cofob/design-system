@@ -4,14 +4,41 @@
   /// The decisions that differ between the Mac and touch devices.
   enum CfPlatform {
     static let defaultDensity = CfDensity.comfortable
+    static let hasPointer = false
+
+    @MainActor static func writeClipboard(_ text: String) -> Bool {
+      UIPasteboard.general.string = text
+      return true
+    }
 
     /// The only place that reads the sizes of a density step.
     static func metrics(in environment: EnvironmentValues) -> CfMetrics {
       switch environment.cofobTheme.density {
       case .comfortable: .comfortable
       case .compact: .compact
-      case .dense: .dense
+      case .dense: denseForTouch
       }
+    }
+
+    /// The heights that tokens.css has for a coarse pointer.
+    private static let denseForTouch: CfMetrics = {
+      var metrics = CfMetrics.dense
+      metrics.controlHeightXs = 24
+      metrics.controlHeightSm = 28
+      metrics.controlHeightMd = 32
+      metrics.controlHeightLg = 36
+      metrics.rowHeightSm = 24
+      metrics.rowHeightMd = 28
+      metrics.rowHeightLg = 36
+      return metrics
+    }()
+
+    /// The smallest side of the area that a finger can press.
+    static func targetSize(in environment: EnvironmentValues) -> Double {
+      let isDense =
+        environment.cfDenseTargets && environment.cofobTheme.density == .dense
+        && environment.horizontalSizeClass == .regular
+      return isDense ? 28 : 44
     }
 
     static func size(_ size: CfFontSize, in environment: EnvironmentValues) -> Double {
@@ -33,13 +60,25 @@
       return UIFont.preferredFont(forTextStyle: native, compatibleWith: traits).pointSize
     }
 
-    /// The size of a stock control.
-    static func controlSize(_ size: CfControlSize, density: CfDensity) -> ControlSize {
+    static func spinnerSize(_ size: CfControlSize) -> ControlSize {
       switch size {
       case .sm: .small
       case .md: .regular
       case .lg: .large
       }
+    }
+
+    /// The size of a stock control.
+    static func controlSize(_ size: CfControlSize, density: CfDensity) -> ControlSize {
+      let steps: [ControlSize] = [.mini, .small, .regular, .large]
+      let base = density == .comfortable ? 1 : 0
+      let offset =
+        switch size {
+        case .sm: 0
+        case .md: 1
+        case .lg: 2
+        }
+      return steps[base + offset]
     }
   }
 #endif

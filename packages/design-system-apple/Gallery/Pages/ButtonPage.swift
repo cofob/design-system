@@ -33,6 +33,18 @@ struct ButtonPage: View {
             Label("Next", systemImage: "arrow.right").labelStyle(.cfEndIcon)
           }
           .buttonStyle(.cf(.secondary))
+          Button {
+          } label: {
+            Label("Star", systemImage: "star.fill")
+            Text("12").monospacedDigit()
+          }
+          .buttonStyle(.cf(.secondary))
+        }
+      }
+      Example("Link") {
+        CfInline(gap: .sm) {
+          Link("Prices", destination: .example).buttonStyle(.cf())
+          Link("Archive", destination: .example).buttonStyle(.cf(.secondary)).disabled(true)
         }
       }
       Example("Disabled") {

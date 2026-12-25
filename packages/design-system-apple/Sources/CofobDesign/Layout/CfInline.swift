@@ -1,10 +1,5 @@
 import SwiftUI
 
-/// The space between the parts of a layout.
-public enum CfGap: String, Sendable, CaseIterable {
-  case none, xs, sm, md, lg, xl
-}
-
 public enum CfInlineAlign: String, Sendable, CaseIterable {
   case start, center, end, baseline, stretch
 }
@@ -33,18 +28,7 @@ public struct CfInline<Content: View>: View {
   }
 
   public var body: some View {
-    InlineLayout(gap: space, align: align, justify: justify) { content }
-  }
-
-  private var space: Double {
-    switch gap {
-    case .none: 0
-    case .xs: metrics.space1
-    case .sm: metrics.space2
-    case .md: metrics.space3
-    case .lg: metrics.space6
-    case .xl: metrics.space10
-    }
+    InlineLayout(gap: gap.inline(metrics), align: align, justify: justify) { content }
   }
 }
 
@@ -52,6 +36,13 @@ struct InlineLayout: Layout {
   let gap: Double
   let align: CfInlineAlign
   let justify: CfJustify
+
+  /// Makes a `Divider` vertical.
+  static var layoutProperties: LayoutProperties {
+    var properties = LayoutProperties()
+    properties.stackOrientation = .horizontal
+    return properties
+  }
 
   struct Line {
     var items: [(view: LayoutSubview, size: CGSize)] = []
