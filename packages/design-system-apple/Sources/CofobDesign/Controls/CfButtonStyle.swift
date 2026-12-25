@@ -72,7 +72,7 @@ private struct CfButton: View {
   @ViewBuilder private var systemButton: some View {
     switch style.variant {
     case .primary: button.buttonStyle(.borderedProminent).tint(Color(palette.accentSolid))
-    case .secondary: button.buttonStyle(.bordered).tint(nil)
+    case .secondary: button.buttonStyle(.bordered).tint(Color(palette.accent))
     case .ghost: button.buttonStyle(.borderless).tint(Color(palette.accent))
     case .danger: button.buttonStyle(.borderedProminent).tint(Color(palette.dangerSolid))
     }

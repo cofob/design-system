@@ -41,18 +41,22 @@ private struct CfSwitch: View {
           }
           .buttonStyle(CofobSwitchStyle(size: size, isOn: configuration.isOn))
           .focusEffectDisabled()
-          // The stock switch gives the role, the value, and the action.
-          .accessibilityRepresentation { systemSwitch }
+          // The stock switch as a representation exposes its texts as elements at wrong positions.
+          .accessibilityRemoveTraits(.isButton)
+          .accessibilityAddTraits(.isToggle)
+          .accessibilityValue(Text(verbatim: configuration.isOn ? "1" : "0"))
         case .system:
-          systemSwitch.controlSize(CfPlatform.controlSize(size, density: theme.density)).cfTarget()
+          Toggle(configuration)
+            .toggleStyle(.switch)
+            .foregroundStyle(.cf(\.text), .cf(\.textMuted))
+            .controlSize(CfPlatform.controlSize(size, density: theme.density))
+            .cfTarget()
         }
       }
       .accessibilityHint(error.map { Text($0) } ?? Text(verbatim: ""))
       if let error { CfFieldMessage(error, isError: true).accessibilityHidden(true) }
     }
   }
-
-  private var systemSwitch: some View { Toggle(configuration).toggleStyle(.switch) }
 }
 
 private struct CofobSwitchStyle: ButtonStyle {
@@ -72,6 +76,7 @@ private struct CofobSwitchBody: View {
   @Environment(\.cfMetrics) private var metrics
   @Environment(\.isEnabled) private var isEnabled
   @Environment(\.isFocused) private var isFocused
+  @ScaledMetric(relativeTo: .body) private var textScale = 1.0
 
   var body: some View {
     // Centers the track on the first line of the label.
@@ -115,9 +120,9 @@ private struct CofobSwitchBody: View {
 
   private var scale: Double {
     switch size {
-    case .sm: 0.875
-    case .md: 1
-    case .lg: 1.25
+    case .sm: 0.875 * textScale
+    case .md: textScale
+    case .lg: 1.25 * textScale
     }
   }
 }

@@ -54,7 +54,7 @@
         Toggle("Backup", isOn: $model.isOn).toggleStyle(.cfSwitch(error: "Connect a disk."))
       }
       defer { window.close() }
-      let toggle = try #require(window.element(.checkBox, subrole: .switch))
+      let toggle = try #require(window.element(.checkBox, subrole: style == .cofob ? .toggle : .switch))
       #expect(toggle.accessibilityHelp?() == "Connect a disk.")
       _ = toggle.accessibilityPerformPress?()
       window.settle()
@@ -72,6 +72,25 @@
       #expect(email.accessibilityHelp?() == "For replies.")
       let website = try #require(window.element(.textField, label: "Website"))
       #expect(website.accessibilityHelp?() == "Enter a full URL.")
+    }
+
+    private struct FocusedField: View {
+      @Bindable var model: Model
+      @FocusState private var isFocused: Bool
+
+      var body: some View {
+        CfTextField("Name", text: $model.text)
+          .focused($isFocused)
+          .onAppear { isFocused = true }
+      }
+    }
+
+    @Test(arguments: CfStyle.allCases) func takesTheFocusFromOutside(_ style: CfStyle) {
+      let window = open(style) { FocusedField(model: model) }
+      defer { window.close() }
+      let editor = window.firstResponder as? NSTextView
+      editor?.insertText("Ada", replacementRange: NSRange(location: NSNotFound, length: 0))
+      #expect(model.text == "Ada")
     }
 
     @Test func cutsLongText() {
