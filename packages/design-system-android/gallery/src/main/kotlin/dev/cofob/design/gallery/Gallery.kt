@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.cofob.design.CofobTheme
 
@@ -34,8 +35,9 @@ fun Gallery(page: Page?, onPageChange: (Page?) -> Unit, settings: @Composable Co
     Scaffold { insets ->
         Column(
             Modifier
+                .padding(top = insets.calculateTopPadding())
                 .verticalScroll(rememberScrollState())
-                .padding(insets)
+                .padding(bottom = insets.calculateBottomPadding())
                 .padding(metrics.space4),
             verticalArrangement = Arrangement.spacedBy(metrics.space6),
         ) {
@@ -98,7 +100,7 @@ fun <T> Choice(options: List<T>, selected: T, onSelect: (T) -> Unit) {
                 shape = SegmentedButtonDefaults.itemShape(index, options.size),
                 icon = {},
             ) {
-                Text(option.toString(), maxLines = 1)
+                Text(option.toString(), overflow = TextOverflow.Ellipsis, maxLines = 1)
             }
         }
     }

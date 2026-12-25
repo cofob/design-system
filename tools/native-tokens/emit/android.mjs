@@ -75,7 +75,10 @@ ${numbers.map(([name]) => `    public val ${camel(name)}: ${type(name)},`).join(
     public companion object {
 ${Object.entries(steps)
   .map(
-    ([step, values]) => `        ${step === "dense-touch" ? "internal" : "public"} val ${pascal(step)}: CfMetrics = CfMetrics(
+    ([
+      step,
+      values,
+    ]) => `        ${step === "dense-touch" ? "internal" : "public"} val ${pascal(step)}: CfMetrics = CfMetrics(
 ${values.fonts.map(([name, { small, large }]) => `            ${camel(name)} = CfFontSize(${small}.sp, ${large}.sp),`).join("\n")}
 ${values.numbers.map(([name, value]) => `            ${camel(name)} = ${literal(name, value)},`).join("\n")}
         )`,
