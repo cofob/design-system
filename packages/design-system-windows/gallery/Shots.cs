@@ -1,0 +1,178 @@
+using System.Runtime.InteropServices.WindowsRuntime;
+using Cofob.DesignSystem;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Imaging;
+using Windows.Graphics.Imaging;
+
+namespace Cofob.Gallery;
+
+/// <summary>Saves the pictures of the pages.</summary>
+static class Shots
+{
+    static readonly Windows.UI.Color dark = Windows.UI.Color.FromArgb(255, 9, 9, 11);
+
+    public static async Task Save(MainWindow window, CfTheme theme, string folder, string? page)
+    {
+        CfRing.AnimationsEnabled = false;
+        foreach (var names in PageNames.All.Where(names => page is null || page.Split(',').Contains(names.Name)))
+        {
+            foreach (var picture in names.Pictures)
+            {
+                var parts = picture.Split('.');
+                window.ClosePage();
+                theme.Style = Enum.Parse<CfStyle>(parts[1], true);
+                theme.ColorMode = parts[2] == "dark" ? CfColorMode.Dark : CfColorMode.Light;
+                theme.Density = parts.Length > 4 ? Enum.Parse<CfDensity>(parts[3], true) : CfDensity.Compact;
+                window.Open(names.Name);
+                window.Page.Panel.FlowDirection = parts[2] == "rtl" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+                var path = Path.Combine(folder, picture);
+                if (parts[2] == "states")
+                {
+                    await SaveStates(window, path);
+                }
+                else if (parts[2] == "popup")
+                {
+                    await SavePopups(window, theme, names.Name, path);
+                }
+                else
+                {
+                    await Settle();
+                    var panel = window.Page.Panel;
+                    // The items of a list come in with a longer transition.
+                    if (HasList(panel)) await Task.Delay(1000);
+                    panel.Background = new SolidColorBrush(theme.ColorMode == CfColorMode.Dark ? dark : Microsoft.UI.Colors.White);
+                    await Task.Delay(50);
+                    await Write(path, [await Render(panel)]);
+                }
+            }
+        }
+    }
+
+    /// <summary>The lists that the page opens, under each other, in light and dark.</summary>
+    static async Task SavePopups(MainWindow window, CfTheme theme, string page, string path)
+    {
+        var rows = new List<RenderTargetBitmap>();
+        foreach (var mode in (CfColorMode[])[CfColorMode.Light, CfColorMode.Dark])
+        {
+            window.ClosePage();
+            theme.ColorMode = mode;
+            window.Open(page);
+            await Settle();
+            window.Page.ShowPopup();
+            await Settle();
+            foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(window.Page.XamlRoot))
+            {
+                if (popup.Child is ToolTip) continue;
+                // The presenter of a flyout gives an empty picture, but its content does not.
+                var content = popup.Child is FlyoutPresenter { Content: UIElement own } ? own : Border(popup.Child) ?? popup.Child;
+                rows.Add(await Render(content));
+                popup.IsOpen = false;
+            }
+        }
+        await Write(path, rows);
+    }
+
+    /// <summary>Waits until the fonts are loaded and the short transitions are over.</summary>
+    static Task Settle() => Task.Delay(450);
+
+    /// <summary>
+    /// A row for each control: normal, under the pointer, pressed, and with the keyboard focus, in light and dark.
+    /// The states are set in code, so no input goes to the desktop.
+    /// </summary>
+    static async Task SaveStates(MainWindow window, string path)
+    {
+        var rows = new List<RenderTargetBitmap>();
+        foreach (var create in window.Page.States())
+        {
+            Control[] controls = [.. Enumerable.Range(0, 8).Select(_ => create())];
+            var row = new Grid { Width = 1160 };
+            for (var index = 0; index < controls.Length; index++)
+            {
+                row.ColumnDefinitions.Add(new());
+                var cell = new Border
+                {
+                    RequestedTheme = index < 4 ? ElementTheme.Light : ElementTheme.Dark,
+                    Background = new SolidColorBrush(index < 4 ? Microsoft.UI.Colors.White : dark),
+                    Padding = new(10),
+                    Child = controls[index],
+                };
+                controls[index].HorizontalAlignment = HorizontalAlignment.Center;
+                Grid.SetColumn(cell, index);
+                row.Children.Add(cell);
+            }
+            window.Page.Panel.Children.Clear();
+            window.Page.Panel.Children.Add(row);
+            await Settle();
+            foreach (var first in (int[])[0, 4])
+            {
+                Show(controls[first + 1], "PointerOver");
+                Show(controls[first + 2], "Pressed");
+                Show(controls[first + 3], "Focused");
+                // The frame of a field shows its focus itself, but not a plain frame, as in a Slider.
+                if (Frame(controls[first + 3]) is null or { Kind: CfFrameKind.Plain }) FocusRing.Show(controls[first + 3]);
+            }
+            await Settle();
+            rows.Add(await Render(row));
+        }
+        await Write(path, rows);
+    }
+
+    /// <summary>Some controls have one state for the pointer and the selection.</summary>
+    static void Show(Control control, string state)
+    {
+        if (Frame(control) is { IsComposite: true } frame)
+        {
+            if (state == "Focused") frame.IsFocusShown = true;
+            else frame.State = state;
+            return;
+        }
+        VisualStateManager.GoToState(control, state == "Focused" ? state : control switch
+        {
+            CheckBox check => $"{(check.IsChecked == true ? "Checked" : "Unchecked")}{state}",
+            ToggleButton { IsChecked: true } and not RadioButton => $"Checked{state}",
+            ListViewItem { IsSelected: true } => $"{state}Selected",
+            _ => state,
+        }, false);
+    }
+
+    /// <summary>The popup of a ComboBox has the size of the window. The picture shows only the list.</summary>
+    static UIElement? Border(DependencyObject element) => element is FrameworkElement { Name: "PopupBorder" } border ? border
+        : Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(element)).Select(index => Border(VisualTreeHelper.GetChild(element, index))).FirstOrDefault(found => found is not null);
+
+    static bool HasList(DependencyObject element) => element is ListViewBase
+        || Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(element)).Any(index => HasList(VisualTreeHelper.GetChild(element, index)));
+
+    static CfFieldFrame? Frame(DependencyObject element) => element as CfFieldFrame
+        ?? Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(element)).Select(index => Frame(VisualTreeHelper.GetChild(element, index))).FirstOrDefault(found => found is not null);
+
+    static async Task<RenderTargetBitmap> Render(UIElement element)
+    {
+        var bitmap = new RenderTargetBitmap();
+        await bitmap.RenderAsync(element);
+        return bitmap;
+    }
+
+    /// <summary>Writes pictures under each other. A narrow one has transparent pixels at its end.</summary>
+    static async Task Write(string path, List<RenderTargetBitmap> rows)
+    {
+        var bytes = new List<byte>();
+        var width = rows.Max(row => row.PixelWidth);
+        foreach (var row in rows)
+        {
+            foreach (var line in (await row.GetPixelsAsync()).ToArray().Chunk(row.PixelWidth * 4))
+            {
+                bytes.AddRange(line);
+                bytes.AddRange(new byte[(width - row.PixelWidth) * 4]);
+            }
+        }
+        using var file = File.Create(path);
+        var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, file.AsRandomAccessStream());
+        encoder.SetPixelData(
+            BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied,
+            (uint)width, (uint)rows.Sum(row => row.PixelHeight), 96, 96, [.. bytes]);
+        await encoder.FlushAsync();
+    }
+}

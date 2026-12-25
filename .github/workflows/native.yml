@@ -1,0 +1,206 @@
+name: Native
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/native.yml
+      - packages/design-system-android/**
+      - packages/design-system-apple/**
+      - packages/design-system-gpui/**
+      - packages/design-system-windows/**
+      - tools/native-tokens/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push does not stop a run that has started, because the runners for macOS can have a long queue.
+concurrency:
+  group: native-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  macos:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    defaults:
+      run:
+        working-directory: packages/design-system-apple
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift format lint --strict --recursive Package.swift Sources Tests Gallery
+      # Snapshots that differ go to TMPDIR.
+      - run: mkdir -p "$TMPDIR" && swift test
+        env:
+          TMPDIR: ${{ runner.temp }}/snapshots
+      # Tab stops at buttons only with this setting. Without it the keyboard tests of buttons and switches are skipped.
+      - run: defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
+        if: success() || failure()
+      - run: >-
+          xcodebuild test -project Gallery/Gallery.xcodeproj -scheme Gallery -destination platform=macOS
+          -derivedDataPath "$RUNNER_TEMP/DerivedData" -resultBundlePath "$RUNNER_TEMP/macos.xcresult"
+        if: success() || failure()
+        env:
+          # The tests of the copy buttons change the clipboard. xcodebuild removes TEST_RUNNER_ from the name.
+          TEST_RUNNER_CLIPBOARD_TESTS: "1"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: macos-results
+          path: |
+            ${{ runner.temp }}/snapshots/*.png
+            ${{ runner.temp }}/macos.xcresult
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: packages/design-system-windows
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+      TESTINGPLATFORM_TELEMETRY_OPTOUT: 1
+      NUGET_PACKAGES: ${{ github.workspace }}/.nuget
+      CF_SHOTS: ${{ github.workspace }}/windows-shots
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: packages/design-system-windows/global.json
+          cache: true
+          cache-dependency-path: packages/design-system-windows/**/packages.lock.json
+      - run: dotnet restore Cofob.DesignSystem.slnx --locked-mode
+      - run: dotnet build Cofob.DesignSystem.slnx --no-restore -c Release
+      - run: dotnet test --solution Cofob.DesignSystem.slnx --no-build -c Release --max-parallel-test-modules 1
+      # The colors of WinUI in winui.json must come from the version that the package uses.
+      - run: node ../../tools/native-tokens/windows/read-winui.mjs "$env:NUGET_PACKAGES" --check
+      - run: dotnet pack src/Cofob.DesignSystem.WinUI -c Release -o artifacts -p:Version=0.0.0-ci
+      - run: dotnet run --project tests/Package -c Release -p:CfPackageVersion=0.0.0-ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows
+          path: |
+            windows-shots
+            packages/design-system-windows/artifacts/*.nupkg
+
+  gpui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The stored screenshots come from the Mesa version of this image.
+    container: rust:1.100.0-bookworm
+    defaults:
+      run:
+        working-directory: packages/design-system-gpui
+    env:
+      CARGO_DENY: 0.22.3
+      CARGO_DENY_SHA256: f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
+    steps:
+      - uses: actions/checkout@v4
+      - run: >-
+          apt-get update && apt-get install -y --no-install-recommends
+          libfontconfig-dev libwayland-dev libx11-xcb-dev libxcb-randr0-dev libxcb-xfixes0-dev
+          libxkbcommon-dev libxkbcommon-x11-dev mesa-vulkan-drivers
+      - run: rustup toolchain install 1.101.0 --profile minimal --component clippy,rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/design-system-gpui
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      - name: Check licenses
+        run: |
+          file=cargo-deny-$CARGO_DENY-x86_64-unknown-linux-musl
+          curl -sSfLO https://github.com/EmbarkStudios/cargo-deny/releases/download/$CARGO_DENY/$file.tar.gz
+          echo "$CARGO_DENY_SHA256  $file.tar.gz" | sha256sum -c
+          tar -xzf $file.tar.gz
+          ./$file/cargo-deny check bans licenses sources
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: gpui-screenshots
+          path: packages/design-system-gpui/target/tmp/*.png
+
+  gpui-build:
+    name: gpui-build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    defaults:
+      run:
+        working-directory: packages/design-system-gpui
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.101.0 --profile minimal --component clippy,rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/design-system-gpui
+      - run: cargo build -p cofob-design-system-gallery --locked
+      - run: cargo test -p cofob-design-system --test components --locked
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      # The screenshots depend on this image. The SDK in it is not readable by other users than root.
+      image: cimg/android:2026.12.1
+      options: --user root
+    env:
+      GRADLE_USER_HOME: /tmp/gradle
+    defaults:
+      run:
+        working-directory: packages/design-system-android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/gradle/caches/modules-2
+            /tmp/gradle/wrapper
+          # The pattern must not enter the build folders. The hash is computed again after the build and fails on them.
+          key: gradle-${{ hashFiles('packages/design-system-android/*.gradle.kts', 'packages/design-system-android/*/*.gradle.kts', 'packages/design-system-android/gradle/**') }}
+          restore-keys: gradle-
+      # Two runs, because the tests and R8 at the same time need more memory.
+      - run: ./gradlew testDebugUnitTest verifyRoborazziDebug checkAbi
+      - run: ./gradlew lintDebug assembleRelease :cofob-only:checkUnusedStyle
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: android-reports
+          path: |
+            packages/design-system-android/*/build/reports
+            packages/design-system-android/*/build/outputs/roborazzi
+
+  ios:
+    name: ios (${{ matrix.device }})
+    runs-on: xcode-27
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone 17, iPad Pro 11-inch (M5)]
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      DESTINATION: platform=iOS Simulator,name=${{ matrix.device }},OS=27.2
+    defaults:
+      run:
+        working-directory: packages/design-system-apple
+    steps:
+      - uses: actions/checkout@v4
+      - run: >-
+          xcodebuild test -scheme design-system-apple-Package -destination "$DESTINATION"
+          -derivedDataPath "$RUNNER_TEMP/DerivedData" -resultBundlePath "$RUNNER_TEMP/ios-package.xcresult"
+      - run: >-
+          xcodebuild test -project Gallery/Gallery.xcodeproj -scheme "Gallery iOS" -destination "$DESTINATION"
+          -derivedDataPath "$RUNNER_TEMP/DerivedData" -resultBundlePath "$RUNNER_TEMP/ios-gallery.xcresult"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ios-results-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/*.xcresult

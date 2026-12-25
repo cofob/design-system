@@ -212,6 +212,43 @@
             <SolidColorBrush x:Key="CfAccentSolidHoverBrush" Color="#FF075985" />
             <Color x:Key="CfAccentSolidContrastColor">#FFFFFFFF</Color>
             <SolidColorBrush x:Key="CfAccentSolidContrastBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CfButtonPrimaryBackgroundBrush" Color="#FF0369A1" />
+            <SolidColorBrush x:Key="CfButtonPrimaryHoverBrush" Color="#FF075985" />
+            <SolidColorBrush x:Key="CfButtonPrimaryForegroundBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CfButtonPrimaryBorderBrush" Color="#000369A1" />
+            <SolidColorBrush x:Key="CfButtonPrimaryDisabledBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CfButtonPrimaryDisabledBackgroundBrush" Color="#8C0369A1" />
+            <SolidColorBrush x:Key="CfButtonSecondaryBackgroundBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CfButtonSecondaryHoverBrush" Color="#FFF4F4F5" />
+            <SolidColorBrush x:Key="CfButtonSecondaryForegroundBrush" Color="#FF18181B" />
+            <SolidColorBrush x:Key="CfButtonSecondaryBorderBrush" Color="#FFE4E4E7" />
+            <SolidColorBrush x:Key="CfButtonSecondaryDisabledBrush" Color="#FF808082" />
+            <SolidColorBrush x:Key="CfButtonSecondaryDisabledBackgroundBrush" Color="#8CFFFFFF" />
+            <SolidColorBrush x:Key="CfButtonGhostBackgroundBrush" Color="#00E0F2FE" />
+            <SolidColorBrush x:Key="CfButtonGhostHoverBrush" Color="#FFE0F2FE" />
+            <SolidColorBrush x:Key="CfButtonGhostForegroundBrush" Color="#FF0369A1" />
+            <SolidColorBrush x:Key="CfButtonGhostBorderBrush" Color="#000369A1" />
+            <SolidColorBrush x:Key="CfButtonGhostDisabledBrush" Color="#FF74ADCB" />
+            <SolidColorBrush x:Key="CfButtonGhostDisabledBackgroundBrush" Color="#00E0F2FE" />
+            <SolidColorBrush x:Key="CfButtonLinkBackgroundBrush" Color="#00E0F2FE" />
+            <SolidColorBrush x:Key="CfButtonLinkHoverBrush" Color="#FF075985" />
+            <SolidColorBrush x:Key="CfButtonLinkForegroundBrush" Color="#FF0369A1" />
+            <SolidColorBrush x:Key="CfButtonLinkBorderBrush" Color="#000369A1" />
+            <SolidColorBrush x:Key="CfButtonLinkDisabledBrush" Color="#FF74ADCB" />
+            <SolidColorBrush x:Key="CfButtonLinkDisabledBackgroundBrush" Color="#00E0F2FE" />
+            <SolidColorBrush x:Key="CfButtonDangerBackgroundBrush" Color="#FFB91C1C" />
+            <SolidColorBrush x:Key="CfButtonDangerHoverBrush" Color="#FF991B1B" />
+            <SolidColorBrush x:Key="CfButtonDangerForegroundBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CfButtonDangerBorderBrush" Color="#000369A1" />
+            <SolidColorBrush x:Key="CfButtonDangerDisabledBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CfButtonDangerDisabledBackgroundBrush" Color="#8CB91C1C" />
+            <x:Double x:Key="CfDisabledOpacity">0.55</x:Double>
+            <x:Double x:Key="CfFieldDisabledOpacity">0.7</x:Double>
+            <SolidColorBrush x:Key="CfFieldDisabledBrush" Color="#FF27272A" />
+            <SolidColorBrush x:Key="CfSwitchBorderDisabledBrush" Color="#FFA1A1AA" />
+            <SolidColorBrush x:Key="CfSwitchTrackDisabledBrush" Color="#FF0369A1" />
+            <SolidColorBrush x:Key="CfSwitchKnobOffDisabledBrush" Color="#FFB1B1B6" />
+            <SolidColorBrush x:Key="CfSwitchKnobOnDisabledBrush" Color="#FFFFFFFF" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Default">
             <Color x:Key="CfTerminalForeground0Color">#FFFAFAFA</Color>
@@ -422,12 +459,296 @@
             <SolidColorBrush x:Key="CfAccentSolidHoverBrush" Color="#FF075985" />
             <Color x:Key="CfAccentSolidContrastColor">#FFFFFFFF</Color>
             <SolidColorBrush x:Key="CfAccentSolidContrastBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CfButtonPrimaryBackgroundBrush" Color="#FF38BDF8" />
+            <SolidColorBrush x:Key="CfButtonPrimaryHoverBrush" Color="#FF7DD3FC" />
+            <SolidColorBrush x:Key="CfButtonPrimaryForegroundBrush" Color="#FF082F49" />
+            <SolidColorBrush x:Key="CfButtonPrimaryBorderBrush" Color="#0038BDF8" />
+            <SolidColorBrush x:Key="CfButtonPrimaryDisabledBrush" Color="#FF081E2D" />
+            <SolidColorBrush x:Key="CfButtonPrimaryDisabledBackgroundBrush" Color="#8C38BDF8" />
+            <SolidColorBrush x:Key="CfButtonSecondaryBackgroundBrush" Color="#FF27272A" />
+            <SolidColorBrush x:Key="CfButtonSecondaryHoverBrush" Color="#FF27272A" />
+            <SolidColorBrush x:Key="CfButtonSecondaryForegroundBrush" Color="#FFFAFAFA" />
+            <SolidColorBrush x:Key="CfButtonSecondaryBorderBrush" Color="#FF3F3F46" />
+            <SolidColorBrush x:Key="CfButtonSecondaryDisabledBrush" Color="#FF8E8E8E" />
+            <SolidColorBrush x:Key="CfButtonSecondaryDisabledBackgroundBrush" Color="#8C27272A" />
+            <SolidColorBrush x:Key="CfButtonGhostBackgroundBrush" Color="#00082F49" />
+            <SolidColorBrush x:Key="CfButtonGhostHoverBrush" Color="#FF082F49" />
+            <SolidColorBrush x:Key="CfButtonGhostForegroundBrush" Color="#FF38BDF8" />
+            <SolidColorBrush x:Key="CfButtonGhostBorderBrush" Color="#0038BDF8" />
+            <SolidColorBrush x:Key="CfButtonGhostDisabledBrush" Color="#FF236C8D" />
+            <SolidColorBrush x:Key="CfButtonGhostDisabledBackgroundBrush" Color="#00082F49" />
+            <SolidColorBrush x:Key="CfButtonLinkBackgroundBrush" Color="#00082F49" />
+            <SolidColorBrush x:Key="CfButtonLinkHoverBrush" Color="#FF7DD3FC" />
+            <SolidColorBrush x:Key="CfButtonLinkForegroundBrush" Color="#FF38BDF8" />
+            <SolidColorBrush x:Key="CfButtonLinkBorderBrush" Color="#0038BDF8" />
+            <SolidColorBrush x:Key="CfButtonLinkDisabledBrush" Color="#FF236C8D" />
+            <SolidColorBrush x:Key="CfButtonLinkDisabledBackgroundBrush" Color="#00082F49" />
+            <SolidColorBrush x:Key="CfButtonDangerBackgroundBrush" Color="#FFB91C1C" />
+            <SolidColorBrush x:Key="CfButtonDangerHoverBrush" Color="#FF991B1B" />
+            <SolidColorBrush x:Key="CfButtonDangerForegroundBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CfButtonDangerBorderBrush" Color="#0038BDF8" />
+            <SolidColorBrush x:Key="CfButtonDangerDisabledBrush" Color="#FF909091" />
+            <SolidColorBrush x:Key="CfButtonDangerDisabledBackgroundBrush" Color="#8CB91C1C" />
+            <x:Double x:Key="CfDisabledOpacity">0.55</x:Double>
+            <x:Double x:Key="CfFieldDisabledOpacity">0.7</x:Double>
+            <SolidColorBrush x:Key="CfFieldDisabledBrush" Color="#FFE4E4E7" />
+            <SolidColorBrush x:Key="CfSwitchBorderDisabledBrush" Color="#FF71717A" />
+            <SolidColorBrush x:Key="CfSwitchTrackDisabledBrush" Color="#FF38BDF8" />
+            <SolidColorBrush x:Key="CfSwitchKnobOffDisabledBrush" Color="#FF5D5D62" />
+            <SolidColorBrush x:Key="CfSwitchKnobOnDisabledBrush" Color="#FF081E2D" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="HighContrast">
+            <StaticResource x:Key="CfTerminalForeground0Color" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalForeground0Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalForeground1Color" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalForeground1Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalForeground2Color" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalForeground2Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalForeground3Color" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalForeground3Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalForeground4Color" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalForeground4Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalForeground5Color" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalForeground5Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalForeground6Color" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalForeground6Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalForeground7Color" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalForeground7Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalForeground8Color" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalForeground8Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalForeground9Color" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalForeground9Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalForeground10Color" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalForeground10Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalForeground11Color" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalForeground11Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalForeground12Color" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalForeground12Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalForeground13Color" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalForeground13Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalForeground14Color" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalForeground14Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalForeground15Color" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalForeground15Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalBackground0Color" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBackground0Brush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBackground1Color" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBackground1Brush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBackground2Color" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBackground2Brush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBackground3Color" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBackground3Brush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBackground4Color" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBackground4Brush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBackground5Color" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBackground5Brush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBackground6Color" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBackground6Brush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBackground7Color" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBackground7Brush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBackground8Color" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBackground8Brush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBackground9Color" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBackground9Brush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBackground10Color" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBackground10Brush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBackground11Color" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBackground11Brush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBackground12Color" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBackground12Brush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBackground13Color" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBackground13Brush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBackground14Color" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBackground14Brush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBackground15Color" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBackground15Brush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfSyntaxTextColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfSyntaxTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfSyntaxCommentColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfSyntaxCommentBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfSyntaxKeywordColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfSyntaxKeywordBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfSyntaxFunctionColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfSyntaxFunctionBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfSyntaxStringColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfSyntaxStringBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfSyntaxConstantColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfSyntaxConstantBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfSyntaxVariableColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfSyntaxVariableBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfCanvasColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfCanvasBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfSurfaceColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfSurfaceRaisedColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfSurfaceRaisedBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfSurfaceMutedColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfSurfaceMutedBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfSurfaceInverseColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfSurfaceInverseBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTableHeaderColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTableHeaderBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTableHeaderTextColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTableHeaderTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTextColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTextStrongColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTextStrongBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTextMutedColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTextMutedBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTextSubtleColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTextSubtleBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTextInverseColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTextInverseBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfBorderColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfBorderStrongColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfBorderStrongBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfFocusColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfFocusBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfAccentColor" ResourceKey="SystemColorHighlightColor" />
+            <SolidColorBrush x:Key="CfAccentBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <StaticResource x:Key="CfAccentHoverColor" ResourceKey="SystemColorHighlightColor" />
+            <SolidColorBrush x:Key="CfAccentHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <StaticResource x:Key="CfAccentActiveColor" ResourceKey="SystemColorHighlightColor" />
+            <SolidColorBrush x:Key="CfAccentActiveBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <StaticResource x:Key="CfAccentSoftColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfAccentSoftBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfAccentSoftHoverColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfAccentSoftHoverBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfAccentContrastColor" ResourceKey="SystemColorHighlightTextColor" />
+            <SolidColorBrush x:Key="CfAccentContrastBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <StaticResource x:Key="CfMarkerColor" ResourceKey="SystemColorHighlightColor" />
+            <SolidColorBrush x:Key="CfMarkerBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <StaticResource x:Key="CfMarkerContrastColor" ResourceKey="SystemColorHighlightTextColor" />
+            <SolidColorBrush x:Key="CfMarkerContrastBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <StaticResource x:Key="CfInfoColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfInfoBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfInfoSurfaceColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfInfoSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfInfoBorderColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfInfoBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfSuccessColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfSuccessBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfSuccessSurfaceColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfSuccessSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfSuccessBorderColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfSuccessBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfWarningColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfWarningBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfWarningSurfaceColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfWarningSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfWarningBorderColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfWarningBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfDangerColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfDangerBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfDangerHoverColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfDangerHoverBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfDangerSolidColor" ResourceKey="SystemColorButtonFaceColor" />
+            <SolidColorBrush x:Key="CfDangerSolidBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <StaticResource x:Key="CfDangerSolidHoverColor" ResourceKey="SystemColorButtonFaceColor" />
+            <SolidColorBrush x:Key="CfDangerSolidHoverBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <StaticResource x:Key="CfDangerContrastColor" ResourceKey="SystemColorButtonTextColor" />
+            <SolidColorBrush x:Key="CfDangerContrastBrush" Color="{ThemeResource SystemColorButtonTextColor}" />
+            <StaticResource x:Key="CfDangerSurfaceColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfDangerSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfDangerBorderColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfDangerBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfOverlayColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfOverlayBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfChatCanvasColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfChatCanvasBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfChatDotColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfChatDotBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfChatDotSoftColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfChatDotSoftBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfSeries2Color" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfSeries2Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfSeries3Color" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfSeries3Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfSeries4Color" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfSeries4Brush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalMagentaColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalMagentaBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalCyanColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalCyanBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalBrightRedColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalBrightRedBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalBrightGreenColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalBrightGreenBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalBrightYellowColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalBrightYellowBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalBrightBlueColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalBrightBlueBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalBrightMagentaColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalBrightMagentaBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalBrightCyanColor" ResourceKey="SystemColorWindowTextColor" />
+            <SolidColorBrush x:Key="CfTerminalBrightCyanBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <StaticResource x:Key="CfTerminalMagentaSurfaceColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalMagentaSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalCyanSurfaceColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalCyanSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBrightNeutralSurfaceColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBrightNeutralSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBrightRedSurfaceColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBrightRedSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBrightGreenSurfaceColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBrightGreenSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBrightYellowSurfaceColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBrightYellowSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBrightMagentaSurfaceColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBrightMagentaSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfTerminalBrightCyanSurfaceColor" ResourceKey="SystemColorWindowColor" />
+            <SolidColorBrush x:Key="CfTerminalBrightCyanSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <StaticResource x:Key="CfAccentSolidColor" ResourceKey="SystemColorHighlightColor" />
+            <SolidColorBrush x:Key="CfAccentSolidBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <StaticResource x:Key="CfAccentSolidHoverColor" ResourceKey="SystemColorHighlightColor" />
+            <SolidColorBrush x:Key="CfAccentSolidHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <StaticResource x:Key="CfAccentSolidContrastColor" ResourceKey="SystemColorHighlightTextColor" />
+            <SolidColorBrush x:Key="CfAccentSolidContrastBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <SolidColorBrush x:Key="CfButtonPrimaryBorderBrush" Color="{ThemeResource SystemColorButtonTextColor}" />
+            <SolidColorBrush x:Key="CfButtonPrimaryDisabledBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="CfButtonPrimaryBackgroundBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="CfButtonPrimaryHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="CfButtonPrimaryForegroundBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <SolidColorBrush x:Key="CfButtonPrimaryDisabledBackgroundBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <SolidColorBrush x:Key="CfButtonSecondaryBorderBrush" Color="{ThemeResource SystemColorButtonTextColor}" />
+            <SolidColorBrush x:Key="CfButtonSecondaryDisabledBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="CfButtonSecondaryBackgroundBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <SolidColorBrush x:Key="CfButtonSecondaryHoverBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <SolidColorBrush x:Key="CfButtonSecondaryForegroundBrush" Color="{ThemeResource SystemColorButtonTextColor}" />
+            <SolidColorBrush x:Key="CfButtonSecondaryDisabledBackgroundBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <SolidColorBrush x:Key="CfButtonGhostBorderBrush" Color="{ThemeResource SystemColorButtonTextColor}" />
+            <SolidColorBrush x:Key="CfButtonGhostDisabledBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="CfButtonGhostBackgroundBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <SolidColorBrush x:Key="CfButtonGhostHoverBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <SolidColorBrush x:Key="CfButtonGhostForegroundBrush" Color="{ThemeResource SystemColorButtonTextColor}" />
+            <SolidColorBrush x:Key="CfButtonGhostDisabledBackgroundBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <SolidColorBrush x:Key="CfButtonLinkBorderBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CfButtonLinkDisabledBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="CfButtonLinkBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CfButtonLinkHoverBrush" Color="{ThemeResource SystemColorHotlightColor}" />
+            <SolidColorBrush x:Key="CfButtonLinkForegroundBrush" Color="{ThemeResource SystemColorHotlightColor}" />
+            <SolidColorBrush x:Key="CfButtonLinkDisabledBackgroundBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <SolidColorBrush x:Key="CfButtonDangerBorderBrush" Color="{ThemeResource SystemColorButtonTextColor}" />
+            <SolidColorBrush x:Key="CfButtonDangerDisabledBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="CfButtonDangerBackgroundBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <SolidColorBrush x:Key="CfButtonDangerHoverBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <SolidColorBrush x:Key="CfButtonDangerForegroundBrush" Color="{ThemeResource SystemColorButtonTextColor}" />
+            <SolidColorBrush x:Key="CfButtonDangerDisabledBackgroundBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <x:Double x:Key="CfDisabledOpacity">1</x:Double>
+            <x:Double x:Key="CfFieldDisabledOpacity">1</x:Double>
+            <SolidColorBrush x:Key="CfFieldDisabledBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="CfSwitchBorderDisabledBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="CfSwitchTrackDisabledBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="CfSwitchKnobOffDisabledBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="CfSwitchKnobOnDisabledBrush" Color="{ThemeResource SystemColorWindowColor}" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
-    <x:Double x:Key="CfFontWeightNormal">400</x:Double>
-    <x:Double x:Key="CfFontWeightMedium">500</x:Double>
-    <x:Double x:Key="CfFontWeightSemibold">600</x:Double>
-    <x:Double x:Key="CfFontWeightBold">700</x:Double>
+    <FontWeight x:Key="CfFontWeightNormal">400</FontWeight>
+    <FontWeight x:Key="CfFontWeightMedium">500</FontWeight>
+    <FontWeight x:Key="CfFontWeightSemibold">600</FontWeight>
+    <FontWeight x:Key="CfFontWeightBold">700</FontWeight>
     <x:Double x:Key="CfLetterSpacingTight">-0.025</x:Double>
     <x:Double x:Key="CfLetterSpacingWide">0.045</x:Double>
     <x:Double x:Key="CfDurationFast">120</x:Double>

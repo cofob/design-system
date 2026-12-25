@@ -1,56 +1,89 @@
 {
   "ThemeProvider": {
-    "state": "planned"
+    "state": "done",
+    "api": "CofobTheme",
+    "styles": ["cofob", "system"]
   },
   "ThemeScript": {
     "state": "none",
     "reason": "There is no page paint."
   },
   "ThemeToggle": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfThemeToggle",
+    "styles": ["cofob", "system"]
   },
   "SkipLink": {
     "state": "none",
     "reason": "Screen readers move between headings and areas."
   },
   "AppShell": {
-    "state": "planned"
+    "state": "done",
+    "system": "Scaffold",
+    "styles": ["cofob", "system"]
   },
   "Heading": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfHeading",
+    "styles": ["cofob", "system"]
   },
   "Text": {
-    "state": "planned"
+    "state": "done",
+    "system": "Text",
+    "styles": ["cofob", "system"],
+    "note": "Use the styles of CfTypography."
   },
   "Link": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLink",
+    "styles": ["cofob", "system"],
+    "note": "In a sentence, use cfLinkStyles."
   },
   "Prose": {
     "state": "planned"
   },
   "Code": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCode",
+    "styles": ["cofob", "system"],
+    "note": "In a sentence, use CfTypography.code."
   },
   "Highlight": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfHighlight",
+    "styles": ["cofob", "system"]
   },
   "Container": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfContainer",
+    "styles": ["cofob", "system"]
   },
   "Section": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSection",
+    "styles": ["cofob", "system"]
   },
   "Stack": {
-    "state": "planned"
+    "state": "done",
+    "system": "Column",
+    "styles": ["cofob", "system"]
   },
   "Inline": {
-    "state": "planned"
+    "state": "done",
+    "system": "FlowRow",
+    "styles": ["cofob", "system"],
+    "note": "Use Row for one line."
   },
   "Grid": {
-    "state": "planned"
+    "state": "done",
+    "system": "Grid",
+    "styles": ["cofob", "system"],
+    "note": "Use LazyVerticalGrid for a minimum column width."
   },
   "Split": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSplit",
+    "styles": ["cofob", "system"]
   },
   "Splitter": {
     "state": "planned"
@@ -65,107 +98,184 @@
     "state": "planned"
   },
   "Separator": {
-    "state": "planned"
+    "state": "done",
+    "system": "HorizontalDivider",
+    "styles": ["cofob", "system"],
+    "note": "Or VerticalDivider."
   },
   "VisuallyHidden": {
     "state": "none",
     "reason": "Use the accessibility label of the platform."
   },
   "Button": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfButton",
+    "styles": ["cofob", "system"]
   },
   "IconButton": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfIconButton",
+    "styles": ["cofob", "system"]
   },
   "ButtonGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfButtonGroup",
+    "styles": ["cofob", "system"]
   },
   "Form": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfForm",
+    "styles": ["cofob", "system"],
+    "note": "Fields take their own error. The button shows that a submit is pending."
   },
   "Field": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfField",
+    "styles": ["cofob", "system"]
   },
   "Fieldset": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFieldset",
+    "styles": ["cofob", "system"]
   },
   "FieldLayout": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFieldLayout",
+    "styles": ["cofob", "system"],
+    "note": "In the system style, the labels stay in the Material fields."
   },
   "FieldRow": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFieldRow",
+    "styles": ["cofob", "system"]
   },
   "FieldList": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFieldList",
+    "styles": ["cofob", "system"],
+    "note": "There is no spare row."
   },
   "TextField": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTextField",
+    "styles": ["cofob", "system"]
   },
   "Textarea": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTextarea",
+    "styles": ["cofob", "system"]
   },
   "RichTextEditor": {
     "state": "planned"
   },
   "PasswordInput": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPasswordInput",
+    "styles": ["cofob", "system"]
   },
   "SearchField": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSearchField",
+    "styles": ["cofob", "system"]
   },
   "DateField": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfDateField",
+    "styles": ["cofob", "system"],
+    "note": "Opens the Material date picker."
   },
   "TimeField": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTimeField",
+    "styles": ["cofob", "system"],
+    "note": "Opens the Material time picker."
   },
   "Select": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSelect",
+    "styles": ["cofob", "system"]
   },
   "Checkbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCheckbox",
+    "styles": ["cofob", "system"]
   },
   "Switch": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSwitch",
+    "styles": ["cofob", "system"]
   },
   "Radio": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfRadio",
+    "styles": ["cofob", "system"]
   },
   "RadioGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfRadioGroup",
+    "styles": ["cofob", "system"]
   },
   "Combobox": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCombobox",
+    "styles": ["cofob", "system"],
+    "note": "The system style shows the chips below the field."
   },
   "Listbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfListbox",
+    "styles": ["cofob", "system"],
+    "note": "Same drawing in both styles."
   },
   "TagsInput": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTagsInput",
+    "styles": ["cofob", "system"],
+    "note": "The system style shows the chips below the field."
   },
   "FileUpload": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFileUpload",
+    "styles": ["cofob", "system"],
+    "note": "System file and photo picker. No drag and drop, no camera."
   },
   "Slider": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSlider",
+    "styles": ["cofob", "system"]
   },
   "SegmentedControl": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSegmentedControl",
+    "styles": ["cofob", "system"]
   },
   "ToggleGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfToggleGroup",
+    "styles": ["cofob", "system"],
+    "note": "No xs size and no shortcuts in the tooltips."
   },
   "CheckboxGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCheckboxGroup",
+    "styles": ["cofob", "system"],
+    "note": "Put own options into CfFieldset."
   },
   "NumberField": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfNumberField",
+    "styles": ["cofob", "system"]
   },
   "ColorField": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfColorField",
+    "styles": ["cofob", "system"],
+    "note": "Own picker with three sliders."
   },
   "CopyButton": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCopyButton",
+    "styles": ["cofob", "system"]
   },
   "Captcha": {
     "state": "none",
@@ -274,7 +384,9 @@
     "state": "planned"
   },
   "Spinner": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSpinner",
+    "styles": ["cofob", "system"]
   },
   "CircularProgress": {
     "state": "planned"
@@ -352,7 +464,9 @@
     "state": "planned"
   },
   "BlueLine": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfBlueLine",
+    "styles": ["cofob", "system"]
   },
   "Navbar": {
     "state": "planned"

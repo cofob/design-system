@@ -1,0 +1,135 @@
+# Cofob.DesignSystem.WinUI
+
+Styles, tokens, and controls of the cofob design system for WinUI 3. It needs Windows 11 24H2 (10.0.26100), .NET 11, and
+the Windows App SDK 2.7.
+
+## Setup
+
+Add `CfTheme` after `XamlControlsResources` in `App.xaml`:
+
+```xml
+<ResourceDictionary.MergedDictionaries>
+    <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+    <cf:CfTheme xmlns:cf="using:Cofob.DesignSystem" Style="Cofob" Density="Compact" />
+</ResourceDictionary.MergedDictionaries>
+```
+
+Call `Register(window)` after you set the content of a window. The window then follows `ColorMode` and `Density`.
+
+An application without XAML extends `CfApplication`:
+
+```csharp
+sealed partial class App : CfApplication
+{
+    protected override void Start(LaunchActivatedEventArgs args)
+    {
+        var window = new Window { Content = new Button { Content = "Delete", Variant = CfVariant.Danger } };
+        Theme.Register(window);
+        window.Activate();
+    }
+}
+```
+
+## Theme
+
+| Property    | Values                            | Change at run time                            |
+| ----------- | --------------------------------- | --------------------------------------------- |
+| `Style`     | `Cofob`, `System`                 | Only for controls that are created afterwards |
+| `Density`   | `Comfortable`, `Compact`, `Dense` | Yes                                           |
+| `ColorMode` | `System`, `Light`, `Dark`         | Yes                                           |
+
+`System` keeps the templates of WinUI and changes the colors, the font, and the sizes. The default density is `Compact`.
+`Cf.Density` sets the density of one element with its children, or of a flyout.
+
+The theme also sets the color resources of WinUI, so controls without a style of their own get the colors. In a contrast
+theme, the controls use the system colors.
+
+A `ContentDialog` does not get the color mode of the window. Set `RequestedTheme` to the `ActualTheme` of the content.
+
+## Controls
+
+Use the controls of WinUI. A control with the prefix `Cf` is for a component that WinUI does not have. The properties in
+the last column come from the class `Cf`. In C# they are also properties of the control: `button.IsLoading = true`.
+
+| Component          | Control                         | Properties of the control                                                                | `Cf` properties                                                               |
+| ------------------ | ------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `ThemeProvider`    | `CfTheme`                       | `Style`, `ColorMode`, `Density`                                                          |                                                                               |
+| `ThemeToggle`      | `CfThemeToggle`                 | `SystemLabel`, `LightLabel`, `DarkLabel`                                                 | `Size`, `IsIconOnly`                                                          |
+| `AppShell`         | `TitleBar` and `NavigationView` |                                                                                          |                                                                               |
+| `Heading`          | `TextBlock`                     |                                                                                          | `Heading`, `HeadingSize`, `Tone`                                              |
+| `Text`             | `TextBlock`                     |                                                                                          | `Size`, `Tone`                                                                |
+| `Link`             | `HyperlinkButton`               | `NavigateUri`                                                                            | `Underline`, `IsQuiet`, `IsExternal`, `Variant`, `Size`                       |
+| `Code`             | `CfCode`                        | `Text`, `Copyable`, `CopyValue`                                                          |                                                                               |
+| `Highlight`        | `TextBlock`                     | `Text`                                                                                   | `Highlight`, `IsHighlightCaseSensitive`                                       |
+| `Container`        | `CfContainer`                   | `Size`                                                                                   |                                                                               |
+| `Section`          | `CfSection`                     | `Title`, `Description`, `Eyebrow`, `Surface`, `Layout`                                   |                                                                               |
+| `Stack`            | `StackPanel`                    | `Spacing`                                                                                | `Gap`                                                                         |
+| `Inline`           | `CfInline`                      | `Gap`, `Align`, `Justify`, `IsWrapping`                                                  |                                                                               |
+| `Grid`             | `CfGrid`                        | `Columns`, `MinColumnWidth`, `Gap`                                                       |                                                                               |
+| `Split`            | `CfSplit`                       | `SideWidth`, `HidesNarrowSide`, `CfSplit.IsSide`                                         |                                                                               |
+| `Separator`        | `CfSeparator`                   | `Orientation`, `IsDecorative`                                                            |                                                                               |
+| `Button`           | `Button`                        | `Content`, `IsEnabled`                                                                   | `Variant`, `Size`, `IsLoading`, `StartIcon`, `EndIcon`                        |
+| `IconButton`       | `Button`                        | `Content`                                                                                | `IsIconOnly`, `Badge`, `BadgeLabel`, `Variant`, `Size`                        |
+| `ButtonGroup`      | `CfButtonGroup`                 | `Orientation`, `IsAttached`                                                              |                                                                               |
+| `Form`             | `CfForm`                        | `Errors`, `Summary`, `IsPending`, `Submitted`, `CfForm.IsSubmit`                         |                                                                               |
+| `Field`            | `CfField`                       | `Header`, `Description`                                                                  | `Error`, `IsRequired`                                                         |
+| `Fieldset`         | `CfFieldset`                    | `Header`, `Description`                                                                  | `Error`                                                                       |
+| `FieldLayout`      | `CfFieldLayout`                 | `LabelWidth`, `IsStacked`                                                                |                                                                               |
+| `FieldRow`         | `CfFieldRow`                    | `Header`, `Description`, `Action`                                                        | `Error`                                                                       |
+| `FieldList`        | `CfFieldList`                   | `ItemsSource`, `ItemTemplate`, `AddLabel`, `Max`                                         | `Error`                                                                       |
+| `TextField`        | `TextBox`                       | `Header`, `Description`, `PlaceholderText`                                               | `Size`, `Error`, `IsRequired`, `Leading`, `Trailing`, `ShowCount`             |
+| `Textarea`         | `TextBox`                       | `AcceptsReturn`                                                                          | `Rows`, `MaxRows`, `ShowCount`, `CountLabel`                                  |
+| `PasswordInput`    | `PasswordBox`                   | `Header`, `Password`                                                                     | `Size`, `Error`, `IsRequired`, `RevealLabel`                                  |
+| `SearchField`      | `AutoSuggestBox`                | `Header`, `ItemsSource`                                                                  | `Size`, `Error`                                                               |
+| `DateField`        | `CalendarDatePicker`            | `Date`, `MinDate`, `MaxDate`                                                             | `Size`, `Error`, `IsRequired`                                                 |
+| `TimeField`        | `TimePicker`                    | `SelectedTime`, `MinuteIncrement`                                                        | `Size`, `Error`, `Description`                                                |
+| `Select`           | `ComboBox`                      | `Header`, `ItemsSource`                                                                  | `Size`, `Error`, `IsRequired`                                                 |
+| `Checkbox`         | `CheckBox`                      | `Content`, `IsChecked`                                                                   | `Size`, `Description`, `Error`, `IsRequired`                                  |
+| `Switch`           | `ToggleSwitch`                  | `Header`, `IsOn`                                                                         | `Size`, `Description`, `Error`                                                |
+| `Radio`            | `RadioButton`                   | `Content`, `IsChecked`                                                                   | `Size`, `Description`                                                         |
+| `RadioGroup`       | `RadioButtons`                  | `Header`, `SelectedIndex`                                                                | `Description`, `Error`                                                        |
+| `Combobox`         | `CfCombobox`                    | `Options`, `LoadOptions`, `SelectedValue`, `SelectedValues`, `IsMultiple`, `IsClearable` | `Size`, `Error`, `IsRequired`                                                 |
+| `Listbox`          | `ListView` with `CfListItem`    | `SelectionMode`                                                                          |                                                                               |
+| `TagsInput`        | `CfTagsInput`                   | `Values`, `Max`, `Validate`                                                              | `Size`, `Error`, `IsRequired`                                                 |
+| `FileUpload`       | `CfFileUpload`                  | `Files`, `Accept`, `IsMultiple`, `MaxFiles`, `MaxSize`, `HasThumbnails`, `ChooseFiles`   | `Error`, `IsRequired`                                                         |
+| `Slider`           | `Slider`                        | `Header`, `StepFrequency`                                                                | `ShowValue`, `ValueFormat`, `Description`                                     |
+| `SegmentedControl` | `CfSegmentedControl`            | `Header`, `IsHeaderVisible`, `IsFullWidth`                                               | `Size`                                                                        |
+| `ToggleGroup`      | `CfToggleGroup`                 | `Header`, `IsMultiple`                                                                   | `Size`                                                                        |
+| `CheckboxGroup`    | `CfCheckboxGroup`               | `Header`, `Description`, `Orientation`, `MinColumnWidth`                                 |                                                                               |
+| `NumberField`      | `NumberBox`                     | `Value`, `Minimum`, `SmallChange`                                                        | `Size`, `Error`, `Leading`, `Trailing`, `IsScrubEnabled`, `MaxFractionDigits` |
+| `ColorField`       | `CfColorField`                  | `Value`, `ValueCommitted`, `PickerLabel`, `IsPickerOpen`                                 | `Size`, `Error`, `IsRequired`                                                 |
+| `CopyButton`       | `CfCopyButton`                  | `Value`, `CopyLabel`, `CopiedLabel`, `CopyErrorLabel`                                    | `Variant`, `Size`, `IsIconOnly`                                               |
+| `BlueLine`         | `CfBlueLine`                    | `IsRainbow`, `IsAnimated`                                                                |                                                                               |
+| `Spinner`          | `ProgressRing`                  | `IsActive`                                                                               | `Size`                                                                        |
+
+While `IsLoading` is true, do not set `IsEnabled`. In the style `System`, `Size` changes only the text of a switch.
+
+`slider.OnCommit(save)` and `numberBox.OnCommit(save)` call `save` once at the end of a change, for example after a drag.
+
+XAML reads `2.35` as `2.3499999`. Set `Cf.MaxFractionDigits` on a `NumberBox` with decimals.
+
+The values of the theme resources come from WinUI, and some templates are changed copies of templates of WinUI. Its
+license is in `LICENSES/MIT-microsoft-ui-xaml.txt`.
+
+## Development
+
+```sh
+dotnet build Cofob.DesignSystem.slnx -c Release
+dotnet test --solution Cofob.DesignSystem.slnx -c Release
+dotnet run --project gallery -c Release
+```
+
+The tests open the gallery outside the screen. They use no mouse and no keyboard. The screenshot test compares with
+`tests/UI/Baselines`. Take new baselines only from the folder `baselines` in the artifact of the GitHub job, and run
+`oxipng -o 4 --strip safe` on them. `PageNames.Baselines` selects the pictures, because Git keeps each one forever.
+
+To test the package without the project:
+
+```sh
+dotnet pack src/Cofob.DesignSystem.WinUI -c Release -o artifacts -p:Version=0.0.0-test
+dotnet run --project tests/Package -c Release -p:CfPackageVersion=0.0.0-test
+```
+
+`tools/native-tokens` generates `Tokens.xaml`, `SystemColors.xaml`, and the density files. After an update of the
+Windows App SDK, run `node tools/native-tokens/windows/read-winui.mjs [NuGet folder]` and then
+`node tools/native-tokens/generate.mjs`.

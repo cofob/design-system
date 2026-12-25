@@ -1,0 +1,39 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.DateFieldPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <CalendarDatePicker Width="400" Header="Start date" />
+    </local:Example>
+
+    <local:Example Title="Range and hint">
+        <CalendarDatePicker
+            x:Name="Delivery"
+            Width="400"
+            cf:Cf.IsRequired="True"
+            Description="From 3 to 28 August 2026."
+            Header="Delivery date" />
+    </local:Example>
+
+    <local:Example Title="With an error">
+        <CalendarDatePicker x:Name="Birthday" Width="400" cf:Cf.Error="Enter a date in the past." Header="Date of birth" />
+    </local:Example>
+
+    <local:Example Title="Sizes">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace4}">
+            <CalendarDatePicker cf:Cf.Size="Sm" Header="Small" />
+            <CalendarDatePicker Header="Medium" />
+            <CalendarDatePicker cf:Cf.Size="Lg" Header="Large" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Start and end">
+        <cf:CfInline>
+            <CalendarDatePicker x:Name="CheckIn" Width="180" DateChanged="MoveEnd" Header="Check-in" />
+            <CalendarDatePicker x:Name="CheckOut" Width="180" Header="Check-out" />
+        </cf:CfInline>
+    </local:Example>
+</local:GalleryPage>

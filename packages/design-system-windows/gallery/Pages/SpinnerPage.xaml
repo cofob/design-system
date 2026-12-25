@@ -1,0 +1,38 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.SpinnerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <ProgressRing AutomationProperties.Name="Loading comments" />
+    </local:Example>
+
+    <local:Example Title="Sizes">
+        <cf:CfInline Gap="Md">
+            <ProgressRing AutomationProperties.Name="Small" cf:Cf.Size="Sm" />
+            <ProgressRing AutomationProperties.Name="Medium" cf:Cf.Size="Md" />
+            <ProgressRing AutomationProperties.Name="Large" cf:Cf.Size="Lg" />
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="With text">
+        <cf:CfInline Gap="Sm">
+            <ProgressRing AutomationProperties.AccessibilityView="Raw" cf:Cf.Size="Sm" />
+            <TextBlock cf:Cf.Size="Md" Text="Saving" />
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="Loading">
+        <StackPanel cf:Cf.Gap="Md">
+            <Button Click="Refresh" Content="Refresh" />
+            <ProgressRing
+                x:Name="Spinner"
+                HorizontalAlignment="Left"
+                AutomationProperties.Name="Loading the total"
+                Visibility="Collapsed" />
+            <TextBlock x:Name="Total" cf:Cf.Size="Md" Text="Total: 214 notes" />
+        </StackPanel>
+    </local:Example>
+</local:GalleryPage>

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/Cofob.DesignSystem.WinUI/Cofob.DesignSystem.WinUI.csproj" />
+  <Project Path="gallery/Gallery.csproj" />
+  <Project Path="tests/Unit/Unit.csproj" />
+  <Project Path="tests/UI/UI.csproj" />
+</Solution>

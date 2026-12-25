@@ -1,0 +1,60 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.FileUploadPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <cf:CfFileUpload Width="400" Header="Attachment" />
+    </local:Example>
+
+    <local:Example Title="Several files with limits">
+        <cf:CfFileUpload
+            Width="400"
+            Accept="image/*,.pdf"
+            Description="Up to 3 images or PDF files, 5 MB each."
+            Header="Photos"
+            IsMultiple="True"
+            MaxFiles="3"
+            MaxSize="5242880" />
+    </local:Example>
+
+    <local:Example Title="Controlled">
+        <StackPanel Width="400" Spacing="{ThemeResource CfSpace2}">
+            <cf:CfFileUpload x:Name="Logs" FilesChanged="Count" Header="Logs" IsMultiple="True" />
+            <TextBlock x:Name="Total" cf:Cf.Size="Md" Text="Files: 0" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Upload states">
+        <cf:CfFileUpload x:Name="Recordings" Width="400" Header="Recordings" IsMultiple="True" />
+    </local:Example>
+
+    <local:Example Title="Thumbnails">
+        <cf:CfFileUpload x:Name="Images" Width="400" Accept="image/*" HasThumbnails="True" Header="Images" IsMultiple="True" />
+    </local:Example>
+
+    <local:Example Title="Initial files">
+        <cf:CfFileUpload x:Name="Contract" Width="400" Header="Contract" RemoveText="Delete" />
+    </local:Example>
+
+    <local:Example Title="In a form">
+        <cf:CfForm Width="400">
+            <cf:CfFileUpload cf:Cf.IsRequired="True" Accept=".csv" Header="Data" Prompt="Choose a CSV file" />
+            <Button cf:CfForm.IsSubmit="True" Content="Import" />
+        </cf:CfForm>
+    </local:Example>
+
+    <local:Example Title="With an error">
+        <cf:CfFileUpload Width="400" cf:Cf.Error="Choose a scan of your passport." Header="Passport" />
+    </local:Example>
+
+    <local:Example Title="Camera">
+        <cf:CfFileUpload Width="400" Accept="image/*" Header="Receipt" Prompt="Take or choose a photo" />
+    </local:Example>
+
+    <local:Example Title="Disabled">
+        <cf:CfFileUpload Width="400" Description="Uploads are off during maintenance." Header="Backup" IsEnabled="False" />
+    </local:Example>
+</local:GalleryPage>

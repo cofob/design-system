@@ -1,0 +1,19 @@
+[package]
+name = "cofob-design-system-gallery"
+version = "0.0.0"
+publish = false
+edition.workspace = true
+
+[dependencies]
+cofob-design-system.path = ".."
+gpui.workspace = true
+gpui-kit.workspace = true
+
+[dev-dependencies]
+gpui-kit = { workspace = true, features = ["test-support"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+# macOS renders only on the main thread, so this test has its own main function.
+[[test]]
+name = "screenshots"
+harness = false

@@ -1,0 +1,127 @@
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+
+[assembly: DoNotParallelize]
+
+namespace Cofob.DesignSystem.Tests;
+
+/// <summary>An application without XAML, and one window that never takes the focus.</summary>
+[TestClass]
+public static partial class Ui
+{
+    static readonly TaskCompletionSource<App> started = new();
+
+    [AssemblyInitialize]
+    public static async Task StartApplication(TestContext _)
+    {
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                WinRT.ComWrappersSupport.InitializeComWrappers();
+                Application.Start(_ =>
+                {
+                    SynchronizationContext.SetSynchronizationContext(
+                        new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread()));
+                    new App();
+                });
+            }
+            catch (Exception exception)
+            {
+                started.TrySetException(exception);
+            }
+        }) { IsBackground = true };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(30));
+    }
+
+    /// <summary>Runs a test on the thread of the window with the default theme and an empty window.</summary>
+    public static async Task Run(Func<App, Task> test, CfStyle style = CfStyle.Cofob)
+    {
+        var app = await started.Task;
+        var done = new TaskCompletionSource();
+        app.Window.DispatcherQueue.TryEnqueue(async () =>
+        {
+            try
+            {
+                app.Theme.Style = style;
+                app.Theme.Density = CfDensity.Compact;
+                app.Theme.ColorMode = CfColorMode.Light;
+                app.Root.Children.Clear();
+                await test(app);
+                done.SetResult();
+            }
+            catch (Exception exception)
+            {
+                done.SetException(exception);
+            }
+        });
+        await done.Task.WaitAsync(TimeSpan.FromSeconds(30));
+    }
+
+    /// <summary>Adds the control to the window and waits for the layout.</summary>
+    public static async Task<T> Show<T>(this App app, T element) where T : FrameworkElement
+    {
+        app.Root.Children.Add(element);
+        await Settle();
+        return element;
+    }
+
+    /// <summary>Clicks a button without the mouse.</summary>
+    public static void Click(Microsoft.UI.Xaml.Controls.Primitives.ButtonBase button) =>
+        ((Microsoft.UI.Xaml.Automation.Provider.IInvokeProvider)Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer
+            .CreatePeerForElement(button).GetPattern(Microsoft.UI.Xaml.Automation.Peers.PatternInterface.Invoke)).Invoke();
+
+    public static Task Settle() => Task.Delay(150);
+
+    public static IEnumerable<DependencyObject> Descendants(this DependencyObject root)
+    {
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            var child = VisualTreeHelper.GetChild(root, index);
+            yield return child;
+            foreach (var next in child.Descendants()) yield return next;
+        }
+    }
+
+    public static T Part<T>(this DependencyObject root, string name) where T : FrameworkElement =>
+        root.Descendants().OfType<T>().First(element => element.Name == name);
+
+    public static Windows.UI.Color Color(this Brush brush) => ((SolidColorBrush)brush).Color;
+
+    public sealed partial class App : CfApplication
+    {
+        public Window Window { get; private set; } = null!;
+
+        public StackPanel Root { get; } = new() { HorizontalAlignment = HorizontalAlignment.Left };
+
+        protected override void Start(LaunchActivatedEventArgs args)
+        {
+            ElementSoundPlayer.State = ElementSoundPlayerState.Off;
+            UnhandledException += (_, error) =>
+            {
+                Console.Error.WriteLine($"Unhandled: {error.Message} {error.Exception}");
+                started.TrySetException(error.Exception);
+            };
+            Window = new() { Content = new Grid { Children = { Root } } };
+            Theme.Register(Window);
+            Window.AppWindow.IsShownInSwitchers = false;
+            Window.AppWindow.MoveAndResize(new(-20000, -20000, 1000, 900));
+            Window.AppWindow.Show(activateWindow: false);
+            started.TrySetResult(this);
+        }
+
+        /// <summary>A color of the tokens for the theme "Light" or "Default".</summary>
+        public Windows.UI.Color Token(string name, string theme = "Light") =>
+            (Windows.UI.Color)((ResourceDictionary)Theme.MergedDictionaries[0].ThemeDictionaries[theme])[$"Cf{name}Color"];
+
+        /// <summary>The color of a brush in the light theme.</summary>
+        public Windows.UI.Color Brush(string name) =>
+            ((Brush)((ResourceDictionary)Theme.MergedDictionaries[0].ThemeDictionaries["Light"])[name]).Color();
+
+        public double Number(string name) => (double)Resources[name];
+    }
+}

@@ -1,0 +1,26 @@
+plugins {
+    id("cofob.android-application")
+    id("io.github.takahirom.roborazzi")
+}
+
+android {
+    namespace = "dev.cofob.design.gallery"
+}
+
+roborazzi {
+    outputDir = layout.projectDirectory.dir("src/test/screenshots")
+}
+
+dependencies {
+    implementation(project(":core"))
+    implementation(libs.activity.compose)
+    implementation(libs.compose.material3)
+    testImplementation(libs.compose.ui.test)
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    // Roborazzi needs it for WebP.
+    testRuntimeOnly(libs.webp.imageio)
+    debugImplementation(libs.compose.ui.test.manifest)
+}

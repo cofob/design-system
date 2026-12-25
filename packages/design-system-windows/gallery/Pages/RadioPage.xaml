@@ -1,0 +1,30 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.RadioPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <RadioButtons Header="Export format" SelectedIndex="0">
+            <RadioButton Content="CSV" />
+            <RadioButton cf:Cf.Description="Keeps nested data." Content="JSON" />
+        </RadioButtons>
+    </local:Example>
+
+    <local:Example Title="Controlled">
+        <cf:CfInline AutomationProperties.Name="Calendar view">
+            <RadioButton Checked="ShowView" Content="Day" IsChecked="True" />
+            <RadioButton Checked="ShowView" Content="Week" />
+            <TextBlock x:Name="Shown" cf:Cf.Size="Md" cf:Cf.Tone="Muted" Text="View: Day" />
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="Sizes">
+        <cf:CfInline AutomationProperties.Name="Sizes" Gap="Lg">
+            <RadioButton cf:Cf.Size="Sm" Content="Small" />
+            <RadioButton cf:Cf.Size="Md" Content="Medium" />
+            <RadioButton cf:Cf.Size="Lg" Content="Large" />
+        </cf:CfInline>
+    </local:Example>
+</local:GalleryPage>

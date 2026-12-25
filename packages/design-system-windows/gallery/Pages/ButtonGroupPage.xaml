@@ -1,0 +1,69 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.ButtonGroupPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <cf:CfButtonGroup AutomationProperties.Name="Draft actions">
+            <Button Content="Publish" />
+            <Button cf:Cf.Variant="Secondary" Content="Save draft" />
+        </cf:CfButtonGroup>
+    </local:Example>
+
+    <local:Example Title="Attached">
+        <cf:CfButtonGroup AutomationProperties.Name="History" IsAttached="True">
+            <Button cf:Cf.Variant="Secondary" Content="Undo" />
+            <Button cf:Cf.Variant="Secondary" Content="Redo" />
+        </cf:CfButtonGroup>
+    </local:Example>
+
+    <local:Example Title="Vertical">
+        <cf:CfButtonGroup AutomationProperties.Name="Zoom" IsAttached="True" Orientation="Vertical">
+            <Button
+                AutomationProperties.Name="Zoom in"
+                cf:Cf.IsIconOnly="True">
+                <FontIcon Glyph="&#xE710;" />
+            </Button>
+            <Button
+                AutomationProperties.Name="Zoom out"
+                cf:Cf.IsIconOnly="True">
+                <FontIcon Glyph="&#xE738;" />
+            </Button>
+        </cf:CfButtonGroup>
+    </local:Example>
+
+    <local:Example Title="Selection">
+        <cf:CfButtonGroup AutomationProperties.Name="View" IsAttached="True">
+            <ToggleButton
+                x:Name="ListView"
+                cf:Cf.Variant="Secondary"
+                Click="SelectView"
+                Content="List"
+                IsChecked="True" />
+            <ToggleButton
+                x:Name="BoardView"
+                cf:Cf.Variant="Secondary"
+                Click="SelectView"
+                Content="Board" />
+        </cf:CfButtonGroup>
+    </local:Example>
+
+    <local:Example Title="With a menu">
+        <cf:CfButtonGroup AutomationProperties.Name="Publish actions" IsAttached="True">
+            <Button cf:Cf.Variant="Secondary" Content="Publish" />
+            <Button cf:Cf.Variant="Secondary" Content="More">
+                <cf:Cf.EndIcon>
+                    <FontIcon Glyph="&#xE70D;" />
+                </cf:Cf.EndIcon>
+                <Button.Flyout>
+                    <MenuFlyout>
+                        <MenuFlyoutItem Text="Schedule" />
+                        <MenuFlyoutItem Text="Discard" />
+                    </MenuFlyout>
+                </Button.Flyout>
+            </Button>
+        </cf:CfButtonGroup>
+    </local:Example>
+</local:GalleryPage>

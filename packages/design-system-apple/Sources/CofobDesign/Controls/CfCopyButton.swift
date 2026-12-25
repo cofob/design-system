@@ -122,6 +122,7 @@ struct CfCopyAction<Content: View>: View {
   @ViewBuilder let content: (CfCopyState, @escaping () -> Void) -> Content
 
   @Environment(\.cfClipboard) private var clipboard
+  @Environment(\.cfSleep) private var sleep
   @State private var state = CfCopyState.idle
   @State private var attempt = 0
 
@@ -133,7 +134,7 @@ struct CfCopyAction<Content: View>: View {
     }
     .onChange(of: state) { onStateChange(state) }
     .task(id: attempt) {
-      guard attempt > 0, (try? await Task.sleep(for: resetAfter)) != nil else { return }
+      guard attempt > 0, (try? await sleep(resetAfter)) != nil else { return }
       state = .idle
     }
   }
@@ -150,4 +151,6 @@ final class CfClipboard: Sendable {
 
 extension EnvironmentValues {
   @Entry var cfClipboard = CfClipboard.system
+  /// Tests replace it, so that they do not depend on the time.
+  @Entry var cfSleep: @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
 }

@@ -8,11 +8,13 @@ const additions = new URL("./native.json", import.meta.url);
 
 export const densities = ["comfortable", "compact", "dense"];
 
-function declarations(root, selector) {
+/** Reads the rules outside of media queries, or the ones inside of `media`. */
+function declarations(root, selector, media = "screen") {
   const result = new Map();
   root.walkRules((rule) => {
-    if (rule.parent.type === "atrule" && rule.parent.name === "media" && rule.parent.params !== "screen")
-      return;
+    const query =
+      rule.parent.type === "atrule" && rule.parent.name === "media" ? rule.parent.params : "screen";
+    if (query !== media) return;
     if (!rule.selectors.includes(selector)) return;
     rule.each((node) => {
       if (node.type === "decl" && node.prop.startsWith("--cf-")) {
@@ -125,9 +127,19 @@ export async function loadTokens() {
       },
       focus: group("focus-", length),
       targetSize: length(resolve(tokens, "target-size")),
+      // No limit in comfortable.
+      iconMaxSize: tokens.get("icon-max-size") === "100%" ? null : length(resolve(tokens, "icon-max-size")),
       scale: Number(resolve(tokens, "density-scale")),
     };
   }
+
+  // On a touch screen, dense has these control and row heights.
+  const denseTouch = Object.fromEntries(
+    [...declarations(root, '[data-density="dense"]', "(pointer: coarse)")].map(([name, value]) => [
+      name,
+      length(value),
+    ]),
+  );
 
   const constant = (prefix, parse) =>
     Object.fromEntries(
@@ -139,6 +151,7 @@ export async function loadTokens() {
   return {
     themes,
     density,
+    denseTouch,
     fontWeight: constant("font-weight-", Number),
     letterSpacing: constant("letter-spacing-", (value) => Number(value.replace(/em$/u, ""))),
     duration: constant("duration-", (value) => Number(value.replace(/ms$/u, ""))),

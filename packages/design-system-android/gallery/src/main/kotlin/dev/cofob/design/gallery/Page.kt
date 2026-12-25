@@ -1,0 +1,126 @@
+package dev.cofob.design.gallery
+
+import androidx.compose.runtime.Composable
+import dev.cofob.design.CfSize
+import dev.cofob.design.gallery.pages.AppShellPage
+import dev.cofob.design.gallery.pages.BlueLinePage
+import dev.cofob.design.gallery.pages.ButtonGroupPage
+import dev.cofob.design.gallery.pages.ButtonPage
+import dev.cofob.design.gallery.pages.CheckboxGroupPage
+import dev.cofob.design.gallery.pages.CheckboxPage
+import dev.cofob.design.gallery.pages.CodePage
+import dev.cofob.design.gallery.pages.ColorFieldPage
+import dev.cofob.design.gallery.pages.ComboboxPage
+import dev.cofob.design.gallery.pages.ContainerPage
+import dev.cofob.design.gallery.pages.CopyButtonPage
+import dev.cofob.design.gallery.pages.DateFieldPage
+import dev.cofob.design.gallery.pages.FieldLayoutPage
+import dev.cofob.design.gallery.pages.FieldListPage
+import dev.cofob.design.gallery.pages.FieldPage
+import dev.cofob.design.gallery.pages.FieldRowPage
+import dev.cofob.design.gallery.pages.FieldsetPage
+import dev.cofob.design.gallery.pages.FileUploadPage
+import dev.cofob.design.gallery.pages.FormPage
+import dev.cofob.design.gallery.pages.GridPage
+import dev.cofob.design.gallery.pages.HeadingPage
+import dev.cofob.design.gallery.pages.HighlightPage
+import dev.cofob.design.gallery.pages.IconButtonPage
+import dev.cofob.design.gallery.pages.InlinePage
+import dev.cofob.design.gallery.pages.LinkPage
+import dev.cofob.design.gallery.pages.ListboxPage
+import dev.cofob.design.gallery.pages.NumberFieldPage
+import dev.cofob.design.gallery.pages.PasswordInputPage
+import dev.cofob.design.gallery.pages.RadioGroupPage
+import dev.cofob.design.gallery.pages.RadioPage
+import dev.cofob.design.gallery.pages.SearchFieldPage
+import dev.cofob.design.gallery.pages.SectionPage
+import dev.cofob.design.gallery.pages.SegmentedControlPage
+import dev.cofob.design.gallery.pages.SelectPage
+import dev.cofob.design.gallery.pages.SeparatorPage
+import dev.cofob.design.gallery.pages.SliderPage
+import dev.cofob.design.gallery.pages.SpinnerPage
+import dev.cofob.design.gallery.pages.SplitPage
+import dev.cofob.design.gallery.pages.StackPage
+import dev.cofob.design.gallery.pages.SwitchPage
+import dev.cofob.design.gallery.pages.TagsInputPage
+import dev.cofob.design.gallery.pages.TextFieldPage
+import dev.cofob.design.gallery.pages.TextPage
+import dev.cofob.design.gallery.pages.TextareaPage
+import dev.cofob.design.gallery.pages.ThemeTogglePage
+import dev.cofob.design.gallery.pages.TimeFieldPage
+import dev.cofob.design.gallery.pages.ToggleGroupPage
+
+/**
+ * The examples of one component.
+ *
+ * @param control the component has its own sizes and drawing, so it gets more screenshots.
+ * @param loadsImages the screenshot waits for the images.
+ */
+class Page(
+    val title: String,
+    val examples: List<Example>,
+    val control: Boolean = false,
+    val loadsImages: Boolean = false,
+) {
+    override fun toString() = title
+}
+
+class Example(val title: String, val content: @Composable () -> Unit)
+
+/** The name of a size in the examples. */
+val CfSize.label: String
+    get() = when (this) {
+        CfSize.Sm -> "Small"
+        CfSize.Md -> "Medium"
+        CfSize.Lg -> "Large"
+    }
+
+val pages = listOf(
+    ThemeTogglePage,
+    AppShellPage,
+    HeadingPage,
+    TextPage,
+    LinkPage,
+    CodePage,
+    HighlightPage,
+    ContainerPage,
+    SectionPage,
+    StackPage,
+    InlinePage,
+    GridPage,
+    SplitPage,
+    SeparatorPage,
+    ButtonPage,
+    IconButtonPage,
+    ButtonGroupPage,
+    CopyButtonPage,
+    TextFieldPage,
+    TextareaPage,
+    PasswordInputPage,
+    SearchFieldPage,
+    FormPage,
+    FieldPage,
+    FieldsetPage,
+    FieldLayoutPage,
+    FieldRowPage,
+    FieldListPage,
+    SelectPage,
+    ComboboxPage,
+    TagsInputPage,
+    NumberFieldPage,
+    SliderPage,
+    DateFieldPage,
+    TimeFieldPage,
+    ColorFieldPage,
+    FileUploadPage,
+    SwitchPage,
+    CheckboxPage,
+    CheckboxGroupPage,
+    RadioPage,
+    RadioGroupPage,
+    SegmentedControlPage,
+    ToggleGroupPage,
+    ListboxPage,
+    BlueLinePage,
+    SpinnerPage,
+)
