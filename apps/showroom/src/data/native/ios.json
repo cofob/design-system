@@ -612,9 +612,7 @@
     "styles": ["cofob", "system"]
   },
   "Lightbox": {
-    "state": "done",
-    "api": "cfLightbox",
-    "styles": ["cofob", "system"]
+    "state": "planned"
   },
   "Figure": {
     "state": "done",
