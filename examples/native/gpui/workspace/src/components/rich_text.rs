@@ -29,9 +29,7 @@ pub fn rich_text(id: impl Into<ElementId>, source: &str, cx: &App) -> Markdown {
             None => {}
         })
         .image_source(move |url| {
-            if url.starts_with("https://") {
-                return Some(url.to_string().into());
-            }
+            // Only pictures of the app. The address of another one could tell its server who reads the note.
             let id = references::picture(url)?;
             files.iter().find(|file| file.id == id)?.picture()
         })

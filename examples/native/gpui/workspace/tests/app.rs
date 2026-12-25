@@ -300,6 +300,101 @@ fn a_narrow_window_shows_the_list_or_a_note(cx: &mut TestAppContext) {
     assert_eq!(path(&mut cx), "/files");
 }
 
+/// A damaged file keeps its text, and the copies of the files stay.
+#[gpui_kit::test]
+fn a_damaged_file_deletes_nothing(cx: &mut TestAppContext) {
+    let folder = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("workspace-damaged");
+    std::fs::remove_dir_all(&folder).ok();
+    let copy = folder.join("files/0/plan.txt");
+    std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
+    std::fs::write(&copy, "plan").unwrap();
+    let read = |name: &str| std::fs::read_to_string(folder.join(name)).unwrap();
+    std::fs::write(folder.join("workspace.json"), "{ damaged").unwrap();
+
+    let mut cx = open(cx, WIDE, "/", Some(folder.clone()));
+    let path = folder.join("workspace.old.json").display().to_string();
+    let toasts = tree(&mut cx).to_string();
+    assert!(toasts.contains("The saved data is not readable") && toasts.contains(&path));
+    assert_eq!(read("workspace.old.json"), "{ damaged");
+    // The new data is saved, and the next start reads it.
+    assert!(read("workspace.json").contains("Order bearings"));
+    act(&mut cx, |_, cx| {
+        workspace::init(options(Some(folder.clone())), cx)
+    });
+    wait(&mut cx, 1);
+    assert_eq!(std::fs::read_to_string(&copy).unwrap(), "plan");
+
+    // The data of another version is a second old file.
+    let newer = read("workspace.json").replace("\"version\":1", "\"version\":2");
+    std::fs::write(folder.join("workspace.json"), &newer).unwrap();
+    act(&mut cx, |_, cx| {
+        workspace::init(options(Some(folder.clone())), cx)
+    });
+    wait(&mut cx, 1);
+    assert_eq!(read("workspace.old.json"), "{ damaged");
+    assert_eq!(read("workspace.old-2.json"), newer);
+    assert_eq!(std::fs::read_to_string(&copy).unwrap(), "plan");
+}
+
+/// If there is no free name for the damaged file, the app does not replace it.
+#[gpui_kit::test]
+fn a_damaged_file_that_cannot_move_stays(cx: &mut TestAppContext) {
+    let folder = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("workspace-blocked");
+    std::fs::remove_dir_all(&folder).ok();
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("workspace.old.json"), "").unwrap();
+    for number in 2..1000 {
+        std::fs::write(folder.join(format!("workspace.old-{number}.json")), "").unwrap();
+    }
+    let state = folder.join("workspace.json");
+    std::fs::write(&state, "{ damaged").unwrap();
+    let mut cx = open(cx, WIDE, "/", Some(folder));
+    act(&mut cx, |_, cx| Workspace::delete_note("parts", cx));
+    wait(&mut cx, 1);
+    assert_eq!(std::fs::read_to_string(&state).unwrap(), "{ damaged");
+    assert!(
+        tree(&mut cx)
+            .to_string()
+            .contains("The changes are not saved")
+    );
+}
+
+#[gpui_kit::test]
+fn the_copy_of_a_deleted_file_goes_away_at_the_next_start(cx: &mut TestAppContext) {
+    let folder = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("workspace-deleted");
+    std::fs::remove_dir_all(&folder).ok();
+    let mut cx = open(cx, WIDE, "/files", Some(folder.clone()));
+    wait(&mut cx, 1);
+    // Two files of the user.
+    let state = folder.join("workspace.json");
+    let mut saved: Value = serde_json::from_slice(&std::fs::read(&state).unwrap()).unwrap();
+    let copies = ["one", "two"].map(|id| {
+        let copy = folder.join("files/0").join(format!("{id}.txt"));
+        std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
+        std::fs::write(&copy, id).unwrap();
+        let files = saved["files"].as_array_mut().unwrap();
+        let mut file = files[0].clone();
+        file["id"] = id.into();
+        file["path"] = copy.to_str().unwrap().into();
+        files.push(file);
+        copy
+    });
+    std::fs::write(&state, saved.to_string()).unwrap();
+    let start = |cx: &mut VisualTestContext| {
+        act(cx, |_, cx| {
+            workspace::init(options(Some(folder.clone())), cx)
+        });
+        wait(cx, 1);
+    };
+    start(&mut cx);
+    act(&mut cx, |_, cx| Workspace::delete_file("one", cx));
+    wait(&mut cx, 1);
+    assert!(copies[0].exists());
+    start(&mut cx);
+    assert!(!copies[0].exists());
+    assert!(copies[1].exists());
+}
+
 /// Each control has a name, and each dialog opens.
 #[gpui_kit::test]
 fn everything_has_a_name(cx: &mut TestAppContext) {

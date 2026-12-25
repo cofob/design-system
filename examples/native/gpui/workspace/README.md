@@ -30,11 +30,12 @@ The system packages are the same as for the gpui package, see its README. The st
 
 - The state is one entity, and each view observes it. All changes go through `Workspace::change`, which also saves.
 - The address holds the page and the selected item, so an action in the menu bar or in the search only opens an address.
-- Notes are Markdown. A link to a note is `#note/parts`, a picture is `files/<id>`, and the name of a person after `@` becomes a link to the tasks of the person.
+- Notes are Markdown. A link to a note is `#note/parts`, a picture is `files/<id>`, a picture with an address on the web shows only its text, and the name of a person after `@` becomes a link to the tasks of the person.
 - The editor saves shortly after the last change and when it closes. A change adds a version if the last change was more than five minutes ago.
 - A window from 1600 pixels has the details beside the list. A smaller window opens them in a drawer.
 - `src/shell/shortcuts.rs` has all shortcuts. The list in the settings uses the same names.
 - `Options` has the clock, the time zone, the folder, and the use of the speaker. The tests use them for fixed data.
+- If `workspace.json` is not readable, it becomes `workspace.old.json`, and the application says so. A start removes only the copies of the files that a person deleted.
 
 The data is in `workspace.json`, and new files are copies in `files`, both in the folder of the system for application data. An upload is simulated. To see it fail, select No connection in the menu at your picture.
 
