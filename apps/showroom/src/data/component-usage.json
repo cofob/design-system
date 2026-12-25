@@ -231,6 +231,7 @@
     }
   },
   "Textarea": {
+    "use": "Use it for text with more than one line, such as a comment.",
     "instead": {
       "TextField": "one line",
       "RichTextEditor": "formatted text"
@@ -447,6 +448,7 @@
     }
   },
   "CodeBlock": {
+    "use": "Use it for code with more than one line.",
     "instead": {
       "TerminalCodeBlock": "commands and their output"
     }
@@ -675,7 +677,7 @@
   "VideoPlayer": {
     "use": "Add the captions as a track element.",
     "native": {
-      "use": ""
+      "use": "Use it for a video in an article or a message."
     }
   },
   "Pagination": {
@@ -847,13 +849,14 @@
     },
     "native": {
       "description": "Bar at the top of a window with a title, links, or actions.",
-      "use": ""
+      "use": "Use it one time, at the top of the window."
     }
   },
   "Footer": {
     "use": "A site has one. An app usually does not need it."
   },
   "PostCard": {
+    "use": "Use it for each article in a list of articles.",
     "instead": {
       "SearchResultCard": "results with the search text marked",
       "Card": "other content"
@@ -982,7 +985,7 @@
   "AnimatedSticker": {
     "use": "The stickers package has ready components.",
     "native": {
-      "use": ""
+      "use": "Use it for a sticker in a message."
     }
   },
   "AnimatedEmoji": {
@@ -992,7 +995,7 @@
       "AnimatedSticker": "a large sticker outside of text"
     },
     "native": {
-      "use": ""
+      "use": "Use it in the text of a message."
     }
   },
   "AnimatedStickerToggle": {

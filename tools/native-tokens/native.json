@@ -1,8 +1,12 @@
 {
   "colors": {
-    "accent-solid": { "light": "#0369a1", "dark": "#0369a1" },
-    "accent-solid-hover": { "light": "#075985", "dark": "#075985" },
-    "accent-solid-contrast": { "light": "#ffffff", "dark": "#ffffff" }
+    "accent-solid": {
+      "light": "#0369a1",
+      "dark": "#0369a1",
+      "use": "Accent of the controls of the platform"
+    },
+    "accent-solid-hover": { "light": "#075985", "dark": "#075985", "use": "accent-solid on hover" },
+    "accent-solid-contrast": { "light": "#ffffff", "dark": "#ffffff", "use": "Text on accent-solid" }
   },
   "highContrast": {
     "border": "text-subtle",

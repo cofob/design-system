@@ -77,6 +77,8 @@ this repository.
   `apps/showroom/src/native/api.ts`. The `api` in the state file is the name of a public declaration.
 - The rules for native apps are in `apps/showroom/src/llms/native/`. If a text in `component-usage.json` is only true for
   the web, write the text for the native packages in its key `native`.
+- The gallery is also the showroom app with the documentation. `npm run docs:native` writes its texts to `docs.json`,
+  which is not in Git. The format is in `tools/native-docs/`. Do not write texts of the documentation in an app.
 - `npm run check:native` checks the tokens, the state files, that every component that is done has an example and an API,
   and that the native llms files have no words for the web.
 - Git keeps every stored picture forever. Store pictures once at the end of the work, dark only for a component with

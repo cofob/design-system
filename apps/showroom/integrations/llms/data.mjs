@@ -106,6 +106,23 @@ export async function readNativeRules(tab) {
   return rules.map((text) => text.trim()).join("\n");
 }
 
+/** The text about accessibility for all native packages and that for one language. */
+export async function readNativeAccessibility(tab) {
+  const names = ["accessibility", `accessibility-${tab}`];
+  const texts = await Promise.all(names.map((name) => readText(`src/llms/native/${name}.md`)));
+  return texts.map((text) => text.trim()).join("\n\n");
+}
+
+/** The example apps that are in the repository, by the folder of the platform in examples/native. */
+export async function readNativeApps(folder) {
+  const apps = await readJson("src/data/native/apps.json");
+  const root = new URL(`examples/native/${folder}/`, repository);
+  const entries = await readdir(root).catch(() => []);
+  return apps
+    .filter(({ id }) => entries.includes(id))
+    .map((app) => ({ ...app, path: `examples/native/${folder}/${app.id}` }));
+}
+
 /** The smallest complete page of each framework: `[title, language, code]` for each file. */
 export async function readStart(version) {
   const { getThemeScript } = await import("@cofob/design-system-css");

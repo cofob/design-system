@@ -65,7 +65,7 @@ for (const { id, label, platforms } of nativeTabs) {
     await readFile(readme, "utf8"),
   ].join("\n");
   const known = new Set(code.match(/\w+/g));
-  for (const [, span] of tab.rules.matchAll(/`([^`\n]+)`/g))
+  for (const [, span] of `${tab.rules}\n${tab.accessibility}`.matchAll(/`([^`\n]+)`/g))
     for (const word of span.match(/[A-Za-z]\w{3,}/g) ?? [])
       if (!known.has(word)) problems.push(`src/llms/native: \`${word}\` is not in the ${label} package`);
 

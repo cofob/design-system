@@ -3,7 +3,7 @@ import { libraries } from "../../src/native/api.ts";
 import { galleries } from "../../src/native/examples.ts";
 import { nativeTabs, readApis, readPages, readState, sortExamples } from "../../src/native/platforms.ts";
 import { cloneCommand, nativeSetup } from "../../src/native/setup.ts";
-import { readNativeRules } from "./data.mjs";
+import { readNativeAccessibility, readNativeApps, readNativeRules } from "./data.mjs";
 import { bundlePath, fence, join, nest, SITE_URL, usageText } from "./pages.mjs";
 
 const repository = new URL("../../../../", import.meta.url);
@@ -32,10 +32,14 @@ export const readNative = () =>
   Promise.all(
     nativeTabs.map(async (tab) => {
       const pages = readPages(tab.id, await readGallery(tab.id));
+      const setup = nativeSetup.find((setup) => setup.tab === tab.id);
       return {
         ...tab,
-        setup: nativeSetup.find((setup) => setup.tab === tab.id),
+        setup,
         rules: await readNativeRules(tab.id),
+        accessibility: await readNativeAccessibility(tab.id),
+        // The folders of the packages and of the example apps have the same names.
+        apps: await readNativeApps(setup.directory.replace("packages/design-system-", "")),
         pages,
         api: await readNativeApi(tab.id, pages),
       };
@@ -45,7 +49,7 @@ export const readNative = () =>
 const pagePath = (tab, { slug }) => `/llms/native/${tab.id}/${slug}.md`;
 const isDone = (tab, { name }) => tab.platforms.some(({ states }) => states[name].state === "done");
 
-function examplesOf({ pages }, { name, examples }) {
+export function examplesOf({ pages }, { name, examples }) {
   const titles = examples.map(({ title }) => title);
   return sortExamples(pages.get(name)?.examples ?? [], titles);
 }
@@ -57,7 +61,7 @@ const exampleBlocks = (examples) =>
   ]);
 
 /** The texts of a component for the native packages. */
-function textsOf({ description, use, instead, native }) {
+export function textsOf({ description, use, instead, native }) {
   return {
     description: native.description ?? description,
     use: native.use ?? use,
@@ -119,6 +123,8 @@ export function renderNativeBundle(tab, components) {
     options,
     "## Rules",
     tab.rules,
+    "## Accessibility",
+    nest(tab.accessibility, 1),
     "## Components",
     done.map((component) => {
       const [first, ...others] = examplesOf(tab, component);
