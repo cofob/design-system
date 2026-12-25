@@ -1,3 +1,6 @@
+/* The order of the built index.css, so that these styles can also load before it. */
+@layer cf.reset, cf.base, cf.tokens, cf.fonts, cf.components;
+
 @layer cf.components {
   .cf-markdown {
     /* Space for the list markers. It becomes smaller with the text and not with the gaps. */

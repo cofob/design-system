@@ -1,3 +1,6 @@
+/* The order of the built index.css, so that these styles can also load before it. */
+@layer cf.reset, cf.base, cf.tokens, cf.fonts, cf.components;
+
 /* ProseMirror sets the classes without the cf prefix. */
 /* stylelint-disable selector-class-pattern */
 @layer cf.components {
