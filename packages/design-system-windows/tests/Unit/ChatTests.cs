@@ -499,6 +499,37 @@ public class ChatTests
         Assert.AreEqual(1, requests);
     });
 
+    /// <summary>A row that the list removed must not stay for a screen reader.</summary>
+    [TestMethod]
+    public Task Settled_thread_has_only_rows_with_a_name_and_a_place_in_the_accessibility_tree() => Ui.Run(async app =>
+    {
+        var thread = new CfChatThread { Width = 500, Height = 300, UnreadFrom = "100" };
+        thread.Messages = Enumerable.Range(0, 200).Select(number => Text(number)).ToArray();
+        await app.Show(thread);
+        await Arrive(thread, "100");
+        await Check("open");
+        Assert.IsTrue(thread.ShowMessage("10"));
+        await Arrive(thread, "10");
+        await Check("message");
+        thread.ScrollToEnd();
+        await ArriveAtEnd(thread);
+        await Check("end");
+
+        async Task Check(string place)
+        {
+            await Ui.Settle();
+            var rows = FrameworkElementAutomationPeer.CreatePeerForElement(thread.List!).GetChildren().OfType<ItemAutomationPeer>().ToArray();
+            Assert.IsNotEmpty(rows, place);
+            foreach (var row in rows)
+            {
+                var name = row.GetName();
+                Assert.IsFalse(string.IsNullOrEmpty(name), $"{place}: a row has no name, class {row.GetClassName()}");
+                var size = row.GetBoundingRectangle();
+                Assert.IsTrue(row.IsOffscreen() || size is { Width: > 0, Height: > 0 }, $"{place}: {name} has the size {size}");
+            }
+        }
+    });
+
     [TestMethod]
     public Task Message_has_a_name_a_status_and_a_checkbox() => Ui.Run(async app =>
     {
