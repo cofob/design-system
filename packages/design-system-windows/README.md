@@ -248,7 +248,12 @@ dotnet test --solution Cofob.DesignSystem.slnx -c Release
 dotnet run --project gallery -c Release
 ```
 
-The tests open the gallery outside the screen. They use no mouse and no keyboard. On the GitHub runner
+The gallery is an app with the documentation, all components, and their examples. The texts come from
+`gallery/Assets/docs.json`, which `npm run docs:native` writes. Without this file, the gallery shows only the examples.
+It opens at the last page.
+
+The tests open the gallery outside the screen and mostly without the documentation. They use no mouse, and only one test, which
+runs on the GitHub runner, uses the keyboard. On the GitHub runner
 the screenshot test compares with `tests/UI/Baselines`. On another computer it only looks for empty pictures, because the
 text is a little different there. Take new baselines only from the folder `baselines` in the artifact of the GitHub job, and run
 `oxipng -o 4 --strip safe` on them. `PageNames.Baselines` selects the pictures, because Git keeps each one forever.

@@ -16,6 +16,9 @@ sealed class Gallery : IDisposable
         AppContext.BaseDirectory, "../../../../../gallery/bin", Configuration,
         "net11.0-windows10.0.26100.0/win-x64/Gallery.exe"));
 
+    /// <summary>The folder of the gallery.</summary>
+    public static string Folder => Path.GetDirectoryName(executable)!;
+
     readonly Process process;
     readonly UIA3Automation automation = new();
     readonly string report = Path.GetTempFileName();
@@ -65,6 +68,26 @@ sealed class Gallery : IDisposable
         info.Environment["DOTNET_DISABLE_GUI_ERRORS"] = "1";
         foreach (var argument in arguments) info.ArgumentList.Add(argument);
         return Process.Start(info)!;
+    }
+
+    /// <summary>Runs the gallery until it closes. The result is its error, or empty.</summary>
+    public static async Task<string> RunOnce(TimeSpan limit, params string[] arguments)
+    {
+        var report = Path.GetTempFileName();
+        using var time = new CancellationTokenSource(limit);
+        using var gallery = Start([.. arguments, "--report", report]);
+        var last = "";
+        try
+        {
+            await gallery.WaitForExitAsync(time.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            gallery.Kill();
+            last = "The gallery did not finish in time.";
+        }
+        var error = File.Exists(report + ".error") ? File.ReadAllText(report + ".error") : gallery.HasExited && gallery.ExitCode != 0 ? $"The gallery stopped with the code {gallery.ExitCode}." : last;
+        return error.Length > 0 ? $"{File.ReadAllLines(report).LastOrDefault()}: {error}" : "";
     }
 
     /// <summary>

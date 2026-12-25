@@ -8,8 +8,9 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="local:Example">
-                    <StackPanel Spacing="8">
+                    <StackPanel x:Name="Parts" Spacing="8">
                         <TextBlock
+                            x:Name="TitleText"
                             AutomationProperties.HeadingLevel="Level2"
                             FontFamily="{ThemeResource CfFontFamily}"
                             FontSize="{ThemeResource CfFontXl}"

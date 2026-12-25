@@ -11,6 +11,9 @@ namespace Cofob.Gallery;
 /// --size 1024x768 sets the size of this window.
 /// --colors file compares the colors after a change of the mode, writes the differences, and closes.
 /// --shots folder saves pictures of all pages, or of the pages from --page Button,Switch, and closes.
+/// The gallery shows only the examples with these arguments. --docs shows the documentation around them.
+/// --documentation file writes what the pages of the documentation show, and closes.
+/// --showroom folder saves pictures of the whole window, and closes.
 /// --report file gets the names of the pages. The file with the end .error gets an error that nothing catches.
 /// </summary>
 public partial class App : Application
@@ -40,14 +43,19 @@ public partial class App : Application
 
         var shots = Read("--shots");
         var colors = Read("--colors");
-        IsSavingPictures = shots is not null || colors is not null;
+        var documentation = Read("--documentation");
+        var showroom = Read("--showroom");
+        IsSavingPictures = shots is not null || colors is not null || documentation is not null || showroom is not null;
         Report.Path = Read("--report") ?? (shots is null ? null : Path.Combine(shots, "report.txt"));
         // An example that opens a dialog has no caller that gets its error.
         if (Report.Path is not null) UnhandledException += (_, error) => Report.Error(error.Exception);
-        window = new MainWindow(DesignTheme, Read("--page")?.Split(',')[0] ?? "Button");
         var seconds = Read("--background");
-        if (shots is null && colors is null && seconds is null)
+        var isForPerson = !IsSavingPictures && seconds is null;
+        var page = Read("--page")?.Split(',')[0] ?? (isForPerson ? LastPage.Read() : null);
+        window = new MainWindow(DesignTheme, page, isForPerson || documentation is not null || showroom is not null || arguments.Contains("--docs"));
+        if (isForPerson)
         {
+            window.Opened += LastPage.Write;
             window.Activate();
             return;
         }
@@ -58,7 +66,7 @@ public partial class App : Application
         CfMediaControl.CreatePlayer = (_, _) => new SilentPlayer();
         CfFullScreen.ChangesWindow = false;
         CfAsciinemaPlayer.HasPage = false;
-        if (shots is null && colors is null)
+        if (!IsSavingPictures)
         {
             await Task.Delay(TimeSpan.FromSeconds(int.Parse(seconds!)));
             Exit();
@@ -66,7 +74,9 @@ public partial class App : Application
         }
         try
         {
-            if (colors is not null) await ColorCheck.Save(window, DesignTheme, colors, Read("--page"));
+            if (documentation is not null) await DocCheck.Save(window, documentation);
+            else if (showroom is not null) await Shots.SaveWindow(window, DesignTheme, showroom);
+            else if (colors is not null) await ColorCheck.Save(window, DesignTheme, colors, Read("--page"));
             else await Shots.Save(window, DesignTheme, shots!, Read("--page"));
         }
         catch (Exception exception)

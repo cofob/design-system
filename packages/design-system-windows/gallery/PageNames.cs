@@ -151,6 +151,16 @@ public record PageNames(
         new("VoiceRecorder", Dark: true, Rtl: true),
     ];
 
+    /// <summary>The pictures of the whole window: the page, the style, and the color or a narrow window.</summary>
+    public static readonly string[] Showroom =
+    [
+        "showroom.Start.cofob.light.png",
+        "showroom.Button.cofob.dark.png",
+        "showroom.Button.system.light.png",
+        "showroom.Table.cofob.narrow.png",
+        "showroom.Foundations.cofob.light.png",
+    ];
+
     /// <summary>The names of the pictures, such as text-field.cofob.light.dense.png.</summary>
     public IEnumerable<string> Pictures =>
         from style in (string[])["cofob", "system"]
