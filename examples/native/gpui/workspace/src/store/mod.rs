@@ -7,10 +7,11 @@ mod tasks;
 
 use std::{path::PathBuf, time::Duration};
 
-use cofob_design_system::{Theme, Toast, ToastProvider};
+use cofob_design_system::{Theme, Toast, ToastProvider, Tone};
 use gpui::{App, AppContext as _, Context, Entity, Global, SharedString, Task};
 use jiff::{Timestamp, tz::TimeZone};
 
+use self::saved::Found;
 use crate::{
     data::Data,
     format::Format,
@@ -50,6 +51,8 @@ pub struct Workspace {
     pub connected: bool,
     /// False if the disk does not accept the data.
     pub saved: bool,
+    /// The disk has data that the app cannot read and cannot move. A save would replace it.
+    blocked: bool,
     pub toasts: Entity<ToastProvider>,
     next_id: usize,
     saving: Option<Task<()>>,
@@ -62,10 +65,14 @@ impl Global for Shared {}
 impl Workspace {
     /// Reads the data and makes them available in the whole app.
     pub fn start(options: Options, cx: &mut App) {
-        let saved = options.folder.as_deref().and_then(saved::read);
-        let (data, settings) = match saved {
-            Some(saved) => (saved.data, saved.settings),
-            None => (Data::sample(&format(&options)), Settings::default()),
+        let found = options
+            .folder
+            .as_deref()
+            .map_or(Found::Nothing, saved::read);
+        let (toast, blocked) = (unreadable(&found), matches!(found, Found::Blocked(_)));
+        let (data, settings) = match found {
+            Found::Saved(saved) => (saved.data, saved.settings),
+            _ => (Data::sample(&format(&options)), Settings::default()),
         };
         let toasts = cx.new(|_| ToastProvider::new());
         let workspace = cx.new(|_| Self {
@@ -73,14 +80,20 @@ impl Workspace {
             data,
             settings,
             connected: true,
-            saved: true,
+            saved: !blocked,
+            blocked,
             toasts,
             next_id: 0,
             saving: None,
         });
         cx.set_global(Shared(workspace.clone()));
-        workspace.read(cx).clean_files(cx);
-        workspace.update(cx, |workspace, cx| workspace.apply_settings(cx));
+        workspace.update(cx, |workspace, cx| {
+            workspace.clean_files(cx);
+            workspace.apply_settings(cx);
+            if let Some(toast) = toast {
+                workspace.show_toast(toast, cx);
+            }
+        });
         // The button in the bar at the top changes the theme too.
         Theme::on_color_mode_change(cx, |mode, cx| {
             if Self::get(cx).settings.color_mode != mode.into() {
@@ -101,10 +114,12 @@ impl Workspace {
         .detach();
     }
 
-    fn clean_files(&self, cx: &App) {
-        if self.options.folder.is_some() {
-            let (folder, files) = (self.files_folder(), self.data.files.clone());
-            cx.background_spawn(async move { files::clean(&folder, &files) })
+    /// Removes the copies of the files that a person deleted in the last session.
+    fn clean_files(&mut self, cx: &App) {
+        let deleted = std::mem::take(&mut self.data.deleted);
+        if !deleted.is_empty() {
+            let folder = self.files_folder();
+            cx.background_spawn(async move { files::clean(&folder, &deleted) })
                 .detach();
         }
     }
@@ -150,7 +165,7 @@ impl Workspace {
         }
         if let Some(folder) = &self.options.folder {
             let state = saved::Saved::new(self.data.clone(), self.settings);
-            self.saved = saved::write(folder, &state).is_ok();
+            self.saved = !self.blocked && saved::write(folder, &state).is_ok();
         }
     }
 
@@ -214,6 +229,9 @@ impl Workspace {
     /// Starts again with the first data. The settings stay.
     pub fn reset(&mut self) {
         files::remove(&self.files_folder());
+        if let Some(folder) = &self.options.folder {
+            self.blocked = !saved::remove(folder);
+        }
         self.data = Data::sample(&self.format());
         self.connected = true;
     }
@@ -268,6 +286,25 @@ impl Workspace {
             notification.read = true;
         }
     }
+}
+
+/// Says where the data is that the app did not read.
+fn unreadable(found: &Found) -> Option<Toast> {
+    let (path, text) = match found {
+        Found::Nothing | Found::Saved(_) => return None,
+        Found::Kept(path) => (
+            path,
+            "The app starts with the first data. The old data is in",
+        ),
+        Found::Blocked(path) => (
+            path,
+            "The app does not save changes, so that it does not replace",
+        ),
+    };
+    let toast = Toast::new("The saved data is not readable")
+        .description(format!("{text} {}", path.display()))
+        .tone(Tone::Warning);
+    Some(toast.duration(Duration::ZERO))
 }
 
 fn format(options: &Options) -> Format {

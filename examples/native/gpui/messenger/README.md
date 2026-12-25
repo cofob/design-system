@@ -31,6 +31,7 @@ The system packages are the same as for the gpui package, see its README. On Lin
 
 - The state is one entity, and each view observes it. All changes go through `Messenger::change`.
 - The device saves only the differences from the first data, not the 4000 messages of the long conversation.
+- If `state.json` is not readable, it becomes `state.old.json`, and the application says so.
 - A window shows the list or a chat below 720 px, both from 720 px, and also the information from 1200 px.
 - `cofob-messenger://chat/<chat>/<message>` opens a message. Notifications and "Copy link" use it. A system knows the scheme only from an app bundle for macOS.
 - The microphone opens only after a press on the button for a voice message.

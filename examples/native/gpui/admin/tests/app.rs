@@ -272,6 +272,26 @@ fn the_device_keeps_the_settings(cx: &mut TestAppContext) {
     });
 }
 
+#[gpui_kit::test]
+fn damaged_settings_stay_on_the_device(cx: &mut TestAppContext) {
+    let folder = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("admin-damaged");
+    std::fs::remove_dir_all(&folder).ok();
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("settings.json"), "{ damaged").unwrap();
+    let mut cx = open(cx, WIDE, "/", Some(folder.clone()));
+    let path = folder.join("settings.old.json");
+    assert!(
+        tree(&mut cx)
+            .to_string()
+            .contains(&path.display().to_string())
+    );
+    act(&mut cx, |_, cx| {
+        Store::change_settings(cx, |settings| settings.delay = 0)
+    });
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "{ damaged");
+    assert!(folder.join("settings.json").exists());
+}
+
 /// Each control has a name, and each dialog opens.
 #[gpui_kit::test]
 fn everything_has_a_name(cx: &mut TestAppContext) {

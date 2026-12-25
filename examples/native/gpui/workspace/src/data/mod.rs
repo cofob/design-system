@@ -5,6 +5,8 @@ pub mod media;
 mod notes;
 mod tasks;
 
+use std::path::PathBuf;
+
 use serde::{Deserialize, Serialize};
 
 use crate::{
@@ -20,6 +22,9 @@ pub struct Data {
     pub files: Vec<StoredFile>,
     pub tasks: Vec<Task>,
     pub notifications: Vec<Notification>,
+    /// The copies of deleted files. The next start removes them, so the files can come back until then.
+    #[serde(default)]
+    pub deleted: Vec<PathBuf>,
     /// False until the first dialog closes.
     pub welcomed: bool,
 }
@@ -32,6 +37,7 @@ impl Data {
             files: files::files(format),
             tasks: tasks::tasks(format),
             notifications: notifications(format),
+            deleted: Vec::new(),
             welcomed: false,
         }
     }

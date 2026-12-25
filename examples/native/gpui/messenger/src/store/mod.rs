@@ -9,10 +9,13 @@ mod simulation;
 
 use std::{collections::BTreeMap, path::PathBuf, rc::Rc, time::Duration};
 
-use cofob_design_system::{ColorMode, Density, Theme, Toast, ToastProvider, set_animated_stickers};
+use cofob_design_system::{
+    ColorMode, Density, Theme, Toast, ToastProvider, Tone, set_animated_stickers,
+};
 use gpui::{App, AppContext as _, Context, Entity, Global, Task};
 use jiff::{Timestamp, tz::TimeZone};
 
+use self::saved::Found;
 use crate::{
     data::seed::seed,
     types::{Chat, Folder, Id, Message, Mode, Settings, Space, Status, Typing},
@@ -88,6 +91,8 @@ pub struct Messenger {
     pub active: bool,
     /// Whether the device keeps the changes.
     pub saved: bool,
+    /// The disk has data that the app cannot read and cannot move. A save would replace it.
+    blocked: bool,
     pub toasts: Entity<ToastProvider>,
     /// The message of the last notification of each chat.
     notified: BTreeMap<Id, Id>,
@@ -118,7 +123,15 @@ impl Messenger {
     }
 
     fn new(options: Options, cx: &mut Context<Self>) -> Self {
-        let saved = options.folder.as_deref().and_then(saved::read);
+        let found = options
+            .folder
+            .as_deref()
+            .map_or(Found::Nothing, saved::read);
+        let (toast, blocked) = (unreadable(&found), matches!(found, Found::Blocked(_)));
+        let saved = match found {
+            Found::Saved(saved) => Some(*saved),
+            _ => None,
+        };
         let now = (options.now)();
         let seeded_at = saved.as_ref().map_or(now, |saved| saved.seeded_at);
         let first = seed(seeded_at, &options.time_zone);
@@ -142,7 +155,8 @@ impl Messenger {
             target: None,
             dialog: None,
             active: true,
-            saved: options.folder.is_some(),
+            saved: options.folder.is_some() && !blocked,
+            blocked,
             toasts: cx.new(|_| ToastProvider::new()),
             notified: BTreeMap::new(),
             next_id: 0,
@@ -151,6 +165,9 @@ impl Messenger {
         };
         if let Some(saved) = saved {
             messenger.restore(saved);
+        }
+        if let Some(toast) = toast {
+            messenger.show_toast(toast, cx);
         }
         messenger
     }
@@ -295,7 +312,7 @@ impl Messenger {
 
     /// Returns whether the device has the state.
     pub fn save_now(&self) -> bool {
-        let Some(folder) = &self.options.folder else {
+        let Some(folder) = self.options.folder.as_ref().filter(|_| !self.blocked) else {
             return false;
         };
         let mut changed = BTreeMap::new();
@@ -341,4 +358,23 @@ impl Messenger {
     pub fn saved_size(&self) -> u64 {
         self.options.folder.as_deref().map_or(0, saved::size)
     }
+}
+
+/// Says where the data is that the app did not read.
+fn unreadable(found: &Found) -> Option<Toast> {
+    let (path, text) = match found {
+        Found::Nothing | Found::Saved(_) => return None,
+        Found::Kept(path) => (
+            path,
+            "The chats start with the first data. The old data is in",
+        ),
+        Found::Blocked(path) => (
+            path,
+            "The app does not save changes, so that it does not replace",
+        ),
+    };
+    let toast = Toast::new("The saved chats are not readable")
+        .description(format!("{text} {}", path.display()))
+        .tone(Tone::Warning);
+    Some(toast.duration(Duration::ZERO))
 }

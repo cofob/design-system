@@ -94,13 +94,16 @@ pub fn remove(folder: &Path) {
     fs::remove_dir_all(folder).ok();
 }
 
-/// Removes the copies of the files that a person deleted in the last session.
-pub fn clean(folder: &Path, files: &[StoredFile]) {
-    for entry in fs::read_dir(folder).into_iter().flatten().flatten() {
-        let copy = entry.path();
-        let mut paths = files.iter().filter_map(|file| file.path.as_ref());
-        if !paths.any(|path| path.starts_with(&copy)) {
-            remove(&copy);
+/// Removes the copies of deleted files. Any other file in the folder stays, because it can belong to data that the app
+/// did not read.
+pub fn clean(folder: &Path, deleted: &[PathBuf]) {
+    for copy in deleted {
+        let Some(parent) = copy.parent() else {
+            continue;
+        };
+        if parent.parent() == Some(folder) && fs::remove_file(copy).is_ok() {
+            // It stays if it has another file.
+            fs::remove_dir(parent).ok();
         }
     }
 }
@@ -246,11 +249,13 @@ impl Workspace {
                 return;
             };
             let file = files.remove(index);
+            workspace.data.deleted.extend(file.path.clone());
             workspace.show_deleted(
                 "File deleted",
                 move |workspace| {
-                    let index = index.min(workspace.data.files.len());
-                    workspace.data.files.insert(index, file);
+                    let data = &mut workspace.data;
+                    data.deleted.retain(|path| Some(path) != file.path.as_ref());
+                    data.files.insert(index.min(data.files.len()), file);
                 },
                 cx,
             );
