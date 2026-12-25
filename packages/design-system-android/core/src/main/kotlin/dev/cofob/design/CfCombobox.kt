@@ -263,7 +263,7 @@ private fun <T : Any> ComboboxCore(
                 is Found.Options -> if (found.options.isEmpty()) {
                     MenuMessage(labels.noResults)
                 } else {
-                    MenuOptions(found.options, { it.value in selected }, size, multiple, select)
+                    MenuOptions(found.options, { it.value in selected }, size, multiple, onSelect = select)
                 }
 
                 Found.Loading -> MenuMessage(labels.loading)

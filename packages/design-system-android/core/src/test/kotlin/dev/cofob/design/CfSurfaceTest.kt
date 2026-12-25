@@ -40,18 +40,22 @@ import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.moveBy
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.up
 import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -176,6 +180,42 @@ class CfSurfaceTest(style: CfStyle) : StyleTest(style) {
     }
 
     @Test
+    fun menuKeys() {
+        val items = listOf(
+            CfMenuItem("off", "Off", enabled = false),
+            CfMenuItem("copy", "Copy"),
+            CfMenuItem("cut", "Cut"),
+            CfMenuItem("export", "Export", submenu = listOf(CfMenuItem("pdf", "PDF"), CfMenuItem("png", "PNG"))),
+            CfMenuItem("delete", "Delete"),
+        )
+        // Also for the window of the menu.
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+        setContent {
+            Box {
+                CfButton(onClick = { open = true }) { Text("Open") }
+                CfDropdownMenu(open, close, items, {})
+            }
+        }
+        rule.onNodeWithText("Open").requestFocus().performKeyInput { pressKey(Key.Enter) }
+        rule.waitForIdle()
+        fun press(key: Key, focused: String) {
+            // The menu is the last window.
+            rule.onAllNodes(isRoot()).onLast().performKeyInput { pressKey(key) }
+            rule.onNodeWithText(focused).assertIsFocused()
+        }
+        press(Key.MoveEnd, "Delete")
+        press(Key.DirectionDown, "Copy")
+        press(Key.DirectionUp, "Delete")
+        press(Key.MoveHome, "Copy")
+        press(Key.C, "Cut")
+        press(Key.C, "Copy")
+        rule.mainClock.advanceTimeBy(600)
+        press(Key.E, "Export")
+        press(Key.DirectionRight, "PDF")
+        press(Key.DirectionLeft, "Export")
+    }
+
+    @Test
     fun contextMenuStaysClosedWhileThePageScrolls() {
         setContent {
             Column(Modifier.requiredHeight(100.dp).verticalScroll(rememberScrollState())) {
@@ -194,7 +234,7 @@ class CfSurfaceTest(style: CfStyle) : StyleTest(style) {
     }
 
     @Test
-    fun contextMenuOpensWithALongPressAndTheKeyboard() {
+    fun contextMenuOpensWithTouchMouseAndKeyboard() {
         var clicks = 0
         val selected = mutableListOf<String>()
         setContent {
@@ -205,11 +245,13 @@ class CfSurfaceTest(style: CfStyle) : StyleTest(style) {
         val file = rule.onNodeWithText("report.pdf")
         file.performTouchInput { longClick() }
         rule.onNodeWithText("Delete").performClick()
+        file.performMouseInput { rightClick() }
+        rule.onNodeWithText("Delete").performClick()
         file.requestFocus().performKeyInput { pressKey(Key.Menu) }
         rule.onNodeWithText("Delete").performClick()
         rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.OnLongClick)).performSemanticsAction(SemanticsActions.OnLongClick)
         rule.onNodeWithText("Delete").performClick()
-        assertEquals(List(3) { "delete" }, selected)
+        assertEquals(List(4) { "delete" }, selected)
         assertEquals(0, clicks)
     }
 

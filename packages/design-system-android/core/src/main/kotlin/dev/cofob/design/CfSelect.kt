@@ -86,8 +86,9 @@ public fun <T : Any> CfSelect(
             error = error,
             trailing = { MenuArrow(expanded) },
         )
-        OptionMenu(expanded, { expanded = false }) {
-            MenuOptions(options, { it.value == selected }, size, multiple = false) {
+        val keys = rememberMenuKeys(options.map { it.label }, options.map { it.enabled })
+        OptionMenu(expanded, { expanded = false }, keys.menu) {
+            MenuOptions(options, { it.value == selected }, size, multiple = false, { with(keys) { Modifier.entry(it) } }) {
                 onSelectedChange(it.value)
                 expanded = false
             }
@@ -111,6 +112,7 @@ internal fun MenuArrow(expanded: Boolean) {
 internal fun ExposedDropdownMenuBoxScope.OptionMenu(
     expanded: Boolean,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = CofobTheme.colors
@@ -118,6 +120,7 @@ internal fun ExposedDropdownMenuBoxScope.OptionMenu(
         ExposedDropdownMenu(
             expanded,
             onDismiss,
+            modifier,
             shape = RoundedCornerShape(CofobTheme.metrics.radiusLg),
             containerColor = colors.surfaceRaised,
             tonalElevation = 0.dp,
@@ -126,7 +129,7 @@ internal fun ExposedDropdownMenuBoxScope.OptionMenu(
             content = content,
         )
     } else {
-        ExposedDropdownMenu(expanded, onDismiss, containerColor = colors.surface, content = content)
+        ExposedDropdownMenu(expanded, onDismiss, modifier, containerColor = colors.surface, content = content)
     }
 }
 
@@ -137,6 +140,7 @@ internal fun <T> MenuOptions(
     isSelected: (CfOption<T>) -> Boolean,
     size: CfSize,
     multiple: Boolean,
+    entry: (Int) -> Modifier = { Modifier },
     onSelect: (CfOption<T>) -> Unit,
 ) {
     options.forEachIndexed { index, option ->
@@ -151,7 +155,7 @@ internal fun <T> MenuOptions(
             size = size,
             onClick = { onSelect(option) },
         )
-        CofobTheme.style.renderers.MenuOption(props, Modifier.semantics { selected = props.selected })
+        CofobTheme.style.renderers.MenuOption(props, entry(index).semantics { selected = props.selected })
     }
 }
 

@@ -166,7 +166,7 @@ class AccessibilityTest(style: CfStyle, colorMode: CfColorMode, density: CfDensi
             CfMenuGroup("edit", items = listOf(CfMenuItem("copy", "Copy", shortcut = "mod+c"))),
             CfMenuGroup("delete", items = listOf(CfMenuItem("delete", "Delete", destructive = true))),
         )
-        CofobTheme.style.renderers.MenuItems(groups, CfSize.Md) {}
+        CofobTheme.style.renderers.MenuItems(groups, CfSize.Md, { Modifier }) {}
     }
 
     @Test
