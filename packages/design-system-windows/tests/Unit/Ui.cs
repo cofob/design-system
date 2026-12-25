@@ -70,6 +70,11 @@ public static partial class Ui
         return element;
     }
 
+    /// <summary>Clicks a button without the mouse.</summary>
+    public static void Click(Microsoft.UI.Xaml.Controls.Primitives.ButtonBase button) =>
+        ((Microsoft.UI.Xaml.Automation.Provider.IInvokeProvider)Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer
+            .CreatePeerForElement(button).GetPattern(Microsoft.UI.Xaml.Automation.Peers.PatternInterface.Invoke)).Invoke();
+
     public static Task Settle() => Task.Delay(150);
 
     public static IEnumerable<DependencyObject> Descendants(this DependencyObject root)

@@ -1,0 +1,50 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.HeadingPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <TextBlock cf:Cf.Heading="2" Text="Release notes" />
+    </local:Example>
+
+    <local:Example Title="Levels">
+        <StackPanel cf:Cf.Gap="Sm">
+            <TextBlock cf:Cf.Heading="1" Text="Level 1" />
+            <TextBlock cf:Cf.Heading="2" Text="Level 2" />
+            <TextBlock cf:Cf.Heading="3" Text="Level 3" />
+            <TextBlock cf:Cf.Heading="4" Text="Level 4" />
+            <TextBlock cf:Cf.Heading="5" Text="Level 5" />
+            <TextBlock cf:Cf.Heading="6" Text="Level 6" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Sizes">
+        <StackPanel cf:Cf.Gap="Sm">
+            <TextBlock cf:Cf.Heading="2" cf:Cf.HeadingSize="Sm" Text="Small" />
+            <TextBlock cf:Cf.Heading="2" cf:Cf.HeadingSize="Md" Text="Medium" />
+            <TextBlock cf:Cf.Heading="2" cf:Cf.HeadingSize="Lg" Text="Large" />
+            <TextBlock cf:Cf.Heading="2" cf:Cf.HeadingSize="Xl" Text="Extra large" />
+            <TextBlock cf:Cf.Heading="2" cf:Cf.HeadingSize="Xxl" Text="2x large" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Number of lines">
+        <TextBlock
+            MaxWidth="320"
+            cf:Cf.Heading="2"
+            cf:Cf.HeadingSize="Lg"
+            MaxLines="2"
+            Text="Moving a photo archive of twenty years from old disks to a new server" />
+    </local:Example>
+
+    <local:Example Title="In a card">
+        <local:Card>
+            <StackPanel>
+                <TextBlock cf:Cf.Heading="3" cf:Cf.HeadingSize="Sm" Text="Version 2.1" />
+                <TextBlock cf:Cf.Tone="Muted" Text="Fixes keyboard focus in the menu." />
+            </StackPanel>
+        </local:Card>
+    </local:Example>
+</local:GalleryPage>

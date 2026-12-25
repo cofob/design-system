@@ -1,4 +1,5 @@
 using Axe.Windows.Automation;
+using Cofob.Gallery;
 using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Definitions;
 using FlaUI.Core.Tools;
@@ -8,20 +9,27 @@ namespace Cofob.DesignSystem.UITests;
 [TestClass]
 public class AccessibilityTests
 {
+    static readonly Dictionary<string, Gallery> galleries = [];
+
+    [ClassCleanup]
+    public static void CloseGalleries()
+    {
+        foreach (var gallery in galleries.Values) gallery.Dispose();
+    }
+
+    public static IEnumerable<object[]> Pages =>
+        from style in (string[])["Cofob", "System"] from page in PageNames.All select new object[] { page.Name, style };
+
     [TestMethod]
-    [DataRow("Button", "Cofob")]
-    [DataRow("Button", "System")]
-    [DataRow("TextField", "Cofob")]
-    [DataRow("TextField", "System")]
-    [DataRow("Switch", "Cofob")]
-    [DataRow("Switch", "System")]
+    [DynamicData(nameof(Pages))]
     public void Axe_finds_no_errors(string page, string style)
     {
-        using var gallery = new Gallery(page, "--style", style);
+        if (!galleries.TryGetValue(style, out var gallery)) galleries[style] = gallery = new(page, "--style", style);
+        gallery.Open(page);
         var config = Config.Builder.ForProcessId(gallery.ProcessId).WithOutputFileFormat(OutputFileFormat.None).Build();
         var errors = ScannerFactory.CreateScanner(config).Scan(null).WindowScanOutputs
             .SelectMany(window => window.Errors)
-            .Select(error => $"{error.Rule.ID}: {error.Element.Properties.GetValueOrDefault("Name")}");
+            .Select(error => $"{error.Rule.ID}: {error.Element.Properties.GetValueOrDefault("ClassName")} {error.Element.Properties.GetValueOrDefault("Name")}");
         Assert.AreEqual("", string.Join("\n", errors));
     }
 

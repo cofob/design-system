@@ -1,0 +1,28 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.BlueLinePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <cf:CfInline Gap="Sm">
+            <TextBlock cf:Cf.Heading="2" Text="Notes on" />
+            <cf:CfBlueLine>
+                <TextBlock cf:Cf.Heading="2" Text="web design" />
+            </cf:CfBlueLine>
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="Animated">
+        <cf:CfBlueLine IsAnimated="True">
+            <TextBlock cf:Cf.Heading="2" Text="Projects" />
+        </cf:CfBlueLine>
+    </local:Example>
+
+    <local:Example Title="Rainbow">
+        <cf:CfBlueLine IsRainbow="True">
+            <TextBlock cf:Cf.Heading="2" Text="Colors" />
+        </cf:CfBlueLine>
+    </local:Example>
+</local:GalleryPage>

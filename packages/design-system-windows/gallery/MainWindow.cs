@@ -27,7 +27,7 @@ sealed partial class MainWindow : Window
         var titleBar = new TitleBar { Title = Title };
         SetTitleBar(titleBar);
 
-        foreach (var (name, _) in Components.All) navigation.MenuItems.Add(new NavigationViewItem { Content = name, Tag = name });
+        foreach (var (name, _, _) in PageNames.All) navigation.MenuItems.Add(new NavigationViewItem { Content = name, Tag = name });
         navigation.SelectionChanged += (_, args) => Open((string)((FrameworkElement)args.SelectedItem).Tag);
         navigation.PaneFooter = new StackPanel
         {
@@ -37,6 +37,7 @@ sealed partial class MainWindow : Window
             {
                 Choice("Style", theme.Style, value =>
                 {
+                    ClosePage();
                     theme.Style = value;
                     // The style applies to controls that are created after the change.
                     Open(PageName);
@@ -64,10 +65,13 @@ sealed partial class MainWindow : Window
     public void Open(string name)
     {
         PageName = name;
-        Page = Components.All.First(component => component.Name == name).Create();
+        Page = (GalleryPage)Activator.CreateInstance(Type.GetType($"Cofob.Gallery.Pages.{name}Page")!)!;
         AutomationProperties.SetName(Page, name);
         navigation.Content = Page;
     }
+
+    /// <summary>The style can change only while no control of the page is in the window.</summary>
+    public void ClosePage() => navigation.Content = null;
 
     /// <summary>Tests use the window without disturbing the person at the computer.</summary>
     public void ShowInBackground()

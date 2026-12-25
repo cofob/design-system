@@ -1,0 +1,31 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.SeparatorPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <StackPanel cf:Cf.Gap="Md">
+            <TextBlock cf:Cf.Size="Md" Text="Account settings" />
+            <cf:CfSeparator />
+            <TextBlock cf:Cf.Size="Md" Text="Notification settings" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Vertical">
+        <cf:CfInline>
+            <Button cf:Cf.Variant="Ghost" Content="Undo" />
+            <cf:CfSeparator Orientation="Vertical" />
+            <Button cf:Cf.Variant="Ghost" Content="Publish" />
+        </cf:CfInline>
+    </local:Example>
+
+    <local:Example Title="Decorative">
+        <cf:CfInline>
+            <HyperlinkButton Content="Privacy" />
+            <cf:CfSeparator IsDecorative="True" Orientation="Vertical" />
+            <HyperlinkButton Content="Terms" />
+        </cf:CfInline>
+    </local:Example>
+</local:GalleryPage>

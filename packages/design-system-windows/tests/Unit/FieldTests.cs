@@ -39,7 +39,7 @@ public class FieldTests
     [DataRow(CfStyle.System)]
     public Task Sizes(CfStyle style) => Ui.Run(async app =>
     {
-        foreach (var size in Enum.GetValues<CfSize>())
+        foreach (var size in (CfSize[])[CfSize.Sm, CfSize.Md, CfSize.Lg])
         {
             var field = await app.Show(new TextBox { Size = size });
             Assert.AreEqual(app.Number($"CfControlHeight{size}"), field.ActualHeight, 0.6, $"{size}");
@@ -67,4 +67,27 @@ public class FieldTests
         Assert.IsTrue(field.Descendants().OfType<TextBlock>().Any(text => text is { Text: "*", Visibility: Visibility.Visible }));
         Assert.AreEqual("Email", FrameworkElementAutomationPeer.CreatePeerForElement(field).GetName());
     });
+
+    [TestMethod]
+    [DataRow(CfStyle.Cofob)]
+    [DataRow(CfStyle.System)]
+    public Task Character_counter_announces_the_last_tenth(CfStyle style) => Ui.Run(async app =>
+    {
+        CfCharacterCounter.Pause = TimeSpan.FromMilliseconds(100);
+        var field = await app.Show(new TextBox { Header = "Title", MaxLength = 20, ShowCount = true, Width = 200 });
+        var count = field.Part<TextBlock>("Count");
+        var counter = field.Descendants().OfType<CfCharacterCounter>().Single();
+        Assert.AreEqual(("0/20", Visibility.Visible), (count.Text, count.Visibility));
+
+        field.Text = "Seventeen letters";
+        await Task.Delay(300);
+        Assert.AreEqual("17/20", count.Text);
+        Assert.AreEqual("", counter.Announced);
+        field.Text = "Eighteen letters..";
+        await Task.Delay(300);
+        Assert.AreEqual("Characters left: 2", counter.Announced);
+
+        field.ShowCount = false;
+        Assert.AreEqual(Visibility.Collapsed, count.Visibility);
+    }, style);
 }

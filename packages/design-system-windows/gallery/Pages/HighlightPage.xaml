@@ -1,0 +1,29 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.HighlightPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example Title="Basic">
+        <TextBlock cf:Cf.Highlight="back" cf:Cf.Size="Md" Text="Back up the database before you move the backup server." />
+    </local:Example>
+
+    <local:Example Title="Search">
+        <StackPanel MaxWidth="560" cf:Cf.Gap="Md">
+            <TextBox x:Name="Query" Header="Find in the text" Text="log" />
+            <TextBlock
+                cf:Cf.Highlight="{x:Bind Query.Text, Mode=OneWay}"
+                cf:Cf.Size="Md"
+                Text="The relay writes its log to standard output. Set a log level to get fewer lines." />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example Title="Case-sensitive">
+        <TextBlock
+            cf:Cf.Highlight="IT"
+            cf:Cf.IsHighlightCaseSensitive="True"
+            cf:Cf.Size="Md"
+            Text="IT works, and it is fast." />
+    </local:Example>
+</local:GalleryPage>

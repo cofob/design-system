@@ -12,52 +12,19 @@
                         AutomationProperties.AccessibilityView="Raw"
                         Orientation="Horizontal"
                         Spacing="{ThemeResource CfSpace2}">
-                        <StackPanel.Resources>
-                            <Storyboard x:Name="Spin" RepeatBehavior="Forever">
-                                <DoubleAnimation
-                                    Storyboard.TargetName="SpinnerRotation"
-                                    Storyboard.TargetProperty="Angle"
-                                    From="0"
-                                    To="360"
-                                    Duration="0:0:0.7" />
-                            </Storyboard>
-                        </StackPanel.Resources>
-                        <Viewbox
+                        <cf:CfRing
                             x:Name="Spinner"
                             Width="{Binding FontSize, RelativeSource={RelativeSource TemplatedParent}}"
                             VerticalAlignment="Center"
-                            Visibility="Collapsed">
-                            <!-- Three quarters of a ring -->
-                            <Path
-                                x:Name="SpinnerRing"
-                                Width="16"
-                                Height="16"
-                                Data="M 12.95 3.05 A 7 7 0 1 0 12.95 12.95"
-                                RenderTransformOrigin="0.5,0.5"
-                                StrokeThickness="2">
-                                <Path.RenderTransform>
-                                    <RotateTransform x:Name="SpinnerRotation" />
-                                </Path.RenderTransform>
-                            </Path>
-                        </Viewbox>
+                            IsActive="False" />
                         <Viewbox x:Name="StartIcon" Height="{ThemeResource CfIcon4_5}" VerticalAlignment="Center" />
                         <ContentPresenter x:Name="StartText" VerticalAlignment="Center" />
-                        <ContentPresenter
-                            x:Name="Label"
-                            VerticalAlignment="Center"
-                            Content="{TemplateBinding Content}" />
+                        <ContentPresenter x:Name="Label" VerticalAlignment="Center" />
+                        <Viewbox x:Name="OwnIcon" VerticalAlignment="Center">
+                            <ContentPresenter x:Name="OwnIconPresenter" />
+                        </Viewbox>
                         <Viewbox x:Name="EndIcon" Height="{ThemeResource CfIcon4_5}" VerticalAlignment="Center" />
                         <ContentPresenter x:Name="EndText" VerticalAlignment="Center" />
-                        <VisualStateManager.VisualStateGroups>
-                            <VisualStateGroup>
-                                <VisualState x:Name="Ready" />
-                                <VisualState x:Name="Loading">
-                                    <VisualState.Setters>
-                                        <Setter Target="Spinner.Visibility" Value="Visible" />
-                                    </VisualState.Setters>
-                                </VisualState>
-                            </VisualStateGroup>
-                        </VisualStateManager.VisualStateGroups>
                     </StackPanel>
                 </ControlTemplate>
             </Setter.Value>
@@ -94,6 +61,24 @@
         </Setter>
     </Style>
 
+    <Style TargetType="cf:CfCharacterCounter">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfCharacterCounter">
+                    <TextBlock
+                        x:Name="Count"
+                        Margin="{ThemeResource CfCounterMargin}"
+                        FontSize="{ThemeResource CfFontSm}"
+                        Foreground="{ThemeResource CfTextMutedBrush}"
+                        LineHeight="{ThemeResource CfLineSm}"
+                        Typography.NumeralAlignment="Tabular"
+                        Visibility="Collapsed" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="cf:CfSwitchHeader">
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Template">
@@ -104,6 +89,347 @@
                         <cf:CfFieldMessage x:Name="Description" />
                         <cf:CfFieldMessage x:Name="Error" />
                     </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfRing">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfRing">
+                    <Viewbox AutomationProperties.AccessibilityView="Raw">
+                        <Viewbox.Resources>
+                            <Storyboard x:Name="Spin" RepeatBehavior="Forever">
+                                <DoubleAnimation
+                                    Storyboard.TargetName="Rotation"
+                                    Storyboard.TargetProperty="Angle"
+                                    From="0"
+                                    To="360"
+                                    Duration="0:0:0.7" />
+                            </Storyboard>
+                        </Viewbox.Resources>
+                        <Grid
+                            Width="16"
+                            Height="16"
+                            RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform>
+                                <RotateTransform x:Name="Rotation" />
+                            </Grid.RenderTransform>
+                            <!-- Three quarters of a ring, and the other quarter -->
+                            <Path
+                                Data="M 12.95 3.05 A 7 7 0 0 1 12.95 12.95"
+                                Stroke="{TemplateBinding Background}"
+                                StrokeThickness="2" />
+                            <Path
+                                Data="M 12.95 3.05 A 7 7 0 1 0 12.95 12.95"
+                                Stroke="{TemplateBinding Foreground}"
+                                StrokeThickness="2" />
+                        </Grid>
+                    </Viewbox>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfBadgeMark">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfBadgeMark">
+                    <!-- The outline has the color of the window. -->
+                    <Border
+                        x:Name="Outline"
+                        MinWidth="{ThemeResource CfBadgeOutline}"
+                        Height="{ThemeResource CfBadgeOutline}"
+                        Margin="0,-10,-10,0"
+                        Padding="2"
+                        AutomationProperties.AccessibilityView="Raw"
+                        Background="{ThemeResource CfCanvasBrush}"
+                        CornerRadius="{ThemeResource CfBadgeRadius}">
+                        <Border
+                            Padding="{ThemeResource CfBadgePadding}"
+                            Background="{ThemeResource CfAccentBrush}"
+                            CornerRadius="{ThemeResource CfBadgeRadius}">
+                            <TextBlock
+                                x:Name="Text"
+                                FlowDirection="LeftToRight"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                FontSize="{ThemeResource CfBadgeFont}"
+                                FontWeight="Bold"
+                                Foreground="{ThemeResource CfAccentContrastBrush}" />
+                        </Border>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup>
+                                <VisualState x:Name="Count" />
+                                <VisualState x:Name="Dot">
+                                    <VisualState.Setters>
+                                        <Setter Target="Outline.MinWidth" Value="{ThemeResource CfBadgeDot}" />
+                                        <Setter Target="Outline.Height" Value="{ThemeResource CfBadgeDot}" />
+                                        <Setter Target="Outline.Margin" Value="0,-6,-6,0" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfBlueLine">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfBlueLine">
+                    <Grid Margin="0,0,4,0">
+                        <Grid.Resources>
+                            <Storyboard x:Name="Show">
+                                <DoubleAnimation
+                                    Storyboard.TargetName="Scale"
+                                    Storyboard.TargetProperty="ScaleX"
+                                    From="0.25"
+                                    To="1"
+                                    Duration="0:0:0.75">
+                                    <DoubleAnimation.EasingFunction>
+                                        <CubicEase EasingMode="EaseInOut" />
+                                    </DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                            </Storyboard>
+                        </Grid.Resources>
+                        <Border
+                            x:Name="Line"
+                            Margin="0,0,-4,2"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Bottom"
+                            Background="{ThemeResource CfMarkerBrush}"
+                            RenderTransformOrigin="1,0.5">
+                            <Border.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="Scale" />
+                                    <SkewTransform AngleY="-6" />
+                                </TransformGroup>
+                            </Border.RenderTransform>
+                        </Border>
+                        <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup>
+                                <VisualState x:Name="Marker" />
+                                <VisualState x:Name="Rainbow">
+                                    <VisualState.Setters>
+                                        <Setter Target="Line.Background" Value="{StaticResource CfRainbowBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfSeparator">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfSeparator">
+                    <Grid>
+                        <Border
+                            x:Name="Line"
+                            Height="1"
+                            Background="{ThemeResource CfBorderBrush}" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup>
+                                <VisualState x:Name="Horizontal" />
+                                <VisualState x:Name="Vertical">
+                                    <VisualState.Setters>
+                                        <Setter Target="Line.Width" Value="1" />
+                                        <Setter Target="Line.Height" Value="{ThemeResource CfIcon6}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfContainer">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfContainer">
+                    <ContentPresenter
+                        x:Name="Presenter"
+                        MaxWidth="1024"
+                        Margin="{ThemeResource CfContainerMargin}"
+                        HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                        Content="{TemplateBinding Content}"
+                        ContentTemplate="{TemplateBinding ContentTemplate}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup>
+                                <VisualState x:Name="Default" />
+                                <VisualState x:Name="Narrow">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.MaxWidth" Value="672" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Wide">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.MaxWidth" Value="1280" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Full">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.MaxWidth" Value="Infinity" />
+                                        <Setter Target="Presenter.Margin" Value="0" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </ContentPresenter>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfSection">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfSection">
+                    <Border x:Name="Surface" CornerRadius="{ThemeResource CfRadiusXl}">
+                        <cf:CfSplit x:Name="Parts">
+                            <StackPanel x:Name="Header" Spacing="{ThemeResource CfSpace2}">
+                                <TextBlock
+                                    x:Name="EyebrowText"
+                                    CharacterSpacing="80"
+                                    FontSize="{ThemeResource CfFontXs}"
+                                    FontWeight="Bold"
+                                    Foreground="{ThemeResource CfAccentBrush}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock x:Name="TitleText" />
+                                <TextBlock
+                                    x:Name="DescriptionText"
+                                    MaxWidth="{ThemeResource CfSectionTextWidth}"
+                                    HorizontalAlignment="Left"
+                                    cf:Cf.Size="Md"
+                                    cf:Cf.Tone="Muted" />
+                            </StackPanel>
+                            <ContentPresenter
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </cf:CfSplit>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup>
+                                <VisualState x:Name="Canvas" />
+                                <VisualState x:Name="Subtle">
+                                    <VisualState.Setters>
+                                        <Setter Target="Surface.Background" Value="{ThemeResource CfSurfaceMutedBrush}" />
+                                        <Setter Target="Surface.Padding" Value="{ThemeResource CfSectionPadding}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Accent">
+                                    <VisualState.Setters>
+                                        <Setter Target="Surface.Background" Value="{ThemeResource CfAccentSoftBrush}" />
+                                        <Setter Target="Surface.Padding" Value="{ThemeResource CfSectionPadding}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="cf:CfCode">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontFamily" Value="{StaticResource CfFontMono}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontCode}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfCode">
+                    <Grid x:Name="Root" ColumnSpacing="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border
+                            x:Name="Surface"
+                            Grid.ColumnSpan="2"
+                            Background="{ThemeResource CfSurfaceMutedBrush}"
+                            CornerRadius="{ThemeResource CfRadiusXs}" />
+                        <TextBlock
+                            x:Name="Code"
+                            FlowDirection="LeftToRight"
+                            Margin="{ThemeResource CfCodePadding}"
+                            FontFamily="{TemplateBinding FontFamily}"
+                            FontSize="{TemplateBinding FontSize}"
+                            Foreground="{TemplateBinding Foreground}"
+                            IsTextSelectionEnabled="True"
+                            Text="{TemplateBinding Text}"
+                            TextWrapping="Wrap" />
+                        <Button
+                            x:Name="CopyButton"
+                            Grid.Column="1"
+                            Style="{StaticResource CfCodeButtonStyle}">
+                            <FontIcon x:Name="CopyIcon" FontSize="{ThemeResource CfFontCode}" />
+                        </Button>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup>
+                                <VisualState x:Name="WithButton">
+                                    <VisualState.Setters>
+                                        <Setter Target="Surface.(Grid.ColumnSpan)" Value="1" />
+                                        <Setter Target="CopyButton.Width" Value="24" />
+                                        <Setter Target="CopyButton.Margin" Value="0,-4,0,-4" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Plain">
+                                    <VisualState.Setters>
+                                        <Setter Target="CopyButton.Visibility" Value="Collapsed" />
+                                        <Setter Target="Root.ColumnSpacing" Value="0" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Clickable">
+                                    <VisualState.Setters>
+                                        <Setter Target="CopyButton.(Grid.Column)" Value="0" />
+                                        <Setter Target="CopyButton.(Grid.ColumnSpan)" Value="2" />
+                                        <Setter Target="CopyButton.HorizontalContentAlignment" Value="Right" />
+                                        <Setter Target="CopyButton.Padding" Value="0,0,6,0" />
+                                        <Setter Target="Code.IsTextSelectionEnabled" Value="False" />
+                                        <Setter Target="Code.Margin" Value="{ThemeResource CfCodeClickPadding}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup>
+                                <VisualState x:Name="Idle" />
+                                <VisualState x:Name="Copied">
+                                    <VisualState.Setters>
+                                        <Setter Target="CopyButton.Foreground" Value="{ThemeResource CfSuccessBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Error">
+                                    <VisualState.Setters>
+                                        <Setter Target="CopyButton.Foreground" Value="{ThemeResource CfDangerBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

@@ -16,7 +16,7 @@ public class ButtonTests
         foreach (var density in Enum.GetValues<CfDensity>())
         {
             app.Theme.Density = density;
-            foreach (var size in Enum.GetValues<CfSize>())
+            foreach (var size in (CfSize[])[CfSize.Sm, CfSize.Md, CfSize.Lg])
             {
                 foreach (var variant in Enum.GetValues<CfVariant>().Where(variant => variant != CfVariant.Link))
                 {
@@ -72,7 +72,7 @@ public class ButtonTests
         await Ui.Settle();
         Assert.IsFalse(button.IsEnabled);
         Assert.AreSame(button, FocusManager.GetFocusedElement(button.XamlRoot));
-        Assert.AreEqual(Visibility.Visible, button.Part<Viewbox>("Spinner").Visibility);
+        Assert.AreEqual(Visibility.Visible, button.Part<CfRing>("Spinner").Visibility);
         Assert.AreEqual(Visibility.Collapsed, button.Part<ContentPresenter>("StartText").Visibility);
         Assert.AreEqual(Visibility.Collapsed, button.Part<ContentPresenter>("EndText").Visibility);
 
@@ -81,7 +81,7 @@ public class ButtonTests
         Assert.IsTrue(button.IsEnabled);
         Assert.IsFalse(button.AllowFocusWhenDisabled);
         Assert.AreSame(button, FocusManager.GetFocusedElement(button.XamlRoot));
-        Assert.AreEqual(Visibility.Collapsed, button.Part<Viewbox>("Spinner").Visibility);
+        Assert.AreEqual(Visibility.Collapsed, button.Part<CfRing>("Spinner").Visibility);
         Assert.AreEqual(Visibility.Visible, button.Part<ContentPresenter>("StartText").Visibility);
     }, style);
 

@@ -16,12 +16,15 @@ public class ThemeTests
     [DataRow(CfStyle.System)]
     public Task Every_variant_and_size_has_a_style(CfStyle style) => Ui.Run(app =>
     {
-        foreach (var size in Enum.GetNames<CfSize>())
+        foreach (var size in (string[])["Sm", "Md", "Lg"])
         {
             string[] keys =
             [
                 .. Enum.GetNames<CfVariant>().Select(variant => $"CfButton{variant}{size}Style"),
+                .. Enum.GetNames<CfVariant>().Where(variant => variant != "Link").Select(variant => $"CfIconButton{variant}{size}Style"),
                 $"CfTextField{size}Style",
+                $"CfSpinner{size}Style",
+                $"CfText{size}Style",
                 $"CfSwitch{size}Style",
             ];
             foreach (var key in keys) Assert.IsInstanceOfType<Style>(app.Resources[key], key);

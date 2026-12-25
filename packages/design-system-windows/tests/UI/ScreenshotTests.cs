@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices.WindowsRuntime;
+using Cofob.Gallery;
 using Windows.Graphics.Imaging;
 
 namespace Cofob.DesignSystem.UITests;
@@ -31,7 +32,7 @@ public class ScreenshotTests
         using var gallery = Gallery.Start("--shots", shots);
         try
         {
-            await gallery.WaitForExitAsync(new CancellationTokenSource(TimeSpan.FromMinutes(3)).Token);
+            await gallery.WaitForExitAsync(new CancellationTokenSource(TimeSpan.FromMinutes(10)).Token);
         }
         finally
         {
@@ -42,10 +43,7 @@ public class ScreenshotTests
     }
 
     public static IEnumerable<object[]> Names =>
-        from page in (string[])["button", "text-field", "switch"]
-        from style in (string[])["cofob", "system"]
-        from theme in (string[])["light", "dark", "light.comfortable", "light.dense"]
-        select new object[] { $"{page}.{style}.{theme}.png" };
+        from page in PageNames.All from picture in page.Pictures select new object[] { picture };
 
     [TestMethod]
     [DynamicData(nameof(Names))]

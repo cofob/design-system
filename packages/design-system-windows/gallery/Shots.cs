@@ -1,63 +1,110 @@
+using System.Runtime.InteropServices.WindowsRuntime;
 using Cofob.DesignSystem;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Windows.Graphics.Imaging;
-using Windows.Storage.Streams;
 
 namespace Cofob.Gallery;
 
-/// <summary>Saves pictures with names such as switch.cofob.light.png and switch.cofob.light.dense.png.</summary>
+/// <summary>Saves the pictures of the pages.</summary>
 static class Shots
 {
+    static readonly Windows.UI.Color dark = Windows.UI.Color.FromArgb(255, 9, 9, 11);
+
     public static async Task Save(MainWindow window, CfTheme theme, string folder, string? page)
     {
-        CfButtonContent.AnimationsEnabled = false;
-        foreach (var (name, _) in Components.All)
+        CfRing.AnimationsEnabled = false;
+        foreach (var names in PageNames.All.Where(names => page is null || page.Split(',').Contains(names.Name)))
         {
-            if (page is not null && page != name) continue;
-            foreach (var style in Enum.GetValues<CfStyle>())
+            foreach (var picture in names.Pictures)
             {
-                foreach (var color in (CfColorMode[])[CfColorMode.Light, CfColorMode.Dark])
+                var parts = picture.Split('.');
+                window.ClosePage();
+                theme.Style = Enum.Parse<CfStyle>(parts[1], true);
+                theme.ColorMode = parts[2] == "dark" ? CfColorMode.Dark : CfColorMode.Light;
+                theme.Density = parts.Length > 4 ? Enum.Parse<CfDensity>(parts[3], true) : CfDensity.Compact;
+                window.Open(names.Name);
+                window.Page.Panel.FlowDirection = parts[2] == "rtl" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+                var path = Path.Combine(folder, picture);
+                if (parts[2] == "states")
                 {
-                    theme.Style = style;
-                    theme.ColorMode = color;
-                    foreach (var density in Enum.GetValues<CfDensity>())
-                    {
-                        // One color is enough to check the sizes.
-                        if (density != CfDensity.Compact && color == CfColorMode.Dark) continue;
-                        theme.Density = density;
-                        window.Open(name);
-                        await Settle();
-                        var suffix = density == CfDensity.Compact ? "" : $".{density}";
-                        await Render(window, Path.Combine(folder, $"{FileName(name)}.{style}.{color}{suffix}.png".ToLowerInvariant()));
-                    }
+                    await SaveStates(window, path);
+                }
+                else
+                {
+                    await Settle();
+                    var panel = window.Page.Panel;
+                    panel.Background = new SolidColorBrush(theme.ColorMode == CfColorMode.Dark ? dark : Microsoft.UI.Colors.White);
+                    await Task.Delay(50);
+                    await Write(path, [await Render(panel)]);
                 }
             }
         }
     }
 
-    /// <summary>TextField becomes text-field, as in the web pictures.</summary>
-    static string FileName(string name) =>
-        string.Concat(name.Select((letter, index) => index > 0 && char.IsUpper(letter) ? $"-{letter}" : $"{letter}"));
-
     /// <summary>Waits until the fonts are loaded and the short transitions are over.</summary>
-    static Task Settle() => Task.Delay(600);
+    static Task Settle() => Task.Delay(450);
 
-    static async Task Render(MainWindow window, string path)
+    /// <summary>
+    /// A row for each control: normal, under the pointer, pressed, and with the keyboard focus, in light and dark.
+    /// The states are set in code, so no input goes to the desktop.
+    /// </summary>
+    static async Task SaveStates(MainWindow window, string path)
     {
-        var panel = window.Page.Panel;
-        panel.Background = new SolidColorBrush(
-            panel.ActualTheme == Microsoft.UI.Xaml.ElementTheme.Dark ? Windows.UI.Color.FromArgb(255, 9, 9, 11) : Microsoft.UI.Colors.White);
-        await Task.Delay(50);
+        var rows = new List<RenderTargetBitmap>();
+        foreach (var create in window.Page.States())
+        {
+            Control[] controls = [.. Enumerable.Range(0, 8).Select(_ => create())];
+            var row = new Grid { Width = 1160 };
+            for (var index = 0; index < controls.Length; index++)
+            {
+                row.ColumnDefinitions.Add(new());
+                var cell = new Border
+                {
+                    RequestedTheme = index < 4 ? ElementTheme.Light : ElementTheme.Dark,
+                    Background = new SolidColorBrush(index < 4 ? Microsoft.UI.Colors.White : dark),
+                    Padding = new(10),
+                    Child = controls[index],
+                };
+                controls[index].HorizontalAlignment = HorizontalAlignment.Center;
+                Grid.SetColumn(cell, index);
+                row.Children.Add(cell);
+            }
+            window.Page.Panel.Children.Clear();
+            window.Page.Panel.Children.Add(row);
+            await Settle();
+            foreach (var first in (int[])[0, 4])
+            {
+                VisualStateManager.GoToState(controls[first + 1], "PointerOver", false);
+                VisualStateManager.GoToState(controls[first + 2], "Pressed", false);
+                VisualStateManager.GoToState(controls[first + 3], "Focused", false);
+                if (controls[first + 3] is not TextBox) FocusRing.Show(controls[first + 3]);
+            }
+            await Settle();
+            rows.Add(await Render(row));
+        }
+        await Write(path, rows);
+    }
+
+    static async Task<RenderTargetBitmap> Render(UIElement element)
+    {
         var bitmap = new RenderTargetBitmap();
-        await bitmap.RenderAsync(panel);
-        var pixels = await bitmap.GetPixelsAsync();
-        var bytes = new byte[pixels.Length];
-        using (var reader = DataReader.FromBuffer(pixels)) reader.ReadBytes(bytes);
+        await bitmap.RenderAsync(element);
+        return bitmap;
+    }
+
+    /// <summary>Writes pictures with the same width under each other.</summary>
+    static async Task Write(string path, List<RenderTargetBitmap> rows)
+    {
+        var bytes = new List<byte>();
+        foreach (var row in rows) bytes.AddRange((await row.GetPixelsAsync()).ToArray());
         using var file = File.Create(path);
         var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, file.AsRandomAccessStream());
         encoder.SetPixelData(
-            BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied, (uint)bitmap.PixelWidth, (uint)bitmap.PixelHeight, 96, 96, bytes);
+            BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied,
+            (uint)rows[0].PixelWidth, (uint)rows.Sum(row => row.PixelHeight), 96, 96, [.. bytes]);
         await encoder.FlushAsync();
     }
 }

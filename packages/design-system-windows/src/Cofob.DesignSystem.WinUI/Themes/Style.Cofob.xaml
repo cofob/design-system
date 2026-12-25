@@ -3,19 +3,112 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:cf="using:Cofob.DesignSystem">
 
-    <!-- Button -->
-    <Style x:Key="CfButtonPrimaryMdStyle" TargetType="Button">
-        <Setter Property="Background" Value="{ThemeResource CfButtonPrimaryBackgroundBrush}" />
-        <Setter Property="cf:CfTemplate.HoverBackground" Value="{ThemeResource CfButtonPrimaryHoverBrush}" />
-        <Setter Property="Foreground" Value="{ThemeResource CfButtonPrimaryForegroundBrush}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource CfButtonPrimaryBorderBrush}" />
-        <Setter Property="cf:CfTemplate.DisabledForeground" Value="{ThemeResource CfButtonPrimaryDisabledBrush}" />
+    <!-- Button. The variants and sizes are in Buttons.Cofob.xaml. -->
+    <ControlTemplate x:Key="CfButtonTemplate" TargetType="ButtonBase">
+        <Grid>
+            <Border
+                x:Name="Surface"
+                Background="{TemplateBinding Background}"
+                BackgroundSizing="OuterBorderEdge"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}" />
+            <Border
+                x:Name="HoverLayer"
+                Background="{TemplateBinding cf:CfTemplate.HoverBackground}"
+                BackgroundSizing="OuterBorderEdge"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                Opacity="0">
+                <Border.OpacityTransition>
+                    <ScalarTransition Duration="0:0:0.12" />
+                </Border.OpacityTransition>
+            </Border>
+            <Border
+                x:Name="CheckedLayer"
+                Background="{ThemeResource CfButtonPrimaryBackgroundBrush}"
+                BackgroundSizing="OuterBorderEdge"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                Opacity="0" />
+            <Border
+                x:Name="PressedRing"
+                BorderBrush="{TemplateBinding Foreground}"
+                BorderThickness="1"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                Opacity="0" />
+            <ContentPresenter
+                x:Name="ContentPresenter"
+                Margin="{TemplateBinding BorderThickness}"
+                Padding="{TemplateBinding Padding}"
+                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                AutomationProperties.AccessibilityView="Raw"
+                Content="{TemplateBinding Content}"
+                ContentTemplate="{TemplateBinding ContentTemplate}"
+                ContentTransitions="{TemplateBinding ContentTransitions}"
+                Foreground="{TemplateBinding Foreground}" />
+            <cf:CfBadgeMark Content="{TemplateBinding cf:Cf.Badge}" />
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver">
+                        <VisualState.Setters>
+                            <Setter Target="HoverLayer.Opacity" Value="1" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Target="HoverLayer.Opacity" Value="1" />
+                            <Setter Target="PressedRing.Opacity" Value="0.28" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Target="Surface.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                            <Setter Target="ContentPresenter.Foreground" Value="{Binding (cf:CfTemplate.DisabledForeground), RelativeSource={RelativeSource TemplatedParent}}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Checked">
+                        <VisualState.Setters>
+                            <Setter Target="CheckedLayer.Opacity" Value="1" />
+                            <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource CfButtonPrimaryForegroundBrush}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="CheckedPointerOver">
+                        <VisualState.Setters>
+                            <Setter Target="CheckedLayer.Opacity" Value="1" />
+                            <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource CfButtonPrimaryForegroundBrush}" />
+                            <Setter Target="CheckedLayer.Background" Value="{ThemeResource CfButtonPrimaryHoverBrush}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="CheckedPressed">
+                        <VisualState.Setters>
+                            <Setter Target="CheckedLayer.Opacity" Value="1" />
+                            <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource CfButtonPrimaryForegroundBrush}" />
+                            <Setter Target="CheckedLayer.Background" Value="{ThemeResource CfButtonPrimaryHoverBrush}" />
+                            <Setter Target="PressedRing.Opacity" Value="0.28" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="CheckedDisabled">
+                        <VisualState.Setters>
+                            <Setter Target="CheckedLayer.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
+                            <Setter Target="ContentPresenter.Foreground" Value="{ThemeResource CfButtonPrimaryDisabledBrush}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+        </Grid>
+    </ControlTemplate>
+    <Style x:Key="CfButtonBaseStyle" TargetType="ButtonBase">
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusMd}" />
         <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightMd}" />
         <Setter Property="Padding" Value="{ThemeResource CfButtonPaddingMd}" />
         <Setter Property="HorizontalAlignment" Value="Left" />
         <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
         <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -25,148 +118,11 @@
         <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
         <Setter Property="FocusVisualSecondaryThickness" Value="0" />
         <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Grid>
-                        <Border
-                            x:Name="Surface"
-                            Background="{TemplateBinding Background}"
-                            BackgroundSizing="OuterBorderEdge"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{TemplateBinding CornerRadius}" />
-                        <Border
-                            x:Name="HoverLayer"
-                            Background="{TemplateBinding cf:CfTemplate.HoverBackground}"
-                            BackgroundSizing="OuterBorderEdge"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="{TemplateBinding CornerRadius}"
-                            Opacity="0">
-                            <Border.OpacityTransition>
-                                <ScalarTransition Duration="0:0:0.12" />
-                            </Border.OpacityTransition>
-                        </Border>
-                        <Border
-                            x:Name="PressedRing"
-                            BorderBrush="{TemplateBinding Foreground}"
-                            BorderThickness="1"
-                            CornerRadius="{TemplateBinding CornerRadius}"
-                            Opacity="0" />
-                        <ContentPresenter
-                            x:Name="ContentPresenter"
-                            Margin="{TemplateBinding BorderThickness}"
-                            Padding="{TemplateBinding Padding}"
-                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                            AutomationProperties.AccessibilityView="Raw"
-                            Content="{TemplateBinding Content}"
-                            ContentTemplate="{TemplateBinding ContentTemplate}"
-                            ContentTransitions="{TemplateBinding ContentTransitions}"
-                            Foreground="{TemplateBinding Foreground}" />
-                        <VisualStateManager.VisualStateGroups>
-                            <VisualStateGroup x:Name="CommonStates">
-                                <VisualState x:Name="Normal" />
-                                <VisualState x:Name="PointerOver">
-                                    <VisualState.Setters>
-                                        <Setter Target="HoverLayer.Opacity" Value="1" />
-                                    </VisualState.Setters>
-                                </VisualState>
-                                <VisualState x:Name="Pressed">
-                                    <VisualState.Setters>
-                                        <Setter Target="HoverLayer.Opacity" Value="1" />
-                                        <Setter Target="PressedRing.Opacity" Value="0.28" />
-                                    </VisualState.Setters>
-                                </VisualState>
-                                <VisualState x:Name="Disabled">
-                                    <VisualState.Setters>
-                                        <Setter Target="Surface.Opacity" Value="{ThemeResource CfDisabledOpacity}" />
-                                        <Setter Target="ContentPresenter.Foreground" Value="{Binding (cf:CfTemplate.DisabledForeground), RelativeSource={RelativeSource TemplatedParent}}" />
-                                    </VisualState.Setters>
-                                </VisualState>
-                            </VisualStateGroup>
-                        </VisualStateManager.VisualStateGroups>
-                    </Grid>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
+        <Setter Property="Template" Value="{StaticResource CfButtonTemplate}" />
     </Style>
-    <Style x:Key="CfButtonSecondaryMdStyle" BasedOn="{StaticResource CfButtonPrimaryMdStyle}" TargetType="Button">
-        <Setter Property="Background" Value="{ThemeResource CfButtonSecondaryBackgroundBrush}" />
-        <Setter Property="cf:CfTemplate.HoverBackground" Value="{ThemeResource CfButtonSecondaryHoverBrush}" />
-        <Setter Property="Foreground" Value="{ThemeResource CfButtonSecondaryForegroundBrush}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource CfButtonSecondaryBorderBrush}" />
-        <Setter Property="cf:CfTemplate.DisabledForeground" Value="{ThemeResource CfButtonSecondaryDisabledBrush}" />
-    </Style>
-    <Style x:Key="CfButtonGhostMdStyle" BasedOn="{StaticResource CfButtonPrimaryMdStyle}" TargetType="Button">
-        <Setter Property="Background" Value="{ThemeResource CfButtonGhostBackgroundBrush}" />
-        <Setter Property="cf:CfTemplate.HoverBackground" Value="{ThemeResource CfButtonGhostHoverBrush}" />
-        <Setter Property="Foreground" Value="{ThemeResource CfButtonGhostForegroundBrush}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource CfButtonGhostBorderBrush}" />
-        <Setter Property="cf:CfTemplate.DisabledForeground" Value="{ThemeResource CfButtonGhostDisabledBrush}" />
-    </Style>
-    <Style x:Key="CfButtonDangerMdStyle" BasedOn="{StaticResource CfButtonPrimaryMdStyle}" TargetType="Button">
-        <Setter Property="Background" Value="{ThemeResource CfButtonDangerBackgroundBrush}" />
-        <Setter Property="cf:CfTemplate.HoverBackground" Value="{ThemeResource CfButtonDangerHoverBrush}" />
-        <Setter Property="Foreground" Value="{ThemeResource CfButtonDangerForegroundBrush}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource CfButtonDangerBorderBrush}" />
-        <Setter Property="cf:CfTemplate.DisabledForeground" Value="{ThemeResource CfButtonDangerDisabledBrush}" />
-    </Style>
-    <Style x:Key="CfButtonPrimarySmStyle" BasedOn="{StaticResource CfButtonPrimaryMdStyle}" TargetType="Button">
-        <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightSm}" />
-        <Setter Property="Padding" Value="{ThemeResource CfButtonPaddingSm}" />
-        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
-    </Style>
-    <Style x:Key="CfButtonPrimaryLgStyle" BasedOn="{StaticResource CfButtonPrimaryMdStyle}" TargetType="Button">
-        <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightLg}" />
-        <Setter Property="Padding" Value="{ThemeResource CfButtonPaddingLg}" />
-        <Setter Property="FontSize" Value="{ThemeResource CfFontLg}" />
-    </Style>
-    <Style x:Key="CfButtonSecondarySmStyle" BasedOn="{StaticResource CfButtonSecondaryMdStyle}" TargetType="Button">
-        <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightSm}" />
-        <Setter Property="Padding" Value="{ThemeResource CfButtonPaddingSm}" />
-        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
-    </Style>
-    <Style x:Key="CfButtonSecondaryLgStyle" BasedOn="{StaticResource CfButtonSecondaryMdStyle}" TargetType="Button">
-        <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightLg}" />
-        <Setter Property="Padding" Value="{ThemeResource CfButtonPaddingLg}" />
-        <Setter Property="FontSize" Value="{ThemeResource CfFontLg}" />
-    </Style>
-    <Style x:Key="CfButtonGhostSmStyle" BasedOn="{StaticResource CfButtonGhostMdStyle}" TargetType="Button">
-        <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightSm}" />
-        <Setter Property="Padding" Value="{ThemeResource CfButtonPaddingSm}" />
-        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
-    </Style>
-    <Style x:Key="CfButtonGhostLgStyle" BasedOn="{StaticResource CfButtonGhostMdStyle}" TargetType="Button">
-        <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightLg}" />
-        <Setter Property="Padding" Value="{ThemeResource CfButtonPaddingLg}" />
-        <Setter Property="FontSize" Value="{ThemeResource CfFontLg}" />
-    </Style>
-    <Style x:Key="CfButtonDangerSmStyle" BasedOn="{StaticResource CfButtonDangerMdStyle}" TargetType="Button">
-        <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightSm}" />
-        <Setter Property="Padding" Value="{ThemeResource CfButtonPaddingSm}" />
-        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
-    </Style>
-    <Style x:Key="CfButtonDangerLgStyle" BasedOn="{StaticResource CfButtonDangerMdStyle}" TargetType="Button">
-        <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightLg}" />
-        <Setter Property="Padding" Value="{ThemeResource CfButtonPaddingLg}" />
-        <Setter Property="FontSize" Value="{ThemeResource CfFontLg}" />
-    </Style>
-    <Style x:Key="CfButtonLinkMdStyle" BasedOn="{StaticResource CfButtonPrimaryMdStyle}" TargetType="Button">
-        <Setter Property="Background" Value="{ThemeResource CfButtonLinkBackgroundBrush}" />
-        <Setter Property="Foreground" Value="{ThemeResource CfButtonLinkForegroundBrush}" />
-        <Setter Property="MinHeight" Value="0" />
+    <Style x:Key="CfIconButtonBaseStyle" BasedOn="{StaticResource CfButtonBaseStyle}" TargetType="ButtonBase">
         <Setter Property="Padding" Value="0" />
-        <Setter Property="Template" Value="{StaticResource CfButtonLinkTemplate}" />
     </Style>
-    <Style x:Key="CfButtonLinkSmStyle" BasedOn="{StaticResource CfButtonLinkMdStyle}" TargetType="Button">
-        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
-    </Style>
-    <Style x:Key="CfButtonLinkLgStyle" BasedOn="{StaticResource CfButtonLinkMdStyle}" TargetType="Button">
-        <Setter Property="FontSize" Value="{ThemeResource CfFontLg}" />
-    </Style>
-    <Style BasedOn="{StaticResource CfButtonPrimaryMdStyle}" TargetType="Button" />
 
     <!-- TextField -->
     <Style x:Key="CfTextFieldMdStyle" TargetType="TextBox">
@@ -312,12 +268,17 @@
                             Content="{TemplateBinding cf:Cf.Trailing}"
                             Foreground="{TemplateBinding Foreground}"
                             Visibility="{Binding Content, RelativeSource={RelativeSource Self}, Converter={StaticResource CfVisibleIfSet}}" />
-                        <cf:CfFieldMessage
-                            Grid.Row="2"
-                            Grid.ColumnSpan="4"
-                            Margin="{ThemeResource CfFieldMessageMargin}"
-                            Error="{TemplateBinding cf:Cf.Error}"
-                            Hint="{TemplateBinding Description}" />
+                        <Grid Grid.Row="2" Grid.ColumnSpan="4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <cf:CfFieldMessage
+                                Margin="{ThemeResource CfFieldMessageMargin}"
+                                Error="{TemplateBinding cf:Cf.Error}"
+                                Hint="{TemplateBinding Description}" />
+                            <cf:CfCharacterCounter Grid.Column="1" VerticalAlignment="Top" />
+                        </Grid>
                         <VisualStateManager.VisualStateGroups>
                             <VisualStateGroup x:Name="CommonStates">
                                 <VisualState x:Name="Normal" />
@@ -533,4 +494,54 @@
         <Setter Property="cf:CfTemplate.TrackHeight" Value="{ThemeResource CfSwitchHeightLg}" />
     </Style>
     <Style BasedOn="{StaticResource CfSwitchMdStyle}" TargetType="ToggleSwitch" />
+
+    <!-- Link -->
+    <Style x:Key="CfLinkStyle" TargetType="HyperlinkButton">
+        <Setter Property="Foreground" Value="{ThemeResource CfAccentBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusXs}" />
+        <Setter Property="MinHeight" Value="{ThemeResource CfTargetSize}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="ContentTemplate" Value="{StaticResource CfButtonContentTemplate}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
+        <Setter Property="Template" Value="{StaticResource CfButtonLinkTemplate}" />
+    </Style>
+    <Style BasedOn="{StaticResource CfLinkStyle}" TargetType="HyperlinkButton" />
+
+    <!-- Spinner -->
+    <Style x:Key="CfSpinnerMdStyle" TargetType="ProgressRing">
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Width" Value="{ThemeResource CfIcon5}" />
+        <Setter Property="Height" Value="{ThemeResource CfIcon5}" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Foreground" Value="{ThemeResource CfAccentBrush}" />
+        <Setter Property="Background" Value="{ThemeResource CfBorderBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressRing">
+                    <cf:CfRing
+                        Background="{TemplateBinding Background}"
+                        Foreground="{TemplateBinding Foreground}"
+                        IsActive="{TemplateBinding IsActive}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="CfSpinnerSmStyle" BasedOn="{StaticResource CfSpinnerMdStyle}" TargetType="ProgressRing">
+        <Setter Property="Width" Value="{ThemeResource CfIcon4}" />
+        <Setter Property="Height" Value="{ThemeResource CfIcon4}" />
+    </Style>
+    <Style x:Key="CfSpinnerLgStyle" BasedOn="{StaticResource CfSpinnerMdStyle}" TargetType="ProgressRing">
+        <Setter Property="Width" Value="{ThemeResource CfIcon8}" />
+        <Setter Property="Height" Value="{ThemeResource CfIcon8}" />
+    </Style>
+    <Style BasedOn="{StaticResource CfSpinnerMdStyle}" TargetType="ProgressRing" />
 </ResourceDictionary>

@@ -27,6 +27,9 @@ public enum CfVariant
 /// <summary>The size of a control.</summary>
 public enum CfSize
 {
+    /// <summary>Extra small, for icon buttons.</summary>
+    Xs,
+
     /// <summary>Small.</summary>
     Sm,
 
@@ -43,13 +46,13 @@ public static partial class Cf
     static DependencyProperty Register(string name, Type type, object? defaultValue, PropertyChangedCallback? changed = null) =>
         DependencyProperty.RegisterAttached(name, type, typeof(Cf), new(defaultValue, changed));
 
-    /// <summary>The variant of a Button.</summary>
+    /// <summary>The variant of a button. A HyperlinkButton with a variant looks like a button.</summary>
     public static readonly DependencyProperty VariantProperty =
-        Register("Variant", typeof(CfVariant), CfVariant.Primary, (target, _) => ApplyStyle(target));
+        Register("Variant", typeof(object), null, (target, _) => ApplyStyle(target));
 
-    /// <summary>The size of a Button, TextBox, or ToggleSwitch.</summary>
+    /// <summary>The size of a control or of the text of a TextBlock.</summary>
     public static readonly DependencyProperty SizeProperty =
-        Register("Size", typeof(CfSize), CfSize.Md, (target, _) => ApplyStyle(target));
+        Register("Size", typeof(object), null, (target, _) => ApplyStyle(target));
 
     /// <summary>
     /// Shows a spinner and disables the button. The button keeps the focus. While it is true, do not set IsEnabled.
@@ -69,6 +72,12 @@ public static partial class Cf
     /// <summary>Content after the text of a TextBox, inside the border.</summary>
     public static readonly DependencyProperty TrailingProperty = Register("Trailing", typeof(object), null);
 
+    /// <summary>Shows the number of characters and the MaxLength of a TextBox.</summary>
+    public static readonly DependencyProperty ShowCountProperty = Register("ShowCount", typeof(bool), false);
+
+    /// <summary>What assistive technology reads before the number of characters that are left.</summary>
+    public static readonly DependencyProperty CountLabelProperty = Register("CountLabel", typeof(string), "Characters left");
+
     /// <summary>The error of a TextBox or ToggleSwitch. In a TextBox it replaces the Description.</summary>
     public static readonly DependencyProperty ErrorProperty =
         Register("Error", typeof(string), "", OnErrorChanged);
@@ -85,20 +94,24 @@ public static partial class Cf
         Register("Density", typeof(object), null, OnDensityChanged);
 
 #pragma warning disable CS1591 // The properties have the documentation.
-    public static CfVariant GetVariant(Button element) => (CfVariant)element.GetValue(VariantProperty);
-    public static void SetVariant(Button element, CfVariant value) => element.SetValue(VariantProperty, value);
-    public static CfSize GetSize(Control element) => (CfSize)element.GetValue(SizeProperty);
-    public static void SetSize(Control element, CfSize value) => element.SetValue(SizeProperty, value);
-    public static bool GetIsLoading(Button element) => (bool)element.GetValue(IsLoadingProperty);
-    public static void SetIsLoading(Button element, bool value) => element.SetValue(IsLoadingProperty, value);
-    public static object? GetStartIcon(Button element) => element.GetValue(StartIconProperty);
-    public static void SetStartIcon(Button element, object? value) => element.SetValue(StartIconProperty, value);
-    public static object? GetEndIcon(Button element) => element.GetValue(EndIconProperty);
-    public static void SetEndIcon(Button element, object? value) => element.SetValue(EndIconProperty, value);
+    public static CfVariant GetVariant(ButtonBase element) => (CfVariant)(element.GetValue(VariantProperty) ?? CfVariant.Primary);
+    public static void SetVariant(ButtonBase element, CfVariant value) => element.SetValue(VariantProperty, value);
+    public static CfSize GetSize(FrameworkElement element) => (CfSize)(element.GetValue(SizeProperty) ?? CfSize.Md);
+    public static void SetSize(FrameworkElement element, CfSize value) => element.SetValue(SizeProperty, value);
+    public static bool GetIsLoading(ButtonBase element) => (bool)element.GetValue(IsLoadingProperty);
+    public static void SetIsLoading(ButtonBase element, bool value) => element.SetValue(IsLoadingProperty, value);
+    public static object? GetStartIcon(ButtonBase element) => element.GetValue(StartIconProperty);
+    public static void SetStartIcon(ButtonBase element, object? value) => element.SetValue(StartIconProperty, value);
+    public static object? GetEndIcon(ButtonBase element) => element.GetValue(EndIconProperty);
+    public static void SetEndIcon(ButtonBase element, object? value) => element.SetValue(EndIconProperty, value);
     public static object? GetLeading(TextBox element) => element.GetValue(LeadingProperty);
     public static void SetLeading(TextBox element, object? value) => element.SetValue(LeadingProperty, value);
     public static object? GetTrailing(TextBox element) => element.GetValue(TrailingProperty);
     public static void SetTrailing(TextBox element, object? value) => element.SetValue(TrailingProperty, value);
+    public static bool GetShowCount(TextBox element) => (bool)element.GetValue(ShowCountProperty);
+    public static void SetShowCount(TextBox element, bool value) => element.SetValue(ShowCountProperty, value);
+    public static string GetCountLabel(TextBox element) => (string)element.GetValue(CountLabelProperty);
+    public static void SetCountLabel(TextBox element, string value) => element.SetValue(CountLabelProperty, value);
     public static string GetError(Control element) => (string)element.GetValue(ErrorProperty);
     public static void SetError(Control element, string? value) => element.SetValue(ErrorProperty, value ?? "");
     public static string GetDescription(ToggleSwitch element) => (string)element.GetValue(DescriptionProperty);
@@ -109,20 +122,37 @@ public static partial class Cf
     public static void SetDensity(DependencyObject element, CfDensity? value) => element.SetValue(DensityProperty, value);
 #pragma warning restore CS1591
 
-    /// <summary>The styles have the names CfButton[variant][size]Style, CfTextField[size]Style, and CfSwitch[size]Style.</summary>
+    /// <summary>The names of the styles. The first one that the style of the application has is used.</summary>
+    static string[] StyleKeys(DependencyObject target)
+    {
+        var size = target.GetValue(SizeProperty) as CfSize? ?? CfSize.Md;
+        var variant = target.GetValue(VariantProperty) as CfVariant?;
+        return target switch
+        {
+            ButtonBase button when GetIsIconOnly(button) => [$"CfIconButton{variant ?? CfVariant.Secondary}{size}Style"],
+            Button => [$"CfButton{variant ?? CfVariant.Primary}{size}Style"],
+            // The system style has the templates of WinUI for a Button, and its own for the other buttons.
+            ToggleButton and not CheckBox and not RadioButton or HyperlinkButton when variant is not null =>
+                [$"CfAnyButton{variant}{size}Style", $"CfButton{variant}{size}Style"],
+            HyperlinkButton => ["CfLinkStyle"],
+            TextBlock text when GetHeading(text) > 0 => [$"CfHeading{HeadingStep(text)}Style"],
+            TextBlock => [$"CfText{size}Style"],
+            ProgressRing => [$"CfSpinner{size}Style"],
+            TextBox => [$"CfTextField{size}Style"],
+            ToggleSwitch => [$"CfSwitch{size}Style"],
+            _ => [],
+        };
+    }
+
     static void ApplyStyle(DependencyObject target)
     {
-        var size = (CfSize)target.GetValue(SizeProperty);
-        var key = target switch
+        var keys = StyleKeys(target);
+        // Only icon buttons, toggle groups, and texts have an extra small size.
+        foreach (var key in keys.Concat(keys.Select(key => key.Replace("XsStyle", "SmStyle"))))
         {
-            Button button => $"CfButton{GetVariant(button)}{size}Style",
-            TextBox => $"CfTextField{size}Style",
-            ToggleSwitch => $"CfSwitch{size}Style",
-            _ => null,
-        };
-        if (key is not null && Application.Current.Resources.TryGetValue(key, out var style))
-        {
+            if (!Application.Current.Resources.TryGetValue(key, out var style)) continue;
             ((FrameworkElement)target).Style = (Style)style;
+            return;
         }
     }
 
@@ -131,7 +161,7 @@ public static partial class Cf
 
     static void OnLoadingChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
     {
-        if (target is not Button button) return;
+        if (target is not ButtonBase button) return;
         if ((bool)args.NewValue)
         {
             button.SetValue(EnabledBeforeLoadingProperty, button.IsEnabled);
@@ -159,7 +189,7 @@ public static partial class Cf
     }
 
     /// <summary>The density resources of one element. A type of its own makes it possible to find them again.</summary>
-    sealed partial class DensityResources : ResourceDictionary;
+    internal sealed partial class DensityResources : ResourceDictionary;
 
     static void OnDensityChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
     {

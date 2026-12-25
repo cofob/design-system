@@ -5,6 +5,7 @@
     <UseWinUI>false</UseWinUI>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../gallery/PageNames.cs" Visible="false" />
     <PackageReference Include="Axe.Windows" />
     <PackageReference Include="FlaUI.UIA3" />
     <ProjectReference Include="../../gallery/Gallery.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />

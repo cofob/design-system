@@ -18,6 +18,9 @@ public static partial class CfTemplate
     /// <summary>The text color of a disabled control.</summary>
     public static readonly DependencyProperty DisabledForegroundProperty = Register("DisabledForeground", typeof(Brush), null);
 
+    /// <summary>The background under the pointer while a button is pressed, in the system style.</summary>
+    public static readonly DependencyProperty PressedBackgroundProperty = Register("PressedBackground", typeof(Brush), null);
+
     /// <summary>The height of the track of a switch.</summary>
     public static readonly DependencyProperty TrackHeightProperty = Register("TrackHeight", typeof(double), 20d);
 
@@ -36,6 +39,8 @@ public static partial class CfTemplate
     public static void SetDisabledBackground(DependencyObject element, Brush? value) => element.SetValue(DisabledBackgroundProperty, value);
     public static Brush? GetDisabledForeground(DependencyObject element) => (Brush?)element.GetValue(DisabledForegroundProperty);
     public static void SetDisabledForeground(DependencyObject element, Brush? value) => element.SetValue(DisabledForegroundProperty, value);
+    public static Brush? GetPressedBackground(DependencyObject element) => (Brush?)element.GetValue(PressedBackgroundProperty);
+    public static void SetPressedBackground(DependencyObject element, Brush? value) => element.SetValue(PressedBackgroundProperty, value);
     public static double GetTrackHeight(DependencyObject element) => (double)element.GetValue(TrackHeightProperty);
     public static void SetTrackHeight(DependencyObject element, double value) => element.SetValue(TrackHeightProperty, value);
     public static Visibility GetErrorVisibility(DependencyObject element) => (Visibility)element.GetValue(ErrorVisibilityProperty);
