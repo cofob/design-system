@@ -7,6 +7,10 @@ use std::ops::Range;
 pub enum CodeTokenKind {
     Command,
     Comment,
+    /// The name of a function or a type.
+    Function,
+    /// A word of the language.
+    Keyword,
     Number,
     Operator,
     Option,

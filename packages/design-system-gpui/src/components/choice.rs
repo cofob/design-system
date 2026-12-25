@@ -163,6 +163,7 @@ pub(crate) fn choice_field(
     theme: &Theme,
 ) -> AnyElement {
     let place = scope::values().field;
+    let message = FieldMessage::new(&id, error, None, theme);
     div()
         .id((id, "field"))
         .flex()
@@ -175,7 +176,7 @@ pub(crate) fn choice_field(
             this.mr(length(theme.metrics.space_2))
         })
         .child(control)
-        .children(FieldMessage::new(error, None, theme))
+        .children(message)
         .into_any_element()
 }
 

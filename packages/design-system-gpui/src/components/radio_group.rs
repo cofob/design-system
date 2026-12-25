@@ -159,9 +159,10 @@ impl RenderOnce for RadioGroup {
             .when_some(about, |this, about| this.aria_description(about))
             .child(choice_options(self.horizontal, children, window, cx));
         Field::new(self.label)
+            .id(self.id.clone())
             .group()
             .error(self.error)
-            .children(FieldMessage::new(None, self.description, &theme))
+            .children(FieldMessage::new(&self.id, None, self.description, &theme))
             .child(scoped(group, move |values| {
                 values.field = FieldPlace::Column;
                 values.disabled |= disabled;

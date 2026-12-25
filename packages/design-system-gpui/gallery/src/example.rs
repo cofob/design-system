@@ -1,10 +1,13 @@
 use std::sync::Arc;
 
-use cofob_design_system::{TextFieldState, Theme, color, length};
+use cofob_design_system::{Disclosure, TextFieldState, Theme, color, length};
 use gpui::{
     AnyElement, AnyView, App, AppContext as _, Context, Div, Entity, FontWeight, Image,
-    ImageFormat, IntoElement, ParentElement as _, Render, RenderOnce, Styled as _, Window, div,
+    ImageFormat, InteractiveElement as _, IntoElement, ParentElement as _, Render, RenderOnce,
+    Role, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
 };
+
+use crate::gallery::OpenComponent;
 
 /// The examples of a page without a state.
 pub type Examples = fn(&mut Window, &mut App) -> Div;
@@ -26,7 +29,7 @@ pub fn page(window: &Window, cx: &App) -> Div {
     column(Theme::current(window, cx).metrics.space_8).w_full()
 }
 
-/// A titled example. The box has the same look as on the documentation site.
+/// A titled example. The box has the same look as on the documentation site. In the gallery, the code is under it.
 pub fn example(title: &'static str, content: impl IntoElement) -> Example {
     Example {
         title,
@@ -48,23 +51,43 @@ pub struct Example {
 impl RenderOnce for Example {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = Theme::current(window, cx);
+        let code = cx.try_global::<OpenComponent>().and_then(|component| {
+            let mut examples = component.0.examples.iter();
+            examples.find(|example| example.title == self.title)
+        });
+        let code = code.map(|example| {
+            let blocks = example.code.iter().enumerate();
+            let blocks = blocks.map(|(index, code)| code.block(("code", index)));
+            Disclosure::new(SharedString::from(format!("{} code", self.title)), "Code")
+                .divided(false)
+                .children(blocks)
+        });
         column(theme.metrics.space_3)
             .w_full()
             .child(
                 div()
+                    .id(self.title)
+                    .role(Role::Heading)
+                    .aria_label(self.title)
+                    .aria_level(3)
                     .font_weight(FontWeight::BOLD)
                     .text_color(color(theme.palette.text_strong))
                     .child(self.title),
             )
             .child(
                 div()
-                    .flex()
-                    .justify_center()
-                    .p(length(theme.metrics.space_6))
-                    .border_1()
-                    .border_color(color(theme.palette.border))
-                    .rounded(length(theme.metrics.radius_lg))
-                    .child(self.content),
+                    .w_full()
+                    .child(
+                        div()
+                            .flex()
+                            .justify_center()
+                            .p(length(theme.metrics.space_6))
+                            .border_1()
+                            .border_color(color(theme.palette.border))
+                            .rounded(length(theme.metrics.radius_lg))
+                            .child(self.content),
+                    )
+                    .children(code),
             )
     }
 }

@@ -222,6 +222,8 @@ pub(crate) fn token_colors(
         let (token, bold) = match kind {
             CodeTokenKind::Command => (palette.syntax_function, true),
             CodeTokenKind::Comment => (palette.syntax_comment, false),
+            CodeTokenKind::Function => (palette.syntax_function, false),
+            CodeTokenKind::Keyword => (palette.syntax_keyword, false),
             CodeTokenKind::Operator => (palette.syntax_keyword, true),
             CodeTokenKind::Number | CodeTokenKind::Option => (palette.syntax_constant, false),
             CodeTokenKind::String => (palette.syntax_string, false),

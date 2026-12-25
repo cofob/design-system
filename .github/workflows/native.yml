@@ -223,6 +223,37 @@ jobs:
           name: gpui-screenshots
           path: packages/design-system-gpui/target/tmp/*.png
 
+  # The apps that a person can start. The artifact has one file for each app.
+  gpui-apps:
+    concurrency:
+      group: native-gpui-apps-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
+    needs: docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container: rust:1.100.0-bookworm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-docs
+          path: packages
+      - run: >-
+          apt-get update && apt-get install -y --no-install-recommends
+          libfontconfig-dev libwayland-dev libx11-xcb-dev libxcb-randr0-dev libxcb-xfixes0-dev libxkbcommon-dev
+          libxkbcommon-x11-dev
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/design-system-gpui
+      - run: cargo build --release --locked -p cofob-design-system-gallery
+        working-directory: packages/design-system-gpui
+      - run: mkdir apps && strip -o apps/showroom packages/design-system-gpui/target/release/cofob-design-system-gallery
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpui-apps-linux
+          path: apps
+          if-no-files-found: error
+          retention-days: 7
+
   gpui-build:
     concurrency:
       group: native-gpui-build-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}

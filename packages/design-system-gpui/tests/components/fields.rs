@@ -268,3 +268,27 @@ fn rows_of_a_list_are_added_and_removed_with_the_keyboard(cx: &mut TestAppContex
         );
     });
 }
+
+/// Screen readers get each message, also of fields next to each other with the same text.
+#[gpui_kit::test]
+fn each_message_is_in_the_accessibility_tree(cx: &mut TestAppContext) {
+    let mut cx = show(cx, |window, cx| {
+        let mut field = |id| TextField::new(&text(id, window, cx)).error(Some("Enter a text."));
+        let fields = [field("first"), field("last")];
+        div()
+            .children(fields)
+            .child(
+                Fieldset::new("one", "One")
+                    .description("About")
+                    .error(Some("Wrong")),
+            )
+            .child(
+                Fieldset::new("two", "Two")
+                    .description("About")
+                    .error(Some("Wrong")),
+            )
+            .into_any_element()
+    });
+    let alerts = labels(&mut cx, "Alert");
+    assert_eq!(alerts, ["Enter a text.", "Enter a text.", "Wrong", "Wrong"]);
+}

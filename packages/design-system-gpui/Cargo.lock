@@ -1112,6 +1112,8 @@ dependencies = [
  "image",
  "jiff 1.1.1",
  "oxipng",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

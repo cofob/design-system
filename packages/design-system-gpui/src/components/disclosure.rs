@@ -26,6 +26,7 @@ pub struct Disclosure {
     open: Option<bool>,
     default_open: bool,
     animate: bool,
+    divided: bool,
     on_open_change: Option<OpenHandler>,
     children: Vec<AnyElement>,
 }
@@ -38,6 +39,7 @@ impl Disclosure {
             open: None,
             default_open: false,
             animate: true,
+            divided: true,
             on_open_change: None,
             children: Vec::new(),
         }
@@ -56,6 +58,12 @@ impl Disclosure {
 
     pub fn animate(mut self, animate: bool) -> Self {
         self.animate = animate;
+        self
+    }
+
+    /// Without lines above and below it, it is lower and fits directly under other content.
+    pub fn divided(mut self, divided: bool) -> Self {
+        self.divided = divided;
         self
     }
 
@@ -129,6 +137,7 @@ pub(crate) fn section(
     heading: SharedString,
     open: bool,
     animate: bool,
+    padding: f32,
     children: Vec<AnyElement>,
     on_toggle: impl Fn(&mut Window, &mut App) + 'static,
     window: &mut Window,
@@ -150,7 +159,7 @@ pub(crate) fn section(
         .items_center()
         .justify_between()
         .gap(length(metrics.space_4))
-        .py(length(metrics.space_4))
+        .py(length(padding))
         .line_height(relative(metrics.line_height_normal))
         .font_weight(FontWeight(FONT_WEIGHT_SEMIBOLD))
         .text_color(color(palette.text_strong))
@@ -168,7 +177,7 @@ pub(crate) fn section(
         );
     let content = div()
         .w_full()
-        .pb(length(metrics.space_4))
+        .pb(length(padding))
         .text_color(color(palette.text_muted))
         .when(progress < 1., |this| this.opacity(progress))
         .children(children);
@@ -191,11 +200,18 @@ impl RenderOnce for Disclosure {
         let theme = Theme::current(window, cx);
         let (open, set_open) = value(&self.id, self.open, || self.default_open, window, cx);
         let on_open_change = self.on_open_change;
+        let metrics = theme.metrics;
+        let padding = if self.divided {
+            metrics.space_4
+        } else {
+            metrics.space_2
+        };
         let content = section(
             self.id,
             self.heading,
             open,
             self.animate,
+            padding,
             self.children,
             move |window, cx| {
                 set_open(!open, cx);
@@ -209,8 +225,9 @@ impl RenderOnce for Disclosure {
         div()
             .w_full()
             .min_w_0()
-            .border_y_1()
-            .border_color(color(theme.palette.border))
+            .when(self.divided, |this| {
+                this.border_y_1().border_color(color(theme.palette.border))
+            })
             .child(content)
     }
 }
