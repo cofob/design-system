@@ -18,3 +18,15 @@ test-results/
 .env
 .env.*
 !.env.example
+
+# Native packages
+.build/
+.gradle/
+.kotlin/
+.swiftpm/
+DerivedData/
+xcuserdata/
+local.properties
+packages/design-system-gpui/target/
+packages/design-system-windows/**/bin/
+packages/design-system-windows/**/obj/

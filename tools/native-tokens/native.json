@@ -1,0 +1,13 @@
+{
+  "colors": {
+    "accent-solid": { "light": "#0369a1", "dark": "#0369a1" },
+    "accent-solid-hover": { "light": "#075985", "dark": "#075985" },
+    "accent-solid-contrast": { "light": "#ffffff", "dark": "#ffffff" }
+  },
+  "highContrast": {
+    "border": "text-subtle",
+    "border-strong": "text-muted",
+    "text-muted": "text",
+    "text-subtle": "text-muted"
+  }
+}

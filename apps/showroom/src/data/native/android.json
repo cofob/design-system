@@ -1,0 +1,430 @@
+{
+  "ThemeProvider": {
+    "state": "planned"
+  },
+  "ThemeScript": {
+    "state": "none",
+    "reason": "There is no page paint."
+  },
+  "ThemeToggle": {
+    "state": "planned"
+  },
+  "SkipLink": {
+    "state": "none",
+    "reason": "Screen readers move between headings and areas."
+  },
+  "AppShell": {
+    "state": "planned"
+  },
+  "Heading": {
+    "state": "planned"
+  },
+  "Text": {
+    "state": "planned"
+  },
+  "Link": {
+    "state": "planned"
+  },
+  "Prose": {
+    "state": "planned"
+  },
+  "Code": {
+    "state": "planned"
+  },
+  "Highlight": {
+    "state": "planned"
+  },
+  "Container": {
+    "state": "planned"
+  },
+  "Section": {
+    "state": "planned"
+  },
+  "Stack": {
+    "state": "planned"
+  },
+  "Inline": {
+    "state": "planned"
+  },
+  "Grid": {
+    "state": "planned"
+  },
+  "Split": {
+    "state": "planned"
+  },
+  "Splitter": {
+    "state": "planned"
+  },
+  "Panel": {
+    "state": "planned"
+  },
+  "StatusBar": {
+    "state": "planned"
+  },
+  "ActionBar": {
+    "state": "planned"
+  },
+  "Separator": {
+    "state": "planned"
+  },
+  "VisuallyHidden": {
+    "state": "none",
+    "reason": "Use the accessibility label of the platform."
+  },
+  "Button": {
+    "state": "planned"
+  },
+  "IconButton": {
+    "state": "planned"
+  },
+  "ButtonGroup": {
+    "state": "planned"
+  },
+  "Form": {
+    "state": "planned"
+  },
+  "Field": {
+    "state": "planned"
+  },
+  "Fieldset": {
+    "state": "planned"
+  },
+  "FieldLayout": {
+    "state": "planned"
+  },
+  "FieldRow": {
+    "state": "planned"
+  },
+  "FieldList": {
+    "state": "planned"
+  },
+  "TextField": {
+    "state": "planned"
+  },
+  "Textarea": {
+    "state": "planned"
+  },
+  "RichTextEditor": {
+    "state": "planned"
+  },
+  "PasswordInput": {
+    "state": "planned"
+  },
+  "SearchField": {
+    "state": "planned"
+  },
+  "DateField": {
+    "state": "planned"
+  },
+  "TimeField": {
+    "state": "planned"
+  },
+  "Select": {
+    "state": "planned"
+  },
+  "Checkbox": {
+    "state": "planned"
+  },
+  "Switch": {
+    "state": "planned"
+  },
+  "Radio": {
+    "state": "planned"
+  },
+  "RadioGroup": {
+    "state": "planned"
+  },
+  "Combobox": {
+    "state": "planned"
+  },
+  "Listbox": {
+    "state": "planned"
+  },
+  "TagsInput": {
+    "state": "planned"
+  },
+  "FileUpload": {
+    "state": "planned"
+  },
+  "Slider": {
+    "state": "planned"
+  },
+  "SegmentedControl": {
+    "state": "planned"
+  },
+  "ToggleGroup": {
+    "state": "planned"
+  },
+  "CheckboxGroup": {
+    "state": "planned"
+  },
+  "NumberField": {
+    "state": "planned"
+  },
+  "ColorField": {
+    "state": "planned"
+  },
+  "CopyButton": {
+    "state": "planned"
+  },
+  "Captcha": {
+    "state": "none",
+    "reason": "Web check."
+  },
+  "Badge": {
+    "state": "planned"
+  },
+  "StatusIndicator": {
+    "state": "planned"
+  },
+  "Tag": {
+    "state": "planned"
+  },
+  "Alert": {
+    "state": "planned"
+  },
+  "Card": {
+    "state": "planned"
+  },
+  "EmptyState": {
+    "state": "planned"
+  },
+  "CodeBlock": {
+    "state": "planned"
+  },
+  "Markdown": {
+    "state": "planned"
+  },
+  "TerminalCodeBlock": {
+    "state": "planned"
+  },
+  "Log": {
+    "state": "planned"
+  },
+  "AsciinemaPlayer": {
+    "state": "planned"
+  },
+  "Table": {
+    "state": "planned"
+  },
+  "TableSortHeader": {
+    "state": "planned"
+  },
+  "TableSelection": {
+    "state": "planned"
+  },
+  "TableCheckbox": {
+    "state": "planned"
+  },
+  "TableSkeleton": {
+    "state": "planned"
+  },
+  "TableEmpty": {
+    "state": "planned"
+  },
+  "DescriptionList": {
+    "state": "planned"
+  },
+  "List": {
+    "state": "planned"
+  },
+  "Tree": {
+    "state": "planned"
+  },
+  "Board": {
+    "state": "planned"
+  },
+  "Calendar": {
+    "state": "planned"
+  },
+  "Stat": {
+    "state": "planned"
+  },
+  "Sparkline": {
+    "state": "planned"
+  },
+  "LineChart": {
+    "state": "planned"
+  },
+  "Swatch": {
+    "state": "planned"
+  },
+  "FormatNumber": {
+    "state": "planned"
+  },
+  "FormatBytes": {
+    "state": "planned"
+  },
+  "RelativeTime": {
+    "state": "planned"
+  },
+  "Timeline": {
+    "state": "planned"
+  },
+  "Kbd": {
+    "state": "planned"
+  },
+  "Progress": {
+    "state": "planned"
+  },
+  "Meter": {
+    "state": "planned"
+  },
+  "UptimeBar": {
+    "state": "planned"
+  },
+  "Spinner": {
+    "state": "planned"
+  },
+  "CircularProgress": {
+    "state": "planned"
+  },
+  "Skeleton": {
+    "state": "planned"
+  },
+  "AudioPlayer": {
+    "state": "planned"
+  },
+  "VideoPlayer": {
+    "state": "planned"
+  },
+  "Pagination": {
+    "state": "planned"
+  },
+  "PageLinks": {
+    "state": "planned"
+  },
+  "Breadcrumbs": {
+    "state": "planned"
+  },
+  "Stepper": {
+    "state": "planned"
+  },
+  "TableOfContents": {
+    "state": "planned"
+  },
+  "Sidebar": {
+    "state": "planned"
+  },
+  "CommandPalette": {
+    "state": "planned"
+  },
+  "Dialog": {
+    "state": "planned"
+  },
+  "ConfirmDialog": {
+    "state": "planned"
+  },
+  "Drawer": {
+    "state": "planned"
+  },
+  "Popover": {
+    "state": "planned"
+  },
+  "DropdownMenu": {
+    "state": "planned"
+  },
+  "ContextMenu": {
+    "state": "planned"
+  },
+  "MenuBar": {
+    "state": "planned"
+  },
+  "Tabs": {
+    "state": "planned"
+  },
+  "TabNav": {
+    "state": "planned"
+  },
+  "Accordion": {
+    "state": "planned"
+  },
+  "Disclosure": {
+    "state": "planned"
+  },
+  "Tooltip": {
+    "state": "planned"
+  },
+  "ToastProvider": {
+    "state": "planned"
+  },
+  "ToastViewport": {
+    "state": "planned"
+  },
+  "BlueLine": {
+    "state": "planned"
+  },
+  "Navbar": {
+    "state": "planned"
+  },
+  "Footer": {
+    "state": "none",
+    "reason": "Part of a web page."
+  },
+  "PostCard": {
+    "state": "planned"
+  },
+  "LatestPostCard": {
+    "state": "planned"
+  },
+  "SearchResultCard": {
+    "state": "planned"
+  },
+  "ResponsiveImage": {
+    "state": "planned"
+  },
+  "Avatar": {
+    "state": "planned"
+  },
+  "InlineEmoji": {
+    "state": "planned"
+  },
+  "MediaGrid": {
+    "state": "planned"
+  },
+  "Lightbox": {
+    "state": "planned"
+  },
+  "Figure": {
+    "state": "planned"
+  },
+  "ChatThread": {
+    "state": "planned"
+  },
+  "MessageComposer": {
+    "state": "planned"
+  },
+  "MessageQuote": {
+    "state": "planned"
+  },
+  "Reactions": {
+    "state": "planned"
+  },
+  "Poll": {
+    "state": "planned"
+  },
+  "LinkPreview": {
+    "state": "planned"
+  },
+  "AttachmentList": {
+    "state": "planned"
+  },
+  "EmojiPicker": {
+    "state": "planned"
+  },
+  "VoiceRecorder": {
+    "state": "planned"
+  },
+  "Sticker": {
+    "state": "planned"
+  },
+  "AnimatedSticker": {
+    "state": "planned"
+  },
+  "AnimatedEmoji": {
+    "state": "planned"
+  },
+  "AnimatedStickerToggle": {
+    "state": "planned"
+  }
+}
