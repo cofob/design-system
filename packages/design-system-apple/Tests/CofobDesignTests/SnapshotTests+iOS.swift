@@ -9,7 +9,9 @@
   /// Compares each page of the gallery with an image in `Snapshots/iOS`.
   ///
   /// `TEST_RUNNER_RECORD_SNAPSHOTS=1 xcodebuild test …` writes the images. A page that differs is added to the result.
+  /// An iPad has another pixel scale, so its images differ.
   @MainActor
+  @Suite(.enabled(if: UIDevice.current.userInterfaceIdiom == .phone))
   struct SnapshotTests {
     enum Setting: String, CaseIterable {
       case light, dark, highContrast, boldText, largeText
@@ -28,7 +30,7 @@
         + [.light, .dark].map { Variant(page: page, style: .system, setting: $0) }
     }
 
-    @Test(arguments: variants) func page(_ variant: Variant) throws {
+    @Test(arguments: variants) func page(_ variant: Variant) async throws {
       let page = try #require(GalleryPage.all.first { $0.name == variant.page })
       let view = page.content()
         // The height that the page has in a scroll view.
@@ -36,11 +38,11 @@
         .cofobTheme(CofobTheme(style: variant.style))
         .environment(\.locale, Locale(identifier: "en_US"))
         .environment(\.legibilityWeight, variant.setting == .boldText ? .bold : .regular)
-      try compare(render(view, setting: variant.setting), name: variant.description)
+      try await compare(render(view, setting: variant.setting), name: variant.description)
     }
 
     /// The whole page in the width of an iPhone.
-    private func render(_ view: some View, setting: Setting) -> UIImage {
+    private func render(_ view: some View, setting: Setting) async -> UIImage {
       let host = UIHostingController(rootView: view)
       host.safeAreaRegions = []
       let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
@@ -53,7 +55,11 @@
       window.isHidden = false
       window.layoutIfNeeded()
       window.frame.size.height = host.sizeThatFits(in: CGSize(width: 402, height: CGFloat.infinity)).height
-      window.layoutIfNeeded()
+      // A stock text field has its final position some turns of the run loop after the first layout.
+      for _ in 0..<5 {
+        try? await Task.sleep(for: .milliseconds(20))
+        window.layoutIfNeeded()
+      }
       let format = UIGraphicsImageRendererFormat()
       format.scale = 1
       return UIGraphicsImageRenderer(bounds: window.bounds, format: format).image {
