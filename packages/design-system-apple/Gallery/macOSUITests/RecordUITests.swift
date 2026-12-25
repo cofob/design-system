@@ -13,22 +13,23 @@ final class RecordUITests: GalleryTestCase {
   func testSearchResultCardAudit() throws { try audit("SearchResultCard") }
   func testTableOfContentsAudit() throws { try audit("TableOfContents") }
 
+  /// The value of a stock slider is its number. VoiceOver reads the text of the point.
   func testChartFollowsThePointer() {
     open("LineChart", style: "cofob")
     let chart = app.sliders["Water temperature"]
     reveal(chart)
-    XCTAssertTrue(hasValue("Minutes 40: Kettle 99", chart))
+    XCTAssertTrue(hasValue("8", chart))
     chart.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5)).hover()
-    XCTAssertTrue(text("Minutes 0").waitForExistence(timeout: 5) || hasValue("Minutes 0: Kettle 19", chart))
+    XCTAssertTrue(hasValue("0", chart))
   }
 
   func testUptimeBarFollowsThePointer() {
     open("UptimeBar", style: "cofob")
     let bar = app.sliders["API"]
     reveal(bar)
-    XCTAssertTrue(hasValue("Sunday: Operational", bar))
+    XCTAssertTrue(hasValue("6", bar))
     bar.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.8)).hover()
-    XCTAssertTrue(hasValue("Wednesday: Degraded", bar))
+    XCTAssertTrue(hasValue("2", bar))
   }
 
   /// The order of the parts depends on the region.
@@ -62,7 +63,7 @@ final class RecordUITests: GalleryTestCase {
   func testBoardDrag() {
     open("Board", style: "cofob")
     let card = app.groups["Buy a tent"].firstMatch
-    card.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).press(
+    card.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5)).click(
       forDuration: 0.3,
       thenDragTo: app.groups["Done"].firstMatch.coordinate(
         withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)), withVelocity: .slow, thenHoldForDuration: 0.5)

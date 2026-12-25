@@ -20,7 +20,7 @@ final class ShellUITests: GalleryTestCase {
     reveal(app.buttons["Reset sizes"])
     XCTAssertEqual(chats.frame.width, 160, accuracy: 1)
     let line = chats.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))
-    line.press(forDuration: 0.1, thenDragTo: line.withOffset(CGVector(dx: 60, dy: 0)))
+    line.click(forDuration: 0.1, thenDragTo: line.withOffset(CGVector(dx: 60, dy: 0)))
     XCTAssertEqual(chats.frame.width, 220, accuracy: 4)
     app.buttons["Reset sizes"].click()
     let restored = NSPredicate { _, _ in abs(chats.frame.width - 160) <= 1 }

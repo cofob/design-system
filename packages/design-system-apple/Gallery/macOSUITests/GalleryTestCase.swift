@@ -10,11 +10,12 @@ class GalleryTestCase: XCTestCase {
 
   override func tearDown() async throws { app.terminate() }
 
-  /// Without a page the sidebar works. An argument replaces the selection, and the sidebar is closed.
+  /// Without a page the sidebar is open and works. An argument replaces the selection, and the sidebar is closed.
   func open(_ page: String?, style: String, colorMode: String? = "light") {
     app.launchArguments = ["-style", style, "-density", "compact"]
     if let colorMode { app.launchArguments += ["-colorMode", colorMode] }
-    if let page { app.launchArguments += ["-page", page, "-sidebar", "NO"] }
+    // The Mac remembers a closed sidebar.
+    app.launchArguments += page.map { ["-page", $0, "-sidebar", "NO"] } ?? ["-sidebar", "YES"]
     app.launch()
     XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 10))
   }
