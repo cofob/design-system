@@ -622,6 +622,8 @@ public class CfMetrics internal constructor(
     public val focusOffset: Dp,
     public val targetSize: Dp,
     public val densityScale: Float,
+    /** Largest icon in a control, or null for no limit. */
+    public val iconMaxSize: Dp?,
 ) {
     public companion object {
         public val Comfortable: CfMetrics = CfMetrics(
@@ -687,6 +689,7 @@ public class CfMetrics internal constructor(
             focusOffset = 3.dp,
             targetSize = 0.dp,
             densityScale = 1f,
+            iconMaxSize = null,
         )
         public val Compact: CfMetrics = CfMetrics(
             fontXs = CfFontSize(12.sp, 12.sp),
@@ -751,6 +754,7 @@ public class CfMetrics internal constructor(
             focusOffset = 2.dp,
             targetSize = 24.dp,
             densityScale = 0.875f,
+            iconMaxSize = 16.dp,
         )
         public val Dense: CfMetrics = CfMetrics(
             fontXs = CfFontSize(11.sp, 11.sp),
@@ -815,6 +819,7 @@ public class CfMetrics internal constructor(
             focusOffset = 1.dp,
             targetSize = 24.dp,
             densityScale = 0.75f,
+            iconMaxSize = 14.dp,
         )
         internal val DenseTouch: CfMetrics = CfMetrics(
             fontXs = CfFontSize(11.sp, 11.sp),
@@ -879,6 +884,7 @@ public class CfMetrics internal constructor(
             focusOffset = 1.dp,
             targetSize = 24.dp,
             densityScale = 0.75f,
+            iconMaxSize = 14.dp,
         )
     }
 }
