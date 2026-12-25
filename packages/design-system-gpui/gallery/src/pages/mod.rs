@@ -166,7 +166,7 @@ pages! {
         media_grid "media-grid" "MediaGrid" plain false false,
         lightbox "lightbox" "Lightbox" plain false false,
         figure "figure" "Figure" plain false false,
-        chat_thread "chat-thread" "ChatThread" plain false true,
+        chat_thread "chat-thread" "ChatThread" plain false false,
         message_composer "message-composer" "MessageComposer" plain false false,
         message_quote "message-quote" "MessageQuote" plain false true,
         reactions "reactions" "Reactions" plain false false,

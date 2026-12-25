@@ -19,7 +19,12 @@ fn editor(
     act(&mut cx, |window, cx| {
         state.update(cx, |state, cx| state.focus(window, cx));
     });
-    press(&mut cx, &["secondary-end"]);
+    let end = if cfg!(target_os = "macos") {
+        "cmd-down"
+    } else {
+        "ctrl-end"
+    };
+    press(&mut cx, &[end]);
     (cx, state)
 }
 

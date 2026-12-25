@@ -40,7 +40,9 @@
     "styles": ["cofob"]
   },
   "Prose": {
-    "state": "planned"
+    "state": "done",
+    "api": "Prose",
+    "styles": ["cofob"]
   },
   "Code": {
     "state": "done",
@@ -174,7 +176,10 @@
     "note": "A person cannot change the height."
   },
   "RichTextEditor": {
-    "state": "planned"
+    "state": "done",
+    "api": "RichTextEditor",
+    "styles": ["cofob"],
+    "note": "The value is Markdown. The marks stay visible, and headings have the normal size. No tables, pictures, or task boxes."
   },
   "PasswordInput": {
     "state": "done",
@@ -313,13 +318,21 @@
     "styles": ["cofob"]
   },
   "CodeBlock": {
-    "state": "planned"
+    "state": "done",
+    "api": "CodeBlock",
+    "styles": ["cofob"],
+    "note": "The application gives the colors of the code."
   },
   "Markdown": {
-    "state": "planned"
+    "state": "done",
+    "api": "Markdown",
+    "styles": ["cofob"],
+    "note": "Needs the feature markdown."
   },
   "TerminalCodeBlock": {
-    "state": "planned"
+    "state": "done",
+    "api": "TerminalCodeBlock",
+    "styles": ["cofob"]
   },
   "Log": {
     "state": "done",
@@ -377,10 +390,14 @@
     "styles": ["cofob"]
   },
   "Board": {
-    "state": "planned"
+    "state": "done",
+    "api": "Board",
+    "styles": ["cofob"]
   },
   "Calendar": {
-    "state": "planned"
+    "state": "done",
+    "api": "Calendar",
+    "styles": ["cofob"]
   },
   "Stat": {
     "state": "done",
@@ -388,10 +405,14 @@
     "styles": ["cofob"]
   },
   "Sparkline": {
-    "state": "planned"
+    "state": "done",
+    "api": "Sparkline",
+    "styles": ["cofob"]
   },
   "LineChart": {
-    "state": "planned"
+    "state": "done",
+    "api": "LineChart",
+    "styles": ["cofob"]
   },
   "Swatch": {
     "state": "done",
@@ -437,7 +458,9 @@
     "styles": ["cofob"]
   },
   "UptimeBar": {
-    "state": "planned"
+    "state": "done",
+    "api": "UptimeBar",
+    "styles": ["cofob"]
   },
   "Spinner": {
     "state": "done",
@@ -455,10 +478,16 @@
     "styles": ["cofob"]
   },
   "AudioPlayer": {
-    "state": "planned"
+    "state": "done",
+    "api": "AudioPlayer",
+    "styles": ["cofob"],
+    "note": "The application plays the sound and gives the state."
   },
   "VideoPlayer": {
-    "state": "planned"
+    "state": "done",
+    "api": "VideoPlayer",
+    "styles": ["cofob"],
+    "note": "Shows the poster and opens the player of the system."
   },
   "Pagination": {
     "state": "done",
@@ -483,7 +512,9 @@
     "note": "A callback in place of links"
   },
   "TableOfContents": {
-    "state": "planned"
+    "state": "done",
+    "api": "TableOfContents",
+    "styles": ["cofob"]
   },
   "Sidebar": {
     "state": "done",
@@ -583,13 +614,19 @@
     "reason": "Part of a web page."
   },
   "PostCard": {
-    "state": "planned"
+    "state": "done",
+    "api": "PostCard",
+    "styles": ["cofob"]
   },
   "LatestPostCard": {
-    "state": "planned"
+    "state": "done",
+    "api": "LatestPostCard",
+    "styles": ["cofob"]
   },
   "SearchResultCard": {
-    "state": "planned"
+    "state": "done",
+    "api": "SearchResultCard",
+    "styles": ["cofob"]
   },
   "ResponsiveImage": {
     "state": "done",
@@ -603,54 +640,91 @@
     "styles": ["cofob"]
   },
   "InlineEmoji": {
-    "state": "planned"
+    "state": "done",
+    "api": "InlineEmoji",
+    "styles": ["cofob"]
   },
   "MediaGrid": {
-    "state": "planned"
+    "state": "done",
+    "api": "MediaGrid",
+    "styles": ["cofob"]
   },
   "Lightbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "Lightbox",
+    "styles": ["cofob"]
   },
   "Figure": {
-    "state": "planned"
+    "state": "done",
+    "api": "Figure",
+    "styles": ["cofob"]
   },
   "ChatThread": {
-    "state": "planned"
+    "state": "done",
+    "api": "ChatThread",
+    "styles": ["cofob"]
   },
   "MessageComposer": {
-    "state": "planned"
+    "state": "done",
+    "api": "MessageComposer",
+    "styles": ["cofob"]
   },
   "MessageQuote": {
-    "state": "planned"
+    "state": "done",
+    "api": "MessageQuote",
+    "styles": ["cofob"]
   },
   "Reactions": {
-    "state": "planned"
+    "state": "done",
+    "api": "Reactions",
+    "styles": ["cofob"]
   },
   "Poll": {
-    "state": "planned"
+    "state": "done",
+    "api": "Poll",
+    "styles": ["cofob"]
   },
   "LinkPreview": {
-    "state": "planned"
+    "state": "done",
+    "api": "LinkPreview",
+    "styles": ["cofob"]
   },
   "AttachmentList": {
-    "state": "planned"
+    "state": "done",
+    "api": "AttachmentList",
+    "styles": ["cofob"]
   },
   "EmojiPicker": {
-    "state": "planned"
+    "state": "done",
+    "api": "EmojiPicker",
+    "styles": ["cofob"]
   },
   "VoiceRecorder": {
-    "state": "planned"
+    "state": "done",
+    "api": "VoiceRecorder",
+    "styles": ["cofob"],
+    "note": "The application records and gives the state."
   },
   "Sticker": {
-    "state": "planned"
+    "state": "done",
+    "api": "Sticker",
+    "styles": ["cofob"]
   },
   "AnimatedSticker": {
-    "state": "planned"
+    "state": "done",
+    "api": "AnimatedSticker",
+    "styles": ["cofob"],
+    "note": "WebP files"
   },
   "AnimatedEmoji": {
-    "state": "planned"
+    "state": "done",
+    "api": "AnimatedEmoji",
+    "styles": ["cofob"],
+    "note": "WebP files"
   },
   "AnimatedStickerToggle": {
-    "state": "planned"
+    "state": "done",
+    "api": "AnimatedStickerToggle",
+    "styles": ["cofob"]
   }
 }
