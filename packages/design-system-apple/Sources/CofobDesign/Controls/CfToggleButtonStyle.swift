@@ -4,6 +4,8 @@ import SwiftUI
 public struct CfToggleButtonStyle: ToggleStyle {
   let size: CfIconSize
   let iconOnly: Bool
+  /// The lighter colors of a toggle group.
+  var isSoft = false
 
   public func makeBody(configuration: Configuration) -> some View {
     CfToggleButton(style: self, configuration: configuration)
@@ -81,20 +83,28 @@ private struct CofobToggleButtonBody: View {
   @Environment(\.cfMetrics) private var metrics
 
   var body: some View {
-    let variant = isOn ? CfButtonVariant.primary : .secondary
     let height = style.size.height(metrics)
     CfButtonFace(
-      colors: variant.colors(tone: nil), height: height, width: style.iconOnly ? height : nil,
+      colors: colors, height: height, width: style.iconOnly ? height : nil,
       padding: style.iconOnly ? 0 : padding, radius: style.size.radius(metrics),
       isPressed: configuration.isPressed, label: configuration.label)
+  }
+
+  private var colors: CfButtonColors {
+    if !style.isSoft { return (isOn ? CfButtonVariant.primary : .secondary).colors(tone: nil) }
+    if isOn {
+      return CfButtonColors(
+        text: \.accent, background: \.accentSoft, hover: \.accentSoft, border: \CfPalette.accent)
+    }
+    return CfButtonColors(
+      text: \.text, background: \.surfaceRaised, hover: \.surfaceMuted, border: \CfPalette.border)
   }
 
   private var padding: Double {
     switch style.size {
     case .xs: metrics.space2
     case .sm: metrics.space3
-    case .md: metrics.space4
-    case .lg: metrics.space5
+    case .md, .lg: style.isSoft ? metrics.space3 : style.size == .md ? metrics.space4 : metrics.space5
     }
   }
 }

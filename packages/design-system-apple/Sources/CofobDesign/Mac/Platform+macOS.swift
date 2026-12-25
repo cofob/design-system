@@ -11,6 +11,12 @@
       return NSPasteboard.general.setString(text, forType: .string)
     }
 
+    /// Ten steps with Shift, a tenth of a step with Option.
+    @MainActor static var stepScale: Double {
+      let flags = NSEvent.modifierFlags
+      return flags.contains(.shift) ? 10 : flags.contains(.option) ? 0.1 : 1
+    }
+
     /// The only place that reads the sizes of a density step.
     static func metrics(in environment: EnvironmentValues) -> CfMetrics {
       switch environment.cofobTheme.density {
@@ -56,5 +62,28 @@
         }
       return steps[base + offset]
     }
+  }
+
+  /// Waits for Escape during a drag. The same key must not also close a dialog.
+  @MainActor final class CfEscapeMonitor {
+    private var monitor: Any?
+
+    init(action: @escaping @MainActor () -> Void) {
+      monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+        guard event.keyCode == 53 else { return event }
+        action()
+        return nil
+      }
+    }
+
+    func stop() {
+      if let monitor { NSEvent.removeMonitor(monitor) }
+      monitor = nil
+    }
+  }
+
+  extension View {
+    func cfResizePointer() -> some View { pointerStyle(.columnResize) }
+    func cfNumberKeyboard() -> some View { self }
   }
 #endif

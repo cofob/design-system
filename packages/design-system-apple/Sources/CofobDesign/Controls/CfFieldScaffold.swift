@@ -5,6 +5,8 @@ struct CfFieldScaffold<Label: View, Control: View, Footer: View>: View {
   let hint: LocalizedStringResource?
   let error: LocalizedStringResource?
   let showsFooter: Bool
+  /// The control has the message as its hint. A stock slider of the Mac ignores a hint.
+  let hidesMessage: Bool
   @ViewBuilder let control: Control
   @ViewBuilder let label: Label
   /// Content after the message, such as a counter.
@@ -14,12 +16,14 @@ struct CfFieldScaffold<Label: View, Control: View, Footer: View>: View {
 
   init(
     hint: LocalizedStringResource?, error: LocalizedStringResource?, showsFooter: Bool = false,
+    hidesMessage: Bool = true,
     @ViewBuilder control: () -> Control, @ViewBuilder label: () -> Label,
     @ViewBuilder footer: () -> Footer = { EmptyView() }
   ) {
     self.hint = hint
     self.error = error
     self.showsFooter = showsFooter
+    self.hidesMessage = hidesMessage
     self.control = control()
     self.label = label()
     self.footer = footer()
@@ -31,8 +35,7 @@ struct CfFieldScaffold<Label: View, Control: View, Footer: View>: View {
       control
       if message != nil || showsFooter {
         HStack(alignment: .firstTextBaseline, spacing: metrics.space2) {
-          // The control has the message as its hint.
-          if let message { CfFieldMessage(message, isError: error != nil).accessibilityHidden(true) }
+          if let message { CfFieldMessage(message, isError: error != nil).accessibilityHidden(hidesMessage) }
           if showsFooter { footer }
         }
       }
