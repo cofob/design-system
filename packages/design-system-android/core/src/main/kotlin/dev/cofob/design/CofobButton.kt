@@ -103,7 +103,7 @@ internal fun CofobButton(props: ButtonProps, modifier: Modifier) {
         ) {
             if (props.loading) Spinner()
             props.leading?.let { IconSlot(content = it) }
-            props.content()
+            props.content(this)
             props.trailing?.let { IconSlot(content = it) }
         }
     }

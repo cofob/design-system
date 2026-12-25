@@ -40,7 +40,7 @@ public fun CfSwitch(
         SwitchProps(
             checked = checked,
             onCheckedChange = onCheckedChange,
-    size = size,
+            size = size,
             enabled = enabled,
             description = description,
             error = error,

@@ -28,9 +28,7 @@ kotlin {
         allWarningsAsErrors = true
     }
     @OptIn(ExperimentalAbiValidation::class)
-    abiValidation {
-        enabled = true
-    }
+    abiValidation()
 }
 
 dependencies {

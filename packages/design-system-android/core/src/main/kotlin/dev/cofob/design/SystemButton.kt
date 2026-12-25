@@ -36,7 +36,7 @@ internal fun SystemButton(props: ButtonProps, modifier: Modifier) {
                 IconSlot(icon.value.sp, content = it)
                 Spacer(Modifier.width(gap))
             }
-            props.content()
+            props.content(this)
             props.trailing?.let {
                 Spacer(Modifier.width(gap))
                 IconSlot(icon.value.sp, content = it)
