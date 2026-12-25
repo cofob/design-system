@@ -1,7 +1,9 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using FlaUI.Core;
 using FlaUI.Core.AutomationElements;
+using FlaUI.Core.Definitions;
 using FlaUI.Core.Tools;
 using FlaUI.UIA3;
 
@@ -134,8 +136,28 @@ sealed class Gallery : IDisposable
     /// <summary>Opens another page.</summary>
     public void Open(string page)
     {
-        Find<AutomationElement>(page, FlaUI.Core.Definitions.ControlType.ListItem).Patterns.SelectionItem.Pattern.Select();
-        Find<AutomationElement>(page, FlaUI.Core.Definitions.ControlType.Pane);
+        Find<AutomationElement>(page, ControlType.ListItem).Patterns.SelectionItem.Pattern.Select();
+        Find<AutomationElement>(page, ControlType.Pane);
+    }
+
+    /// <summary>
+    /// Waits until the window has the same elements for a moment. A list such as CfChatThread creates and removes rows while it
+    /// goes to its place, and a scan then reads rows that are gone.
+    /// </summary>
+    public void WaitUntilStill()
+    {
+        var before = "";
+        var request = new CacheRequest { AutomationElementMode = AutomationElementMode.None };
+        request.Add(automation.PropertyLibrary.Element.RuntimeId);
+        Retry.WhileFalse(
+            () =>
+            {
+                using var active = request.Activate();
+                var now = string.Join(' ', Ask(() => Window.FindAllDescendants()).Select(element => string.Join('.', element.Properties.RuntimeId.Value)));
+                (var isStill, before) = (now == before, now);
+                return isStill;
+            },
+            TimeSpan.FromSeconds(8), TimeSpan.FromMilliseconds(100));
     }
 
     /// <summary>Saves a dump if the gallery does not answer, or if a control does not come.</summary>
@@ -171,7 +193,7 @@ sealed class Gallery : IDisposable
         () => Window.FindFirstDescendant(find => find.ByName(name)), limit).Result
         ?? throw new TimeoutException($"Not found: {name}"));
 
-    public T Find<T>(string name, FlaUI.Core.Definitions.ControlType type) where T : AutomationElement => (T)Activator.CreateInstance(
+    public T Find<T>(string name, ControlType type) where T : AutomationElement => (T)Activator.CreateInstance(
         typeof(T),
         Ask(() => Retry.WhileNull(
             () => Window.FindFirstDescendant(find => find.ByName(name).And(find.ByControlType(type))),
