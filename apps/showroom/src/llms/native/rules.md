@@ -1,0 +1,11 @@
+- Set the theme one time, at the root of the app. All components in it get the colors, the font, and the density.
+- Keep the default density. Dense is for editors, tables of data, and tools with many controls, also for only one part of the app.
+- Use the tokens for color and space. A fixed color does not change with the theme.
+- Use one primary button in each view, secondary for the others, and danger to delete. A button without a variant is primary.
+- Give each control a label, and each icon button a name. A placeholder is not a label.
+- Show an error at its field. Say what is wrong and what to do.
+- One dialog is enough for all rows of a list. Keep the open row in the state of the view.
+- Give a long list a limited height, and do not put it in another area that scrolls. Then it makes only the visible rows.
+- Do not show a state with color alone. Write the state as text.
+- Titles and labels are short and literal: "Settings", "Delete project". No slogans, and no small label above a title.
+- Do not write your own button, input, dialog, menu, or toast. Look in the list below first.

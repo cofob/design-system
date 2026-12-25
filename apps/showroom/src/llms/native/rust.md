@@ -1,0 +1,10 @@
+- Open windows with `open_window` and not with `cx.open_window`. It adds the theme, the focus order, and the layer for dialogs and menus.
+- `Theme::current(window, cx)` has the tokens: `color(theme.palette.text_muted)` is a color, and `length(theme.metrics.space_4)` is a space, which follows the density.
+- The second argument of `IconButton::new` is its name for screen readers and the text of its tooltip.
+- A field has `error`. Give the errors also to `Form::errors` with the focus handles of the fields, and the first one gets the focus.
+- Keep the `Dialog` in the view and change `open`. For a question, use `ConfirmDialog`.
+- Keep one `ToastProvider` in an `Entity`, and put one `ToastViewport` into each window.
+- `List`, `Table`, `Tree`, and `Log` with a `max_height` make only the visible rows if there are more than 200. `List` and `Table` then need `rows` with a function.
+- The state of a text field is an `Entity<TextFieldState>` in the view, not a local variable of `render`.
+- gpui does not report the contrast and the motion of the system. Use `Theme::set_high_contrast` and `cx.set_reduce_motion`.
+- The feature `markdown` adds `Markdown`. The other components are always in the package. It plays no audio and no video, and has no code highlighter.

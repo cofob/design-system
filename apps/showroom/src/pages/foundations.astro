@@ -81,6 +81,17 @@ const tokenGroups = [
 
 <Layout title="Foundations" description="Design tokens of the cofob design system.">
   <PageHeader title="Foundations" />
+  <p class="astro-note">
+    The <a class="cf-link" href="/native/">native packages</a> have the same colors and sizes with other names.{
+      " "
+    }
+    <code class="cf-code">--cf-color-text-muted</code> is <code class="cf-code">.cf(\.textMuted)</code> in Swift,{
+      " "
+    }
+    <code class="cf-code">CofobTheme.colors.textMuted</code> in Kotlin,{" "}
+    <code class="cf-code">CfTextMutedBrush</code> in XAML, and{" "}
+    <code class="cf-code">theme.palette.text_muted</code> in Rust.
+  </p>
 
   <section class="astro-section" aria-labelledby="color-heading">
     <h2 id="color-heading">Color</h2>
@@ -216,7 +227,8 @@ const tokenGroups = [
     </Table>
     <p class="astro-note astro-density-note">
       Targets have 24px or enough space around them. On a touch screen, the controls and rows of dense are as
-      high as in compact, and iOS inputs have 16px text.
+      high as in compact, and iOS inputs have 16px text. In the Android package, targets have 48dp in each
+      step.
     </p>
     <h3>Change a step</h3>
     <CodeBlock code={densityExample.trim()} lang="css" label="Density example" />

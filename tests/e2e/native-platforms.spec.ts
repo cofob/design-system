@@ -52,6 +52,32 @@ test("a native tab shows the type and the code of the gallery", async ({ page })
   );
 });
 
+for (const [label, declaration] of [
+  ["Swift", "static func cf("],
+  ["Kotlin", "fun CfButton("],
+  ["C#", "static void SetVariant(ButtonBase element, CfVariant value);"],
+  ["Rust", "fn variant(self, variant: ButtonVariant) -> Self;"],
+] as const) {
+  test(`the ${label} tab shows the API under the examples`, async ({ page }) => {
+    await page.goto("/components/button/");
+    await tabs(page).getByText(label, { exact: true }).click();
+    await expect(panel(page).getByRole("heading").last()).toHaveText("API");
+    await expect(panel(page).getByRole("region", { name: `Button ${label} API` })).toContainText(declaration);
+  });
+}
+
+test("a native tab has a description of its own if the one of the page is for the web", async ({ page }) => {
+  await page.goto("/components/select/");
+  await tabs(page).getByText("Kotlin", { exact: true }).click();
+  await expect(panel(page).locator("p").first()).toHaveText("Field that selects one option from a list.");
+});
+
+test("the start page has a link to the native packages", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Windows, macOS, iOS, Android, and gpui" }).click();
+  await expect(page).toHaveURL(/\/native\/$/);
+});
+
 test("a native tab says why a component is not available", async ({ page }) => {
   await page.goto("/components/skip-link/");
   for (const [label, platform] of [

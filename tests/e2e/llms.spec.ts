@@ -67,6 +67,7 @@ test("Markdown pages have the content types and links of the site", async ({ pag
 });
 
 test("the native files have the setup, the state, and the code of the components", async ({ request }) => {
+  const index = await read(request, "/llms.txt");
   const swift = await read(request, "/llms-swift.txt");
   expect(swift).toContain(".cofobTheme(");
   expect(swift).toContain("\n```swift\n");
@@ -79,8 +80,15 @@ test("the native files have the setup, the state, and the code of the components
   ]) {
     const bundle = await read(request, `/llms-${tab}.txt`);
     expect(bundle).toContain(`https://design.cofob.dev/llms/native/${tab}/button.md`);
+    expect(bundle).toContain("\n## Rules\n");
+    expect(bundle.length).toBeLessThan(150 * 1024);
+    // A model for a native app must not read the rules for the web first.
+    const link = index.indexOf(`(https://design.cofob.dev/llms-${tab}.txt)`);
+    expect(link).toBeGreaterThan(0);
+    expect(link).toBeLessThan(index.indexOf("**Rules**"));
     const button = await read(request, `/llms/native/${tab}/button.md`);
     expect(button).toContain(`\n## Basic\n\n\`\`\`${language}\n`);
+    expect(button).toContain(`\n## API\n\n\`\`\`${tab}\n`);
   }
   // The code of the native packages is only in their own files.
   expect(await read(request, "/llms-full.txt")).not.toContain("\n```xaml\n");

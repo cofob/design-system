@@ -170,7 +170,8 @@ export function items(source: Source, { start, end }: Range): Item[] {
       ) {
         const last = result.at(-1);
         const prefix = last && text.slice(last.start, last.end).trimEnd().split("\n").at(-1)!.trim();
-        const attached = open && prefix && /^(?:\/\/|\*\/|@\w+(?:\([^)]*\))?$|#\[|\[\w+\]$)/.test(prefix);
+        const attached =
+          open && prefix && /^(?:\/\/|\/\*|\*\/|@\w+(?:\([^)]*\))?$|#\[|\[\w+(?:\(.*\))?\]$)/.test(prefix);
         if (!attached) result.push({ start: lineStart, end: lineEnd });
         open = true;
       }

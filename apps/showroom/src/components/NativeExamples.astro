@@ -1,6 +1,7 @@
 ---
 import { getComponentExamples } from "../data/component-examples";
-import { getNativePage } from "../data/native-examples";
+import usage from "../data/component-usage.json";
+import { getNativeApi, getNativePage } from "../data/native-examples";
 import type { NativeTab } from "../native/examples";
 import { readState, sortExamples } from "../native/platforms";
 import CodeBlock from "./CodeBlock.astro";
@@ -13,10 +14,14 @@ interface Props {
 
 const { component, tab } = Astro.props;
 const page = getNativePage(tab, component);
+const api = getNativeApi(tab, component);
+// The description of the page is for the web.
+const { native } = (usage as Record<string, { native?: { description?: string } }>)[component] ?? {};
 const titles = getComponentExamples(component).map(({ title }) => title);
 const languages = { swift: "Swift", kotlin: "Kotlin", xml: "XAML", csharp: "C#", rust: "Rust" };
 ---
 
+{(page || api) && native?.description && <p>{native.description}</p>}
 {
   readState(component, tab).map((text) => (
     <p class="astro-note">
@@ -38,6 +43,19 @@ const languages = { swift: "Swift", kotlin: "Kotlin", xml: "XAML", csharp: "C#",
       ))}
     </section>
   ))
+}
+{
+  api && (
+    <section class="astro-example">
+      <h2>API</h2>
+      <CodeBlock
+        code={api}
+        lang={tab}
+        language={languages[tab]}
+        label={`${component} ${languages[tab]} API`}
+      />
+    </section>
+  )
 }
 {
   page && (

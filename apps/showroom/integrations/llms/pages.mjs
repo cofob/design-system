@@ -305,6 +305,9 @@ export function renderIndex(site) {
   return `${join(
     "# cofob Design System",
     `> ${SUMMARY}`,
+    `Windows, macOS, iOS, iPadOS, Android, and gpui have packages of their own. For a native app, read only the file of its language: ${native
+      .map((tab) => `[${tab.label} for ${tab.setup.title}](${SITE_URL}${bundlePath(tab)})`)
+      .join(", ")}.`,
     INTRODUCTION,
     withoutHeadings(
       join(
@@ -330,7 +333,7 @@ export function renderIndex(site) {
         link(
           `${tab.label} for ${tab.setup.title}`,
           bundlePath(tab),
-          `Setup and every component with its first example (${size(tab)}).`,
+          `Setup, rules, and every component with its first example (${size(tab)}).`,
         ),
       ),
     ].join("\n"),
@@ -423,7 +426,7 @@ export function renderTokens({ colors, scales, density }) {
   ];
   return join(
     "# Foundations",
-    "Use a token in your own CSS: `padding: var(--cf-space-4)`. The color tokens change with the theme.",
+    "Use a token in your own CSS: `padding: var(--cf-space-4)`. The color tokens change with the theme. The native packages have other names for them, see their files.",
     "## Color",
     [
       "| Token | Light | Dark | Use |",
