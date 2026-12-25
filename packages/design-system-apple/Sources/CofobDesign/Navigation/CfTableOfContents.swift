@@ -144,6 +144,8 @@ private struct CfSections: ViewModifier {
   @State private var reported: String?
   /// The page scrolls to the section of a link. It goes past other sections.
   @State private var isGoing = false
+  /// How far the section of the link is from the top.
+  @State private var distance = 0.0
   @State private var hasScrolled = false
 
   func body(content: Content) -> some View {
@@ -165,12 +167,16 @@ private struct CfSections: ViewModifier {
           update()
         }
         .onScrollPhaseChange { old, new in
-          if old == .animating || new == .tracking || new == .interacting { isGoing = false }
+          guard old == .animating || new == .tracking || new == .interacting else { return }
+          isGoing = false
+          // The animation can end at another place, and then no scrolling follows.
+          update()
         }
         .onChange(of: activeId) {
           guard let activeId, activeId != reported else { return }
           reported = activeId
           isGoing = !hasArrived(at: activeId)
+          distance = abs(tops[activeId] ?? 0)
           withAnimation(reduceMotion ? nil : .cfNormal) { reader.scrollTo(activeId, anchor: .top) }
         }
     }
@@ -179,8 +185,11 @@ private struct CfSections: ViewModifier {
   private func update() {
     guard hasScrolled else { return }
     if isGoing, let activeId {
-      isGoing = !hasArrived(at: activeId)
-      return
+      // Another scroll can stop the animation without a new phase. The page then moves away from the section.
+      let last = distance
+      distance = abs(tops[activeId] ?? 0)
+      isGoing = !hasArrived(at: activeId) && distance <= last + 1
+      if isGoing || hasArrived(at: activeId) { return }
     }
     let active = scroll.activeSection(tops: tops)
     guard active != reported else { return }
