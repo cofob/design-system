@@ -45,7 +45,8 @@ public struct CfList<Content: View>: View {
         RoundedRectangle(cornerRadius: metrics.radiusLg).strokeBorder(.cf(\.border)).allowsHitTesting(false)
       }
     }
-    .cfArea(label.map { Text($0) })
+    // A lazy stack is an element of the Mac also without a name.
+    .cfArea(label.map { Text($0) } ?? Text("List", bundle: .module))
   }
 }
 

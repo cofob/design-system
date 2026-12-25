@@ -10,13 +10,40 @@ class GalleryTestCase: XCTestCase {
 
   override func tearDown() async throws { app.terminate() }
 
-  /// Without a page the sidebar works. An argument replaces the selection.
+  /// Without a page the sidebar works. An argument replaces the selection, and the sidebar is closed.
   func open(_ page: String?, style: String, colorMode: String? = "light") {
     app.launchArguments = ["-style", style, "-density", "compact"]
     if let colorMode { app.launchArguments += ["-colorMode", colorMode] }
-    if let page { app.launchArguments += ["-page", page] }
+    if let page { app.launchArguments += ["-page", page, "-sidebar", "NO"] }
     app.launch()
     XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 10))
+  }
+
+  /// The scroll view around the examples.
+  var page: XCUIElement { app.scrollViews["page"].firstMatch }
+
+  /// Scrolls until the whole element is visible. A lazy list makes the element only then. A window of a small
+  /// screen shows only a part of a page.
+  func reveal(_ element: XCUIElement, in area: XCUIElement? = nil) {
+    let area = area ?? page
+    let pointer = area.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
+    if !element.exists { pointer.scroll(byDeltaX: 0, deltaY: 20_000) }
+    // The toolbar covers the top of the scroll view.
+    let top = area.frame.minY + 60
+    let bottom = area.frame.maxY - 8
+    for _ in 0..<40 {
+      let frame = element.exists ? element.frame : .zero
+      if frame.height == 0 {
+        pointer.scroll(byDeltaX: 0, deltaY: -300)
+      } else if frame.minY < top {
+        pointer.scroll(byDeltaX: 0, deltaY: top - frame.minY + 20)
+      } else if frame.maxY > bottom {
+        pointer.scroll(byDeltaX: 0, deltaY: bottom - frame.maxY - 20)
+      } else {
+        return
+      }
+    }
+    XCTFail("\(element) is not visible.")
   }
 
   /// Tab stops at buttons only with this setting of the Mac, also at stock buttons. A test cannot turn it on
@@ -52,12 +79,13 @@ class GalleryTestCase: XCTestCase {
     for style in ["cofob", "system"] {
       open(page, style: style)
       prepare()
-      let content = app.scrollViews.element(boundBy: 1).frame
-      var allowedMismatches = hasFocusedTextField ? 1 : 0
+      let content = self.page.frame
+      var allowedMismatches = (hasFocusedTextField ? 1 : 0) + (Self.hiddenTables[page] ?? 0) * 3
       // ThemeTests check the contrast. The audit measures smoothed text and depends on the screen.
       try app.performAccessibilityAudit(for: .all.subtracting(.contrast)) { issue in
         // The editor of a focused text field is not a child of the field. A stock `TextField` alone in a window
-        // has the same issue, without an element. All other mismatches fail.
+        // has the same issue, without an element. The scroll view, the rows, and the header of a table that loads
+        // are hidden from assistive apps, and the audit still finds these three. All other mismatches fail.
         if issue.auditType == .parentChild, issue.element == nil, allowedMismatches > 0 {
           allowedMismatches -= 1
           return true
@@ -76,6 +104,9 @@ class GalleryTestCase: XCTestCase {
       }
     }
   }
+
+  /// The number of tables that load.
+  static let hiddenTables = ["TableSkeleton": 2]
 
   enum Press {
     /// Opens the address with this path.

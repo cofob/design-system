@@ -71,6 +71,8 @@ private struct CfTableStyle: ViewModifier {
       .cfTableStripes(isStriped)
       .scrollContentBackground(.hidden)
       .scrollBounceBehavior(.basedOnSize)
+      // Bars that are always visible take space, also when nothing scrolls.
+      .scrollIndicators(rows == nil ? .automatic : .never)
       .environment(\.defaultMinListRowHeight, minRowHeight)
       .cfFont(\.fontSm)
       .foregroundStyle(.cfRow(\.text))
@@ -127,6 +129,8 @@ private struct CfTableSkeleton: ViewModifier {
         if isLoading {
           Color.clear
             .accessibilityElement()
+            // Only the Mac needs a role, and the audit of iOS would look for the text.
+            .accessibilityAddTraits(CfPlatform.hasPointer ? .isStaticText : [])
             .accessibilityLabel(label.map { Text($0) } ?? Text("Loading", bundle: .module))
         }
       }
@@ -233,6 +237,8 @@ public struct CfTableCheckbox<ID: Hashable>: View {
     Toggle(sources: ids.map(source), isOn: \.self) { Text(label) }
       .toggleStyle(.cfCheckbox())
       .labelsVisibility(isLabelVisible ? .visible : .hidden)
+      // A stock check box of the Mac has no name without its label.
+      .accessibilityLabel(Text(label))
   }
 
   private func source(_ id: ID) -> Binding<Bool> {

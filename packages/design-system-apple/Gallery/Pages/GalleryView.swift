@@ -4,21 +4,27 @@ import SwiftUI
 /// The list of pages and the switches for the theme.
 ///
 /// The values also come from launch arguments: `-page Button -style system -colorMode dark -density compact`.
+/// `-sidebar NO` starts without the list. The UI tests use it, because each query reads the whole window.
 struct GalleryView: View {
   @AppStorage("page") private var page = GalleryPage.all[0].name
   @AppStorage("style") private var style = CfStyle.cofob
   @AppStorage("colorMode") private var colorMode = CfColorMode.system
   @AppStorage("density") private var density = CfDensity.platformDefault
 
+  @State private var columns: NavigationSplitViewVisibility =
+    UserDefaults.standard.object(forKey: "sidebar") == nil || UserDefaults.standard.bool(forKey: "sidebar")
+    ? .automatic : .detailOnly
+
   /// The example links do not open a browser.
   @State private var openedLink = ""
 
   var body: some View {
-    NavigationSplitView {
+    NavigationSplitView(columnVisibility: $columns) {
       List(GalleryPage.all, selection: Binding($page)) { Text($0.name) }.cfSidebarStyle()
     } detail: {
       if let selected = GalleryPage.all.first(where: { $0.name == page }) {
         ScrollView { selected.content() }
+          .accessibilityIdentifier("page")
           .background(.cf(\.canvas))
           .cfToasts()
           .navigationTitle(selected.name)

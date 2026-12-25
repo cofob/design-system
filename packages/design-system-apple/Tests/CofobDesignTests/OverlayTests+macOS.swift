@@ -85,6 +85,27 @@
         if !window.performKeyEquivalent(with: event) { window.sendEvent(event) }
       }
 
+      /// The sheet at the end of its animation. Before that, an alert ignores Return on some machines.
+      private func sheet(of window: TestWindow, after last: NSWindow? = nil) async throws -> NSWindow {
+        #expect(
+          await window.wait { window.attachedSheet?.isVisible == true && window.attachedSheet !== last })
+        let sheet = try #require(window.attachedSheet)
+        sheet.becomeKey()
+        try await Task.sleep(for: .seconds(1))
+        return sheet
+      }
+
+      /// What the window and its sheet are doing, for a failed test.
+      private func state(_ window: TestWindow) -> Comment {
+        let sheet = window.attachedSheet as? NSPanel
+        return """
+          events \(model.events), open \(model.isOpen), app is active \(NSApplication.shared.isActive), \
+          sheet \(sheet.map { "\(type(of: $0))" } ?? "none"), is key \(sheet?.isKeyWindow == true), \
+          button \(sheet?.defaultButtonCell?.title ?? "none"), \
+          focus \(sheet?.firstResponder.map { "\(type(of: $0))" } ?? "none")
+          """
+      }
+
       /// The OS gives no key window to an app in the background, and only a key window can have the focus.
       private func sheetFieldHasFocus(_ window: TestWindow) async -> Bool {
         guard await window.wait({ window.attachedSheet != nil }) else { return false }
@@ -168,9 +189,8 @@
           }
         }
         defer { window.close() }
-        #expect(await window.wait { window.attachedSheet != nil })
-        press(.enter, in: try #require(window.attachedSheet))
-        #expect(await window.wait { model.events == ["published"] })
+        press(.enter, in: try await sheet(of: window))
+        #expect(await window.wait { model.events == ["published"] }, state(window))
       }
 
       /// The question opens again with the text of the error.
@@ -182,13 +202,10 @@
           }
         }
         defer { window.close() }
-        #expect(await window.wait { window.attachedSheet != nil })
-        let first = try #require(window.attachedSheet)
+        let first = try await sheet(of: window)
         press(.enter, in: first)
-        #expect(
-          await window.wait { window.attachedSheet != nil && window.attachedSheet !== first && model.isOpen })
-        press(.enter, in: try #require(window.attachedSheet))
-        #expect(await window.wait { model.events == ["sent", "sent"] && !model.isOpen })
+        press(.enter, in: try await sheet(of: window, after: first))
+        #expect(await window.wait { model.events == ["sent", "sent"] && !model.isOpen }, state(window))
       }
 
       private struct AskingView: View {
@@ -207,9 +224,8 @@
       func asksFromCode(_ key: Key, answer: String) async throws {
         let window = try await open { AskingView(model: model).cfConfirmations() }
         defer { window.close() }
-        #expect(await window.wait { window.attachedSheet != nil })
-        press(key, in: try #require(window.attachedSheet))
-        #expect(await window.wait { model.events == [answer] })
+        press(key, in: try await sheet(of: window))
+        #expect(await window.wait { model.events == [answer] }, state(window))
       }
 
       private var groups: [CfCommandGroup] {

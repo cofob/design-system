@@ -21,9 +21,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  macos:
+  macos-build:
+    name: macos (package)
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 25
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
     defaults:
@@ -32,30 +33,74 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: swift format lint --strict --recursive Package.swift Sources Tests Gallery
-      # Snapshots that differ go to TMPDIR.
-      - run: mkdir -p "$TMPDIR" && swift test
-        env:
-          TMPDIR: ${{ runner.temp }}/snapshots
-      # Tab stops at buttons only with this setting. Without it the keyboard tests of buttons and switches are skipped.
-      - run: defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
-        if: success() || failure()
-      - run: >-
-          xcodebuild test -project Gallery/Gallery.xcodeproj -scheme Gallery -destination platform=macOS
-          -derivedDataPath "$RUNNER_TEMP/DerivedData" -resultBundlePath "$RUNNER_TEMP/macos.xcresult"
-        if: success() || failure()
-        env:
-          # The tests of the copy buttons change the clipboard. xcodebuild removes TEST_RUNNER_ from the name.
-          TEST_RUNNER_CLIPBOARD_TESTS: "1"
+      # The new images of snapshots that differ are attachments.
+      - run: mkdir -p "$RUNNER_TEMP/attachments" && swift test --attachments-path "$RUNNER_TEMP/attachments"
+      - uses: actions/upload-artifact@v4
+        if: failure() || cancelled()
+        with:
+          name: macos-attachments
+          path: ${{ runner.temp }}/attachments
+          if-no-files-found: ignore
       # The package of the mirror repository, see docs/OPERATIONS.md.
       - run: node ../../scripts/apple-mirror.mjs "$RUNNER_TEMP/mirror" && swift build --package-path "$RUNNER_TEMP/mirror"
         if: success() || failure()
+      - run: >-
+          xcodebuild build-for-testing -project Gallery/Gallery.xcodeproj -scheme Gallery -destination platform=macOS
+          -derivedDataPath "$RUNNER_TEMP/DerivedData"
+        if: success() || failure()
+      # The names of all tests. Each shard runs each third one.
+      - run: >-
+          awk '/^final class/ {class = $3; sub(/:/, "", class)}
+          /^  func test/ {name = $2; sub(/\(.*/, "", name); print "GalleryUITests/" class "/" name}'
+          Gallery/macOSUITests/*.swift > "$RUNNER_TEMP/DerivedData/Build/Products/tests.txt"
+        if: success() || failure()
+      - run: tar cf "$RUNNER_TEMP/products.tar" -C "$RUNNER_TEMP/DerivedData/Build" Products
+        id: products
+        if: success() || failure()
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: always() && steps.products.outcome == 'success'
         with:
-          name: macos-results
-          path: |
-            ${{ runner.temp }}/snapshots/*.png
-            ${{ runner.temp }}/macos.xcresult
+          name: macos-products
+          path: ${{ runner.temp }}/products.tar
+          retention-days: 1
+
+  macos:
+    name: macos (${{ matrix.shard }})
+    needs: macos-build
+    # The package tests can fail while the gallery works.
+    if: ${{ !cancelled() }}
+    runs-on: xcode-27
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-products
+          path: ${{ runner.temp }}
+      # Tab stops at buttons only with this setting. Without it the keyboard tests of buttons and switches are skipped.
+      - run: defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
+      - name: Test
+        env:
+          # The tests of the copy buttons change the clipboard. xcodebuild removes TEST_RUNNER_ from the name.
+          TEST_RUNNER_CLIPBOARD_TESTS: "1"
+        run: |
+          cd "$RUNNER_TEMP" && tar xf products.tar
+          tests=()
+          while read -r test; do tests+=("-only-testing:$test"); done \
+            < <(awk 'NR % 3 == ${{ matrix.shard }} % 3' Products/tests.txt)
+          xcodebuild test-without-building -xctestrun Products/Gallery_*.xctestrun "${tests[@]}" \
+            -destination platform=macOS -resultBundlePath macos.xcresult
+      - uses: actions/upload-artifact@v4
+        if: failure() || cancelled()
+        with:
+          name: macos-results-${{ matrix.shard }}
+          path: ${{ runner.temp }}/macos.xcresult
+          if-no-files-found: ignore
 
   windows:
     runs-on: windows-2025

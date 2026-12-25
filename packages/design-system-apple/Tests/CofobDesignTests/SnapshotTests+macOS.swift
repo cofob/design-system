@@ -145,6 +145,12 @@
       ]
       private static var needsWindow = false
 
+      /// A Mac without a trackpad has scroll bars that take space from the columns of a table.
+      private static func useOverlayScrollers(in view: NSView) {
+        (view as? NSScrollView)?.scrollerStyle = .overlay
+        for view in view.subviews { useOverlayScrollers(in: view) }
+      }
+
       /// The layouts that change in a wide window need more width than the controls.
       private static func width(_ page: String) -> Double {
         ["Container", "Section", "Grid", "Split"].contains(page) ? 816 : 688
@@ -202,6 +208,7 @@
         var turns = 0
         while turns < 5 || (host.frame.size != host.fittingSize && turns < 50) {
           turns += 1
+          Self.useOverlayScrollers(in: host)
           host.frame.size = host.fittingSize
           // A stock list makes only the rows that are visible in the window.
           window?.setContentSize(host.frame.size)
