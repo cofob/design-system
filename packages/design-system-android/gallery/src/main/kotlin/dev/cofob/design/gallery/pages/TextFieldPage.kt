@@ -128,4 +128,5 @@ val TextFieldPage = Page(
         Example("Character counter") { TextFieldCounterExample() },
         Example("Disabled") { TextFieldDisabledExample() },
     ),
+    control = true,
 )

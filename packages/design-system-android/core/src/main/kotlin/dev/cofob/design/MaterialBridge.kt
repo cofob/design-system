@@ -40,7 +40,8 @@ private fun CfColors.toMaterial(base: ColorScheme): ColorScheme = base.copy(
     onSurface = text,
     surfaceVariant = surfaceMuted,
     onSurfaceVariant = textMuted,
-    surfaceTint = accent,
+    // No color change with the elevation.
+    surfaceTint = canvas,
     inverseSurface = surfaceInverse,
     inverseOnSurface = textInverse,
     error = danger,

@@ -1,19 +1,44 @@
 package dev.cofob.design.gallery
 
 import android.app.UiModeManager
+import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.github.takahirom.roborazzi.LosslessWebPImageIoFormat
+import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import dev.cofob.design.CfColorMode
 import dev.cofob.design.CfDensity
 import dev.cofob.design.CfStyle
 import dev.cofob.design.CofobTheme
+import dev.cofob.design.gallery.pages.BlueLinePage
+import dev.cofob.design.gallery.pages.ButtonGroupPage
+import dev.cofob.design.gallery.pages.ButtonPage
+import dev.cofob.design.gallery.pages.CheckboxPage
+import dev.cofob.design.gallery.pages.ColorFieldPage
+import dev.cofob.design.gallery.pages.FieldLayoutPage
+import dev.cofob.design.gallery.pages.FieldRowPage
+import dev.cofob.design.gallery.pages.FileUploadPage
+import dev.cofob.design.gallery.pages.FormPage
+import dev.cofob.design.gallery.pages.HighlightPage
+import dev.cofob.design.gallery.pages.ListboxPage
+import dev.cofob.design.gallery.pages.NumberFieldPage
+import dev.cofob.design.gallery.pages.SegmentedControlPage
+import dev.cofob.design.gallery.pages.SliderPage
+import dev.cofob.design.gallery.pages.SwitchPage
+import dev.cofob.design.gallery.pages.TagsInputPage
+import dev.cofob.design.gallery.pages.TextFieldPage
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,10 +48,15 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-/** One image of each page in each look. */
+/** Draws each page in each look. The looks in [Look.isStored] are compared with the stored images. */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h3000dp-xhdpi-finger")
 class ScreenshotTest(private val page: Page, private val look: Look) {
+    @OptIn(ExperimentalRoborazziApi::class)
+    private val options = RoborazziOptions(
+        recordOptions = RoborazziOptions.RecordOptions(imageIoFormat = LosslessWebPImageIoFormat()),
+    )
+
     @get:Rule
     val rule = createComposeRule()
 
@@ -38,11 +68,21 @@ class ScreenshotTest(private val page: Page, private val look: Look) {
         }
         rule.setContent {
             CofobTheme(look.style, look.colorMode, look.density) {
-                Box(Modifier.testTag("page").background(CofobTheme.colors.canvas).padding(16.dp)) { PageContent(page) }
+                val direction = if (look.rightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr
+                CompositionLocalProvider(LocalLayoutDirection provides direction) {
+                    Box(Modifier.testTag("page").background(CofobTheme.colors.canvas).padding(16.dp)) { PageContent(page) }
+                }
             }
         }
-        rule.mainClock.advanceTimeBy(500)
-        rule.onNodeWithTag("page").captureRoboImage("src/test/screenshots/${page.title}.$look.png")
+        rule.mainClock.advanceTimeBy(900)
+        if (page.loadsImages) {
+            Thread.sleep(500)
+            rule.waitForIdle()
+        }
+        val content = rule.onNodeWithTag("page").assertIsDisplayed()
+        if (look.isStored(page)) {
+            content.captureRoboImage("src/test/screenshots/${page.title}.$look.webp", options)
+        }
     }
 
     class Look(
@@ -52,26 +92,52 @@ class ScreenshotTest(private val page: Page, private val look: Look) {
         val density: CfDensity = CfDensity.Comfortable,
         val fontScale: Float = 1f,
         val highContrast: Boolean = false,
+        val rightToLeft: Boolean = false,
+        private val storedPages: List<Page>? = null,
     ) {
+        fun isStored(page: Page) = storedPages == null || page in storedPages
+
         override fun toString() = name
     }
 
     companion object {
+        /** The pages with own colors in the system style. */
+        private val ownColors = listOf(
+            HighlightPage, ButtonPage, FormPage, ColorFieldPage, FileUploadPage, ListboxPage, BlueLinePage,
+        )
+
+        /** The pages that show how the density changes the parts of a control, and not only its height. */
+        private val densePages = listOf(ButtonPage, TextFieldPage, TagsInputPage, CheckboxPage, ListboxPage)
+
+        /** The pages where the content of a line does not fit with large text. */
+        private val largeTextPages = listOf(FieldRowPage, FieldLayoutPage, FileUploadPage, SegmentedControlPage)
+
+        /** The pages with parts that have a left and a right side. */
+        private val directionPages = listOf(
+            ButtonGroupPage, TextFieldPage, NumberFieldPage, SliderPage, ColorFieldPage, SwitchPage, SegmentedControlPage,
+        )
+
         private val looks = listOf(
             Look("cofob.light", CfStyle.Cofob),
             Look("cofob.dark", CfStyle.Cofob, CfColorMode.Dark),
             Look("system.light", CfStyle.System),
-            Look("system.dark", CfStyle.System, CfColorMode.Dark),
-            Look("cofob.compact", CfStyle.Cofob, density = CfDensity.Compact),
-            Look("cofob.dense", CfStyle.Cofob, density = CfDensity.Dense),
-            Look("system.dense", CfStyle.System, density = CfDensity.Dense),
-            Look("cofob.contrast", CfStyle.Cofob, highContrast = true),
-            Look("cofob.text200", CfStyle.Cofob, fontScale = 2f),
-            Look("system.text200", CfStyle.System, fontScale = 2f),
+            Look("system.dark", CfStyle.System, CfColorMode.Dark, storedPages = ownColors),
         )
+
+        /** For the controls: other sizes, large text, and right to left. */
+        private val controlLooks = looks + listOf(
+            Look("cofob.compact", CfStyle.Cofob, density = CfDensity.Compact, storedPages = emptyList()),
+            Look("cofob.dense", CfStyle.Cofob, density = CfDensity.Dense, storedPages = densePages),
+            Look("system.dense", CfStyle.System, density = CfDensity.Dense, storedPages = emptyList()),
+            Look("cofob.text200", CfStyle.Cofob, fontScale = 2f, storedPages = largeTextPages),
+            Look("cofob.rtl", CfStyle.Cofob, rightToLeft = true, storedPages = directionPages),
+        )
+
+        private val contrast = Look("cofob.contrast", CfStyle.Cofob, highContrast = true)
 
         @JvmStatic
         @Parameters(name = "{0} {1}")
-        fun parameters() = pages.flatMap { page -> looks.map { arrayOf(page, it) } }
+        fun parameters() = pages.flatMap { page -> (if (page.control) controlLooks else looks).map { arrayOf(page, it) } } +
+            listOf(arrayOf(ButtonPage, contrast), arrayOf(TextFieldPage, contrast))
     }
 }

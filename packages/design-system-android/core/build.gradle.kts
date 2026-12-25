@@ -9,6 +9,7 @@ android {
 dependencies {
     api(platform(libs.compose.bom))
     api(libs.compose.foundation)
+    implementation(libs.activity.compose)
     implementation(libs.compose.material3)
     testImplementation(libs.compose.ui.test)
     testImplementation(libs.junit)

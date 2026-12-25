@@ -6,14 +6,11 @@ export function emitAndroid(tokens) {
     Object.entries(tokens.density).map(([name, step]) => [name, metrics(step)]),
   );
   const { fonts, numbers } = steps.comfortable;
-  // The `pointer: coarse` rule of tokens.css: dense controls and rows are as high as in compact.
-  const heights = Object.fromEntries(
-    steps.compact.numbers.filter(([name]) => /^(control|row)-height-/u.test(name)),
-  );
   steps["dense-touch"] = {
     fonts: steps.dense.fonts,
-    numbers: steps.dense.numbers.map(([name, value]) => [name, heights[name] ?? value]),
+    numbers: steps.dense.numbers.map(([name, value]) => [name, tokens.denseTouch[name] ?? value]),
   };
+  const iconMaxSize = (step) => tokens.density[step === "dense-touch" ? "dense" : step].iconMaxSize;
   const isFactor = (name) => name.startsWith("line-height") || name === "density-scale";
   const isFont = (name) => name === "table-font-size";
   const type = (name) => (isFactor(name) ? "Float" : isFont(name) ? "TextUnit" : "Dp");
@@ -71,6 +68,8 @@ ${colors.map((name) => `            ${camel(name)} = Color(0x${argb(values[name]
 public class CfMetrics internal constructor(
 ${fonts.map(([name]) => `    public val ${camel(name)}: CfFontSize,`).join("\n")}
 ${numbers.map(([name]) => `    public val ${camel(name)}: ${type(name)},`).join("\n")}
+    /** Largest icon in a control, or null for no limit. */
+    public val iconMaxSize: Dp?,
 ) {
     public companion object {
 ${Object.entries(steps)
@@ -81,6 +80,7 @@ ${Object.entries(steps)
     ]) => `        ${step === "dense-touch" ? "internal" : "public"} val ${pascal(step)}: CfMetrics = CfMetrics(
 ${values.fonts.map(([name, { small, large }]) => `            ${camel(name)} = CfFontSize(${small}.sp, ${large}.sp),`).join("\n")}
 ${values.numbers.map(([name, value]) => `            ${camel(name)} = ${literal(name, value)},`).join("\n")}
+            iconMaxSize = ${iconMaxSize(step) === null ? "null" : `${iconMaxSize(step)}.dp`},
         )`,
   )
   .join("\n")}

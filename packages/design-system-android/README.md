@@ -28,7 +28,9 @@ R8 removes the style that an app does not use.
 
 ## Checks
 
-The screenshots are made in the `cimg/android:2026.12.1` image. Compare and record them only there.
+The screenshots are made in the `cimg/android:2026.12.1` image. Compare and record them only there. They are
+lossless WebP files. The tests draw every page in every look, but `ScreenshotTest` stores only the looks that show
+something new.
 
 ```sh
 ./gradlew testDebugUnitTest verifyRoborazziDebug checkAbi

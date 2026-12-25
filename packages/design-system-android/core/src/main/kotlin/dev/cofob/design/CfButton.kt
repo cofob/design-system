@@ -43,7 +43,7 @@ public fun CfButton(
             onClick = { if (!loading) onClick() },
             variant = variant,
             size = size,
-            enabled = enabled,
+            enabled = enabled && LocalGroupEnabled.current,
             loading = loading,
             leading = leading,
             trailing = trailing,

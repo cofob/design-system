@@ -16,6 +16,7 @@ import dev.cofob.design.CfSize
 import dev.cofob.design.CfSwitch
 import dev.cofob.design.gallery.Example
 import dev.cofob.design.gallery.Page
+import dev.cofob.design.gallery.label
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -88,9 +89,9 @@ fun SwitchSizesExample() {
         verticalArrangement = Arrangement.spacedBy(8.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        CfSize.entries.zip(listOf("Small", "Medium", "Large")).forEach { (size, label) ->
+        CfSize.entries.forEach { size ->
             var checked by remember { mutableStateOf(false) }
-            CfSwitch(checked, { checked = it }, label = label, size = size)
+            CfSwitch(checked, { checked = it }, label = size.label, size = size)
         }
     }
 }
@@ -106,4 +107,5 @@ val SwitchPage = Page(
         Example("Disabled") { SwitchDisabledExample() },
         Example("Sizes") { SwitchSizesExample() },
     ),
+    control = true,
 )
