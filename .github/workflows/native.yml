@@ -173,3 +173,31 @@ jobs:
           path: |
             packages/design-system-android/*/build/reports
             packages/design-system-android/*/build/outputs/roborazzi
+
+  ios:
+    name: ios (${{ matrix.device }})
+    runs-on: xcode-27
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iPhone 17, iPad Pro 11-inch (M5)]
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      DESTINATION: platform=iOS Simulator,name=${{ matrix.device }},OS=27.2
+    defaults:
+      run:
+        working-directory: packages/design-system-apple
+    steps:
+      - uses: actions/checkout@v4
+      - run: >-
+          xcodebuild test -scheme design-system-apple-Package -destination "$DESTINATION"
+          -derivedDataPath "$RUNNER_TEMP/DerivedData" -resultBundlePath "$RUNNER_TEMP/ios-package.xcresult"
+      - run: >-
+          xcodebuild test -project Gallery/Gallery.xcodeproj -scheme "Gallery iOS" -destination "$DESTINATION"
+          -derivedDataPath "$RUNNER_TEMP/DerivedData" -resultBundlePath "$RUNNER_TEMP/ios-gallery.xcresult"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ios-results-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/*.xcresult
