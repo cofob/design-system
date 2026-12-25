@@ -47,6 +47,7 @@ static class Shots
                     var panel = window.Page.Panel;
                     // The items of a list come in with a longer transition.
                     if (HasList(panel)) await Task.Delay(1000);
+                    await ImagesLoaded(panel);
                     panel.Background = new SolidColorBrush(theme.ColorMode == CfColorMode.Dark ? dark : Microsoft.UI.Colors.White);
                     await Task.Delay(50);
                     await Write(path, [await Render(panel)]);
@@ -163,6 +164,17 @@ static class Shots
             await next.Task;
             CompositionTarget.Rendering -= Continue;
         }
+    }
+
+    /// <summary>The first page can come before its pictures.</summary>
+    static async Task ImagesLoaded(DependencyObject root)
+    {
+        for (var wait = 0; wait < 50; wait++)
+        {
+            if (Descendants(root).OfType<Image>().All(image => image.Source is not BitmapImage { UriSource: not null, PixelWidth: 0 })) break;
+            await Task.Delay(60);
+        }
+        await NextFrame();
     }
 
     /// <summary>Waits until the fonts are loaded and the short transitions are over.</summary>

@@ -133,6 +133,20 @@
           "Microsoft.WindowsAppSDK.WinUI": "[2.7.2, )"
         }
       },
+      "cofob.designsystem.winui.markdown": {
+        "type": "Project",
+        "dependencies": {
+          "Cofob.DesignSystem.WinUI": "[0.1.0, )",
+          "Markdig": "[1.8.0, )",
+          "Microsoft.WindowsAppSDK.WinUI": "[2.7.2, )"
+        }
+      },
+      "Markdig": {
+        "type": "CentralTransitive",
+        "requested": "[1.8.0, )",
+        "resolved": "1.8.0",
+        "contentHash": "FSbvOVANd1gIM1kPUaMnAQra4kxmvy/OVj3tS7ZpijDH5rk8Hs253y7aMpmQwGy8myOXM/a6VMcACu45hzP/OQ=="
+      },
       "Microsoft.WindowsAppSDK.WinUI": {
         "type": "CentralTransitive",
         "requested": "[2.7.2, )",

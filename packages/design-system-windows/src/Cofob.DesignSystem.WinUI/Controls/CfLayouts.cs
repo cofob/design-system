@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Markup;
+using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 
 namespace Cofob.DesignSystem;
@@ -66,14 +67,28 @@ public sealed partial class CfSplit : CfPanel
     public static readonly DependencyProperty HidesNarrowSideProperty =
         DependencyProperty.Register(nameof(HidesNarrowSide), typeof(bool), typeof(CfSplit), new(false, Invalidate));
 
+    /// <summary>The side part stays visible while the ScrollViewer around the layout scrolls. It works if both parts are next to each other.</summary>
+    public static readonly DependencyProperty IsSideStickyProperty =
+        DependencyProperty.Register(nameof(IsSideSticky), typeof(bool), typeof(CfSplit), new(false, (target, _) => ((CfSplit)target).Follow()));
+
+    ScrollViewer? scroller;
+
     /// <summary>Creates the layout.</summary>
-    public CfSplit() => Gap = CfGap.Lg;
+    public CfSplit()
+    {
+        Gap = CfGap.Lg;
+        Loaded += (_, _) => Follow();
+        Unloaded += (_, _) => Follow();
+    }
 
     /// <inheritdoc cref="SideWidthProperty"/>
     public double SideWidth { get => (double)GetValue(SideWidthProperty); set => SetValue(SideWidthProperty, value); }
 
     /// <inheritdoc cref="HidesNarrowSideProperty"/>
     public bool HidesNarrowSide { get => (bool)GetValue(HidesNarrowSideProperty); set => SetValue(HidesNarrowSideProperty, value); }
+
+    /// <inheritdoc cref="IsSideStickyProperty"/>
+    public bool IsSideSticky { get => (bool)GetValue(IsSideStickyProperty); set => SetValue(IsSideStickyProperty, value); }
 
 #pragma warning disable CS1591 // The property has the documentation.
     public static bool GetIsSide(UIElement element) => (bool)element.GetValue(IsSideProperty);
@@ -92,6 +107,34 @@ public sealed partial class CfSplit : CfPanel
             field = value;
             InvalidateMeasure();
         }
+    }
+
+    void Follow()
+    {
+        scroller?.ViewChanged -= OnViewChanged;
+        scroller?.SizeChanged -= OnScrollerSizeChanged;
+        scroller = IsSideSticky && IsLoaded ? CfProse.Parents(this).OfType<ScrollViewer>().FirstOrDefault() : null;
+        scroller?.ViewChanged += OnViewChanged;
+        scroller?.SizeChanged += OnScrollerSizeChanged;
+        MoveSide();
+    }
+
+    void OnViewChanged(object? sender, ScrollViewerViewChangedEventArgs args) => MoveSide();
+
+    void OnScrollerSizeChanged(object sender, SizeChangedEventArgs args) => MoveSide();
+
+    /// <summary>Moves the side part down by the part of the layout that is over the visible area.</summary>
+    void MoveSide()
+    {
+        if (Children.FirstOrDefault(GetIsSide) is not FrameworkElement side) return;
+        var offset = 0d;
+        if (scroller is not null && ActualWidth >= Narrow && !IsStacked)
+        {
+            var top = TransformToVisual(scroller).TransformPoint(default).Y;
+            offset = Math.Clamp(-top, 0, Math.Max(0, ActualHeight - side.DesiredSize.Height));
+        }
+        if (side.RenderTransform is TranslateTransform move) move.Y = offset;
+        else if (offset > 0) side.RenderTransform = new TranslateTransform { Y = offset };
     }
 
     /// <inheritdoc/>

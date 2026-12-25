@@ -1,0 +1,29 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.FigurePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfFigure Caption="The ridge at sunset.">
+            <cf:CfImage AspectRatio="1.7777" AutomationProperties.Name="A dark ridge under an orange sky" Source="ms-appx:///Assets/ridge.png" />
+        </cf:CfFigure>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Number and credit">
+        <cf:CfFigure Caption="The lake in July." Credit="Photo: Ada Lovelace" Number="1">
+            <cf:CfImage AspectRatio="1.7777" AutomationProperties.Name="A lake between two hills" Source="ms-appx:///Assets/lake.png" />
+        </cf:CfFigure>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Label and caption position">
+        <cf:CfFigure
+            Caption="Start the server."
+            CaptionPosition="Top"
+            Label="Listing"
+            Number="2a">
+            <cf:CfCodeBlock Code="npm start" LanguageName="bash" />
+        </cf:CfFigure>
+    </local:Example>
+</local:GalleryPage>

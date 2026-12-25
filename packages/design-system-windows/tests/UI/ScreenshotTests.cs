@@ -34,10 +34,10 @@ public class ScreenshotTests
     {
         if (Directory.Exists(shots)) foreach (var old in Directory.GetFiles(shots, "*.png", SearchOption.AllDirectories)) File.Delete(old);
         Directory.CreateDirectory(shots);
-        // One gallery would need more than 10 minutes for all pages.
+        // One gallery would need more than 15 minutes for all pages.
         var pages = PageNames.All.Select((page, index) => (page.Name, Part: index % 3)).GroupBy(page => page.Part, page => page.Name);
         Process[] galleries = [.. pages.Select(part => Gallery.Start("--shots", shots, "--page", string.Join(',', part)))];
-        using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(10));
+        using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(15));
         try
         {
             await Task.WhenAll(galleries.Select(gallery => gallery.WaitForExitAsync(limit.Token)));

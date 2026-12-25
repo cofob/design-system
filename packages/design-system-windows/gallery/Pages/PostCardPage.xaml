@@ -1,0 +1,37 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.PostCardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfPostCard NavigateUri="https://design.cofob.dev/">
+            <cf:CfPostCard.Post>
+                <cf:CfPost Title="How to set up WireGuard" Description="Install the server, add a client, and check the connection." />
+            </cf:CfPostCard.Post>
+        </cf:CfPostCard>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Image, dates and tags">
+        <cf:CfPostCard NavigateUri="https://design.cofob.dev/" Post="{x:Bind Photos}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="In a list">
+        <cf:CfContainer Size="Narrow">
+            <StackPanel cf:Cf.Gap="Md">
+                <TextBlock cf:Cf.Heading="2" Text="Recent posts" />
+                <cf:CfPostCard NavigateUri="https://design.cofob.dev/">
+                    <cf:CfPostCard.Post>
+                        <cf:CfPost Title="How I test backups" Published="2 July 2026" />
+                    </cf:CfPostCard.Post>
+                </cf:CfPostCard>
+                <cf:CfPostCard NavigateUri="https://design.cofob.dev/">
+                    <cf:CfPostCard.Post>
+                        <cf:CfPost Title="How to subset a font" Published="8 June 2026" />
+                    </cf:CfPostCard.Post>
+                </cf:CfPostCard>
+            </StackPanel>
+        </cf:CfContainer>
+    </local:Example>
+</local:GalleryPage>

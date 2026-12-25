@@ -33,7 +33,8 @@ sealed partial class App : CfApplication
         var plain = new Button { Content = "Save" };
         var field = new TextBox { Header = "Website", Error = "Enter a full URL." };
         var toggle = new ToggleSwitch { Header = "Daily backup", IsOn = true };
-        var window = new Window { Content = new StackPanel { Children = { button, plain, field, toggle } } };
+        var markdown = new CfMarkdown { Source = "One\n\n~~~\ntwo\n~~~" };
+        var window = new Window { Content = new StackPanel { Children = { button, plain, field, toggle, markdown } } };
         Theme.Register(window);
         window.AppWindow.IsShownInSwitchers = false;
         window.AppWindow.MoveAndResize(new(-20000, -20000, 600, 600));
@@ -47,6 +48,7 @@ sealed partial class App : CfApplication
         Check("The switch has a size", toggle.ActualWidth > 40 && toggle.ActualHeight >= 20);
         Check("The field shows the error", field.ActualHeight > 70);
         Check("The package contains Manrope", Width(((FontFamily)Resources["CfFontFamily"]).Source) != Width("Segoe UI"));
+        Check("The package for Markdown works", markdown.ActualHeight > 60);
         Failures = failures;
         Exit();
 
