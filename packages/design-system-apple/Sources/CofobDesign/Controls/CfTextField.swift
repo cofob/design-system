@@ -123,6 +123,7 @@ public struct CfTextField<Leading: View, Trailing: View>: View {
     .cfFont(size.font)
     .controlSize(CfPlatform.controlSize(size, density: theme.density))
     .cfTarget()
+    .cfTargetTap { isFocused = true }
   }
 
   @ViewBuilder private var counter: some View {
