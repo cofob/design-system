@@ -10,6 +10,9 @@ struct GalleryView: View {
   @AppStorage("colorMode") private var colorMode = CfColorMode.system
   @AppStorage("density") private var density = CfDensity.platformDefault
 
+  /// The example links do not open a browser.
+  @State private var openedLink = ""
+
   var body: some View {
     NavigationSplitView {
       List(GalleryPage.all, selection: Binding($page)) { Text($0.name) }
@@ -18,9 +21,17 @@ struct GalleryView: View {
         ScrollView { selected.content() }
           .background(.cf(\.canvas))
           .navigationTitle(selected.name)
+          .navigationSubtitle(openedLink)
           .toolbar { themeMenu }
       }
     }
+    .environment(
+      \.openURL,
+      OpenURLAction { url in
+        openedLink = "Opened \(url.path())"
+        return .handled
+      }
+    )
     .cofobTheme(CofobTheme(style: style, colorMode: colorMode, density: density))
   }
 

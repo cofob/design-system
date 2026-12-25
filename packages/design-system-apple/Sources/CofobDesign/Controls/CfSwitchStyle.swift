@@ -51,6 +51,7 @@ private struct CfSwitch: View {
             .foregroundStyle(.cf(\.text), .cf(\.textMuted))
             .controlSize(CfPlatform.controlSize(size, density: theme.density))
             .cfTarget()
+            .cfTargetTap { configuration.isOn.toggle() }
         }
       }
       .accessibilityHint(error.map { Text($0) } ?? Text(verbatim: ""))

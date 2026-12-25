@@ -6,6 +6,9 @@
     static let defaultDensity = CfDensity.comfortable
     static let hasPointer = false
 
+    /// A touch has no modifier keys.
+    static let stepScale = 1.0
+
     @MainActor static func writeClipboard(_ text: String) -> Bool {
       UIPasteboard.general.string = text
       return true
@@ -80,5 +83,17 @@
         }
       return steps[base + offset]
     }
+  }
+
+  /// A touch drag has no key to cancel it.
+  @MainActor final class CfEscapeMonitor {
+    init(action: @escaping @MainActor () -> Void) {}
+    func stop() {}
+  }
+
+  extension View {
+    func cfResizePointer() -> some View { self }
+    /// The decimal pad has no minus.
+    func cfNumberKeyboard() -> some View { keyboardType(.numbersAndPunctuation) }
   }
 #endif
