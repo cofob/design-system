@@ -70,18 +70,43 @@ static class Shots
             {
                 if (popup.Child is ToolTip) continue;
                 // The presenter of a flyout gives an empty picture, but its content does not.
-                foreach (var item in Descendants(popup.Child).OfType<ComboBoxItem>().Where(item => item.IsSelected))
-                {
-                    // Otherwise the picture depends on the window that has the focus.
-                    VisualStateManager.GoToState(item, "SelectedUnfocused", false);
-                    item.UseSystemFocusVisuals = false;
-                }
+                foreach (var item in Descendants(popup.Child).OfType<ComboBoxItem>().Where(item => item.IsSelected)) Hold(item, "SelectedUnfocused");
+                await NextFrame();
                 var content = popup.Child is FlyoutPresenter { Content: UIElement own } ? own : Border(popup.Child) ?? popup.Child;
                 rows.Add(await Render(content));
                 popup.IsOpen = false;
             }
         }
         await Write(path, rows);
+    }
+
+    /// <summary>
+    /// Keeps an item in one state. The focus comes to an open list at any time, or not at all when the window is not active,
+    /// so without this the picture has one of two states.
+    /// </summary>
+    static void Hold(Control item, string state)
+    {
+        item.UseSystemFocusVisuals = false;
+        var root = (FrameworkElement)VisualTreeHelper.GetChild(item, 0);
+        var group = VisualStateManager.GetVisualStateGroups(root).First(group => group.States.Any(own => own.Name == state));
+        group.CurrentStateChanged += (_, args) =>
+        {
+            if (args.NewState?.Name != state) VisualStateManager.GoToState(item, state, false);
+        };
+        VisualStateManager.GoToState(item, state, false);
+    }
+
+    /// <summary>The storyboard of a state sets its values in the next frame.</summary>
+    static async Task NextFrame()
+    {
+        for (var frame = 0; frame < 2; frame++)
+        {
+            var next = new TaskCompletionSource();
+            void Continue(object? sender, object args) => next.TrySetResult();
+            CompositionTarget.Rendering += Continue;
+            await next.Task;
+            CompositionTarget.Rendering -= Continue;
+        }
     }
 
     /// <summary>Waits until the fonts are loaded and the short transitions are over.</summary>
