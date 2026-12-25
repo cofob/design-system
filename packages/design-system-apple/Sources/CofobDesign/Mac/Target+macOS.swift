@@ -8,4 +8,9 @@
     /// Makes the accessibility frame of a text field as high as the control.
     func cfFieldTarget() -> some View { self }
   }
+
+  extension View {
+    /// The target of a stock control is the control.
+    func cfTargetTap(_ action: @escaping () -> Void) -> some View { self }
+  }
 #endif

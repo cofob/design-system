@@ -54,12 +54,13 @@ final class GalleryUITests: XCTestCase {
   func testSwitchKeyboardCofob() throws { try checkSwitch("cofob") }
   func testSwitchKeyboardSystem() throws { try checkSwitch("system") }
 
-  /// Tab stops at text fields with every setting. Every keyboard layout has the digit.
+  /// Tab stops at text fields with every setting. With Keyboard navigation it also stops at the sidebar and the
+  /// toolbar. Every keyboard layout has the digit.
   private func checkTextField(_ style: String) {
     open("TextField", style: style)
     let field = app.textFields["Name"].firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 5))
-    for _ in 0..<5 {
+    for _ in 0..<40 {
       app.typeKey(.tab, modifierFlags: [])
       app.typeText("7")
       if field.value as? String == "7" { break }
@@ -70,20 +71,40 @@ final class GalleryUITests: XCTestCase {
   func testTextFieldKeyboardCofob() { checkTextField("cofob") }
   func testTextFieldKeyboardSystem() { checkTextField("system") }
 
-  private func audit(_ page: String) throws {
+  private func audit(_ page: String, prepare: () -> Void = {}) throws {
     for style in ["cofob", "system"] {
       open(page, style: style)
+      prepare()
       let content = app.scrollViews.element(boundBy: 1).frame
+      var allowedMismatches = hasFocusedTextField ? 1 : 0
       // ThemeTests check the contrast. The audit measures smoothed text and depends on the screen.
       try app.performAccessibilityAudit(for: .all.subtracting(.contrast)) { issue in
+        // The editor of a focused text field is not a child of the field. A stock `TextField` alone in a window
+        // has the same issue, without an element. All other mismatches fail.
+        if issue.auditType == .parentChild, issue.element == nil, allowedMismatches > 0 {
+          allowedMismatches -= 1
+          return true
+        }
         // Ignores the split view, the sidebar, and the toolbar of the gallery.
-        guard let element = issue.element else { return false }
-        return element.elementType == .group || !content.contains(element.frame)
+        if let element = issue.element,
+          element.elementType == .group || !content.contains(element.frame)
+        {
+          return true
+        }
+        print("NOTE \(page) \(style): \(issue.detailedDescription)", issue.element?.debugDescription ?? "")
+        return false
       }
     }
+  }
+
+  private var hasFocusedTextField: Bool {
+    app.textFields.matching(NSPredicate(format: "hasKeyboardFocus == true")).count > 0
   }
 
   func testButtonAudit() throws { try audit("Button") }
   func testSwitchAudit() throws { try audit("Switch") }
   func testTextFieldAudit() throws { try audit("TextField") }
+  func testFocusedTextFieldAudit() throws {
+    try audit("TextField") { app.textFields["Name"].firstMatch.click() }
+  }
 }
