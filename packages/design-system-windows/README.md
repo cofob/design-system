@@ -120,7 +120,8 @@ dotnet run --project gallery -c Release
 ```
 
 The tests open the gallery outside the screen. They use no mouse and no keyboard. The screenshot test compares with
-`tests/UI/Baselines`. Take new baselines only from the artifact of the GitHub job.
+`tests/UI/Baselines`. Take new baselines only from the folder `baselines` in the artifact of the GitHub job, and run
+`oxipng -o 4 --strip safe` on them. `PageNames.Baselines` selects the pictures, because Git keeps each one forever.
 
 To test the package without the project:
 

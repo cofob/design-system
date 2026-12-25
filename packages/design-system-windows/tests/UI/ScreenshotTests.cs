@@ -8,7 +8,7 @@ namespace Cofob.DesignSystem.UITests;
 /// <summary>
 /// Compares the pictures of the gallery with the folder Baselines. The baselines come from the GitHub runner, because
 /// another computer draws text in another way. CF_BASELINES sets another folder. CF_UPDATE=1 replaces the baselines.
-/// CF_SHOTS sets the folder for the new pictures.
+/// CF_SHOTS sets the folder for the new pictures. Its folder baselines gets the pictures that belong in Baselines.
 /// </summary>
 [TestClass]
 public class ScreenshotTests
@@ -28,7 +28,7 @@ public class ScreenshotTests
     [ClassInitialize]
     public static async Task TakeScreenshots(TestContext _)
     {
-        if (Directory.Exists(shots)) foreach (var old in Directory.GetFiles(shots, "*.png")) File.Delete(old);
+        if (Directory.Exists(shots)) foreach (var old in Directory.GetFiles(shots, "*.png", SearchOption.AllDirectories)) File.Delete(old);
         Directory.CreateDirectory(shots);
         // One gallery would need more than 10 minutes for all pages.
         var pages = PageNames.All.Select((page, index) => (page.Name, Part: index % 3)).GroupBy(page => page.Part, page => page.Name);
@@ -44,7 +44,11 @@ public class ScreenshotTests
         }
         var error = Path.Combine(shots, "error.txt");
         Assert.IsTrue(galleries.All(gallery => gallery.ExitCode == 0), File.Exists(error) ? File.ReadAllText(error) : "The gallery stopped.");
+        var next = Directory.CreateDirectory(Path.Combine(shots, "baselines")).FullName;
+        foreach (var name in stored) File.Copy(Path.Combine(shots, name), Path.Combine(next, name), true);
     }
+
+    static readonly HashSet<string> stored = [.. PageNames.All.SelectMany(page => page.Baselines)];
 
     public static IEnumerable<object[]> Names =>
         from page in PageNames.All from picture in page.Pictures select new object[] { picture };
@@ -56,6 +60,9 @@ public class ScreenshotTests
         var actual = Path.Combine(shots, name);
         var expected = Path.Combine(baselines, name);
         Assert.IsTrue(File.Exists(actual), actual);
+        var after = await Read(actual);
+        Assert.IsTrue(after.Pixels.Chunk(4).Any(pixel => !pixel.SequenceEqual(after.Pixels[..4])), "The picture is empty.");
+        if (!stored.Contains(name)) return;
         if (Environment.GetEnvironmentVariable("CF_UPDATE") == "1")
         {
             Directory.CreateDirectory(baselines);
@@ -64,7 +71,7 @@ public class ScreenshotTests
         }
         if (!File.Exists(expected)) Assert.Inconclusive($"There is no baseline {expected}.");
 
-        var (before, after) = (await Read(expected), await Read(actual));
+        var before = await Read(expected);
         Assert.AreEqual((before.Width, before.Height), (after.Width, after.Height), "size");
         foreach (var (levels, allowed) in limits)
         {
