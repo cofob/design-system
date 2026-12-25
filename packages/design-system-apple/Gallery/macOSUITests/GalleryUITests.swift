@@ -6,10 +6,13 @@ final class GalleryUITests: GalleryTestCase {
   func testSidebar() {
     for style in ["cofob", "system"] {
       open(nil, style: style)
-      let text = app.scrollViews.element(boundBy: 1).staticTexts["The menu keeps keyboard focus."]
+      let text = page.staticTexts["The menu keeps keyboard focus."]
+      let sidebar = app.scrollViews.containing(.outline, identifier: nil).firstMatch
       app.outlines.staticTexts["Button"].firstMatch.click()
       XCTAssertTrue(text.waitForNonExistence(timeout: 5))
-      app.outlines.staticTexts["Text"].firstMatch.click()
+      let row = app.outlines.staticTexts["Text"].firstMatch
+      reveal(row, in: sidebar)
+      row.click()
       XCTAssertTrue(text.waitForExistence(timeout: 5))
     }
   }
@@ -60,28 +63,33 @@ final class GalleryUITests: GalleryTestCase {
 
   func testStockPresses() {
     for (page, presses) in Self.stockPresses {
-      for (name, press) in presses {
-        for style in ["cofob", "system"] {
-          open(page, style: style)
-          switch press {
-          case .link(let path):
-            // The text around the link is above it for the hit test of the accessibility tree.
-            app.links[name].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).click()
-            let opened = NSPredicate(format: "value == %@", "Opened \(path)")
-            XCTAssertTrue(
-              app.staticTexts.matching(opened).firstMatch.waitForExistence(timeout: 5), "\(page) \(name)")
-          case .menu(let item):
-            app.menuButtons[name].firstMatch.click()
-            XCTAssertTrue(app.menuItems[item].waitForExistence(timeout: 5), "\(page) \(name)")
-            app.typeKey(.escape, modifierFlags: [])
-          case .picker(let option):
-            app.popUpButtons[name].firstMatch.click()
-            XCTAssertTrue(app.menuItems[option].waitForExistence(timeout: 5), "\(page) \(name)")
-            app.typeKey(.escape, modifierFlags: [])
-          }
-        }
+      for style in ["cofob", "system"] {
+        open(page, style: style)
+        for (name, press) in presses { check(press, name: name, page: "\(page) \(style) \(name)") }
       }
     }
+  }
+
+  private func check(_ press: Press, name: String, page: String) {
+    switch press {
+    case .link(let path):
+      reveal(app.links[name].firstMatch)
+      // The text around the link is above it for the hit test of the accessibility tree.
+      app.links[name].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).click()
+      let opened = NSPredicate(format: "value == %@", "Opened \(path)")
+      XCTAssertTrue(app.staticTexts.matching(opened).firstMatch.waitForExistence(timeout: 5), page)
+    case .menu(let item): check(app.menuButtons[name].firstMatch, opens: item, page: page)
+    case .picker(let option): check(app.popUpButtons[name].firstMatch, opens: option, page: page)
+    }
+  }
+
+  private func check(_ button: XCUIElement, opens item: String, page: String) {
+    reveal(button)
+    button.click()
+    let item = app.menuItems[item].firstMatch
+    XCTAssertTrue(item.waitForExistence(timeout: 5), page)
+    press(.escape)
+    XCTAssertTrue(item.waitForNonExistence(timeout: 5), page)
   }
 
   /// The page changes the color mode of the app. A launch argument would replace each new value.
@@ -334,7 +342,7 @@ final class GalleryUITests: GalleryTestCase {
     open("NumberField", style: "cofob")
     let blur = app.textFields["Blur, px"].firstMatch
     XCTAssertTrue(blur.waitForExistence(timeout: 5))
-    while !blur.isHittable { app.scrollViews.element(boundBy: 1).scroll(byDeltaX: 0, deltaY: -200) }
+    reveal(blur)
     // The label is above the minus button.
     let label = blur.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: -30, dy: -20))
     label.click(forDuration: 0.1, thenDragTo: label.withOffset(CGVector(dx: 60, dy: 0)))

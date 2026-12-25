@@ -79,7 +79,7 @@ final class OverlayUITests: GalleryTestCase {
   func testDialogFromAMenu() {
     open("Dialog", style: "cofob")
     let menu = app.menuButtons["File actions"].firstMatch
-    while !menu.isHittable { app.scrollViews.element(boundBy: 1).scroll(byDeltaX: 0, deltaY: -200) }
+    reveal(menu)
     menu.click()
     app.menuItems["Show details"].firstMatch.click()
     XCTAssertTrue(text("report.pdf, 1.2 MB").waitForExistence(timeout: 5))
@@ -122,7 +122,9 @@ final class OverlayUITests: GalleryTestCase {
   func testContextMenu() {
     open("ContextMenu", style: "cofob")
     text("budget.csv").rightClick()
-    XCTAssertFalse(app.menuItems["Delete"].firstMatch.isEnabled)
+    // The Edit menu has an item with the same title.
+    let delete = NSPredicate(format: "title == 'Delete' AND identifier != 'delete:'")
+    XCTAssertFalse(app.menuItems.matching(delete).firstMatch.isEnabled)
     app.menuItems["Download budget.csv"].firstMatch.click()
     XCTAssertTrue(text("Download: budget.csv").waitForExistence(timeout: 5))
   }
@@ -140,7 +142,7 @@ final class OverlayUITests: GalleryTestCase {
   func testCommandPalettePages() {
     open("CommandPalette", style: "cofob")
     let button = app.buttons["Preferences"]
-    while !button.isHittable { app.scrollViews.element(boundBy: 1).scroll(byDeltaX: 0, deltaY: -200) }
+    reveal(button)
     button.click()
     let nested = app.sheets.buttons["All commands"]
     XCTAssertTrue(app.sheets.firstMatch.waitForExistence(timeout: 5))

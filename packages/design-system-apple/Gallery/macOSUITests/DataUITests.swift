@@ -22,9 +22,14 @@ final class DataUITests: GalleryTestCase {
   func testListRow() {
     for style in ["cofob", "system"] {
       open("List", style: style)
-      app.buttons["Remove Alan Turing"].firstMatch.click()
+      let remove = app.buttons["Remove Alan Turing"].firstMatch
+      reveal(remove)
+      remove.click()
+      XCTAssertTrue(remove.waitForNonExistence(timeout: 5), style)
       XCTAssertEqual(openedLinks, 0, style)
-      app.links["infra, Servers and DNS"].firstMatch.click()
+      let link = app.links["infra, Servers and DNS"].firstMatch
+      reveal(link)
+      link.click()
       XCTAssertEqual(openedLinks, 1, style)
     }
   }
@@ -79,16 +84,20 @@ final class DataUITests: GalleryTestCase {
   func testTableSkeletonAudit() throws { try audit("TableSkeleton") }
   func testTableEmptyAudit() throws { try audit("TableEmpty") }
 
-  private func firstRow(_ table: XCUIElement) -> String {
-    "\(table.tableRows.element(boundBy: 0).staticTexts.firstMatch.value ?? "")"
+  /// The accessibility tree of the Mac has a stock `Table` as an outline.
+  private func table(_ name: String) -> XCUIElement {
+    let table = app.outlines[name].firstMatch
+    XCTAssertTrue(table.waitForExistence(timeout: 5), name)
+    return table
   }
+
+  private func firstRow(_ table: XCUIElement) -> String { "\(table.staticTexts.firstMatch.value ?? "")" }
 
   /// A click on the header sorts, and a second one changes the direction.
   func testTableSort() {
     for style in ["cofob", "system"] {
       open("TableSortHeader", style: style)
-      let table = app.tables["Files"].firstMatch
-      XCTAssertTrue(table.waitForExistence(timeout: 5))
+      let table = table("Files")
       XCTAssertEqual(firstRow(table), "notes.md", style)
       app.buttons["Size"].firstMatch.click()
       XCTAssertEqual(firstRow(table), "notes.md", style)
@@ -100,15 +109,14 @@ final class DataUITests: GalleryTestCase {
   /// The arrow keys move the selection, and Shift adds rows. The buttons above the table use it.
   func testTableSelectionKeyboard() {
     open("TableSelection", style: "cofob")
-    let table = app.tables["Branches"].firstMatch
-    XCTAssertTrue(table.waitForExistence(timeout: 5))
+    let table = table("Branches")
     table.staticTexts["search"].firstMatch.click()
     XCTAssertTrue(text("1 selected").waitForExistence(timeout: 5))
     app.typeKey(.downArrow, modifierFlags: .shift)
     XCTAssertTrue(text("2 selected").waitForExistence(timeout: 5))
     app.buttons["Delete"].click()
     XCTAssertTrue(text("0 selected").waitForExistence(timeout: 5))
-    XCTAssertEqual(table.tableRows.count, 1)
+    XCTAssertEqual(values(of: table.staticTexts), ["upload"])
   }
 
   func testTableCheckbox() {
@@ -132,10 +140,7 @@ final class DataUITests: GalleryTestCase {
     open("Tree", style: style)
     let tree = app.outlines[name].firstMatch
     XCTAssertTrue(tree.waitForExistence(timeout: 5))
-    let page = app.scrollViews.element(boundBy: 1)
-    for _ in 0..<20 where tree.frame.maxY > app.windows.firstMatch.frame.maxY - 20 {
-      page.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.02)).scroll(byDeltaX: 0, deltaY: -150)
-    }
+    reveal(tree)
     return tree
   }
 
@@ -161,7 +166,10 @@ final class DataUITests: GalleryTestCase {
     press(.return)
     XCTAssertTrue(text("Open Lamp").waitForExistence(timeout: 5))
     row("Camera", in: tree).rightClick()
-    app.menuItems["Center"].firstMatch.click()
+    // The Window menu has an item with the same title.
+    app.menuItems.matching(NSPredicate(format: "title == 'Center' AND identifier != '_zoomCenter:'"))
+      .firstMatch
+      .click()
     XCTAssertTrue(text("Center Camera").waitForExistence(timeout: 5))
   }
 
@@ -189,7 +197,8 @@ final class DataUITests: GalleryTestCase {
     let isBelow = NSPredicate { _, _ in sketch.frame.minY > self.row("colors.json", in: tree).frame.minY }
     expectation(for: isBelow, evaluatedWith: nil)
     waitForExpectations(timeout: 5)
-    sketch.press(forDuration: 0.3, thenDragTo: row("Texts", in: tree))
+    sketch.press(
+      forDuration: 0.5, thenDragTo: row("Texts", in: tree), withVelocity: .slow, thenHoldForDuration: 0.5)
     let isInTexts = NSPredicate { _, _ in sketch.frame.minY > self.row("Texts", in: tree).frame.minY }
     expectation(for: isInTexts, evaluatedWith: nil)
     waitForExpectations(timeout: 5)

@@ -16,9 +16,7 @@ final class ShellUITests: GalleryTestCase {
     open("Splitter", style: "cofob")
     let chats = app.groups["Chats"].firstMatch
     XCTAssertTrue(chats.waitForExistence(timeout: 5))
-    while !app.buttons["Reset sizes"].isHittable {
-      app.scrollViews.element(boundBy: 1).scroll(byDeltaX: 0, deltaY: -200)
-    }
+    reveal(app.buttons["Reset sizes"])
     XCTAssertEqual(chats.frame.width, 160, accuracy: 1)
     let line = chats.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))
     line.press(forDuration: 0.1, thenDragTo: line.withOffset(CGVector(dx: 60, dy: 0)))
