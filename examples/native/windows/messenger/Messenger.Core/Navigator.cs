@@ -55,6 +55,16 @@ public sealed class Navigator(Func<string, bool> exists)
         return true;
     }
 
+    /// <summary>
+    /// The address of a link that goes out of this app, or null if the app does not open it. The text of a message can come from
+    /// anybody, so a relative address, a network folder, and the protocol of another app are not opened.
+    /// </summary>
+    public static Uri? External(string address)
+    {
+        if (address.StartsWith("//")) address = $"https:{address}";
+        return Uri.TryCreate(address, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" or "mailto" or "tel" ? uri : null;
+    }
+
     void Go(Route route)
     {
         Route = route;

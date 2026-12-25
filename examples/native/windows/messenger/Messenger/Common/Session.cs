@@ -47,7 +47,17 @@ sealed class Session(FrameworkElement root, Store store, Simulation simulation)
     /// <summary>A link of a message can go to a chat of this app or to a website.</summary>
     public async void OpenLink(string address)
     {
-        if (!Navigator.Follow(address, store)) await Launcher.LaunchUriAsync(new(address));
+        if (Navigator.Follow(address, store)) return;
+        // An exception in an event would end the app. Without an app for the protocol, the result is false.
+        var isOpen = false;
+        try
+        {
+            isOpen = Navigator.External(address) is { } uri && await Launcher.LaunchUriAsync(uri);
+        }
+        catch (Exception error) when (error is COMException or UnauthorizedAccessException or ArgumentException)
+        {
+        }
+        if (!isOpen) Toasts.Show("Windows cannot open this link", address, CfTone.Danger);
     }
 
     /// <summary>Only one sound plays at a time.</summary>
