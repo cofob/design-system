@@ -55,6 +55,7 @@ import dev.cofob.design.gallery.pages.LinkPage
 import dev.cofob.design.gallery.pages.ListPage
 import dev.cofob.design.gallery.pages.ListboxPage
 import dev.cofob.design.gallery.pages.LogPage
+import dev.cofob.design.gallery.pages.MarkdownPage
 import dev.cofob.design.gallery.pages.MeterPage
 import dev.cofob.design.gallery.pages.NavbarPage
 import dev.cofob.design.gallery.pages.NumberFieldPage
@@ -211,6 +212,7 @@ val pages = listOf(
     ProsePage,
     CodeBlockPage,
     TerminalCodeBlockPage,
+    MarkdownPage,
     TableOfContentsPage,
     FigurePage,
     FormatNumberPage,

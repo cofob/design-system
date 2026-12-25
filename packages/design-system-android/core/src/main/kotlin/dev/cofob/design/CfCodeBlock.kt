@@ -116,6 +116,7 @@ public fun CfCodeBlock(
     val name = title ?: listOfNotNull(language, stringResource(R.string.cf_code)).joinToString(" ")
     CodeFrame(
         modifier.semantics { contentDescription = name },
+        hasHeader = copyable || title != null || showLanguage && language != null,
         header = {
             val style = codeStyle(CofobTheme.metrics.fontXs.small, CfConstants.fontWeightSemibold)
             title?.let { Text(it, color = CofobTheme.colors.textStrong, style = style) }
@@ -162,25 +163,28 @@ internal fun CodeFrame(
     modifier: Modifier,
     header: @Composable () -> Unit,
     copy: (@Composable () -> Unit)?,
+    hasHeader: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val colors = CofobTheme.colors
     val metrics = CofobTheme.metrics
     val shape = RoundedCornerShape(metrics.radiusLg)
     Column(modifier.fillMaxWidth().clip(shape).background(colors.surface).border(1.dp, colors.border, shape)) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .background(colors.surfaceMuted.copy(alpha = 0.72f))
-                .heightIn(min = metrics.controlHeightMd)
-                .padding(start = metrics.space4, end = if (copy == null) metrics.space4 else metrics.space2),
-            Arrangement.spacedBy(metrics.space3),
-            Alignment.CenterVertically,
-        ) {
-            Box(Modifier.weight(1f)) { header() }
-            copy?.invoke()
+        if (hasHeader) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .background(colors.surfaceMuted.copy(alpha = 0.72f))
+                    .heightIn(min = metrics.controlHeightMd)
+                    .padding(start = metrics.space4, end = if (copy == null) metrics.space4 else metrics.space2),
+                Arrangement.spacedBy(metrics.space3),
+                Alignment.CenterVertically,
+            ) {
+                Box(Modifier.weight(1f)) { header() }
+                copy?.invoke()
+            }
+            HorizontalDivider(thickness = 1.dp, color = colors.border)
         }
-        HorizontalDivider(thickness = 1.dp, color = colors.border)
         // Code has the same direction in all languages.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { content() }
     }

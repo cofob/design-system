@@ -40,7 +40,9 @@
     "note": "In a sentence, use cfLinkStyles."
   },
   "Prose": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfProse",
+    "styles": ["cofob", "system"]
   },
   "Code": {
     "state": "done",
@@ -321,13 +323,20 @@
     "styles": ["cofob", "system"]
   },
   "CodeBlock": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCodeBlock",
+    "styles": ["cofob", "system"]
   },
   "Markdown": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMarkdown",
+    "styles": ["cofob", "system"],
+    "note": "In the markdown module. The application loads the images and highlights the code."
   },
   "TerminalCodeBlock": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTerminalCodeBlock",
+    "styles": ["cofob", "system"]
   },
   "Log": {
     "state": "done",
@@ -502,7 +511,9 @@
     "styles": ["cofob", "system"]
   },
   "TableOfContents": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTableOfContents",
+    "styles": ["cofob", "system"]
   },
   "Sidebar": {
     "state": "done",
@@ -636,7 +647,9 @@
     "state": "planned"
   },
   "Figure": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfFigure",
+    "styles": ["cofob", "system"]
   },
   "ChatThread": {
     "state": "planned"

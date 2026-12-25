@@ -1,0 +1,84 @@
+public final class dev/cofob/design/markdown/CfMarkdownCode {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getCode ()Ljava/lang/String;
+	public final fun getLanguage ()Ljava/lang/String;
+	public final fun getMeta ()Ljava/lang/String;
+}
+
+public final class dev/cofob/design/markdown/CfMarkdownComponents {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/ui/text/TextLinkStyles;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/ui/text/TextLinkStyles;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCode ()Lkotlin/jvm/functions/Function3;
+	public final fun getImage ()Lkotlin/jvm/functions/Function3;
+	public final fun getLinkStyles ()Landroidx/compose/ui/text/TextLinkStyles;
+	public final fun getQuote ()Lkotlin/jvm/functions/Function3;
+}
+
+public final class dev/cofob/design/markdown/CfMarkdownFeatures {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (ZZZZZZ)V
+	public synthetic fun <init> (ZZZZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun component5 ()Z
+	public final fun component6 ()Z
+	public final fun copy (ZZZZZZ)Ldev/cofob/design/markdown/CfMarkdownFeatures;
+	public static synthetic fun copy$default (Ldev/cofob/design/markdown/CfMarkdownFeatures;ZZZZZZILjava/lang/Object;)Ldev/cofob/design/markdown/CfMarkdownFeatures;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAutolinks ()Z
+	public final fun getFootnotes ()Z
+	public final fun getImages ()Z
+	public final fun getStrikethrough ()Z
+	public final fun getTables ()Z
+	public final fun getTaskLists ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/cofob/design/markdown/CfMarkdownHeading {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;ILjava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;ILjava/lang/String;)Ldev/cofob/design/markdown/CfMarkdownHeading;
+	public static synthetic fun copy$default (Ldev/cofob/design/markdown/CfMarkdownHeading;Ljava/lang/String;ILjava/lang/String;ILjava/lang/Object;)Ldev/cofob/design/markdown/CfMarkdownHeading;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLevel ()I
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/cofob/design/markdown/CfMarkdownHtml : java/lang/Enum {
+	public static final field Escape Ldev/cofob/design/markdown/CfMarkdownHtml;
+	public static final field Omit Ldev/cofob/design/markdown/CfMarkdownHtml;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/cofob/design/markdown/CfMarkdownHtml;
+	public static fun values ()[Ldev/cofob/design/markdown/CfMarkdownHtml;
+}
+
+public final class dev/cofob/design/markdown/CfMarkdownImage {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getAlt ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+}
+
+public final class dev/cofob/design/markdown/CfMarkdownKt {
+	public static final fun CfMarkdown (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ldev/cofob/design/CfProseSize;ZIZLdev/cofob/design/markdown/CfMarkdownFeatures;Ldev/cofob/design/markdown/CfMarkdownHtml;Ldev/cofob/design/CfCodeHighlighter;ZZLdev/cofob/design/CfCopyLabels;Ldev/cofob/design/markdown/CfMarkdownComponents;Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ldev/cofob/design/CfSectionState;Landroidx/compose/runtime/Composer;III)V
+}
+
+public final class dev/cofob/design/markdown/CfMarkdownOptionsKt {
+	public static final fun cfMarkdownHeadings (Ljava/lang/String;Ldev/cofob/design/markdown/CfMarkdownFeatures;)Ljava/util/List;
+	public static synthetic fun cfMarkdownHeadings$default (Ljava/lang/String;Ldev/cofob/design/markdown/CfMarkdownFeatures;ILjava/lang/Object;)Ljava/util/List;
+}
+
