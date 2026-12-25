@@ -50,7 +50,7 @@ public struct CfCombobox<Value: Hashable & Sendable>: View {
   let placeholder: LocalizedStringResource?
   let clearable: Bool
   let hint: LocalizedStringResource?
-  let error: LocalizedStringResource?
+  @CfFieldError var error: LocalizedStringResource?
   let required: Bool
   let labels: CfComboboxLabels
 
@@ -123,7 +123,7 @@ public struct CfCombobox<Value: Hashable & Sendable>: View {
     self.placeholder = placeholder
     self.clearable = clearable
     self.hint = hint
-    self.error = error
+    _error = CfFieldError(error)
     self.required = required
     self.labels = labels
   }
@@ -158,7 +158,7 @@ public struct CfCombobox<Value: Hashable & Sendable>: View {
   private var showsClear: Bool { clearable && !selection.isEmpty }
 
   private var field: some View {
-    CfFieldButton(size: .md, isInvalid: error != nil, systemImage: "chevron.down") {
+    CfFieldButton(size: .md, isInvalid: $error, systemImage: "chevron.down") {
       isOpen = true
     } label: {
       value.padding(.trailing, showsClear ? metrics.targetSize : 0)
@@ -201,7 +201,7 @@ public struct CfCombobox<Value: Hashable & Sendable>: View {
       Image(systemName: "chevron.down").imageScale(.small).foregroundStyle(.cf(\.textMuted))
         .accessibilityHidden(true)
     }
-    .modifier(ChipsFace(isInvalid: error != nil) { isOpen = true })
+    .modifier(ChipsFace(isInvalid: $error) { isOpen = true })
   }
 
   private var clearButton: some View {

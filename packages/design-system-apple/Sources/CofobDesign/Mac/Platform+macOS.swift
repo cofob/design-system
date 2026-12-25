@@ -5,6 +5,10 @@
   enum CfPlatform {
     static let defaultDensity = CfDensity.compact
     static let hasPointer = true
+    /// The OS has check boxes and radio buttons.
+    static let hasStockChoices = true
+    /// The labels of a stock form are next to their controls.
+    static let alignsLabelsToControls = true
 
     @MainActor static func writeClipboard(_ text: String) -> Bool {
       NSPasteboard.general.clearContents()
@@ -85,5 +89,14 @@
   extension View {
     func cfResizePointer() -> some View { pointerStyle(.columnResize) }
     func cfNumberKeyboard() -> some View { self }
+    func cfStockCheckbox() -> some View { toggleStyle(.checkbox) }
+
+    @ViewBuilder func cfStockRadioGroup(isHorizontal: Bool) -> some View {
+      if isHorizontal {
+        pickerStyle(.radioGroup).horizontalRadioGroupLayout()
+      } else {
+        pickerStyle(.radioGroup)
+      }
+    }
   }
 #endif

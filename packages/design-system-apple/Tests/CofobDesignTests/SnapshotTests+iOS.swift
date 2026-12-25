@@ -37,6 +37,7 @@
         .fixedSize(horizontal: false, vertical: true)
         .cofobTheme(CofobTheme(style: variant.style))
         .environment(\.locale, Locale(identifier: "en_US"))
+        .environment(\.timeZone, .gmt)
         .environment(\.legibilityWeight, variant.setting == .boldText ? .bold : .regular)
       try await compare(render(view, setting: variant.setting), name: variant.description)
     }

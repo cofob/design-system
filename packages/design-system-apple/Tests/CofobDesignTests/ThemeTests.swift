@@ -39,6 +39,7 @@ struct ThemeTests {
       (palette.textStrong, palette.surfaceRaised), (palette.textStrong, palette.surfaceMuted),
       (palette.accent, palette.canvas), (palette.accent, palette.accentSoft),
       (palette.text, palette.canvas), (palette.textMuted, palette.canvas), (palette.danger, palette.canvas),
+      (palette.danger, palette.dangerSurface),
       (palette.textSubtle, palette.surfaceRaised),
     ]
     for (text, background) in pairs { #expect(contrast(text, background) >= 4.5) }

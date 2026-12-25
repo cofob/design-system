@@ -9,7 +9,7 @@ public struct CfDateField: View {
   let max: Date?
   let size: CfControlSize
   let hint: LocalizedStringResource?
-  let error: LocalizedStringResource?
+  @CfFieldError var error: LocalizedStringResource?
   let required: Bool
 
   /// - Parameters:
@@ -33,7 +33,7 @@ public struct CfDateField: View {
     self.max = max
     self.size = size
     self.hint = hint
-    self.error = error
+    _error = CfFieldError(error)
     self.required = required
   }
 
@@ -41,6 +41,7 @@ public struct CfDateField: View {
     CfMomentField(
       label: label, date: $date, prompt: prompt.map { Text($0) } ?? Text("Choose a date", bundle: .module),
       format: .dateTime.day().month().year(), systemImage: "calendar", size: size, hint: hint, error: error,
+      isInvalid: $error,
       required: required, start: clamped(.now)
     ) { date in
       DatePicker(
@@ -70,6 +71,7 @@ struct CfMomentField<Picker: View>: View {
   let size: CfControlSize
   let hint: LocalizedStringResource?
   let error: LocalizedStringResource?
+  let isInvalid: Bool
   let required: Bool
   /// The value of an empty field after the picker opens.
   let start: Date
@@ -77,11 +79,12 @@ struct CfMomentField<Picker: View>: View {
 
   @Environment(\.cfMetrics) private var metrics
   @Environment(\.locale) private var locale
+  @Environment(\.timeZone) private var timeZone
   @State private var isOpen = false
 
   var body: some View {
     CfFieldScaffold(hint: hint, error: error) {
-      CfFieldButton(size: size, isInvalid: error != nil, systemImage: systemImage) {
+      CfFieldButton(size: size, isInvalid: isInvalid, systemImage: systemImage) {
         open()
       } label: {
         value.monospacedDigit()
@@ -116,7 +119,9 @@ struct CfMomentField<Picker: View>: View {
 
   private var value: Text {
     guard let date else { return prompt.foregroundStyle(.cf(\.textSubtle)) }
-    return Text(date, format: format.locale(locale))
+    var format = format.locale(locale)
+    format.timeZone = timeZone
+    return Text(date, format: format)
   }
 
   private func open() {

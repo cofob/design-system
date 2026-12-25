@@ -7,7 +7,7 @@ public struct CfColorField: View {
   let size: CfControlSize
   let labelHidden: Bool
   let hint: LocalizedStringResource?
-  let error: LocalizedStringResource?
+  @CfFieldError var error: LocalizedStringResource?
   let required: Bool
   let pickerLabel: LocalizedStringResource?
   let onCommit: ((String) -> Void)?
@@ -33,7 +33,7 @@ public struct CfColorField: View {
     self.size = size
     self.labelHidden = labelHidden
     self.hint = hint
-    self.error = error
+    _error = CfFieldError(error)
     self.required = required
     self.pickerLabel = pickerLabel
     self.onCommit = onCommit
@@ -49,14 +49,14 @@ public struct CfColorField: View {
   @FocusState private var isFocused: Bool
 
   public var body: some View {
-    CfFieldScaffold(hint: hint, error: error) {
+    CfFieldScaffold(hint: hint, error: error, labelHidden: labelHidden) {
       switch theme.style {
       case .cofob:
         HStack(spacing: metrics.space2) {
           swatch.padding(.leading, 1 - metrics.space3)
           editor.textFieldStyle(.plain).focusEffectDisabled()
         }
-        .cfFieldFace(size: size, isInvalid: error != nil, isFocused: isFocused) { isFocused = true }
+        .cfFieldFace(size: size, isInvalid: $error, isFocused: isFocused) { isFocused = true }
       case .system:
         HStack(spacing: metrics.space2) {
           swatch
@@ -67,9 +67,7 @@ public struct CfColorField: View {
         .cfTarget()
       }
     } label: {
-      if !labelHidden {
-        CfFieldLabel(text: label, required: required).onTapGesture { isFocused = true }
-      }
+      CfFieldLabel(text: label, required: required).onTapGesture { isFocused = true }
     }
     .onChange(of: value, initial: true) {
       if CfHexColor(text)?.text != value { text = value }

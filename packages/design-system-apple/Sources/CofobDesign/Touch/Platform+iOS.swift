@@ -5,6 +5,9 @@
   enum CfPlatform {
     static let defaultDensity = CfDensity.comfortable
     static let hasPointer = false
+    /// The package draws check boxes and radio buttons with symbols of the OS.
+    static let hasStockChoices = false
+    static let alignsLabelsToControls = false
 
     /// The margins of a stock `TextEditor` around its text, with the opposite sign.
     static let textEditorInsets = EdgeInsets(top: -8, leading: -5, bottom: -8, trailing: -5)
@@ -115,5 +118,8 @@
     func cfResizePointer() -> some View { self }
     /// The decimal pad has no minus.
     func cfNumberKeyboard() -> some View { keyboardType(.numbersAndPunctuation) }
+    /// Not in use, see `hasStockChoices`.
+    func cfStockCheckbox() -> some View { self }
+    func cfStockRadioGroup(isHorizontal: Bool) -> some View { self }
   }
 #endif

@@ -35,6 +35,8 @@ struct TimeFieldPage: View {
         }
       }
     }
+    // The times below are in the time zone of the device.
+    .environment(\.timeZone, .current)
   }
 
   private static func time(_ hour: Int, _ minute: Int) -> Date? {

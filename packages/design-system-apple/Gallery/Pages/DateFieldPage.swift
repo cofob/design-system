@@ -32,6 +32,8 @@ struct DateFieldPage: View {
         CfDateField("Check-out", date: $checkOut, prompt: "Choose the last day", min: checkIn)
       }
     }
+    // The dates below are in the time zone of the device.
+    .environment(\.timeZone, .current)
     .onChange(of: checkIn) {
       if let checkIn, let end = checkOut, end < checkIn { checkOut = checkIn }
     }

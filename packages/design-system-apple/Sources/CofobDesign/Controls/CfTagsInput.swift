@@ -9,7 +9,7 @@ public struct CfTagsInput: View {
   @Binding var values: [String]
   let prompt: LocalizedStringResource?
   let hint: LocalizedStringResource?
-  let error: LocalizedStringResource?
+  @CfFieldError var error: LocalizedStringResource?
   let required: Bool
   let rules: CfTagRules
 
@@ -31,7 +31,7 @@ public struct CfTagsInput: View {
     _values = values
     self.prompt = prompt
     self.hint = hint
-    self.error = error
+    _error = CfFieldError(error)
     self.required = required
     rules = CfTagRules(max: max, validate: validate, labels: labels)
   }
@@ -48,7 +48,9 @@ public struct CfTagsInput: View {
       case .cofob:
         content
           .padding(.leading, values.isEmpty ? 0 : metrics.space1 - metrics.space3)
-          .cfFieldFace(size: .md, isInvalid: shownError != nil, isFocused: isFocused) { isFocused = true }
+          .cfFieldFace(size: .md, isInvalid: problem != nil || $error, isFocused: isFocused) {
+            isFocused = true
+          }
       case .system:
         content
           .cfFont(\.fontMd)

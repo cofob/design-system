@@ -7,7 +7,7 @@ public struct CfSearchField: View {
   let prompt: LocalizedStringResource?
   let size: CfControlSize
   let hint: LocalizedStringResource?
-  let error: LocalizedStringResource?
+  @CfFieldError var error: LocalizedStringResource?
   let clearLabel: LocalizedStringResource?
   let onSearch: (String) -> Void
 
@@ -29,7 +29,7 @@ public struct CfSearchField: View {
     self.prompt = prompt
     self.size = size
     self.hint = hint
-    self.error = error
+    _error = CfFieldError(error)
     self.clearLabel = clearLabel
     self.onSearch = onSearch
   }

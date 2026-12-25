@@ -53,3 +53,16 @@ final class FieldsPageTests: PageTestCase {
   func testFileUpload() throws { try check("FileUpload") }
   func testColorField() throws { try check("ColorField") }
 }
+
+final class GroupsPageTests: PageTestCase {
+  func testForm() throws { try check("Form") }
+  func testField() throws { try check("Field") }
+  func testFieldset() throws { try check("Fieldset") }
+  func testFieldLayout() throws { try check("FieldLayout") }
+  func testFieldRow() throws { try check("FieldRow") }
+  func testFieldList() throws { try check("FieldList") }
+  func testCheckbox() throws { try check("Checkbox") }
+  func testCheckboxGroup() throws { try check("CheckboxGroup") }
+  func testRadio() throws { try check("Radio") }
+  func testRadioGroup() throws { try check("RadioGroup") }
+}

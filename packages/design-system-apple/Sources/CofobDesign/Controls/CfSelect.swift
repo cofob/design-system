@@ -10,7 +10,7 @@ public struct CfSelect<Value: Hashable & Sendable>: View {
   let placeholder: LocalizedStringResource?
   let size: CfControlSize
   let hint: LocalizedStringResource?
-  let error: LocalizedStringResource?
+  @CfFieldError var error: LocalizedStringResource?
   let required: Bool
 
   /// - Parameter placeholder: The text of a field without a selection.
@@ -46,7 +46,7 @@ public struct CfSelect<Value: Hashable & Sendable>: View {
     self.placeholder = placeholder
     self.size = size
     self.hint = hint
-    self.error = error
+    _error = CfFieldError(error)
     self.required = required
   }
 
@@ -58,7 +58,7 @@ public struct CfSelect<Value: Hashable & Sendable>: View {
     CfFieldScaffold(hint: hint, error: error) {
       Group {
         if sizeClass == .compact && groups.map(\.options.count).reduce(0, +) > 12 {
-          CfFieldButton(size: size, isInvalid: error != nil, systemImage: symbol) {
+          CfFieldButton(size: size, isInvalid: $error, systemImage: symbol) {
             isOpen = true
           } label: {
             value
@@ -116,7 +116,7 @@ public struct CfSelect<Value: Hashable & Sendable>: View {
     .menuIndicator(.hidden)
     switch theme.style {
     case .cofob:
-      menu.buttonStyle(CfFieldButtonStyle(size: size, isInvalid: error != nil)).focusEffectDisabled()
+      menu.buttonStyle(CfFieldButtonStyle(size: size, isInvalid: $error)).focusEffectDisabled()
     case .system:
       menu
         .buttonStyle(.bordered)

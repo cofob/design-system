@@ -46,6 +46,12 @@ struct GalleryPage: Identifiable, Sendable {
   ]
 
   static let forms = [
+    GalleryPage("Form") { FormPage() },
+    GalleryPage("Field") { FieldPage() },
+    GalleryPage("Fieldset") { FieldsetPage() },
+    GalleryPage("FieldLayout") { FieldLayoutPage() },
+    GalleryPage("FieldRow") { FieldRowPage() },
+    GalleryPage("FieldList") { FieldListPage() },
     GalleryPage("TextField") { TextFieldPage() },
     GalleryPage("Textarea") { TextareaPage() },
     GalleryPage("PasswordInput") { PasswordInputPage() },
@@ -59,6 +65,10 @@ struct GalleryPage: Identifiable, Sendable {
     GalleryPage("TagsInput") { TagsInputPage() },
     GalleryPage("FileUpload") { FileUploadPage() },
     GalleryPage("ColorField") { ColorFieldPage() },
+    GalleryPage("Checkbox") { CheckboxPage() },
+    GalleryPage("CheckboxGroup") { CheckboxGroupPage() },
+    GalleryPage("Radio") { RadioPage() },
+    GalleryPage("RadioGroup") { RadioGroupPage() },
     GalleryPage("SegmentedControl") { SegmentedControlPage() },
     GalleryPage("Slider") { SliderPage() },
     GalleryPage("Switch") { SwitchPage() },

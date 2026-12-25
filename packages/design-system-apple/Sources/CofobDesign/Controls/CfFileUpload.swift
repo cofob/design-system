@@ -11,7 +11,7 @@ public struct CfFileUpload: View {
   @Binding var files: [URL]
   let prompt: LocalizedStringResource?
   let hint: LocalizedStringResource?
-  let error: LocalizedStringResource?
+  @CfFieldError var error: LocalizedStringResource?
   let required: Bool
   let thumbnails: Bool
   let state: (URL) -> CfFileState?
@@ -45,7 +45,7 @@ public struct CfFileUpload: View {
     _files = files
     self.prompt = prompt
     self.hint = hint
-    self.error = error
+    _error = CfFieldError(error)
     self.required = required
     self.thumbnails = thumbnails
     self.state = state
@@ -141,7 +141,7 @@ public struct CfFileUpload: View {
         }
       }
     }
-    .buttonStyle(CfDropZoneStyle(isInvalid: shownError != nil, isDropTarget: isDropTarget))
+    .buttonStyle(CfDropZoneStyle(isInvalid: problem != nil || $error, isDropTarget: isDropTarget))
     .focusEffectDisabled()
     .dropDestination(for: CfPickedFile.self) { items, _ in
       guard isEnabled else { return false }

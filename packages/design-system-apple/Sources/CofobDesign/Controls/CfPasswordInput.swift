@@ -16,7 +16,7 @@ public struct CfPasswordInput: View {
   let prompt: LocalizedStringResource?
   let size: CfControlSize
   let hint: LocalizedStringResource?
-  let error: LocalizedStringResource?
+  @CfFieldError var error: LocalizedStringResource?
   let required: Bool
   let autofill: CfPasswordAutofill
   let toggleLabel: LocalizedStringResource?
@@ -38,7 +38,7 @@ public struct CfPasswordInput: View {
     self.prompt = prompt
     self.size = size
     self.hint = hint
-    self.error = error
+    _error = CfFieldError(error)
     self.required = required
     self.autofill = autofill
     self.toggleLabel = toggleLabel
@@ -59,7 +59,7 @@ public struct CfPasswordInput: View {
           editor.textFieldStyle(.plain).focusEffectDisabled()
           toggle
         }
-        .cfFieldFace(size: size, isInvalid: error != nil, isFocused: focus != nil) { setFocus() }
+        .cfFieldFace(size: size, isInvalid: $error, isFocused: focus != nil) { setFocus() }
       case .system:
         HStack(spacing: metrics.space2) {
           editor.textFieldStyle(.bordered)

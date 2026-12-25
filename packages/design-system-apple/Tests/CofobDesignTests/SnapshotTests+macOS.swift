@@ -46,7 +46,7 @@
     nonisolated static let settings =
       [
         "Button", "Switch", "TextField", "IconButton", "ButtonGroup", "SegmentedControl", "ToggleGroup",
-        "NumberField",
+        "NumberField", "Checkbox", "RadioGroup", "FieldLayout", "FieldList",
       ].flatMap {
         page in
         [
@@ -67,6 +67,7 @@
         .environment(\._colorSchemeContrast, variant.contrast)
         .environment(\.layoutDirection, variant.direction)
         .environment(\.locale, Locale(identifier: "en_US"))
+        .environment(\.timeZone, .gmt)
         // An image must not show the middle of an animation.
         .transaction { $0.animation = nil }
       try check(view, appearance: variant.appearance, name: variant.description)

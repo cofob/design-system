@@ -12,7 +12,7 @@ public struct CfTimeField: View {
   let step: Int
   let size: CfControlSize
   let hint: LocalizedStringResource?
-  let error: LocalizedStringResource?
+  @CfFieldError var error: LocalizedStringResource?
   let required: Bool
 
   /// - Parameters:
@@ -39,16 +39,18 @@ public struct CfTimeField: View {
     self.step = step
     self.size = size
     self.hint = hint
-    self.error = error
+    _error = CfFieldError(error)
     self.required = required
   }
 
   @Environment(\.calendar) private var calendar
+  @Environment(\.timeZone) private var timeZone
 
   public var body: some View {
     CfMomentField(
       label: label, date: $time, prompt: prompt.map { Text($0) } ?? Text("Choose a time", bundle: .module),
       format: .dateTime.hour().minute(), systemImage: "clock", size: size, hint: hint, error: error,
+      isInvalid: $error,
       required: required, start: rules.nearest(to: .now)
     ) { time in
       CfTimePicker(
@@ -61,7 +63,11 @@ public struct CfTimeField: View {
     }
   }
 
-  private var rules: CfTimeRules { CfTimeRules(min: min, max: max, step: step, calendar: calendar) }
+  private var rules: CfTimeRules {
+    var calendar = calendar
+    calendar.timeZone = timeZone
+    return CfTimeRules(min: min, max: max, step: step, calendar: calendar)
+  }
 }
 
 /// The times that a `CfTimeField` accepts.

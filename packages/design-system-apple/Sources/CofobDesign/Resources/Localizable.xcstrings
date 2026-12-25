@@ -49,6 +49,7 @@
         }
       }
     },
+    "Add": {},
     "Add no more than %lld.": {},
     "Characters left": {},
     "Choose a date": {},
@@ -76,7 +77,9 @@
     "Photo library": {},
     "Remove": {},
     "Remove %@": {},
+    "Removed %@": {},
     "Retry": {},
+    "Row %lld": {},
     "Selected files": {},
     "Show password": {},
     "Some files exceed the upload limit.": {},

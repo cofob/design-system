@@ -10,7 +10,7 @@ public struct CfTextarea: View {
   let prompt: LocalizedStringResource?
   let size: CfControlSize
   let hint: LocalizedStringResource?
-  let error: LocalizedStringResource?
+  @CfFieldError var error: LocalizedStringResource?
   let required: Bool
   let rows: ClosedRange<Int>
   let maxLength: Int?
@@ -43,7 +43,7 @@ public struct CfTextarea: View {
     self.size = size
     self.rows = rows...max(rows, maxRows ?? rows)
     self.hint = hint
-    self.error = error
+    _error = CfFieldError(error)
     self.required = required
     self.maxLength = maxLength
     self.showCount = showCount
@@ -60,7 +60,7 @@ public struct CfTextarea: View {
       case .cofob:
         editor
           .padding(.vertical, metrics.space2)
-          .cfFieldFace(size: size, isInvalid: error != nil, isFocused: isFocused) { isFocused = true }
+          .cfFieldFace(size: size, isInvalid: $error, isFocused: isFocused) { isFocused = true }
       case .system:
         editor
           .cfFont(size.font)
