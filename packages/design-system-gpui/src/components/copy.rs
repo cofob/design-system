@@ -4,7 +4,7 @@ use std::{rc::Rc, time::Duration};
 
 use gpui::{
     App, ClipboardItem, ElementId, Entity, InteractiveElement as _, IntoElement, Role,
-    SharedString, StatefulInteractiveElement as _, Task, Window, accesskit::Live, div,
+    SharedString, StatefulInteractiveElement as _, Styled as _, Task, Window, accesskit::Live, div,
 };
 
 /// How long the check mark stays.
@@ -63,6 +63,8 @@ pub(crate) fn copy(
 pub(crate) fn announcement(id: ElementId, message: SharedString) -> impl IntoElement {
     div()
         .id((id, "announcement"))
+        // It takes no space in a layout with gaps.
+        .absolute()
         .role(Role::Status)
         .aria_label(message)
         .a11y_synthetic_children(|node| node.parent_node().set_live(Live::Polite))

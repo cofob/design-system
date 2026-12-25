@@ -61,6 +61,7 @@ impl RenderOnce for SearchField {
                     pressed: None,
                     disabled: false,
                     size: self.props.size,
+                    icon_size: None,
                 },
                 move |window, cx| {
                     state.update(cx, |state, cx| {

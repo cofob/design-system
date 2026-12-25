@@ -184,10 +184,14 @@
     "state": "planned"
   },
   "Select": {
-    "state": "planned"
+    "state": "done",
+    "api": "Select",
+    "styles": ["cofob"]
   },
   "Checkbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "Checkbox",
+    "styles": ["cofob"]
   },
   "Switch": {
     "state": "done",
@@ -195,16 +199,25 @@
     "styles": ["cofob"]
   },
   "Radio": {
-    "state": "planned"
+    "state": "done",
+    "api": "Radio",
+    "styles": ["cofob"]
   },
   "RadioGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "RadioGroup",
+    "styles": ["cofob"]
   },
   "Combobox": {
-    "state": "planned"
+    "state": "done",
+    "api": "Combobox",
+    "styles": ["cofob"],
+    "note": "A screen reader hears the highlighted option as an announcement."
   },
   "Listbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "Listbox",
+    "styles": ["cofob"]
   },
   "TagsInput": {
     "state": "done",
@@ -218,13 +231,19 @@
     "state": "planned"
   },
   "SegmentedControl": {
-    "state": "planned"
+    "state": "done",
+    "api": "SegmentedControl",
+    "styles": ["cofob"]
   },
   "ToggleGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "ToggleGroup",
+    "styles": ["cofob"]
   },
   "CheckboxGroup": {
-    "state": "planned"
+    "state": "done",
+    "api": "CheckboxGroup",
+    "styles": ["cofob"]
   },
   "NumberField": {
     "state": "planned"

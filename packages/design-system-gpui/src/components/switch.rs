@@ -1,14 +1,13 @@
 use std::time::Duration;
 
 use gpui::{
-    App, CursorStyle, ElementId, InteractiveElement as _, IntoElement, ParentElement as _,
-    RenderOnce, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
-    prelude::FluentBuilder as _, relative,
+    App, ElementId, IntoElement, ParentElement as _, RenderOnce, SharedString,
+    StatefulInteractiveElement as _, Styled as _, Window, div, prelude::FluentBuilder as _,
 };
 use gpui_kit::base::{self, Easing, Transition};
 
 use crate::{
-    components::field::FieldMessage,
+    components::choice::{ChoiceRow, choice_field, choice_opacity, mark_scale},
     focus_ring::{focus_ring, focus_visible},
     scope,
     theme::{Size, Theme, color, length, mix, shadow},
@@ -99,7 +98,6 @@ impl RenderOnce for Switch {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = Theme::current(window, cx);
         self.disabled |= scope::values().disabled;
-        let indent = scope::values().field.indent(&theme);
         let (palette, metrics) = (theme.palette, theme.metrics);
         let state = window.use_keyed_state((self.id.clone(), "checked"), cx, |_, _| {
             self.default_checked
@@ -122,16 +120,10 @@ impl RenderOnce for Switch {
             cx,
         );
 
-        let scale = match self.size {
-            Size::Sm => 0.875,
-            Size::Md => 1.,
-            Size::Lg => 1.25,
-        };
+        let scale = mark_scale(self.size);
         let unit = metrics.icon_4_5;
         let (track_width, track_height) = ((unit * 2. + 4.) * scale, (unit + 4.) * scale);
-        let font_size = theme.control_font_size(self.size);
-        let line = font_size.0 * 16. * metrics.line_height_normal;
-        let opacity = if self.disabled { 0.52 } else { 1. };
+        let opacity = choice_opacity(self.disabled);
         let canvas = color(palette.canvas);
         let thumb = mix(
             color(palette.text_subtle),
@@ -174,11 +166,7 @@ impl RenderOnce for Switch {
             )
             .opacity(opacity))
             .child(thumb);
-        // The track is in the middle of the first line of the label.
-        let track = div()
-            .flex_none()
-            .mt(length((line - track_height) / 2.))
-            .child(focus_ring(track, ring, length(track_height / 2.), &theme));
+        let ring = focus_ring(track, ring, length(track_height / 2.), &theme);
 
         let on_checked_change = self.on_checked_change;
         let label = self.label.clone();
@@ -200,43 +188,19 @@ impl RenderOnce for Switch {
                 if let Some(on_checked_change) = &on_checked_change {
                     on_checked_change(checked, window, cx);
                 }
-            })
-            .flex()
-            .flex_none()
-            .items_start()
-            .gap(length(metrics.space_2))
-            .py(length(((metrics.target_size - line) / 2.).max(0.)))
-            .text_size(font_size)
-            .line_height(relative(metrics.line_height_normal))
-            .cursor(if self.disabled {
-                CursorStyle::OperationNotAllowed
-            } else {
-                CursorStyle::PointingHand
-            })
-            .text_color(mix(canvas, color(palette.text), opacity))
-            .child(track)
-            .when(!self.label_hidden, |this| {
-                this.child(div().flex().flex_col().min_w_0().child(label).when_some(
-                    self.description,
-                    |this, description| {
-                        this.child(
-                            div()
-                                .text_size(length(metrics.font_sm.large))
-                                .text_color(mix(canvas, color(palette.text_muted), opacity))
-                                .child(description),
-                        )
-                    },
-                ))
             });
-
-        div()
-            .id((self.id, "field"))
-            .flex()
-            .flex_col()
-            .items_start()
-            .gap(length(metrics.space_1))
-            .pl(length(indent))
-            .child(control)
-            .children(FieldMessage::new(self.error, None, &theme))
+        let row = ChoiceRow {
+            mark: ring,
+            mark_height: track_height,
+            label: if self.label_hidden {
+                Vec::new()
+            } else {
+                vec![label.into()]
+            },
+            description: self.description,
+            size: self.size,
+            disabled: self.disabled,
+        };
+        choice_field(self.id, row.fill(control, &theme), self.error, &theme)
     }
 }

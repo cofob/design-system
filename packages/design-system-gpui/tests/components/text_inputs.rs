@@ -4,30 +4,9 @@ use cofob_design_system::{
     PasswordInput, SearchField, TagsInput, TagsInputState, TextEvent, TextFieldState, Textarea,
     TextareaState,
 };
-use gpui::{
-    AppContext as _, ClipboardItem, Entity, IntoElement as _, TestAppContext, VisualTestContext,
-};
+use gpui::{ClipboardItem, Entity, IntoElement as _, TestAppContext, VisualTestContext};
 
-use crate::common::{act, labels, nodes, press, show};
-
-fn state<T: 'static>(
-    cx: &mut TestAppContext,
-    new: impl FnOnce(&mut gpui::Window, &mut gpui::Context<T>) -> T,
-    render: impl Fn(&Entity<T>) -> gpui::AnyElement + 'static,
-) -> (VisualTestContext, Entity<T>) {
-    let slot: Rc<RefCell<Option<Entity<T>>>> = Rc::default();
-    let mut cx = show(cx, {
-        let slot = slot.clone();
-        move |_, _| match &*slot.borrow() {
-            Some(state) => render(state),
-            None => gpui::Empty.into_any_element(),
-        }
-    });
-    let state = cx.update(|window, cx| cx.new(|cx| new(window, cx)));
-    *slot.borrow_mut() = Some(state.clone());
-    act(&mut cx, |window, _| window.refresh());
-    (cx, state)
-}
+use crate::common::{labels, nodes, press, state};
 
 #[gpui_kit::test]
 fn a_textarea_takes_lines_and_submits_with_the_shortcut(cx: &mut TestAppContext) {

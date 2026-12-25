@@ -20,6 +20,7 @@ pub(crate) struct InputAction {
     pub(crate) pressed: Option<bool>,
     pub(crate) disabled: bool,
     pub(crate) size: Size,
+    pub(crate) icon_size: Option<f32>,
 }
 
 pub(crate) fn input_action<F: Fn(&mut Window, &mut App) + 'static>(
@@ -72,6 +73,6 @@ pub(crate) fn input_action<F: Fn(&mut Window, &mut App) + 'static>(
             })
         })
         .on_click(move |_, window, cx| on_click(window, cx))
-        .child(Icon::new(action.icon).size(metrics.icon_4_5));
+        .child(Icon::new(action.icon).size(action.icon_size.unwrap_or(metrics.icon_4_5)));
     focus_ring(button, ring, length(metrics.radius_sm), &theme)
 }

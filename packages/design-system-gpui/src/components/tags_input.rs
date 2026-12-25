@@ -331,7 +331,7 @@ impl RenderOnce for TagsInput {
             );
         self.props
             .field(Some(&focus))
-            .tall()
+            .tall(&theme)
             .child(focus_ring(control, ring, length(metrics.radius_md), &theme))
             .child(announcement(("tags-input", id).into(), message))
     }

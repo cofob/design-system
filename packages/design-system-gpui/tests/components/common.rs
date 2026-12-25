@@ -1,6 +1,8 @@
+use std::{cell::RefCell, rc::Rc, sync::Arc};
+
 use gpui::{
-    AnyElement, App, AppContext as _, Context, IntoElement, Render, TestAppContext,
-    VisualTestContext, Window, WindowOptions,
+    AnyElement, App, AppContext as _, Context, ElementId, Entity, IntoElement, Render,
+    TestAppContext, VisualTestContext, Window, WindowOptions,
 };
 use gpui_kit::test::TestWindowExt as _;
 use serde_json::Value;
@@ -89,4 +91,45 @@ pub fn press(cx: &mut VisualTestContext, keys: &[&str]) {
         };
         act(cx, |window, cx| window.press(&key, cx));
     }
+}
+
+/// Opens a window with a component that has a state.
+pub fn state<T: 'static>(
+    cx: &mut TestAppContext,
+    new: impl FnOnce(&mut Window, &mut Context<T>) -> T,
+    render: impl Fn(&Entity<T>) -> AnyElement + 'static,
+) -> (VisualTestContext, Entity<T>) {
+    let slot: Rc<RefCell<Option<Entity<T>>>> = Rc::default();
+    let mut cx = show(cx, {
+        let slot = slot.clone();
+        move |_, _| match &*slot.borrow() {
+            Some(state) => render(state),
+            None => gpui::Empty.into_any_element(),
+        }
+    });
+    let state = cx.update(|window, cx| cx.new(|cx| new(window, cx)));
+    *slot.borrow_mut() = Some(state.clone());
+    act(&mut cx, |window, _| window.refresh());
+    (cx, state)
+}
+
+/// The identifier of an option in a group or a list.
+pub fn option(group: impl Into<ElementId>, value: &'static str) -> ElementId {
+    ElementId::NamedChild(Arc::new(group.into()), value.into())
+}
+
+/// The name of the element that a screen reader reads, after the keyboard moved to it.
+pub fn focused(cx: &mut VisualTestContext) -> String {
+    let json = cx
+        .update(|window, _| window.debug_a11y_tree_json())
+        .expect("an accessibility tree");
+    let tree: Value = serde_json::from_str(&json).unwrap();
+    let id = [&tree["active_descendant_focus"], &tree["gpui_focus"]]
+        .into_iter()
+        .find_map(Value::as_str)
+        .unwrap_or_default();
+    tree["nodes"][id]["aria"]["label"]
+        .as_str()
+        .unwrap_or_default()
+        .into()
 }

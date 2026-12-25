@@ -50,7 +50,7 @@ impl RenderOnce for ScrollArea {
             .overflow_y_scroll()
             .track_scroll(&scroll)
             .children(self.children);
-        let thumb = color(Theme::current(window, cx).palette.border_strong);
+        let theme = Theme::current(window, cx);
         div()
             .relative()
             .size_full()
@@ -59,17 +59,28 @@ impl RenderOnce for ScrollArea {
                 &scroll,
                 content,
             ))
-            .child(
-                div().absolute().inset_0().child(
-                    Scrollbar::vertical(&scroll)
-                        .id((self.id, "scrollbar"))
-                        .styles(|styles| {
-                            styles
-                                .thumb(|style| style.bg(thumb).radius(px(3.)))
-                                .thumb_hover(|style| style.bg(thumb).radius(px(4.)))
-                                .thumb_active(|style| style.bg(thumb).radius(px(4.)))
-                        }),
-                ),
-            )
+            .child(scrollbar(self.id, &scroll, &theme))
     }
+}
+
+/// The scrollbar over an area that scrolls.
+pub(crate) fn scrollbar(
+    id: ElementId,
+    scroll: &ScrollHandle,
+    theme: &Theme,
+) -> impl IntoElement + use<> {
+    let thumb = color(theme.palette.border_strong);
+    div()
+        .absolute()
+        .inset_0()
+        .child(
+            Scrollbar::vertical(scroll)
+                .id((id, "scrollbar"))
+                .styles(move |styles| {
+                    styles
+                        .thumb(|style| style.bg(thumb).radius(px(3.)))
+                        .thumb_hover(|style| style.bg(thumb).radius(px(4.)))
+                        .thumb_active(|style| style.bg(thumb).radius(px(4.)))
+                }),
+        )
 }

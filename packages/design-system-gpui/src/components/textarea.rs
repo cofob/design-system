@@ -167,7 +167,7 @@ impl RenderOnce for Textarea {
 
         self.props
             .field(Some(&focus))
-            .tall()
+            .tall(&theme)
             .count(count)
             .child(focus_ring(control, ring, length(metrics.radius_md), &theme))
     }

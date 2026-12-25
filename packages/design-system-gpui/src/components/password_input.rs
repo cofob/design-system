@@ -48,6 +48,7 @@ impl RenderOnce for PasswordInput {
                 pressed: Some(visible),
                 disabled: self.props.is_disabled(),
                 size: self.props.size,
+                icon_size: None,
             },
             move |_, cx| {
                 state.update(cx, |visible, cx| {

@@ -46,8 +46,8 @@ pub struct Field {
     required: bool,
     focus: Option<FocusHandle>,
     count: Option<Count>,
-    /// The label is at the first line of a tall control.
-    tall: bool,
+    /// The label is at the first line of a tall control, with this space above it.
+    tall: Option<f32>,
     children: Vec<AnyElement>,
 }
 
@@ -64,7 +64,7 @@ impl Field {
             required: false,
             focus: None,
             count: None,
-            tall: false,
+            tall: None,
             children: Vec::new(),
         }
     }
@@ -96,8 +96,15 @@ impl Field {
         self
     }
 
-    pub(crate) fn tall(mut self) -> Self {
-        self.tall = true;
+    /// The control has several lines of text.
+    pub(crate) fn tall(mut self, theme: &Theme) -> Self {
+        self.tall = Some(theme.metrics.space_2 + 1.);
+        self
+    }
+
+    /// The control is a group of controls.
+    pub(crate) fn group(mut self) -> Self {
+        self.tall = Some(0.);
         self
     }
 }
@@ -134,6 +141,7 @@ impl RenderOnce for Field {
                 .flex_col()
                 .flex_1()
                 .min_w_0()
+                .gap(length(metrics.space_1_5))
                 .children(self.children),
             move |values| {
                 values.field = FieldPlace::Column;
@@ -178,7 +186,7 @@ impl RenderOnce for Field {
                     div()
                         .flex()
                         .map(|this| {
-                            if self.tall {
+                            if self.tall.is_some() {
                                 this.items_start()
                             } else {
                                 this.items_center()
@@ -189,7 +197,7 @@ impl RenderOnce for Field {
                             div()
                                 .flex_none()
                                 .w(length(width))
-                                .when(self.tall, |this| this.pt(length(metrics.space_2 + 1.)))
+                                .pt(length(self.tall.unwrap_or(0.)))
                                 .children(label),
                         )
                         .child(control),

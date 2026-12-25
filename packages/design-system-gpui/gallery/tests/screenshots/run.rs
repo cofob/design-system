@@ -15,6 +15,13 @@ use image::{
 const WIDTH: f32 = 640.;
 const HEIGHT: f32 = 2400.;
 
+/// Keys that open something on a page.
+const OPEN: &[(&str, &[&str])] = &[
+    ("combobox", &["tab", "tab", "tab", "tab", "down", "down"]),
+    ("listbox", &["tab"]),
+    ("select", &["tab", "tab", "tab", "space", "down"]),
+];
+
 struct Frame(AnyView);
 
 impl Render for Frame {
@@ -37,17 +44,21 @@ pub fn run() {
         if !only.is_empty() && !only.split(',').any(|id| id == page.id) {
             continue;
         }
-        for (name, color_mode, density) in [
-            ("light", ColorMode::Light, Density::Compact),
-            ("dark", ColorMode::Dark, Density::Compact),
-            ("comfortable", ColorMode::Light, Density::Comfortable),
-            ("dense", ColorMode::Light, Density::Dense),
-        ] {
-            if density != Density::Compact && !page.sizes {
-                continue;
-            }
+        let mut pictures = vec![
+            ("light", ColorMode::Light, Density::Compact, &[][..]),
+            ("dark", ColorMode::Dark, Density::Compact, &[]),
+        ];
+        if page.sizes {
+            pictures.push(("comfortable", ColorMode::Light, Density::Comfortable, &[]));
+            pictures.push(("dense", ColorMode::Light, Density::Dense, &[]));
+        }
+        if let Some((_, keys)) = OPEN.iter().find(|(id, _)| *id == page.id) {
+            pictures.push(("open-light", ColorMode::Light, Density::Compact, keys));
+            pictures.push(("open-dark", ColorMode::Dark, Density::Compact, keys));
+        }
+        for (name, color_mode, density, keys) in pictures {
             let name = format!("{}.{name}.png", page.id);
-            let actual = capture(page, color_mode, density, scale);
+            let actual = capture(page, color_mode, density, keys, scale);
             let baseline = baselines.join(&name);
             if update {
                 save(&actual, &baseline);
@@ -71,7 +82,13 @@ pub fn run() {
     println!("screenshots: ok");
 }
 
-fn capture(page: &'static Page, color_mode: ColorMode, density: Density, scale: f32) -> RgbaImage {
+fn capture(
+    page: &'static Page,
+    color_mode: ColorMode,
+    density: Density,
+    keys: &[&str],
+    scale: f32,
+) -> RgbaImage {
     let mut cx = HeadlessAppContext::with_platform(
         platform::current_platform(true).text_system(),
         std::sync::Arc::new(()),
@@ -102,13 +119,25 @@ fn capture(page: &'static Page, color_mode: ColorMode, density: Density, scale: 
     let window = cx.update(|cx| cx.windows()[0]);
     cx.simulate_window_scale_factor_change(window, scale);
     // Some layouts measure their width in one frame and use it in the next one.
-    for _ in 0..4 {
-        cx.update_window(window, |_, window, cx| {
-            window.render_frame(cx);
-            window.simulate_next_frame(cx);
-        })
-        .unwrap();
-        cx.run_until_parked();
+    let settle = |cx: &mut HeadlessAppContext| {
+        for _ in 0..4 {
+            cx.update_window(window, |_, window, cx| {
+                window.render_frame(cx);
+                window.simulate_next_frame(cx);
+            })
+            .unwrap();
+            cx.run_until_parked();
+        }
+    };
+    settle(&mut cx);
+    if !keys.is_empty() {
+        cx.update_window(window, |_, window, _| window.activate_window())
+            .unwrap();
+        for key in keys {
+            cx.update_window(window, |_, window, cx| window.press(key, cx))
+                .unwrap();
+            settle(&mut cx);
+        }
     }
     trim(cx.capture_screenshot(window).unwrap(), scale)
 }
