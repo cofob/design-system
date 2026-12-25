@@ -205,8 +205,6 @@ export function emitWindows(tokens) {
   return {
     [`${directory}/Themes/Tokens.xaml`]: dictionary([tokenColors(tokens), ...values].join("\n")),
     [`${directory}/Themes/SystemColors.xaml`]: dictionary(systemColors(tokens)),
-    // XAML takes the weights 500 and 600 only from a variable font.
-    [`${directory}/Assets/Fonts/Manrope-Variable.ttf`]: read("../fonts/Manrope-Variable.ttf"),
     ...Object.fromEntries(
       Object.entries(tokens.density).map(([step, stepValues]) => [
         `${directory}/Themes/Density.${pascal(step)}.xaml`,

@@ -25,7 +25,9 @@ const fonts = {
   "packages/design-system-android/core/src/main/res/font/manrope.ttf": "Manrope-Variable.ttf",
   ...staticFonts("packages/design-system-apple/Sources/CofobDesign/Resources/Fonts"),
   ...staticFonts("packages/design-system-gpui/fonts"),
-  ...staticFonts("packages/design-system-windows/src/Cofob.DesignSystem.WinUI/Assets/Fonts"),
+  // XAML takes the weights 500 and 600 only from a variable font.
+  "packages/design-system-windows/src/Cofob.DesignSystem.WinUI/Assets/Fonts/Manrope-Variable.ttf":
+    "Manrope-Variable.ttf",
 };
 const license = await readFile(new URL("packages/design-system-css/LICENSES/OFL-1.1.txt", root));
 

@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/native.yml
       - packages/design-system-apple/**
+      - packages/design-system-windows/**
       - tools/native-tokens/**
   workflow_dispatch:
 
@@ -45,3 +46,37 @@ jobs:
           path: |
             ${{ runner.temp }}/snapshots/*.png
             ${{ runner.temp }}/macos.xcresult
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: packages/design-system-windows
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+      TESTINGPLATFORM_TELEMETRY_OPTOUT: 1
+      NUGET_PACKAGES: ${{ github.workspace }}/.nuget
+      CF_SHOTS: ${{ github.workspace }}/windows-shots
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: packages/design-system-windows/global.json
+          cache: true
+          cache-dependency-path: packages/design-system-windows/**/packages.lock.json
+      - run: dotnet restore Cofob.DesignSystem.slnx --locked-mode
+      - run: dotnet build Cofob.DesignSystem.slnx --no-restore -c Release
+      - run: dotnet test --solution Cofob.DesignSystem.slnx --no-build -c Release --max-parallel-test-modules 1
+      # The colors of WinUI in winui.json must come from the version that the package uses.
+      - run: node ../../tools/native-tokens/windows/read-winui.mjs "$env:NUGET_PACKAGES" --check
+      - run: dotnet pack src/Cofob.DesignSystem.WinUI -c Release -o artifacts -p:Version=0.0.0-ci
+      - run: dotnet run --project tests/Package -c Release -p:CfPackageVersion=0.0.0-ci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows
+          path: |
+            windows-shots
+            packages/design-system-windows/artifacts/*.nupkg
