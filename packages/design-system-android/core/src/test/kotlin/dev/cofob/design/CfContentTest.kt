@@ -1,5 +1,6 @@
 package dev.cofob.design
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Text
@@ -22,10 +23,12 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -35,8 +38,11 @@ import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import java.time.Instant
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(ExperimentalTestApi::class)
@@ -141,6 +147,18 @@ class CfContentTest(style: CfStyle) : StyleTest(style) {
         heading.assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))
         heading.requestFocus().performKeyInput { pressKey(Key.Spacebar) }
         rule.onNodeWithText("2 GB of memory").assertDoesNotExist()
+    }
+
+    @Test
+    fun disclosureWithoutLinesIsLower() {
+        setContent {
+            Column {
+                CfDisclosure("Lines", Modifier.testTag("lines")) {}
+                CfDisclosure("Plain", Modifier.testTag("plain"), divided = false) {}
+            }
+        }
+        rule.onNodeWithTag("plain").assertHeightIsEqualTo(48.dp)
+        assertTrue(rule.onNodeWithTag("lines").getUnclippedBoundsInRoot().height > 48.dp)
     }
 
     @Test

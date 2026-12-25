@@ -43,12 +43,23 @@ An app adds only the modules that it uses. `core` has no third-party code.
 - `asciinema`: `CfAsciinemaPlayer`, the web player in a `WebView`. It loads nothing from the network. After an update of the
   player, run `node asciinema/build-page.mjs`.
 - `stickers`: animated stickers and emoji. They come from `https://sticks.cfb.wtf` when the app shows them. It uses Lottie.
-- `gallery`: an app that shows them, and the screenshot tests.
+- `gallery`: the showroom app with the documentation and all examples, and the screenshot tests.
 - `cofob-only`: an app for the check that R8 removes the unused style.
 - `testing`: code that the tests of several modules use.
 - `build-logic`: Gradle plugins with the common settings and the check of the public API.
 
 Complete apps are in [`examples/native/android`](../../examples/native/android).
+
+## Showroom
+
+The app `gallery` shows the documentation from `docs.json`, which is not in Git. Make it before the build:
+
+```sh
+npm run docs:native
+./gradlew :gallery:installDebug
+```
+
+Without the file, the app shows only the examples, and its tests fail. Ctrl+K opens the search.
 
 ## Checks
 

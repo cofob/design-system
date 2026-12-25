@@ -43,6 +43,7 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.movableContentOf
@@ -52,11 +53,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
@@ -65,9 +70,14 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import dev.cofob.design.tokens.CfConstants
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /** Links under one label in [CfSidebar]. */
 @Immutable
@@ -80,7 +90,8 @@ public class CfSidebarGroup(
 )
 
 /**
- * Groups of links at the side of a screen. [CfSidebarScaffold] puts it into a drawer on a phone.
+ * Groups of links at the side of a screen. [CfSidebarScaffold] puts it into a drawer on a phone. The list scrolls to the
+ * selected link.
  *
  * @param footer is at the end of the sidebar and does not scroll.
  */
@@ -105,8 +116,28 @@ public fun CfSidebar(
         },
         fill = footer != null,
     ) {
-        Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(metrics.space5)) {
-            groups.forEach { key(it.id) { SidebarGroup(it) } }
+        val scroll = rememberScrollState()
+        val current = groups.firstNotNullOfOrNull { group -> group.items.find { it.selected }?.let { group.id to it.label } }
+        // The place of the selected link in the list.
+        var selected by remember(current) { mutableStateOf<ClosedFloatingPointRange<Float>?>(null) }
+        var list by remember { mutableStateOf<LayoutCoordinates?>(null) }
+        LaunchedEffect(current) {
+            val link = snapshotFlow { selected.takeIf { scroll.viewportSize > 0 } }.filterNotNull().first()
+            val visible = scroll.value.toFloat()..(scroll.value + scroll.viewportSize).toFloat()
+            // The link gets into the middle, so that people see its neighbors.
+            if (link.start !in visible || link.endInclusive !in visible) {
+                scroll.scrollTo(((link.start + link.endInclusive - scroll.viewportSize) / 2).roundToInt())
+            }
+        }
+        Column(
+            Modifier.withFocusSpace(metrics.focusWidth + metrics.focusOffset) { verticalScroll(scroll).onPlaced { list = it } },
+            Arrangement.spacedBy(metrics.space5),
+        ) {
+            val onSelectedPlaced = { link: LayoutCoordinates ->
+                list?.takeIf { it.isAttached }?.localBoundingBoxOf(link, clipBounds = false)?.let { selected = it.top..it.bottom }
+                Unit
+            }
+            groups.forEach { key(it.id) { SidebarGroup(it, onSelectedPlaced) } }
         }
     }
 }
@@ -129,7 +160,7 @@ public fun CfSidebarScaffold(
     val currentContent by rememberUpdatedState(content)
     // Keeps its state when the window gets a different width.
     val page = remember { movableContentOf { openMenu: (() -> Unit)? -> currentContent(openMenu) } }
-    BoxWithConstraints(modifier) {
+    BoxWithConstraints(modifier.background(colors.canvas)) {
         if (maxWidth >= 768.dp) {
             val side = WindowInsets.safeDrawing.only(WindowInsetsSides.Start)
             Row {
@@ -167,6 +198,13 @@ public fun CfSidebarScaffold(
     }
 }
 
+/** Makes [area], which clips its content, larger by [space] above and below, so that the focus rings in it stay whole. */
+private fun Modifier.withFocusSpace(space: Dp, area: Modifier.() -> Modifier) = layout { measurable, constraints ->
+    val extra = space.roundToPx()
+    val placeable = measurable.measure(constraints.offset(vertical = 2 * extra))
+    layout(placeable.width, placeable.height - 2 * extra) { placeable.place(0, -extra) }
+}.area().padding(vertical = space)
+
 private fun CfSidebarGroup.onEachClick(action: () -> Unit) = CfSidebarGroup(
     id,
     items.map { item ->
@@ -181,7 +219,7 @@ private fun CfSidebarGroup.onEachClick(action: () -> Unit) = CfSidebarGroup(
 )
 
 @Composable
-private fun SidebarGroup(group: CfSidebarGroup) {
+private fun SidebarGroup(group: CfSidebarGroup, onSelectedPlaced: (LayoutCoordinates) -> Unit) {
     val metrics = CofobTheme.metrics
     var open by rememberSaveable { mutableStateOf(group.initiallyOpen) }
     Column(verticalArrangement = Arrangement.spacedBy(metrics.space0_5)) {
@@ -190,7 +228,7 @@ private fun SidebarGroup(group: CfSidebarGroup) {
         }
         AnimatedVisibility(open || !group.collapsible) {
             Column(Modifier.selectableGroup(), Arrangement.spacedBy(metrics.space0_5)) {
-                group.items.forEach { SidebarItem(it) }
+                group.items.forEach { SidebarItem(it, if (it.selected) Modifier.onPlaced(onSelectedPlaced) else Modifier) }
             }
         }
     }
@@ -245,14 +283,15 @@ private fun GroupLabel(label: String, modifier: Modifier, arrow: @Composable () 
 }
 
 @Composable
-private fun SidebarItem(item: CfNavItem) {
+private fun SidebarItem(item: CfNavItem, modifier: Modifier) {
     if (CofobTheme.style == CfStyle.Cofob) {
-        CofobSidebarItem(item)
+        CofobSidebarItem(item, modifier)
     } else {
         NavigationDrawerItem(
             label = { Text(item.label) },
             selected = item.selected,
             onClick = item.onClick,
+            modifier = modifier,
             icon = item.icon?.let { icon -> { IconBox(CofobTheme.metrics.icon6, icon) } },
             badge = item.badge?.let { { Text(it) } },
         )
@@ -260,7 +299,7 @@ private fun SidebarItem(item: CfNavItem) {
 }
 
 @Composable
-private fun CofobSidebarItem(item: CfNavItem) {
+private fun CofobSidebarItem(item: CfNavItem, modifier: Modifier) {
     val colors = CofobTheme.colors
     val metrics = CofobTheme.metrics
     val interactionSource = remember { MutableInteractionSource() }
@@ -271,7 +310,7 @@ private fun CofobSidebarItem(item: CfNavItem) {
         else -> Color.Transparent
     }
     Row(
-        Modifier
+        modifier
             .focusRing(interactionSource, metrics.radiusMd)
             .fillMaxWidth()
             .background(container, RoundedCornerShape(metrics.radiusMd))

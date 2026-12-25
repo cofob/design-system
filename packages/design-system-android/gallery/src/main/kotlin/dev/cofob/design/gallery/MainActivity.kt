@@ -2,53 +2,49 @@ package dev.cofob.design.gallery
 
 import android.graphics.Color
 import android.os.Bundle
+import android.view.KeyEvent
+import android.view.KeyboardShortcutGroup
+import android.view.KeyboardShortcutInfo
+import android.view.Menu
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.core.content.edit
 import dev.cofob.design.CfColorMode
 import dev.cofob.design.CfDensity
-import dev.cofob.design.CfOption
-import dev.cofob.design.CfSegmentedControl
-import dev.cofob.design.CfSelect
-import dev.cofob.design.CfStyle
 import dev.cofob.design.CofobTheme
 
 /**
- * The start values come from the intent, for screenshots:
+ * Opens at the last page. The intent can set the start values, for screenshots:
  * `am start -n dev.cofob.design.gallery/.MainActivity --es page Button --es style System --es mode Dark --es density Compact`
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val settings = getPreferences(MODE_PRIVATE)
         setContent {
-            var page by rememberSaveable { mutableStateOf(intent.getStringExtra("page")) }
-            var system by rememberSaveable { mutableStateOf(intent.getStringExtra("style") == "System") }
-            var mode by rememberSaveable { mutableStateOf(extra("mode", CfColorMode.System)) }
-            var density by rememberSaveable { mutableStateOf(extra("density", CfDensity.Comfortable)) }
-            val dark = mode == CfColorMode.Dark || mode == CfColorMode.System && isSystemInDarkTheme()
+            val theme = rememberThemeChoice {
+                ThemeChoice(
+                    intent.getStringExtra("style") == "System",
+                    extra("mode", CfColorMode.System),
+                    extra("density", CfDensity.Comfortable),
+                )
+            }
+            val dark = theme.mode == CfColorMode.Dark || theme.mode == CfColorMode.System && isSystemInDarkTheme()
             LaunchedEffect(dark) {
                 val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
                 enableEdgeToEdge(bars, bars)
             }
-            CofobTheme(if (system) CfStyle.System else CfStyle.Cofob, mode, density) {
+            CofobTheme(theme.style, theme.mode, theme.density) {
                 Gallery(
-                    page = pages.find { it.title == page },
-                    onPageChange = { page = it?.title },
-                    settings = {
-                        val styles = listOf(CfOption(false, "cofob"), CfOption(true, "system"))
-                        CfSegmentedControl(styles, system, { system = it }, "Style", labelHidden = true, fullWidth = true)
-                        val modes = CfColorMode.entries.map { CfOption(it, it.name) }
-                        CfSegmentedControl(modes, mode, { mode = it }, "Theme", labelHidden = true, fullWidth = true)
-                        val densities = CfDensity.entries.map { CfOption(it, it.name) }
-                        CfSelect(densities, density, { density = it }, label = "Density")
-                    },
+                    remember { Docs.load(this) },
+                    intent.getStringExtra("page") ?: settings.getString("page", null),
+                    theme,
+                    onOpen = { settings.edit { putString("page", it) } },
                 )
             }
         }
@@ -56,4 +52,11 @@ class MainActivity : ComponentActivity() {
 
     private inline fun <reified T : Enum<T>> extra(name: String, default: T): T =
         intent.getStringExtra(name)?.let { enumValueOf<T>(it) } ?: default
+
+    /** The list that the system shows after Meta and /. */
+    override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>, menu: Menu?, deviceId: Int) {
+        super.onProvideKeyboardShortcuts(data, menu, deviceId)
+        val search = KeyboardShortcutInfo("Search", KeyEvent.KEYCODE_K, KeyEvent.META_CTRL_ON)
+        data += KeyboardShortcutGroup(getString(R.string.app_name), listOf(search))
+    }
 }

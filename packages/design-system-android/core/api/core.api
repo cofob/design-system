@@ -496,8 +496,8 @@ public final class dev/cofob/design/CfDialogKt {
 }
 
 public final class dev/cofob/design/CfDisclosureKt {
-	public static final fun CfDisclosure (Ljava/lang/String;Landroidx/compose/ui/Modifier;ZZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
-	public static final fun CfDisclosure (ZLkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun CfDisclosure (Ljava/lang/String;Landroidx/compose/ui/Modifier;ZZZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun CfDisclosure (ZLkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;ZZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class dev/cofob/design/CfDrawerKt {
@@ -2004,6 +2004,7 @@ public final class dev/cofob/design/tokens/CfColors {
 	public final fun getWarning-0d7_KjU ()J
 	public final fun getWarningBorder-0d7_KjU ()J
 	public final fun getWarningSurface-0d7_KjU ()J
+	public final fun toMap ()Ljava/util/Map;
 }
 
 public final class dev/cofob/design/tokens/CfColors$Companion {
@@ -2049,6 +2050,8 @@ public final class dev/cofob/design/tokens/CfFontSize {
 public final class dev/cofob/design/tokens/CfMetrics {
 	public static final field $stable I
 	public static final field Companion Ldev/cofob/design/tokens/CfMetrics$Companion;
+	public final fun factors ()Ljava/util/Map;
+	public final fun fontSizes ()Ljava/util/Map;
 	public final fun getControlHeightLg-D9Ej5fM ()F
 	public final fun getControlHeightMd-D9Ej5fM ()F
 	public final fun getControlHeightSm-D9Ej5fM ()F
@@ -2112,6 +2115,7 @@ public final class dev/cofob/design/tokens/CfMetrics {
 	public final fun getTableCellPaddingInline-D9Ej5fM ()F
 	public final fun getTableFontSize-XSAIIZE ()J
 	public final fun getTargetSize-D9Ej5fM ()F
+	public final fun lengths ()Ljava/util/Map;
 }
 
 public final class dev/cofob/design/tokens/CfMetrics$Companion {

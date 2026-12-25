@@ -118,6 +118,23 @@ class CfNavigationTest(style: CfStyle) : StyleTest(style) {
     }
 
     @Test
+    fun sidebarScrollsToTheSelectedLink() {
+        var selected by mutableIntStateOf(15)
+        setContent {
+            CfSidebar(listOf(CfSidebarGroup("a", List(40) { CfNavItem("Link $it", it == selected) {} })), Modifier.requiredHeight(400.dp))
+        }
+        rule.onNodeWithText("Link 15").assertIsSelected().assertIsDisplayed()
+        rule.onNodeWithText("Link 0").assertIsNotDisplayed()
+        val position = rule.onNodeWithText("Link 15").getUnclippedBoundsInRoot()
+        selected = 16
+        rule.waitForIdle()
+        assertEquals(position, rule.onNodeWithText("Link 15").getUnclippedBoundsInRoot())
+        selected = 39
+        rule.waitForIdle()
+        rule.onNodeWithText("Link 39").assertIsDisplayed()
+    }
+
+    @Test
     fun tabs() {
         val tabs = listOf(
             CfTab("a", "First") {

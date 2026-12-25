@@ -39,20 +39,26 @@ import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import dev.cofob.design.tokens.CfConstants
 
-/** Heading that shows and hides its content. For more than one, use [CfAccordion]. */
+/**
+ * Heading that shows and hides its content. For more than one, use [CfAccordion].
+ *
+ * @param divided shows a line above and below. Without lines, it is lower and fits directly under other content.
+ */
 @Composable
 public fun CfDisclosure(
     heading: String,
     modifier: Modifier = Modifier,
     initiallyOpen: Boolean = false,
     animate: Boolean = true,
+    divided: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf(initiallyOpen) }
-    CfDisclosure(open, { open = it }, heading, modifier, animate, content)
+    CfDisclosure(open, { open = it }, heading, modifier, animate, divided, content)
 }
 
 /** [CfDisclosure] with its state in the app. */
@@ -63,16 +69,18 @@ public fun CfDisclosure(
     heading: String,
     modifier: Modifier = Modifier,
     animate: Boolean = true,
+    divided: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = CofobTheme.colors
     val metrics = CofobTheme.metrics
     Column(modifier.fillMaxWidth()) {
-        HorizontalDivider(color = colors.border)
-        DisclosureItem(open, onOpenChange, heading, animate) {
-            Column(Modifier.fillMaxWidth().padding(bottom = metrics.space4), content = content)
+        val space = if (divided) metrics.space4 else metrics.space2
+        if (divided) HorizontalDivider(color = colors.border)
+        DisclosureItem(open, onOpenChange, heading, animate, space) {
+            Column(Modifier.fillMaxWidth().padding(bottom = space), content = content)
         }
-        HorizontalDivider(color = colors.border)
+        if (divided) HorizontalDivider(color = colors.border)
     }
 }
 
@@ -82,6 +90,7 @@ internal fun DisclosureItem(
     onOpenChange: (Boolean) -> Unit,
     heading: String,
     animate: Boolean,
+    space: Dp = CofobTheme.metrics.space4,
     content: @Composable () -> Unit,
 ) {
     val colors = CofobTheme.colors
@@ -114,7 +123,7 @@ internal fun DisclosureItem(
                 }
             }
             .heightIn(min = LocalMinimumInteractiveComponentSize.current)
-            .padding(vertical = metrics.space4),
+            .padding(vertical = space),
         Arrangement.spacedBy(metrics.space4),
         Alignment.CenterVertically,
     ) {
