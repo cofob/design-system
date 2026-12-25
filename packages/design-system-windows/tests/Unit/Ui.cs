@@ -65,7 +65,11 @@ public static partial class Ui
     /// <summary>Adds the control to the window and waits for the layout.</summary>
     public static async Task<T> Show<T>(this App app, T element) where T : FrameworkElement
     {
+        // On a busy computer the control can load later than the time of Settle.
+        TaskCompletionSource loaded = new();
+        element.Loaded += (_, _) => loaded.TrySetResult();
         app.Root.Children.Add(element);
+        await loaded.Task.WaitAsync(TimeSpan.FromSeconds(10));
         await Settle();
         return element;
     }

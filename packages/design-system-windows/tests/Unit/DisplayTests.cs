@@ -88,9 +88,12 @@ public class DisplayTests
             Assert.AreEqual("30%", bar.Part<TextBlock>("ValueText").Text);
             var range = (IRangeValueProvider)peer.GetPattern(PatternInterface.RangeValue);
             Assert.IsTrue(range.IsReadOnly);
-            Assert.AreEqual(500, range.Maximum);
+            // UI Automation wants 0 to 100 for a progress bar.
+            Assert.AreEqual((0d, 100d), (range.Minimum, range.Maximum));
+            Assert.AreEqual(30, range.Value, 0.001);
             bar.ValueText = "150 of 500 GB";
             Assert.AreEqual("150 of 500 GB", peer.GetItemStatus());
+            Assert.AreEqual("150 of 500 GB", ((IValueProvider)peer.GetPattern(PatternInterface.Value)).Value);
         }
         var progress = (CfProgress)bars[0];
         progress.IsIndeterminate = true;

@@ -27,9 +27,9 @@
     </local:Example>
 
     <local:Example HorizontalContentAlignment="Stretch" Title="Link">
-        <HyperlinkButton Style="{ThemeResource CfCardButtonStyle}">
+        <HyperlinkButton AutomationProperties.LabeledBy="{x:Bind Reports}" Style="{ThemeResource CfCardButtonStyle}">
             <StackPanel>
-                <TextBlock cf:Cf.Heading="3" cf:Cf.HeadingSize="Sm" Text="Reports" />
+                <TextBlock x:Name="Reports" cf:Cf.Heading="3" cf:Cf.HeadingSize="Sm" Text="Reports" />
                 <TextBlock cf:Cf.Size="Md" Text="Open the weekly summary." />
             </StackPanel>
         </HyperlinkButton>

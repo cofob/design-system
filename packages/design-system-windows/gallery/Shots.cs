@@ -27,6 +27,9 @@ static class Shots
                 theme.ColorMode = parts[2] == "dark" ? CfColorMode.Dark : CfColorMode.Light;
                 theme.Density = parts.Length > 4 ? Enum.Parse<CfDensity>(parts[3], true) : CfDensity.Compact;
                 window.Open(names.Name);
+                // A small screen must not make the page narrower.
+                window.Page.Panel.Width = window.Page.PanelWidth;
+                ((ScrollViewer)window.Page.Content).HorizontalScrollBarVisibility = ScrollBarVisibility.Auto;
                 window.Page.Panel.FlowDirection = parts[2] == "rtl" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
                 var path = Path.Combine(folder, picture);
                 if (parts[2] == "states")

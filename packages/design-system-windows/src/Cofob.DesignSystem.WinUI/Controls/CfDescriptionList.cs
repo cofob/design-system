@@ -1,5 +1,6 @@
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Windows.Foundation;
@@ -89,7 +90,7 @@ public sealed partial class CfDescriptionList : Panel
         var children = Shown;
         foreach (var (child, index) in children.Select((child, index) => (child, index)))
         {
-            (child as CfDescription)?.Place(IsDivided, index == 0, index == children.Length - 1);
+            (child as CfDescription)?.Place(IsDivided, index, children.Length);
             child.Measure(new(width, double.PositiveInfinity));
         }
         var rows = children.Chunk(columns).ToArray();
@@ -150,8 +151,11 @@ public sealed partial class CfDescription : ContentControl
     /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new CfGroupPeer(this, () => Term, AutomationControlType.ListItem);
 
-    internal void Place(bool divided, bool first, bool last)
+    internal void Place(bool divided, int index, int count)
     {
+        AutomationProperties.SetPositionInSet(this, index + 1);
+        AutomationProperties.SetSizeOfSet(this, count);
+        var (first, last) = (index == 0, index == count - 1);
         var space = divided ? CfResources.Number(this, "CfSpace3") : 0;
         Padding = new(0, first ? 0 : space, 0, last ? 0 : space);
         BorderThickness = new(0, divided && !first ? 1 : 0, 0, 0);

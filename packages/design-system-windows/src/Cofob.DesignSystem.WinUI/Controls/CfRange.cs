@@ -63,6 +63,10 @@ public abstract partial class CfValueBar : RangeBase
     {
         base.OnValueChanged(oldValue, newValue);
         Update();
+        if (HasValue && FrameworkElementAutomationPeer.FromElement(this) is Peer peer)
+        {
+            peer.RaisePropertyChangedEvent(RangeValuePatternIdentifiers.ValueProperty, Fraction(oldValue) * 100, peer.Percent);
+        }
     }
 
     /// <inheritdoc/>
@@ -95,23 +99,33 @@ public abstract partial class CfValueBar : RangeBase
         ((UIElement)GetTemplateChild("Header")).Visibility = Label.Length > 0 || ShowValue ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    sealed partial class Peer(CfValueBar owner) : RangeBaseAutomationPeer(owner), IRangeValueProvider
+    /// <summary>A progress bar of UI Automation goes from 0 to 100. The text has the numbers of the application.</summary>
+    sealed partial class Peer(CfValueBar owner) : FrameworkElementAutomationPeer(owner), IRangeValueProvider, IValueProvider
     {
+        internal double Percent => owner.Fraction(owner.Value) * 100;
+
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ProgressBar;
         protected override string GetLocalizedControlTypeCore() => owner.Kind;
         protected override string GetNameCore() => AutomationProperties.GetName(owner) is { Length: > 0 } name ? name : owner.Label;
         protected override IList<AutomationPeer> GetChildrenCore() => [];
-        protected override object? GetPatternCore(PatternInterface patternInterface) =>
-            patternInterface != PatternInterface.RangeValue ? base.GetPatternCore(patternInterface) : owner.HasValue ? this : null;
+        protected override object? GetPatternCore(PatternInterface patternInterface) => patternInterface switch
+        {
+            PatternInterface.RangeValue => owner.HasValue ? this : null,
+            PatternInterface.Value => owner.Text.Length > 0 ? this : null,
+            _ => base.GetPatternCore(patternInterface),
+        };
 
-        // The peer of WinUI lets assistive technology change the value.
         bool IRangeValueProvider.IsReadOnly => true;
         double IRangeValueProvider.SmallChange => 0;
         double IRangeValueProvider.LargeChange => 0;
-        double IRangeValueProvider.Minimum => owner.Minimum;
-        double IRangeValueProvider.Maximum => owner.Maximum;
-        double IRangeValueProvider.Value => owner.Value;
+        double IRangeValueProvider.Minimum => 0;
+        double IRangeValueProvider.Maximum => 100;
+        double IRangeValueProvider.Value => Percent;
         void IRangeValueProvider.SetValue(double value) => throw new InvalidOperationException();
+
+        bool IValueProvider.IsReadOnly => true;
+        string IValueProvider.Value => owner.Text;
+        void IValueProvider.SetValue(string value) => throw new InvalidOperationException();
     }
 }
 
