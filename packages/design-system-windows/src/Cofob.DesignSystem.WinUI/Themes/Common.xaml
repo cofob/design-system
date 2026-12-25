@@ -938,6 +938,30 @@
         </Setter>
     </Style>
 
+    <!-- The button that sends a message of a CfChatThread again -->
+    <Style x:Key="CfChatRetryStyle" TargetType="Button">
+        <Setter Property="MinWidth" Value="24" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusSm}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <ContentPresenter
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        Background="Transparent"
+                        Content="{TemplateBinding Content}"
+                        CornerRadius="{TemplateBinding CornerRadius}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- The button that closes a ContentDialog, a CfDrawer, or a toast -->
     <Style x:Key="CfDismissButtonStyle" TargetType="Button">
         <Setter Property="Width" Value="{ThemeResource CfControlHeightSm}" />

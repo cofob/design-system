@@ -303,4 +303,223 @@ public class ChatTests
         composer.Receive(new CfUploadFile[] { new() { Name = "Route.pdf" } });
         Assert.HasCount(1, files);
     });
+
+    static CfChatMessage Text(int number, string author = "Ada") => new($"{number}", author, $"Message {number}");
+
+    static ScrollViewer Scroller(CfChatThread thread) => thread.List!.Descendants().OfType<ScrollViewer>().First();
+
+    static ListViewItem? Row(CfChatThread thread, string id) =>
+        thread.List!.Descendants().OfType<ListViewItem>().FirstOrDefault(item => (item.Content as CfChatEntry)?.Id == id);
+
+    static double Bottom(CfChatThread thread, string id)
+    {
+        var row = Row(thread, id)!;
+        return row.TransformToVisual(thread).TransformPoint(default).Y + row.ActualHeight;
+    }
+
+    static bool IsAtEnd(CfChatThread thread) => Scroller(thread).ScrollableHeight - Scroller(thread).VerticalOffset < 2;
+
+    [TestMethod]
+    public void Rows_have_groups_and_dates()
+    {
+        CfChatMessage[] messages =
+        [
+            new("1", "Ada", "One") { Time = new(2026, 7, 19, 21, 0, 0, TimeSpan.Zero) },
+            new("2", "Ada", "Two") { Time = new(2026, 7, 19, 21, 5, 0, TimeSpan.Zero) },
+            new("3", "Ada", "Three") { Time = new(2026, 7, 19, 22, 5, 0, TimeSpan.Zero) },
+            new("4", "Ada", "Ada joined") { Variant = CfMessageVariant.Event },
+            new("5", "Ada", "Five"),
+            new("6", "Ada", "Six") { IsOwn = true },
+        ];
+        var rows = CfChatRowState.Create(messages, TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin"), CultureInfo.GetCultureInfo("en-US"),
+            day => day.Day == 20 ? "Today" : null, unreadFrom: "5", selected: new List<string> { "2" });
+        Assert.AreEqual("July 19, 2026||Today|||", string.Join("|", rows.Select(row => row.Date)));
+        Assert.AreEqual("101111", string.Concat(rows.Select(row => row.StartsGroup ? 1 : 0)));
+        Assert.AreEqual("011111", string.Concat(rows.Select(row => row.EndsGroup ? 1 : 0)));
+        Assert.AreEqual("5", rows.Single(row => row.IsUnread).Message.Id);
+        Assert.AreEqual("2", rows.Single(row => row.IsSelected == true).Message.Id);
+    }
+
+    [TestMethod]
+    [DataRow("en-GB", "20 July 2026")]
+    [DataRow("de", "20. Juli 2026")]
+    public void Dates_have_no_weekday(string language, string expected)
+    {
+        var rows = CfChatRowState.Create(new CfChatMessage[] { new("1", "Ada") { Time = new(2026, 7, 20, 7, 0, 0, TimeSpan.Zero) } }, TimeZoneInfo.Utc,
+            CultureInfo.GetCultureInfo(language));
+        Assert.AreEqual(expected, rows[0].Date);
+    }
+
+    [TestMethod]
+    public void Changes_keep_the_other_rows()
+    {
+        static List<CfChatRowState> Rows(params int[] numbers) =>
+            CfChatRowState.Create(numbers.Select(number => Text(number)).ToArray(), TimeZoneInfo.Utc, CultureInfo.InvariantCulture);
+        var entries = new ObservableCollection<CfChatEntry>(Rows(1, 2, 3).Select(row => new CfChatEntry(row)));
+        var second = entries[1];
+        var changes = 0;
+        entries.CollectionChanged += (_, _) => changes++;
+        CfChatEntry.Merge(entries, Rows(-1, 0, 1, 2, 3, 4), (_, _) => { });
+        Assert.AreEqual("-1 0 1 2 3 4", string.Join(" ", entries.Select(entry => entry.Id)));
+        Assert.AreEqual(3, changes);
+        Assert.AreSame(second, entries[3]);
+        CfChatEntry.Merge(entries, Rows(4, 2, 9), (_, _) => { });
+        Assert.AreEqual("4 2 9", string.Join(" ", entries.Select(entry => entry.Id)));
+        Assert.AreSame(second, entries[1]);
+    }
+
+    [TestMethod]
+    [DataRow("Mira", "Mira is typing")]
+    [DataRow("Mira,Ada", "Mira and Ada are typing")]
+    [DataRow("Mira,Ada,Bo", "Mira, Ada and Bo are typing")]
+    [DataRow("Mira,Ada,Bo,Noor", "Several people are typing")]
+    public void Typing_names_the_people(string names, string expected) => Assert.AreEqual(expected, new CfChatLabels().Typing(names.Split(',')));
+
+    [TestMethod]
+    public Task Long_thread_creates_few_rows_and_opens_at_the_end() => Ui.Run(async app =>
+    {
+        var messages = Enumerable.Range(0, 10_000).Select(number => Text(number)).ToArray();
+        var thread = await app.Show(new CfChatThread { Width = 500, Messages = messages });
+        await Ui.Settle();
+        Assert.IsTrue(IsAtEnd(thread), $"{Scroller(thread).VerticalOffset} of {Scroller(thread).ScrollableHeight}");
+        Assert.IsNotNull(Row(thread, "9999"));
+        Assert.IsNull(Row(thread, "0"));
+        Assert.IsLessThan(100, thread.List!.Descendants().OfType<CfChatRow>().Count());
+
+        Assert.IsTrue(thread.ShowMessage("5000"));
+        await Task.Delay(500);
+        Assert.IsNotNull(Row(thread, "5000"));
+        Assert.AreEqual(thread.ActualHeight / 2, Bottom(thread, "5000") - Row(thread, "5000")!.ActualHeight / 2, 40);
+        Assert.IsLessThan(100, thread.List!.Descendants().OfType<CfChatRow>().Count());
+        Assert.IsFalse(thread.ShowMessage("none"));
+
+        thread.ScrollToEnd();
+        await Task.Delay(500);
+        Assert.IsTrue(IsAtEnd(thread), $"{Scroller(thread).VerticalOffset} of {Scroller(thread).ScrollableHeight}");
+    });
+
+    [TestMethod]
+    public Task Older_messages_do_not_move_the_thread() => Ui.Run(async app =>
+    {
+        var messages = new ObservableCollection<CfChatMessage>(Enumerable.Range(1000, 10_000).Select(number => Text(number)));
+        var thread = await app.Show(new CfChatThread { Width = 500, Messages = messages });
+        thread.ShowMessage("1010");
+        await Task.Delay(500);
+        var bottom = Bottom(thread, "1010");
+        for (var number = 999; number >= 960; number--) messages.Insert(0, Text(number));
+        await Task.Delay(500);
+        Assert.AreEqual(bottom, Bottom(thread, "1010"), 2);
+
+        // The same at the start of the list.
+        Scroller(thread).ChangeView(null, 0, null, true);
+        await Task.Delay(300);
+        bottom = Bottom(thread, "960");
+        for (var number = 959; number >= 920; number--) messages.Insert(0, Text(number));
+        await Task.Delay(500);
+        Assert.AreEqual(bottom, Bottom(thread, "960"), 2);
+        Assert.IsLessThan(100, thread.List!.Descendants().OfType<CfChatRow>().Count());
+    });
+
+    [TestMethod]
+    public Task Thread_follows_only_a_person_at_the_end() => Ui.Run(async app =>
+    {
+        var messages = new ObservableCollection<CfChatMessage>(Enumerable.Range(0, 60).Select(number => Text(number)));
+        var thread = await app.Show(new CfChatThread { Width = 500, Height = 300, Messages = messages });
+        await Ui.Settle();
+        messages.Add(Text(60));
+        await Task.Delay(300);
+        Assert.IsTrue(IsAtEnd(thread), $"{Scroller(thread).VerticalOffset} of {Scroller(thread).ScrollableHeight}");
+        thread.Typing = new[] { "Ada" };
+        await Task.Delay(300);
+        Assert.IsTrue(IsAtEnd(thread), "typing");
+
+        thread.ShowMessage("20");
+        await Task.Delay(500);
+        var offset = Scroller(thread).VerticalOffset;
+        messages.Add(Text(61));
+        messages.Add(Text(62));
+        await Task.Delay(300);
+        Assert.AreEqual(offset, Scroller(thread).VerticalOffset, 2);
+        Assert.AreEqual(2, thread.UnseenCount);
+        var button = thread.Part<Button>("NewButton");
+        Assert.AreEqual(Visibility.Visible, button.Visibility);
+        Ui.Click(button);
+        await Task.Delay(500);
+        Assert.AreEqual(0, thread.UnseenCount);
+        Assert.AreEqual(Visibility.Collapsed, button.Visibility);
+
+        thread.ShowMessage("20");
+        await Task.Delay(500);
+        Assert.AreEqual(Visibility.Visible, thread.Part<Button>("EndButton").Visibility);
+        // A message of the person goes to the end.
+        messages.Add(Text(63) with { IsOwn = true });
+        await Task.Delay(500);
+        Assert.IsTrue(IsAtEnd(thread), "own");
+        Assert.AreEqual(Visibility.Collapsed, thread.Part<Button>("EndButton").Visibility);
+    });
+
+    [TestMethod]
+    public Task Thread_opens_at_the_new_messages_and_asks_for_older_ones() => Ui.Run(async app =>
+    {
+        var requests = 0;
+        var thread = new CfChatThread { Width = 500, Height = 300, HasOlder = true, UnreadFrom = "30" };
+        thread.Messages = Enumerable.Range(0, 60).Select(number => Text(number)).ToArray();
+        thread.OlderRequested += (_, _) => requests++;
+        await app.Show(thread);
+        await Task.Delay(500);
+        var row = Row(thread, "30");
+        Assert.IsNotNull(row);
+        Assert.AreEqual(75, row.TransformToVisual(thread).TransformPoint(default).Y, 4);
+        Assert.AreEqual(0, requests);
+        Scroller(thread).ChangeView(null, 100, null, true);
+        await Task.Delay(300);
+        Scroller(thread).ChangeView(null, 50, null, true);
+        await Task.Delay(300);
+        Assert.AreEqual(1, requests);
+        thread.Messages = Enumerable.Range(-40, 100).Select(number => Text(number)).ToArray();
+        await Task.Delay(500);
+        Assert.AreEqual(1, requests);
+    });
+
+    [TestMethod]
+    public Task Message_has_a_name_a_status_and_a_checkbox() => Ui.Run(async app =>
+    {
+        var retried = "";
+        IReadOnlyList<string> selected = new[] { "1" };
+        var thread = new CfChatThread
+        {
+            Width = 500,
+            TimeZone = TimeZoneInfo.Utc,
+            Language = "en-US",
+            Messages = new CfChatMessage[]
+            {
+                new("1", "Ada", "Hello") { Time = new(2026, 7, 19, 9, 41, 0, TimeSpan.Zero), IsEdited = true },
+                new("2", "Jonas", "Hi") { IsOwn = true, Status = CfMessageStatus.Failed },
+            },
+        };
+        await app.Show(thread);
+        Assert.AreEqual("Conversation", AutomationProperties.GetName(thread.List));
+        Assert.AreEqual("Ada: Hello, Edited, 9:41 AM", AutomationProperties.GetName(Row(thread, "1")!));
+        Assert.AreEqual("Jonas: Hi, Not sent", AutomationProperties.GetName(Row(thread, "2")!));
+        Button[] Buttons() => [.. Row(thread, "2")!.Descendants().OfType<Button>()];
+        Assert.IsEmpty(Buttons());
+        thread.RetryRequested += (_, message) => retried = message.Id;
+        await Ui.Settle();
+        Ui.Click(Buttons().Single());
+        Assert.AreEqual("2", retried);
+
+        Assert.IsEmpty(thread.List!.Descendants().OfType<CheckBox>());
+        thread.SelectedIds = selected;
+        thread.SelectedIdsChanged += (_, next) => selected = next;
+        await Ui.Settle();
+        var boxes = thread.List!.Descendants().OfType<CheckBox>().ToArray();
+        Assert.AreEqual("Select message: Ada, 9:41 AM", AutomationProperties.GetName(boxes[0]));
+        Assert.IsTrue(boxes[0].IsChecked);
+        Toggle(boxes[1]);
+        Assert.AreEqual("1 2", string.Join(" ", selected));
+
+        // Own messages are at the end, and the other ones at the start.
+        var bubbles = thread.List!.Descendants().OfType<CfChatRow>().Select(row => row.Bubble!.TransformToVisual(thread).TransformPoint(default).X).ToArray();
+        Assert.IsLessThan(bubbles[1], bubbles[0]);
+    });
 }

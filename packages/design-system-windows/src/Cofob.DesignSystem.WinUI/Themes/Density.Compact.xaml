@@ -254,6 +254,13 @@
     <Thickness x:Key="CfComposerHeaderMargin">0,0,0,3</Thickness>
     <Thickness x:Key="CfComposerTextPadding">9,3</Thickness>
     <x:Double x:Key="CfComposerTextHeight">168</x:Double>
+    <Thickness x:Key="CfChatPadding">15</Thickness>
+    <Thickness x:Key="CfChatPaddingNarrow">9</Thickness>
+    <Thickness x:Key="CfChatBubblePadding">12,6</Thickness>
+    <Thickness x:Key="CfChatPillPadding">9,3</Thickness>
+    <CornerRadius x:Key="CfChatPillRadius">11.1</CornerRadius>
+    <Thickness x:Key="CfChatButtonMargin">9</Thickness>
+    <CornerRadius x:Key="CfChatEndRadius">16</CornerRadius>
     <CornerRadius x:Key="CfComposerFocusRadius">17</CornerRadius>
     <x:Double x:Key="CfTreeToggle">21</x:Double>
     <x:Double x:Key="CfTreeGlyph">10.5</x:Double>

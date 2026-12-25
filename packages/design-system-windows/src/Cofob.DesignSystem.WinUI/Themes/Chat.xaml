@@ -352,6 +352,104 @@
         </Setter>
     </Style>
 
+    <Style x:Key="CfChatItemStyle" TargetType="ListViewItem">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="AllowDrop" Value="False" />
+        <Setter Property="TabNavigation" Value="Local" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusLg}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListViewItem">
+                    <ContentPresenter
+                        HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                        Control.IsTemplateFocusTarget="True"
+                        Content="{TemplateBinding Content}"
+                        ContentTemplate="{TemplateBinding ContentTemplate}"
+                        CornerRadius="{TemplateBinding CornerRadius}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="cf:CfChatThread">
+        <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Background" Value="{ThemeResource CfChatCanvasBrush}" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadius2xl}" />
+        <Setter Property="MaxWidth" Value="704" />
+        <Setter Property="MaxHeight" Value="512" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfChatThread">
+                    <Grid
+                        x:Name="Root"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <cf:CfChatCanvas />
+                        <ListView
+                            x:Name="List"
+                            Background="Transparent"
+                            IsSwipeEnabled="False"
+                            ItemContainerStyle="{StaticResource CfChatItemStyle}"
+                            SelectionMode="None">
+                            <ListView.ItemContainerTransitions>
+                                <TransitionCollection />
+                            </ListView.ItemContainerTransitions>
+                            <ListView.FooterTransitions>
+                                <TransitionCollection />
+                            </ListView.FooterTransitions>
+                            <ListView.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <ItemsStackPanel ItemsUpdatingScrollMode="KeepLastItemInView" />
+                                </ItemsPanelTemplate>
+                            </ListView.ItemsPanel>
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <cf:CfChatRow />
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <Button
+                            x:Name="NewButton"
+                            Margin="{ThemeResource CfChatButtonMargin}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Bottom"
+                            cf:Cf.Size="Sm"
+                            cf:Cf.Variant="Secondary"
+                            Visibility="Collapsed">
+                            <StackPanel Orientation="Horizontal" Spacing="{ThemeResource CfSpace2}">
+                                <TextBlock x:Name="NewText" VerticalAlignment="Center" />
+                                <cf:CfBadge x:Name="NewCount" cf:Cf.Tone="Accent" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            x:Name="EndButton"
+                            Margin="{ThemeResource CfChatButtonMargin}"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Bottom"
+                            cf:Cf.IsIconOnly="True"
+                            cf:Cf.Variant="Secondary"
+                            CornerRadius="{ThemeResource CfChatEndRadius}"
+                            Visibility="Collapsed">
+                            <FontIcon Glyph="&#xE70D;" />
+                        </Button>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="cf:CfMessageComposer">
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />

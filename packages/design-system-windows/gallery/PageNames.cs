@@ -135,6 +135,7 @@ public record PageNames(
         new("LinkPreview", Dark: true),
         new("AttachmentList", Dark: true, Rtl: true, Dense: true),
         new("MessageQuote", Dark: true, Rtl: true),
+        new("ChatThread", Dark: true, Rtl: true, Dense: true),
         new("MessageComposer", Dark: true, Rtl: true, Dense: true),
         new("Reactions", Dark: true),
         new("Poll", Dark: true, Rtl: true),
