@@ -24,7 +24,9 @@ import { cloneCommand, nativeSetup } from "../../native/setup";
       nativeSetup.map(({ title, requirements, install, theme, options, directory }) => (
         <Fragment>
           <h2>{title}</h2>
-          <p>{requirements}</p>
+          <p>
+            <InlineCode text={requirements} />
+          </p>
           <CodeBlock code={install.code} lang={install.language} label={`${title} package`} />
           <CodeBlock code={theme.code} lang={theme.language} label={`${title} theme`} />
           <p>

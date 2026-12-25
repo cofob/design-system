@@ -14,7 +14,8 @@ Add `CfTheme` after `XamlControlsResources` in `App.xaml`:
 </ResourceDictionary.MergedDictionaries>
 ```
 
-Call `Register(window)` after you set the content of a window. The window then follows `ColorMode` and `Density`.
+Call `CfTheme.Current.Register(window)` after you set the content of a window. The window then follows `ColorMode`
+and `Density`.
 
 An application without XAML extends `CfApplication`:
 

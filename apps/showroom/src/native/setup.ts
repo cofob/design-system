@@ -27,17 +27,19 @@ export const nativeSetup: NativeSetup[] = [
     requirements: "Windows 11 24H2 (10.0.26100), .NET 11, and Windows App SDK 2.7.",
     install: {
       language: "xml",
-      code: `<ProjectReference Include="../design-system/packages/design-system-windows/src/Cofob.DesignSystem.WinUI/Cofob.DesignSystem.WinUI.csproj" />`,
+      code: `<!-- project file -->
+<ProjectReference Include="../design-system/packages/design-system-windows/src/Cofob.DesignSystem.WinUI/Cofob.DesignSystem.WinUI.csproj" />`,
     },
     theme: {
       language: "xml",
-      code: `<ResourceDictionary.MergedDictionaries>
+      code: `<!-- App.xaml -->
+<ResourceDictionary.MergedDictionaries>
     <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
     <cf:CfTheme xmlns:cf="using:Cofob.DesignSystem" Style="Cofob" ColorMode="System" Density="Compact" />
 </ResourceDictionary.MergedDictionaries>`,
     },
     options:
-      "Call `Register(window)` of the theme after you set the content of a window. `Style` is `Cofob` or `System`. `Density` is `Comfortable`, `Compact`, or `Dense`, and `Cf.Density` sets it for one element.",
+      "Call `CfTheme.Current.Register(window)` after you set the content of a window. `Style` is `Cofob` or `System`. `Density` is `Comfortable`, `Compact`, or `Dense`, and `Cf.Density` sets it for one element.",
     directory: "packages/design-system-windows",
   },
   {
@@ -46,8 +48,17 @@ export const nativeSetup: NativeSetup[] = [
     requirements: "macOS 27 or iOS 27, and Swift 6.4.",
     install: {
       language: "swift",
-      code: `.package(path: "../design-system/packages/design-system-apple")
-.product(name: "CofobDesign", package: "design-system-apple")`,
+      code: `// Package.swift
+platforms: [.macOS(.v27), .iOS(.v27)],
+dependencies: [
+  .package(path: "../design-system/packages/design-system-apple")
+],
+targets: [
+  .executableTarget(
+    name: "App",
+    dependencies: [.product(name: "CofobDesign", package: "design-system-apple")]
+  )
+]`,
     },
     theme: {
       language: "swift",
@@ -65,14 +76,17 @@ WindowGroup {
   {
     tab: "kotlin",
     title: "Android",
-    requirements: "Android 11 (API 30) and Jetpack Compose.",
+    requirements:
+      "Android 11 (API 30), `compileSdk` 37.1, and the Android Gradle plugin 9.5.3 with the Compose plugin.",
     install: {
       language: "kotlin",
       code: `// settings.gradle.kts
 includeBuild("../design-system/packages/design-system-android")
 
 // build.gradle.kts
-implementation("design-system-android:core")`,
+implementation("design-system-android:core")
+implementation("androidx.activity:activity-compose:1.13.1")
+implementation("androidx.compose.material3:material3")`,
     },
     theme: {
       language: "kotlin",
@@ -92,14 +106,25 @@ implementation("design-system-android:core")`,
     requirements: "Rust 1.101 and gpui 0.3, on Windows, macOS, or Linux.",
     install: {
       language: "toml",
-      code: `cofob-design-system = { path = "../design-system/packages/design-system-gpui" }`,
+      code: `# Cargo.toml
+[dependencies]
+cofob-design-system = { path = "../design-system/packages/design-system-gpui" }
+gpui = "0.3"
+gpui-kit = { version = "1.1", default-features = false }`,
     },
     theme: {
       language: "rust",
-      code: `cofob_design_system::init(cx);
-Theme::set_color_mode(ColorMode::System, cx);
-Theme::set_density(Density::Compact, cx);
-open_window(WindowOptions::default(), cx, |_, cx| cx.new(|_| App)).detach();`,
+      code: `use cofob_design_system::{ColorMode, Density, Theme, open_window};
+use gpui::{AppContext, WindowOptions};
+
+fn main() {
+    gpui_kit::platform::application().run(|cx| {
+        cofob_design_system::init(cx);
+        Theme::set_color_mode(ColorMode::System, cx);
+        Theme::set_density(Density::Compact, cx);
+        open_window(WindowOptions::default(), cx, |_, cx| cx.new(|_| App)).detach();
+    });
+}`,
     },
     options:
       "There is one style, `cofob`. The density is `Comfortable`, `Compact`, which is the default, or `Dense`. `density` of `DensityExt` sets it for one element.",
