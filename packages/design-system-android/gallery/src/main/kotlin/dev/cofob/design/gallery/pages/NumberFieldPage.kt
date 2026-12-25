@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.cofob.design.CfButton
 import dev.cofob.design.CfButtonVariant
+import dev.cofob.design.CfForm
 import dev.cofob.design.CfNumberField
 import dev.cofob.design.CfSize
 import dev.cofob.design.CfTable
@@ -202,6 +203,15 @@ fun NumberFieldTableRowExample() {
     )
 }
 
+@Composable
+fun NumberFieldFormExample() {
+    var amount by remember { mutableStateOf<Double?>(null) }
+    CfForm {
+        CfNumberField(amount, { amount = it }, label = "Amount, €", min = 5.0, step = 5.0, required = true)
+        CfButton(onClick = {}) { Text("Donate") }
+    }
+}
+
 val NumberFieldPage = Page(
     "NumberField",
     listOf(
@@ -217,6 +227,7 @@ val NumberFieldPage = Page(
         Example("Undo history") { NumberFieldHistoryExample() },
         Example("Property panel") { NumberFieldPropertyPanelExample() },
         Example("In a table row") { NumberFieldTableRowExample() },
+        Example("In a form") { NumberFieldFormExample() },
     ),
     control = true,
 )

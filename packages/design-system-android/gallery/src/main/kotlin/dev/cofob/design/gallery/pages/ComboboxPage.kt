@@ -1,12 +1,15 @@
 package dev.cofob.design.gallery.pages
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.error
+import dev.cofob.design.CfButton
 import dev.cofob.design.CfCombobox
+import dev.cofob.design.CfForm
 import dev.cofob.design.CfOption
 import dev.cofob.design.cfComboboxLabels
 import dev.cofob.design.gallery.Example
@@ -100,6 +103,16 @@ fun ComboboxDisabledExample() {
     CfCombobox(frameworks, "react", {}, label = "Library", hint = "Set by the project.", enabled = false)
 }
 
+@Composable
+fun ComboboxFormExample() {
+    val countries = listOf(CfOption("ee", "Estonia"), CfOption("fi", "Finland"), CfOption("lv", "Latvia"))
+    var country by remember { mutableStateOf<String?>(null) }
+    CfForm {
+        CfCombobox(countries, country, { country = it }, label = "Country", hint = "Used for the invoice.", required = true)
+        CfButton(onClick = {}) { Text("Continue") }
+    }
+}
+
 val ComboboxPage = Page(
     "Combobox",
     listOf(
@@ -110,6 +123,7 @@ val ComboboxPage = Page(
         Example("Failed search") { ComboboxSearchErrorExample() },
         Example("Descriptions and clear button") { ComboboxDescriptionsExample() },
         Example("Disabled") { ComboboxDisabledExample() },
+        Example("In a form") { ComboboxFormExample() },
     ),
     control = true,
 )

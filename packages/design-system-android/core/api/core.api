@@ -332,8 +332,8 @@ public final class dev/cofob/design/CfFormKt {
 }
 
 public final class dev/cofob/design/CfFormatKt {
-	public static final fun cfFormatBytes (JLdev/cofob/design/CfByteUnits;Landroidx/compose/runtime/Composer;II)Ljava/lang/String;
-	public static final fun cfFormatNumber (Ljava/lang/Number;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Ljava/lang/String;
+	public static final fun cfFormatBytes (JLdev/cofob/design/CfByteUnits;Ljava/util/Locale;Landroidx/compose/runtime/Composer;II)Ljava/lang/String;
+	public static final fun cfFormatNumber (Ljava/lang/Number;Ljava/util/Locale;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Ljava/lang/String;
 }
 
 public final class dev/cofob/design/CfHeadingKt {
@@ -433,7 +433,7 @@ public final class dev/cofob/design/CfListboxKt {
 }
 
 public final class dev/cofob/design/CfLogKt {
-	public static final fun CfLog (Ljava/util/List;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/time/ZoneId;ZZLandroidx/compose/foundation/lazy/LazyListState;Landroidx/compose/runtime/Composer;II)V
+	public static final fun CfLog (Ljava/util/List;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/time/ZoneId;Ljava/util/Locale;ZZLandroidx/compose/foundation/lazy/LazyListState;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class dev/cofob/design/CfLogLine {
@@ -627,7 +627,7 @@ public final class dev/cofob/design/CfRadioKt {
 }
 
 public final class dev/cofob/design/CfRelativeTimeKt {
-	public static final fun CfRelativeTime (Ljava/time/Instant;Landroidx/compose/ui/Modifier;Ljava/time/Instant;Ljava/time/ZoneId;Landroidx/compose/runtime/Composer;II)V
+	public static final fun CfRelativeTime (Ljava/time/Instant;Landroidx/compose/ui/Modifier;Ljava/time/Instant;Ljava/time/ZoneId;Ljava/util/Locale;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class dev/cofob/design/CfResponsiveImageKt {

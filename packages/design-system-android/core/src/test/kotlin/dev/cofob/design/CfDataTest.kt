@@ -1,5 +1,6 @@
 package dev.cofob.design
 
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.Text
@@ -46,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import java.time.Instant
 import java.time.ZoneOffset
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -55,7 +57,7 @@ import org.junit.Test
 /** The table, the list, the tree, and the log. */
 @OptIn(ExperimentalTestApi::class)
 class CfDataTest(style: CfStyle) : StyleTest(style) {
-    private var composed = mutableSetOf<Int>()
+    private val composed = mutableListOf<Int>()
 
     private fun numberColumn() = CfTableColumn<Int>("Number", sortKey = "number") {
         composed += it
@@ -74,6 +76,12 @@ class CfDataTest(style: CfStyle) : StyleTest(style) {
         rule.onNodeWithText("Row 9999").assertIsDisplayed()
         rule.onNodeWithText("Number").assertIsDisplayed()
         assertTrue("${composed.size} rows", composed.size < 60)
+        // Scrolling does not draw a visible row again.
+        composed.clear()
+        rule.runOnIdle { runBlocking { state.scrollToItem(5_000) } }
+        rule.runOnIdle { runBlocking { state.scrollBy(40f) } }
+        rule.waitForIdle()
+        assertEquals(composed.distinct(), composed)
     }
 
     @Test

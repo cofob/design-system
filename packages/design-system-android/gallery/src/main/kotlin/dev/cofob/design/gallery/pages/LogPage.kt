@@ -4,11 +4,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.cofob.design.CfButton
 import dev.cofob.design.CfLog
@@ -18,7 +21,9 @@ import dev.cofob.design.CfPanel
 import dev.cofob.design.gallery.Example
 import dev.cofob.design.gallery.Page
 import java.time.Instant
+import java.time.ZoneId
 import java.time.ZoneOffset
+import java.util.Locale
 
 private val serverLines = listOf(
     CfLogLine(1, "Listening on port 8080", Instant.parse("2026-07-14T08:41:07Z"), "info"),
@@ -59,6 +64,14 @@ fun LogOutputExample() {
     }
 }
 
+@Composable
+fun LogLocaleExample() {
+    val lines = listOf(CfLogLine(1, "سرور شروع به کار کرد", Instant.parse("2026-07-14T08:41:07Z")))
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        CfLog(lines, label = "گزارش سرور", timeZone = ZoneId.of("Asia/Tehran"), locale = Locale.forLanguageTag("fa"))
+    }
+}
+
 val LogPage = Page(
     "Log",
     listOf(
@@ -66,5 +79,6 @@ val LogPage = Page(
         Example("New lines") { LogNewLinesExample() },
         Example("Search") { LogSearchExample() },
         Example("Command output") { LogOutputExample() },
+        Example("Locale and time zone") { LogLocaleExample() },
     ),
 )

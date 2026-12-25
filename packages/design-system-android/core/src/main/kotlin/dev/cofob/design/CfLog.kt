@@ -78,6 +78,7 @@ public fun CfLog(
     modifier: Modifier = Modifier,
     query: String = "",
     timeZone: ZoneId = ZoneId.systemDefault(),
+    locale: Locale = currentLocale(),
     announce: Boolean = false,
     bordered: Boolean = true,
     state: LazyListState = rememberLazyListState(lines.lastIndex.coerceAtLeast(0)),
@@ -86,7 +87,6 @@ public fun CfLog(
     val metrics = CofobTheme.metrics
     val shape = RoundedCornerShape(metrics.radiusLg)
     val frame = if (bordered) Modifier.clip(shape).border(1.dp, colors.border, shape) else Modifier
-    val locale = currentLocale()
     val format = remember(timeZone, locale) {
         DateTimeFormatter.ofPattern("HH:mm:ss", locale).withDecimalStyle(DecimalStyle.of(locale)).withZone(timeZone)
     }

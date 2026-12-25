@@ -30,8 +30,8 @@ public fun CfRelativeTime(
     modifier: Modifier = Modifier,
     now: Instant? = null,
     timeZone: ZoneId = ZoneId.systemDefault(),
+    locale: Locale = currentLocale(),
 ) {
-    val locale = currentLocale()
     val time by produceState(now ?: Instant.now(), value, now) {
         while (now == null) {
             this.value = Instant.now()

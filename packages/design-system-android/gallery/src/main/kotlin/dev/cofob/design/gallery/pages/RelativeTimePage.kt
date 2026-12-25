@@ -10,6 +10,8 @@ import dev.cofob.design.CfRelativeTime
 import dev.cofob.design.gallery.Example
 import dev.cofob.design.gallery.Page
 import java.time.Instant
+import java.time.ZoneId
+import java.util.Locale
 
 /** A fixed time, so that the pictures do not change. */
 private val now = Instant.parse("2026-12-23T15:04:00Z")
@@ -31,10 +33,21 @@ fun RelativeTimeUnitsExample() {
     }
 }
 
+@Composable
+fun RelativeTimeLocaleExample() {
+    CfRelativeTime(
+        Instant.parse("2020-03-14T09:26:00Z"),
+        now = now,
+        timeZone = ZoneId.of("Europe/Berlin"),
+        locale = Locale.GERMAN,
+    )
+}
+
 val RelativeTimePage = Page(
     "RelativeTime",
     listOf(
         Example("Basic") { RelativeTimeExample() },
         Example("Units") { RelativeTimeUnitsExample() },
+        Example("Locale and time zone") { RelativeTimeLocaleExample() },
     ),
 )

@@ -2,6 +2,7 @@ package dev.cofob.design.gallery.pages
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -9,9 +10,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
+import dev.cofob.design.CfButton
+import dev.cofob.design.CfForm
 import dev.cofob.design.CfOption
 import dev.cofob.design.CfSegmentedControl
 import dev.cofob.design.CfSize
+import dev.cofob.design.CfTextField
 import dev.cofob.design.gallery.Example
 import dev.cofob.design.gallery.Page
 import dev.cofob.design.gallery.label
@@ -71,6 +75,16 @@ fun SegmentedControlFullWidthExample() {
     CfSegmentedControl(cycles, cycle, { cycle = it }, label = "Billing", fullWidth = true)
 }
 
+@Composable
+fun SegmentedControlFormExample() {
+    var cycle by remember { mutableStateOf("year") }
+    CfForm {
+        CfTextField(rememberTextFieldState(), label = "Team name")
+        CfSegmentedControl(cycles, cycle, { cycle = it }, label = "Billing", fullWidth = true)
+        CfButton(onClick = {}) { Text("Continue") }
+    }
+}
+
 val SegmentedControlPage = Page(
     "SegmentedControl",
     listOf(
@@ -79,6 +93,7 @@ val SegmentedControlPage = Page(
         Example("Disabled") { SegmentedControlDisabledExample() },
         Example("Filter with a hidden label") { SegmentedControlFilterExample() },
         Example("Full width") { SegmentedControlFullWidthExample() },
+        Example("In a form") { SegmentedControlFormExample() },
     ),
     control = true,
 )

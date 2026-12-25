@@ -9,6 +9,7 @@ import dev.cofob.design.CfByteUnits
 import dev.cofob.design.cfFormatBytes
 import dev.cofob.design.gallery.Example
 import dev.cofob.design.gallery.Page
+import java.util.Locale
 
 @Composable
 fun FormatBytesExample() {
@@ -23,10 +24,16 @@ fun FormatBytesUnitsExample() {
     }
 }
 
+@Composable
+fun FormatBytesLocaleExample() {
+    Text(cfFormatBytes(1_536_000, locale = Locale.FRENCH))
+}
+
 val FormatBytesPage = Page(
     "FormatBytes",
     listOf(
         Example("Basic") { FormatBytesExample() },
         Example("Units") { FormatBytesUnitsExample() },
+        Example("Locale") { FormatBytesLocaleExample() },
     ),
 )
