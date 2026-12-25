@@ -723,16 +723,25 @@
                             Foreground="{ThemeResource CfTextMutedBrush}"
                             LineHeight="{ThemeResource CfLineSm}"
                             Text="{TemplateBinding Description}" />
-                        <TextBlock
-                            x:Name="Meta"
+                        <StackPanel
                             Grid.Column="2"
-                            Margin="{ThemeResource CfListItemEndMargin}"
                             HorizontalAlignment="Right"
                             VerticalAlignment="Center"
-                            FontSize="{ThemeResource CfFontXs}"
-                            FontWeight="Normal"
-                            Text="{TemplateBinding Meta}"
-                            Typography.NumeralAlignment="Tabular" />
+                            Orientation="Horizontal">
+                            <ContentPresenter
+                                x:Name="MetaIcon"
+                                Margin="{ThemeResource CfListItemEndMargin}"
+                                VerticalAlignment="Center"
+                                FontSize="{ThemeResource CfFontXs}" />
+                            <TextBlock
+                                x:Name="Meta"
+                                Margin="{ThemeResource CfListItemEndMargin}"
+                                VerticalAlignment="Center"
+                                FontSize="{ThemeResource CfFontXs}"
+                                FontWeight="Normal"
+                                Text="{TemplateBinding Meta}"
+                                Typography.NumeralAlignment="Tabular" />
+                        </StackPanel>
                         <ContentPresenter
                             x:Name="Trailing"
                             Grid.Column="2"

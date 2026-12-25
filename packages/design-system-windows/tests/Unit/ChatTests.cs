@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
 using Windows.System;
 
 namespace Cofob.DesignSystem.Tests;
@@ -302,6 +303,10 @@ public class ChatTests
     public Task Composer_takes_files_only_with_a_listener() => Ui.Run(async app =>
     {
         var composer = await app.Show(new CfMessageComposer { Width = 400 });
+        composer.ToggleTextMark("**");
+        Assert.AreEqual("****", composer.Value);
+        composer.ToggleTextMark("**");
+        Assert.AreEqual("", composer.Value);
         Assert.IsFalse(composer.AllowDrop);
         IReadOnlyList<CfUploadFile> files = Array.Empty<CfUploadFile>();
         composer.FilesReceived += (_, added) => files = added;
@@ -498,6 +503,32 @@ public class ChatTests
         await Ui.Settle();
         await Ui.Until(() => thread.IsSettled && Scroller(thread).VerticalOffset > 300);
         Assert.AreEqual(1, requests);
+    });
+
+    /// <summary>A new reaction makes the row again. The button in it keeps the focus.</summary>
+    [TestMethod]
+    public Task Changed_message_keeps_the_focus() => Ui.Run(async app =>
+    {
+        var button = new Button { Content = "Vote" };
+        Func<UIElement> content = () => button;
+        var message = new CfChatMessage("1", "Mira", "Poll") { Content = content };
+        var menus = 0;
+        var thread = new CfChatThread { Width = 500, Messages = new[] { message } };
+        thread.MessageFlyout = _ =>
+        {
+            menus++;
+            return null;
+        };
+        await app.Show(thread);
+        await Arrive(thread, "1");
+        Assert.IsTrue(button.Focus(FocusState.Programmatic));
+        thread.Messages = new[] { message with { IsEdited = true } };
+        await Arrive(thread, "1");
+        Assert.AreEqual(button, FocusManager.GetFocusedElement(app.Root.XamlRoot));
+        thread.Messages = new[] { message with { Content = null } };
+        await Arrive(thread, "1");
+        Assert.AreEqual(thread.RowOf("1"), FocusManager.GetFocusedElement(app.Root.XamlRoot));
+        Assert.AreEqual(0, menus);
     });
 
     /// <summary>A row that the list removed must not stay for a screen reader.</summary>
