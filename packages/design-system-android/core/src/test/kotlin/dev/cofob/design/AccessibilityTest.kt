@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -301,5 +303,34 @@ class AccessibilityTest(private val style: CfStyle, private val colorMode: CfCol
                 CfDensity.entries.map { arrayOf(style, mode, it) }
             }
         }
+    }
+
+    @Test
+    fun navigation() = check {
+        val items = listOf("Home", "Inbox").mapIndexed { index, label ->
+            CfNavItem(label, index == 0, { Icon(CfIcons.Search, contentDescription = null) }, badge = "3") {}
+        }
+        CfNavScaffold(items, Modifier.requiredHeight(200.dp), topBar = { CfNavbar({ Text("Title") }) }) {}
+        CfTabNav(items.map { CfNavItem("Go to ${it.label}", it.selected) {} })
+    }
+
+    @Test
+    fun sidebar() = check {
+        val items = listOf("Home", "Inbox").mapIndexed { index, label -> CfNavItem(label, index == 0, badge = "3") {} }
+        CfSidebar(listOf(CfSidebarGroup("a", items, "Group", collapsible = true)))
+    }
+
+    @Test
+    fun tabs() = check {
+        CfTabs(listOf(CfTab("a", "First") { Text("Content") }, CfTab("b", "Second") {}))
+        CfTabs(listOf(CfTab("a", "Profile") { Text("Name") }, CfTab("b", "Security") {}), vertical = true)
+    }
+
+    @Test
+    fun panels() = check {
+        CfPanel(Modifier.requiredHeight(150.dp), title = "Panel", description = "Description", footer = { CfStatusBar { Text("Status") } }) {
+            Text("Content")
+        }
+        CfActionBar({ CfButton(onClick = {}) { Text("Save") } }) { Text("Not saved") }
     }
 }

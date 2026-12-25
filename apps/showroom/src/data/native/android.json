@@ -86,16 +86,24 @@
     "styles": ["cofob", "system"]
   },
   "Splitter": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSplitter",
+    "styles": ["cofob", "system"]
   },
   "Panel": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPanel",
+    "styles": ["cofob", "system"]
   },
   "StatusBar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfStatusBar",
+    "styles": ["cofob", "system"]
   },
   "ActionBar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfActionBar",
+    "styles": ["cofob", "system"]
   },
   "Separator": {
     "state": "done",
@@ -464,7 +472,10 @@
     "state": "planned"
   },
   "Sidebar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSidebar",
+    "styles": ["cofob", "system"],
+    "note": "CfSidebarScaffold puts it into a drawer below 768 dp."
   },
   "CommandPalette": {
     "state": "done",
@@ -507,13 +518,18 @@
     "note": "Opens after a long press, with the right mouse button, and with the menu key."
   },
   "MenuBar": {
-    "state": "planned"
+    "state": "none",
+    "reason": "Android has no menu bar. Put a DropdownMenu into the Navbar."
   },
   "Tabs": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTabs",
+    "styles": ["cofob", "system"]
   },
   "TabNav": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTabNav",
+    "styles": ["cofob", "system"]
   },
   "Accordion": {
     "state": "done",
@@ -548,7 +564,10 @@
     "styles": ["cofob", "system"]
   },
   "Navbar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfNavbar",
+    "styles": ["cofob", "system"],
+    "note": "The links are in CfNavScaffold: a bar at the bottom of a phone, and a rail from 600 dp."
   },
   "Footer": {
     "state": "none",

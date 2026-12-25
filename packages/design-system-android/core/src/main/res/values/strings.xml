@@ -74,4 +74,6 @@
     <string name="cf_confirm_error">The action failed. Try again.</string>
     <string name="cf_menu">Menu</string>
     <string name="cf_popover">Details</string>
+    <string name="cf_navigation">Navigation</string>
+    <string name="cf_resize">Resize</string>
 </resources>

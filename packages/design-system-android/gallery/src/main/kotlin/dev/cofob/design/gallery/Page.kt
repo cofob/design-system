@@ -3,6 +3,7 @@ package dev.cofob.design.gallery
 import androidx.compose.runtime.Composable
 import dev.cofob.design.CfSize
 import dev.cofob.design.gallery.pages.AccordionPage
+import dev.cofob.design.gallery.pages.ActionBarPage
 import dev.cofob.design.gallery.pages.AlertPage
 import dev.cofob.design.gallery.pages.AppShellPage
 import dev.cofob.design.gallery.pages.AvatarPage
@@ -48,9 +49,11 @@ import dev.cofob.design.gallery.pages.KbdPage
 import dev.cofob.design.gallery.pages.LinkPage
 import dev.cofob.design.gallery.pages.ListboxPage
 import dev.cofob.design.gallery.pages.MeterPage
+import dev.cofob.design.gallery.pages.NavbarPage
 import dev.cofob.design.gallery.pages.NumberFieldPage
 import dev.cofob.design.gallery.pages.PageLinksPage
 import dev.cofob.design.gallery.pages.PaginationPage
+import dev.cofob.design.gallery.pages.PanelPage
 import dev.cofob.design.gallery.pages.PasswordInputPage
 import dev.cofob.design.gallery.pages.PopoverPage
 import dev.cofob.design.gallery.pages.ProgressPage
@@ -63,16 +66,21 @@ import dev.cofob.design.gallery.pages.SectionPage
 import dev.cofob.design.gallery.pages.SegmentedControlPage
 import dev.cofob.design.gallery.pages.SelectPage
 import dev.cofob.design.gallery.pages.SeparatorPage
+import dev.cofob.design.gallery.pages.SidebarPage
 import dev.cofob.design.gallery.pages.SkeletonPage
 import dev.cofob.design.gallery.pages.SliderPage
 import dev.cofob.design.gallery.pages.SpinnerPage
 import dev.cofob.design.gallery.pages.SplitPage
+import dev.cofob.design.gallery.pages.SplitterPage
 import dev.cofob.design.gallery.pages.StackPage
 import dev.cofob.design.gallery.pages.StatPage
+import dev.cofob.design.gallery.pages.StatusBarPage
 import dev.cofob.design.gallery.pages.StatusIndicatorPage
 import dev.cofob.design.gallery.pages.StepperPage
 import dev.cofob.design.gallery.pages.SwatchPage
 import dev.cofob.design.gallery.pages.SwitchPage
+import dev.cofob.design.gallery.pages.TabNavPage
+import dev.cofob.design.gallery.pages.TabsPage
 import dev.cofob.design.gallery.pages.TagPage
 import dev.cofob.design.gallery.pages.TagsInputPage
 import dev.cofob.design.gallery.pages.TextFieldPage
@@ -183,6 +191,14 @@ val pages = listOf(
     PaginationPage,
     PageLinksPage,
     BreadcrumbsPage,
+    NavbarPage,
+    SidebarPage,
+    TabsPage,
+    TabNavPage,
+    SplitterPage,
+    PanelPage,
+    StatusBarPage,
+    ActionBarPage,
     DialogPage,
     ConfirmDialogPage,
     DrawerPage,

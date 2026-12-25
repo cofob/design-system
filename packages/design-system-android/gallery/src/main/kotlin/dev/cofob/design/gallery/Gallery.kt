@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -35,6 +36,7 @@ fun Gallery(page: Page?, onPageChange: (Page?) -> Unit, settings: @Composable Co
     Scaffold { insets ->
         Column(
             Modifier
+                .consumeWindowInsets(insets)
                 .padding(top = insets.calculateTopPadding())
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = insets.calculateBottomPadding())
