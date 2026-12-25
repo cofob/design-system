@@ -70,7 +70,7 @@ the last column come from the class `Cf`. In C# they are also properties of the 
 | `Button`                | `Button`                             | `Content`, `IsEnabled`                                                                                                                                            | `Variant`, `Size`, `IsLoading`, `StartIcon`, `EndIcon`                        |
 | `IconButton`            | `Button`                             | `Content`                                                                                                                                                         | `IsIconOnly`, `Badge`, `BadgeLabel`, `Variant`, `Size`                        |
 | `ButtonGroup`           | `CfButtonGroup`                      | `Orientation`, `IsAttached`                                                                                                                                       |                                                                               |
-| `Form`                  | `CfForm`                             | `Errors`, `Summary`, `IsPending`, `Submitted`, `CfForm.IsSubmit`                                                                                                  |                                                                               |
+| `Form`                  | `CfForm`                             | `Errors`, `Summary`, `Action`, `IsPending`, `Submitted`, `CfForm.IsSubmit`                                                                                        |                                                                               |
 | `Field`                 | `CfField`                            | `Header`, `Description`                                                                                                                                           | `Error`, `IsRequired`                                                         |
 | `Fieldset`              | `CfFieldset`                         | `Header`, `Description`                                                                                                                                           | `Error`                                                                       |
 | `FieldLayout`           | `CfFieldLayout`                      | `LabelWidth`, `IsStacked`                                                                                                                                         |                                                                               |
@@ -195,8 +195,9 @@ While `IsLoading` is true, do not set `IsEnabled`. In the style `System`, `Size`
 
 Open dialogs with `Cf.ShowAsync(dialog, owner)`, in C# `dialog.ShowAsync(button)`, and not with the `ShowAsync` of WinUI. It
 sets the window, the color mode, the density, and the direction, and returns the focus. A window shows one dialog at a time.
-Set `CfForm.IsSubmit` on a dialog
-whose content is a `CfForm`: the primary button then submits the form, and the dialog stays open while a required field is empty.
+Set `CfForm.IsSubmit` on a dialog whose content is a `CfForm`: the primary button then submits the form, and the dialog stays
+open while a required field is empty. `Action` of the form sends the values: the button shows that it runs, and the dialog
+closes if the result is true.
 Put `CfToastViewport` over the other content of the window. An open dialog covers it.
 
 A table, a log, and a tree create only the rows on the screen. Give a long table a `Height` or a `MaxHeight`, and do not put

@@ -254,6 +254,18 @@ public class FieldTests
         form.IsPending = true;
         Ui.Click(submit);
         Assert.AreEqual(1, submitted);
+        form.IsPending = false;
+
+        var answer = new TaskCompletionSource<bool>();
+        form.Action = () => answer.Task;
+        Ui.Click(submit);
+        Assert.IsTrue(submit.IsLoading);
+        Ui.Click(submit);
+        Assert.AreEqual(2, submitted);
+        answer.SetResult(true);
+        await Ui.Settle();
+        Assert.IsFalse(submit.IsLoading);
+        Assert.IsFalse(form.IsPending);
     });
 
     [TestMethod]

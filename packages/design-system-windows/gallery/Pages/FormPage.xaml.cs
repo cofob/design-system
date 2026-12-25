@@ -2,7 +2,11 @@ namespace Cofob.Gallery.Pages;
 
 public sealed partial class FormPage : GalleryPage
 {
-    public FormPage() => InitializeComponent();
+    public FormPage()
+    {
+        InitializeComponent();
+        Account.Action = Register;
+    }
 
     /// <summary>The form of the example with a summary shows the errors from the start.</summary>
     protected override void Ready() => Join.Errors = new Dictionary<string, string>
@@ -15,15 +19,11 @@ public sealed partial class FormPage : GalleryPage
     void CheckAddress(object? sender, EventArgs e) =>
         Project.Errors = Slug.Text.Contains(' ') ? new Dictionary<string, string> { ["Slug"] = "Remove the spaces." } : null;
 
-    async void Register(object? sender, EventArgs e)
+    async Task<bool> Register()
     {
-        Account.IsPending = true;
-        Create.Content = "Creating account";
         await Task.Delay(600);
-        Account.IsPending = false;
-        Create.Content = "Create account";
-        Account.Errors = Email.Text == "mira@example.com"
-            ? new Dictionary<string, string> { ["Email"] = "This address has an account." }
-            : null;
+        if (Email.Text != "mira@example.com") return true;
+        Account.Errors = new Dictionary<string, string> { ["Email"] = "This address has an account." };
+        return false;
     }
 }
