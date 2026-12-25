@@ -1,0 +1,42 @@
+import CofobDesign
+import SwiftUI
+
+/// The list of pages and the switches for the theme.
+///
+/// The values also come from launch arguments: `-page Button -style system -colorMode dark -density compact`.
+struct GalleryView: View {
+  @AppStorage("page") private var page = GalleryPage.all[0].name
+  @AppStorage("style") private var style = CfStyle.cofob
+  @AppStorage("colorMode") private var colorMode = CfColorMode.system
+  @AppStorage("density") private var density = CfDensity.platformDefault
+
+  var body: some View {
+    NavigationSplitView {
+      List(GalleryPage.all, selection: Binding($page)) { Text($0.name) }
+    } detail: {
+      if let selected = GalleryPage.all.first(where: { $0.name == page }) {
+        ScrollView { selected.content }
+          .background(.cf(\.canvas))
+          .navigationTitle(selected.name)
+          .toolbar { themeMenu }
+      }
+    }
+    .cofobTheme(CofobTheme(style: style, colorMode: colorMode, density: density))
+  }
+
+  private var themeMenu: some View {
+    Menu("Theme", systemImage: "paintpalette") {
+      picker("Style", selection: $style)
+      picker("Color mode", selection: $colorMode)
+      picker("Density", selection: $density)
+    }
+  }
+
+  private func picker<Value: CaseIterable & Hashable & RawRepresentable<String>>(
+    _ title: LocalizedStringKey, selection: Binding<Value>
+  ) -> some View {
+    Picker(title, selection: selection) {
+      ForEach(Array(Value.allCases), id: \.self) { Text($0.rawValue) }
+    }
+  }
+}
