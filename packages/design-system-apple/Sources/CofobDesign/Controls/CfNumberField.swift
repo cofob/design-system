@@ -260,7 +260,7 @@ public struct CfNumberField<Leading: View>: View {
       } set: {
         type($0)
       },
-      prompt: prompt.foregroundStyle(.cf(\.textMuted))
+      prompt: prompt.foregroundStyle(.cf(centersPrompt ? \.transparent : \.textMuted))
     ) {
       Text(label)
     }
@@ -285,6 +285,9 @@ public struct CfNumberField<Leading: View>: View {
     .cfFieldTarget()
   }
 
+  /// The stock prompt is always at the start of the field. Assistive apps still read it.
+  private var centersPrompt: Bool { theme.style == .cofob && showStepButtons }
+
   private var prompt: Text {
     guard mixed else { return Text(verbatim: "") }
     return mixedLabel.map { Text($0) } ?? Text("Different values", bundle: .module)
@@ -302,6 +305,12 @@ public struct CfNumberField<Leading: View>: View {
         .textFieldStyle(.plain)
         .multilineTextAlignment(showStepButtons ? .center : .leading)
         .focusEffectDisabled()
+        .overlay {
+          if centersPrompt && text.isEmpty {
+            prompt.foregroundStyle(.cf(\.textMuted)).lineLimit(1).allowsHitTesting(false)
+              .accessibilityHidden(true)
+          }
+        }
       unitText
     }
     .padding(.horizontal, metrics.space2 + (showStepButtons ? size.height(metrics) : 0))

@@ -99,7 +99,7 @@ final class GalleryUITests: XCTestCase {
           allowedMismatches -= 1
           return true
         }
-        if let element = issue.element, Self.isStockIssue(issue.auditType, of: element.elementType) {
+        if let element = issue.element, self.isStockIssue(issue.auditType, of: element, page: page) {
           return true
         }
         // Ignores the split view, the sidebar, and the toolbar of the gallery.
@@ -114,14 +114,51 @@ final class GalleryUITests: XCTestCase {
     }
   }
 
-  /// The stock `Slider`, `Menu`, and a link inside a `Text` have these issues alone in a window too.
-  private static func isStockIssue(_ type: XCUIAccessibilityAuditType, of element: XCUIElement.ElementType)
-    -> Bool
+  private enum Press {
+    /// Opens the address with this path.
+    case link(path: String)
+    /// Opens a menu with this item.
+    case menu(item: String)
+  }
+
+  /// A stock `Menu` and a link inside a `Text` tell the audit that they have no action, also alone in a window.
+  /// The audit ignores only the elements in this list. `testStockPresses` proves that a press works for each one.
+  private static let stockPresses: [String: [String: Press]] = [
+    "Link": ["installation guide": .link(path: "/installation/")],
+    "ButtonGroup": ["More": .menu(item: "Schedule")],
+  ]
+
+  private func isStockIssue(_ type: XCUIAccessibilityAuditType, of element: XCUIElement, page: String) -> Bool
   {
-    switch element {
-    case .valueIndicator: type == .sufficientElementDescription
-    case .menuButton, .link: type == .action
-    default: false
+    switch element.elementType {
+    // The thumb of a stock `Slider`. The slider has the name.
+    case .valueIndicator: return type == .sufficientElementDescription
+    case .menuButton, .link:
+      let presses = Self.stockPresses[page] ?? [:]
+      return type == .action && (presses[element.label] ?? presses[element.title]) != nil
+    default: return false
+    }
+  }
+
+  func testStockPresses() {
+    for (page, presses) in Self.stockPresses {
+      for (name, press) in presses {
+        for style in ["cofob", "system"] {
+          open(page, style: style)
+          switch press {
+          case .link(let path):
+            // The text around the link is above it for the hit test of the accessibility tree.
+            app.links[name].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).click()
+            let opened = NSPredicate(format: "value == %@", "Opened \(path)")
+            XCTAssertTrue(
+              app.staticTexts.matching(opened).firstMatch.waitForExistence(timeout: 5), "\(page) \(name)")
+          case .menu(let item):
+            app.menuButtons[name].firstMatch.click()
+            XCTAssertTrue(app.menuItems[item].waitForExistence(timeout: 5), "\(page) \(name)")
+            app.typeKey(.escape, modifierFlags: [])
+          }
+        }
+      }
     }
   }
 
@@ -154,6 +191,52 @@ final class GalleryUITests: XCTestCase {
     try requireKeyboardNavigation()
     open("Link", style: "cofob")
     XCTAssertTrue(pressesWithTheKeyboard { openedLinks > 0 })
+  }
+
+  /// The clipboard belongs to the person at the Mac. CI sets the variable.
+  private func requireClipboard() throws {
+    try XCTSkipUnless(
+      ProcessInfo.processInfo.environment["CLIPBOARD_TESTS"] == "1", "Set TEST_RUNNER_CLIPBOARD_TESTS=1.")
+  }
+
+  /// Copies on one page and pastes into a field of another page.
+  private func checkCopy(_ page: String, copied: String, value: String, copy: () -> Void) {
+    open(nil, style: "cofob")
+    app.outlines.staticTexts[page].firstMatch.click()
+    XCTAssertTrue(app.windows[page].waitForExistence(timeout: 5))
+    copy()
+    XCTAssertTrue(app.buttons[copied].firstMatch.waitForExistence(timeout: 2))
+    app.outlines.staticTexts["TextField"].firstMatch.click()
+    let field = app.textFields["Name"].firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 5))
+    field.click()
+    app.menuBars.menuBarItems["Edit"].click()
+    app.menuBars.menuItems["Paste"].click()
+    XCTAssertEqual(field.value as? String, value)
+  }
+
+  func testCopyButton() throws {
+    try requireClipboard()
+    checkCopy("CopyButton", copied: "Copied", value: "npm install") {
+      app.buttons["Copy"].firstMatch.click()
+    }
+  }
+
+  func testCode() throws {
+    try requireClipboard()
+    checkCopy("Code", copied: "npm ci, Copied", value: "npm ci") {
+      app.buttons["npm ci, Copy"].firstMatch.click()
+    }
+    checkCopy("Code", copied: "Copied", value: "npm run build") { app.buttons["Copy"].firstMatch.click() }
+  }
+
+  func testCopyKeyboard() throws {
+    try requireClipboard()
+    try requireKeyboardNavigation()
+    for (page, name) in [("CopyButton", "Copied"), ("Code", "npm ci, Copied"), ("Code", "Copied")] {
+      open(page, style: "cofob")
+      XCTAssertTrue(pressesWithTheKeyboard { app.buttons[name].exists }, "\(page) \(name)")
+    }
   }
 
   func testIconButtonKeyboard() throws {
