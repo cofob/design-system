@@ -23,6 +23,9 @@ struct CfFieldScaffold<Label: View, Control: View, Footer: View>: View {
   @Environment(\.cfFieldColumns) private var columns
   @Environment(\.cfHidesLabels) private var hidesLabels
   @Environment(\.cofobTheme) private var theme
+  #if os(iOS)
+    @ScaledMetric(relativeTo: .body) private var capHeight = 11.0
+  #endif
 
   init(
     hint: LocalizedStringResource?, error: LocalizedStringResource?, showsFooter: Bool = false,
@@ -51,6 +54,14 @@ struct CfFieldScaffold<Label: View, Control: View, Footer: View>: View {
             .multilineTextAlignment(isTrailing ? .trailing : .leading)
             .frame(width: columns.labelWidth, alignment: isTrailing ? .trailing : .leading)
           VStack(alignment: .leading, spacing: metrics.space1_5) { controlAndMessage }
+            #if os(iOS)
+              .alignmentGuide(.firstTextBaseline) { control in
+                // The baseline of a stock slider or date picker is its upper edge.
+                let baseline = control[.firstTextBaseline]
+                return baseline > capHeight + 1 && baseline < control.height
+                  ? baseline : control[.cfControl] + capHeight / 2
+              }
+            #endif
             .frame(maxWidth: .infinity, alignment: .leading)
         }
       } else {

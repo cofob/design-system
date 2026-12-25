@@ -59,11 +59,20 @@ private struct CfMonoFont: ViewModifier {
   let scale: Double
 
   @Environment(\.self) private var environment
-  @ScaledMetric(relativeTo: .body) private var textScale = 1.0
+  #if os(macOS)
+    @ScaledMetric(relativeTo: .body) private var textScale = 1.0
+  #endif
 
   func body(content: Content) -> some View {
     let size = CfPlatform.size(environment.cfMetrics[keyPath: token], in: environment)
-    content.font(.system(size: size * scale * textScale, weight: weight, design: .monospaced))
+    #if os(iOS)
+      // The audit of iOS finds only text styles that follow the text size.
+      content.font(
+        .system(.body, design: .monospaced, weight: weight)
+          .scaled(by: size * scale / CfPlatform.pointSize(of: .body)))
+    #else
+      content.font(.system(size: size * scale * textScale, weight: weight, design: .monospaced))
+    #endif
   }
 }
 

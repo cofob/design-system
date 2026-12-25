@@ -38,6 +38,8 @@ private struct CfCornerBadge: ViewModifier {
             .allowsHitTesting(false)
             .accessibilityHidden(true)
         }
+        // Without the badge.
+        .contentShape(.accessibility, .rect)
         .accessibilityLabel { name in
           name
           label ?? Text(verbatim: text)
@@ -54,9 +56,12 @@ private struct CfCornerBadge: ViewModifier {
     return Text(verbatim: text)
       .font(.custom(CfFontWeight.bold.fontName, size: max(10, 11 * metrics.densityScale)).monospacedDigit())
       .foregroundStyle(.cf(\.accentContrast))
+      .fixedSize()
       .padding(.horizontal, isDot ? 0 : 4)
-      .frame(minWidth: size, minHeight: size, maxHeight: size)
+      .frame(minWidth: size, maxWidth: isDot ? size : nil, minHeight: size, maxHeight: isDot ? size : nil)
       .background(.cf(\.accent), in: .capsule)
       .background { Capsule().inset(by: -2).fill(.cf(\.canvas)) }
+      // A larger badge would hide the control.
+      .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
   }
 }

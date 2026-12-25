@@ -25,6 +25,7 @@ public struct CfField<Content: View>: View {
     CfFieldScaffold(hint: hint, error: error, hidesMessage: false) {
       content
         .labelsHidden()
+        .cfTarget()
         // A stock picker draws its text with the tint.
         .tint(CfColor(token: \.accent))
         .environment(\.cfIsInvalid, $error)
@@ -44,6 +45,7 @@ public struct CfFieldRow<Content: View, Action: View>: View {
   let action: Action
 
   @Environment(\.cfMetrics) private var metrics
+  @Environment(\.dynamicTypeSize) private var textSize
 
   /// - Parameter action: A button at the end of the line.
   public init(
@@ -58,6 +60,15 @@ public struct CfFieldRow<Content: View, Action: View>: View {
     self.action = action()
   }
 
+  /// With large text the controls are below each other.
+  private func line(@ViewBuilder content: () -> some View) -> some View {
+    let layout =
+      textSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: metrics.space2))
+      : AnyLayout(HStackLayout(spacing: metrics.space2))
+    return layout(content)
+  }
+
   public var body: some View {
     // The controls keep the environment that they have here.
     let content =
@@ -69,8 +80,8 @@ public struct CfFieldRow<Content: View, Action: View>: View {
       .environment(\.cfHidesLabels, false)
     Group(subviews: content) { controls in
       CfFieldScaffold(hint: hint, error: error, hidesMessage: false, controlCount: controls.count) {
-        HStack(spacing: metrics.space2) {
-          HStack(spacing: metrics.space2) { controls }.frame(maxWidth: .infinity, alignment: .leading)
+        line {
+          line { ForEach(controls) { $0.cfTarget() } }.frame(maxWidth: .infinity, alignment: .leading)
           action
         }
       } label: {

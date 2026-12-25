@@ -30,12 +30,15 @@ public struct CfButtonGroup<Content: View>: View {
       switch (attached, theme.style, axis) {
       case (false, _, .horizontal): CfInline(gap: .sm) { content }
       case (false, _, .vertical): VStack(spacing: metrics.space2) { content }
-      case (true, .system, .horizontal):
-        ControlGroup { content }
-          .environment(\.cfInControlGroup, true)
-          .controlSize(CfPlatform.controlSize(.md, density: theme.density))
-          .fixedSize()
-      case (true, _, .horizontal): HStack(spacing: -1) { items }.fixedSize()
+      #if os(macOS)
+        case (true, .system, .horizontal):
+          ControlGroup { content }
+            .environment(\.cfInControlGroup, true)
+            .controlSize(CfPlatform.controlSize(.md, density: theme.density))
+            .fixedSize()
+      #endif
+      // A stock group on iOS is 32 pt high with each control size.
+      case (true, _, .horizontal): HStack(spacing: theme.style == .cofob ? -1 : 1) { items }.fixedSize()
       case (true, _, .vertical): VStack(spacing: theme.style == .cofob ? -1 : 1) { items }.fixedSize()
       }
     }

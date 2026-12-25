@@ -88,13 +88,15 @@ struct CfChoiceStack<Content: View>: View {
   @ViewBuilder let content: Content
 
   @Environment(\.cfMetrics) private var metrics
+  @ScaledMetric(relativeTo: .body) private var textScale = 1.0
 
   var body: some View {
     if axis == .horizontal {
       InlineLayout(gap: metrics.space5, lineGap: metrics.space3, align: .start, justify: .start) { content }
     } else if let minColumnWidth {
       GridLayout(
-        columns: nil, minColumnWidth: minColumnWidth, gap: metrics.space5, rowGap: metrics.space2,
+        columns: nil, minColumnWidth: minColumnWidth * max(1, textScale), gap: metrics.space5,
+        rowGap: metrics.space2,
         align: .start
       ) { content }
     } else {

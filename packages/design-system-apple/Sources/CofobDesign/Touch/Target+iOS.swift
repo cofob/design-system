@@ -26,7 +26,8 @@
     func body(content: Content) -> some View {
       let size = CfPlatform.targetSize(in: environment)
       // A stock control has a smaller frame for VoiceOver without the shape.
-      content.cfFieldTarget().frame(minWidth: size, minHeight: size)
+      content.contentShape(.accessibility, TargetShape(width: size, height: size))
+        .frame(minWidth: size, minHeight: size)
     }
   }
 
@@ -38,15 +39,30 @@
     }
   }
 
+  /// The area of a view, at least as large as a target.
   private struct TargetShape: Shape {
+    var width = 0.0
     let height: Double
 
     func path(in rect: CGRect) -> Path {
-      Path(rect.insetBy(dx: 0, dy: min(0, (rect.height - height) / 2)))
+      Path(rect.insetBy(dx: min(0, (rect.width - width) / 2), dy: min(0, (rect.height - height) / 2)))
+    }
+  }
+
+  private struct CfTargetOverflow: ViewModifier {
+    @Environment(\.self) private var environment
+
+    func body(content: Content) -> some View {
+      let height = CfPlatform.targetSize(in: environment)
+      content.contentShape([.interaction, .accessibility], TargetShape(height: height))
     }
   }
 
   extension View {
+    /// Gives a button inside a field the height of a target, without a change of the layout. The field around it
+    /// has at least the same height.
+    func cfTargetOverflow() -> some View { modifier(CfTargetOverflow()) }
+
     /// Runs the action of a stock control for a tap on the part of the target that the control does not cover.
     func cfTargetTap(_ action: @escaping () -> Void) -> some View {
       contentShape(.rect).onTapGesture(perform: action)

@@ -96,7 +96,7 @@ struct NumberFieldPage: View {
             "Notebook quantity", value: $notebooks, min: 0, size: .sm, labelHidden: true,
             decrementLabel: "Remove one notebook", incrementLabel: "Add one notebook"
           )
-          .frame(width: 128)
+          .frame(width: 152)
         }
       }
       Example("Undo history") {

@@ -9,8 +9,20 @@
     static let hasStockChoices = false
     static let alignsLabelsToControls = false
 
+    /// The margins of a stock `TextEditor` around its text, with the opposite sign.
+    static let textEditorInsets = EdgeInsets(top: -8, leading: -5, bottom: -8, trailing: -5)
+
+    /// The smallest width in which the days of the stock calendar fit.
+    static let calendarWidth = 300.0
+
     /// A touch has no modifier keys.
     static let stepScale = 1.0
+
+    /// A touch adds a row to the selection of a list with several values, like Command and a click on a Mac.
+    static let clickModifiers = EventModifiers.command
+
+    /// A double tap to open a row would be hard to find.
+    static let opensWithOnePress = true
 
     @MainActor static func writeClipboard(_ text: String) -> Bool {
       UIPasteboard.general.string = text
@@ -19,11 +31,14 @@
 
     /// The only place that reads the sizes of a density step.
     static func metrics(in environment: EnvironmentValues) -> CfMetrics {
-      switch environment.cofobTheme.density {
-      case .comfortable: .comfortable
-      case .compact: .compact
-      case .dense: denseForTouch
-      }
+      var metrics: CfMetrics =
+        switch environment.cofobTheme.density {
+        case .comfortable: .comfortable
+        case .compact: .compact
+        case .dense: denseForTouch
+        }
+      metrics.targetSize = targetSize(in: environment)
+      return metrics
     }
 
     /// The heights that tokens.css has for a coarse pointer.
@@ -73,6 +88,11 @@
       case .lg: .large
       }
     }
+
+    /// Stock segments are 31 pt high, or 48 pt with the size `large`.
+    static func segmentedControlSize(
+      _ size: CfControlSize, density: CfDensity, target: Double
+    ) -> ControlSize { target > 31 ? .large : .regular }
 
     /// The size of a stock control.
     static func controlSize(_ size: CfControlSize, density: CfDensity) -> ControlSize {

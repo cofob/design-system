@@ -56,8 +56,13 @@ public struct CfToggleGroup<Value: Hashable & Sendable>: View {
       switch theme.style {
       case .cofob: CfInline(gap: .xs) { items }
       case .system:
-        // The group ignores the size of the buttons inside.
-        ControlGroup { items }.controlSize(size.controlSize(density: theme.density)).fixedSize()
+        #if os(iOS)
+          // The stock group is 31 pt high with each control size.
+          CfInline(gap: .xs) { items }
+        #else
+          // The group ignores the size of the buttons inside.
+          ControlGroup { items }.controlSize(size.controlSize(density: theme.density)).fixedSize()
+        #endif
       }
     }
     .onKeyPress(keys: [.leftArrow, .rightArrow, .home, .end], action: move)
