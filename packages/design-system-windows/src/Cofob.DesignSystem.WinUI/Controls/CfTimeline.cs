@@ -55,11 +55,11 @@ public sealed partial class CfTimelineItem : ContentControl, ICfLook
     static DependencyProperty Register(string name, Type type, object? value) =>
         DependencyProperty.Register(name, type, typeof(CfTimelineItem), new(value, (target, _) => ((CfTimelineItem)target).Update()));
 
-    /// <summary>What happened.</summary>
-    public static readonly DependencyProperty TitleProperty = Register(nameof(Title), typeof(string), "");
+    /// <summary>What happened: a text, or an element such as a HyperlinkButton.</summary>
+    public static readonly DependencyProperty TitleProperty = Register(nameof(Title), typeof(object), "");
 
-    /// <summary>When it happened.</summary>
-    public static readonly DependencyProperty TimeProperty = Register(nameof(Time), typeof(string), "");
+    /// <summary>When it happened: a text, or an element such as a TextBlock with Cf.RelativeTime.</summary>
+    public static readonly DependencyProperty TimeProperty = Register(nameof(Time), typeof(object), "");
 
     /// <summary>A short text or an icon in the marker. Without it the marker shows the tone.</summary>
     public static readonly DependencyProperty MarkerProperty = Register(nameof(Marker), typeof(object), null);
@@ -71,10 +71,10 @@ public sealed partial class CfTimelineItem : ContentControl, ICfLook
     public CfTimelineItem() => DefaultStyleKey = typeof(CfTimelineItem);
 
     /// <inheritdoc cref="TitleProperty"/>
-    public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
+    public object Title { get => GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
 
     /// <inheritdoc cref="TimeProperty"/>
-    public string Time { get => (string)GetValue(TimeProperty); set => SetValue(TimeProperty, value); }
+    public object Time { get => GetValue(TimeProperty); set => SetValue(TimeProperty, value); }
 
     /// <inheritdoc cref="MarkerProperty"/>
     public object? Marker { get => GetValue(MarkerProperty); set => SetValue(MarkerProperty, value); }
@@ -109,7 +109,7 @@ public sealed partial class CfTimelineItem : ContentControl, ICfLook
 
     /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() =>
-        new CfGroupPeer(this, () => string.Join(": ", ((string[])[Meaning, Title]).Where(text => text.Length > 0)), AutomationControlType.ListItem);
+        new CfGroupPeer(this, () => string.Join(": ", ((string[])[Meaning, TextOf(Title)]).Where(text => text.Length > 0)), AutomationControlType.ListItem);
 
     void ICfLook.UpdateLook() => Update();
 
@@ -119,6 +119,15 @@ public sealed partial class CfTimelineItem : ContentControl, ICfLook
         CfTone.Success => "Success",
         CfTone.Warning => "Warning",
         CfTone.Danger => "Error",
+        _ => "",
+    };
+
+    static string TextOf(object value) => value switch
+    {
+        string text => text,
+        TextBlock block => block.Text,
+        ContentControl { Content: string text } => text,
+        UIElement element => AutomationProperties.GetName(element),
         _ => "",
     };
 
@@ -146,12 +155,20 @@ public sealed partial class CfTimelineItem : ContentControl, ICfLook
         else circle.SetBrush(Border.BackgroundProperty, plain ? CfColor.SurfaceRaised : surface);
 
         ((UIElement)GetTemplateChild("Line")).Visibility = Show(!IsLast);
-        var time = (TextBlock)GetTemplateChild("TimeText");
-        time.Text = Time;
-        time.Visibility = Show(Time.Length > 0);
-        ((TextBlock)GetTemplateChild("TitleText")).Text = Title;
+        Fill("Time", Time);
+        Fill("Title", Title);
         ((UIElement)GetTemplateChild("Body")).Visibility = Show(Content is not null and not "");
         ((FrameworkElement)GetTemplateChild("Texts")).SetResource(MarginProperty, "CfSpace6", space => new Thickness(0, 0, 0, IsLast ? 0 : (double)space));
+
+        void Fill(string part, object value)
+        {
+            var text = (TextBlock)GetTemplateChild(part + "Text");
+            var host = (ContentPresenter)GetTemplateChild(part + "Host");
+            text.Text = value as string ?? "";
+            text.Visibility = Show(text.Text.Length > 0);
+            host.Content = value as UIElement;
+            host.Visibility = Show(host.Content is not null);
+        }
 
         static Visibility Show(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
     }
