@@ -18,7 +18,11 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" />
     <Content Remove="Assets/Fonts/*.ttf" />
-    <Content Include="Assets/Fonts/Manrope-Variable.ttf" />
+    <!-- An application looks for the font next to the library. The default place in a package is contentFiles. -->
+    <Content
+      Include="Assets/Fonts/Manrope-Variable.ttf"
+      Pack="true"
+      PackagePath="lib/net11.0-windows10.0.26100/Cofob.DesignSystem.WinUI/Assets/Fonts/" />
     <None Include="../../../../LICENSE" Pack="true" PackagePath="/" Visible="false" />
     <InternalsVisibleTo Include="Gallery" />
     <InternalsVisibleTo Include="Unit" />

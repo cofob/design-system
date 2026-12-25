@@ -9,4 +9,9 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
+  <!-- With CfPackageVersion, the gallery uses the package from the folder artifacts and not the project. -->
+  <PropertyGroup Condition="'$(CfPackageVersion)' != ''">
+    <RestoreAdditionalProjectSources>$(MSBuildThisFileDirectory)artifacts</RestoreAdditionalProjectSources>
+    <NuGetLockFilePath>obj/package.lock.json</NuGetLockFilePath>
+  </PropertyGroup>
 </Project>

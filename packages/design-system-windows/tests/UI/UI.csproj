@@ -1,0 +1,12 @@
+<Project Sdk="MSTest.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Cofob.DesignSystem.UITests</RootNamespace>
+    <!-- These tests only read the window of the gallery. -->
+    <UseWinUI>false</UseWinUI>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Axe.Windows" />
+    <PackageReference Include="FlaUI.UIA3" />
+    <ProjectReference Include="../../gallery/Gallery.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
+  </ItemGroup>
+</Project>
