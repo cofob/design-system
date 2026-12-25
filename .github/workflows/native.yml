@@ -15,13 +15,12 @@ on:
 permissions:
   contents: read
 
-# A new push does not stop a run that has started, because the runners for macOS can have a long queue.
-concurrency:
-  group: native-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: false
-
+# Each job waits for the same job of an older push and does not stop it, because the runners for macOS can have a long
+# queue. The other jobs do not wait.
 jobs:
   macos-build:
+    concurrency:
+      group: native-macos-build-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
     name: macos (package)
     runs-on: xcode-27
     timeout-minutes: 25
@@ -65,6 +64,8 @@ jobs:
           retention-days: 1
 
   macos:
+    concurrency:
+      group: native-macos-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
     name: macos (${{ matrix.shard }})
     needs: macos-build
     # The package tests can fail while the gallery works.
@@ -103,6 +104,8 @@ jobs:
           if-no-files-found: ignore
 
   windows:
+    concurrency:
+      group: native-windows-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
     runs-on: windows-2025
     timeout-minutes: 30
     defaults:
@@ -137,6 +140,8 @@ jobs:
             packages/design-system-windows/artifacts/*.nupkg
 
   gpui:
+    concurrency:
+      group: native-gpui-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # The stored screenshots come from the Mesa version of this image.
@@ -176,6 +181,8 @@ jobs:
           path: packages/design-system-gpui/target/tmp/*.png
 
   gpui-build:
+    concurrency:
+      group: native-gpui-build-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
     name: gpui-build (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
@@ -196,6 +203,8 @@ jobs:
       - run: cargo test -p cofob-design-system --test components --locked
 
   android:
+    concurrency:
+      group: native-android-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
@@ -232,6 +241,8 @@ jobs:
 
   # Builds only, so that a simulator that hangs cannot stop the tests of the other jobs.
   ios-build:
+    concurrency:
+      group: native-ios-build-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
     runs-on: xcode-27
     timeout-minutes: 45
     env:
@@ -260,6 +271,8 @@ jobs:
           retention-days: 1
 
   ios:
+    concurrency:
+      group: native-ios-${{ github.event.pull_request.number || github.sha }}-${{ strategy.job-index }}
     name: ios (${{ matrix.device }}, ${{ matrix.part }})
     needs: ios-build
     runs-on: xcode-27
