@@ -87,8 +87,8 @@ package struct CfTextMarks: ViewModifier {
         }
         .environment(\.layoutDirection, .leftToRight)
       }
-      // A container with the same modifier must not draw the marks again.
-      .transformPreference(Text.LayoutKey.self) { $0 = [] }
+      // Also removes the layouts, because a container with the same modifier must not draw the marks again.
+      .cfEmoji()
       .onAppear {
         guard animates else { return }
         withAnimation(.timingCurve(0.25, 0.1, 0.25, 1, duration: 0.75)) { progress = 1 }

@@ -56,6 +56,42 @@ final class OverlayTests: GalleryTestCase {
     XCTAssertTrue(text("Opened: 1").exists)
   }
 
+  func testLightbox() {
+    show("Lightbox")
+    tap("Fir trees in a row")
+    XCTAssertTrue(text("2 / 3").waitForExistence(timeout: 5))
+    app.buttons["Next image"].firstMatch.tap()
+    XCTAssertTrue(text("3 / 3").waitForExistence(timeout: 5))
+    XCTAssertFalse(app.buttons["Next image"].firstMatch.isEnabled)
+    let picture = app.images["A dark ridge under an orange sky"].firstMatch
+    // The scroll of the button ends.
+    sleep(1)
+    picture.swipeRight(velocity: .fast)
+    XCTAssertTrue(text("2 / 3").waitForExistence(timeout: 5))
+    // The number changes in the middle of the scroll.
+    sleep(1)
+    // An iPad loses the first key after the start of the app.
+    app.typeKey("a", modifierFlags: [])
+    app.typeKey(.leftArrow, modifierFlags: [])
+    XCTAssertTrue(text("1 / 3").waitForExistence(timeout: 5))
+    // A swipe moves a large picture and does not change it.
+    let lake = app.images["Green hills under a blue sky"].firstMatch
+    lake.doubleTap()
+    lake.swipeLeft()
+    XCTAssertTrue(text("1 / 3").exists)
+    app.buttons["Close"].firstMatch.tap()
+    XCTAssertTrue(text("1 / 3").waitForNonExistence(timeout: 5))
+  }
+
+  func testLightboxBinding() {
+    show("Lightbox")
+    tap("View photos")
+    app.buttons["Next image"].firstMatch.tap()
+    XCTAssertTrue(text("2 / 2").waitForExistence(timeout: 5))
+    app.buttons["Close"].firstMatch.tap()
+    XCTAssertTrue(text("Open image: none").waitForExistence(timeout: 5))
+  }
+
   func testPopover() {
     show("Popover")
     tap("Share")

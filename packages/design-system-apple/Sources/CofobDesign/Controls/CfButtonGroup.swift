@@ -51,7 +51,7 @@ public struct CfButtonGroup<Content: View>: View {
       ForEach(views) { view in
         AttachedItem(
           view: view,
-          attachment: CfAttachment(
+          attachment: CfButtonAttachment(
             axis: axis, isFirst: view.id == views.first?.id, isLast: view.id == views.last?.id))
       }
     }
@@ -60,7 +60,7 @@ public struct CfButtonGroup<Content: View>: View {
 
 private struct AttachedItem: View {
   let view: Subview
-  let attachment: CfAttachment
+  let attachment: CfButtonAttachment
 
   @State private var isRaised = false
 

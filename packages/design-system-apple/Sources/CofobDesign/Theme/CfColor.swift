@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A color token that follows the color scheme and the contrast: `.foregroundStyle(.cf(\.textMuted))`.
-public struct CfColor: ShapeStyle {
+public struct CfColor: ShapeStyle, Hashable {
   public typealias Token = KeyPath<CfPalette, CfRGBA> & Sendable
 
   let token: Token
