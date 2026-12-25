@@ -15,6 +15,9 @@
     /// Makes the area of a control large enough for a finger. The area takes part in the layout, so the areas of
     /// neighbors do not overlap.
     func cfTarget() -> some View { modifier(CfTarget()) }
+
+    /// Gives the text of a field the height of a target for VoiceOver, without a change of the layout.
+    func cfFieldTarget() -> some View { modifier(CfFieldTarget()) }
   }
 
   private struct CfTarget: ViewModifier {
@@ -23,6 +26,22 @@
     func body(content: Content) -> some View {
       let size = CfPlatform.targetSize(in: environment)
       content.frame(minWidth: size, minHeight: size)
+    }
+  }
+
+  private struct CfFieldTarget: ViewModifier {
+    @Environment(\.self) private var environment
+
+    func body(content: Content) -> some View {
+      content.contentShape(.accessibility, TargetShape(height: CfPlatform.targetSize(in: environment)))
+    }
+  }
+
+  private struct TargetShape: Shape {
+    let height: Double
+
+    func path(in rect: CGRect) -> Path {
+      Path(rect.insetBy(dx: 0, dy: min(0, (rect.height - height) / 2)))
     }
   }
 #endif

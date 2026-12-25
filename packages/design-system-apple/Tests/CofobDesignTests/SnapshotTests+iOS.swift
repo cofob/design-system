@@ -31,6 +31,8 @@
     @Test(arguments: variants) func page(_ variant: Variant) throws {
       let page = try #require(GalleryPage.all.first { $0.name == variant.page })
       let view = page.content
+        // The height that the page has in a scroll view.
+        .fixedSize(horizontal: false, vertical: true)
         .cofobTheme(CofobTheme(style: variant.style))
         .environment(\.locale, Locale(identifier: "en_US"))
         .environment(\.legibilityWeight, variant.setting == .boldText ? .bold : .regular)
@@ -50,13 +52,13 @@
       window.rootViewController = host
       window.isHidden = false
       window.layoutIfNeeded()
-      let height = host.sizeThatFits(in: CGSize(width: 402, height: CGFloat.infinity)).height
-      window.frame.size.height = height
+      window.frame.size.height = host.sizeThatFits(in: CGSize(width: 402, height: CGFloat.infinity)).height
       window.layoutIfNeeded()
       let format = UIGraphicsImageRendererFormat()
       format.scale = 1
-      return UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
-        window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+      return UIGraphicsImageRenderer(bounds: window.bounds, format: format).image {
+        // drawHierarchy() gives an empty image in a test without an app.
+        window.layer.render(in: $0.cgContext)
       }
     }
 
@@ -65,6 +67,7 @@
       let reference = folder.appending(path: "\(name).png")
       let png = try #require(image.pngData())
       if ProcessInfo.processInfo.environment["RECORD_SNAPSHOTS"] == "1" {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try png.write(to: reference)
         return
       }
@@ -77,7 +80,7 @@
       }
       let share = Double(count * 4) / Double(actual.bytes.count)
       if share > 0.001 {
-        Attachment.record(png, named: "\(name).png")
+        Attachment.record(Array(png), named: "\(name).png")
         Issue.record("\(name): \(share * 100)% of the pixels differ.")
       }
     }
