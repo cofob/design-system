@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use crate::components::{
     text_flow::TextPart,
-    tooltip::{Side, Tooltip, tooltip},
+    tooltip::{Side, TooltipText, tooltip},
 };
 
 /// What a number means.
@@ -290,10 +290,11 @@ impl RenderOnce for RelativeTime {
         tooltip(
             &self.id,
             div().flex_none().child(state),
-            Tooltip {
+            TooltipText {
                 text: exact,
                 shortcut: None,
                 side: Side::Top,
+                delay: None,
             },
             false,
             window,

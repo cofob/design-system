@@ -9,6 +9,30 @@ pub(crate) fn format(shortcut: &str) -> String {
     format_for(shortcut, APPLE)
 }
 
+/// The same shortcut as a key binding. A single key has none, because a text field needs it.
+pub(crate) fn binding(shortcut: &str) -> Option<String> {
+    binding_for(shortcut, APPLE)
+}
+
+fn binding_for(shortcut: &str, apple: bool) -> Option<String> {
+    let (modifiers, key) = match shortcut.strip_suffix("++") {
+        Some(modifiers) => (modifiers, "+"),
+        None => shortcut.rsplit_once('+')?,
+    };
+    let mut keys = String::new();
+    for modifier in modifiers.split('+') {
+        keys += match modifier.trim() {
+            "mod" | "meta" if apple => "cmd-",
+            "mod" | "ctrl" => "ctrl-",
+            "alt" => "alt-",
+            "shift" => "shift-",
+            _ => return None,
+        };
+    }
+    let key = key.trim().to_lowercase();
+    Some(keys + key.strip_prefix("arrow").unwrap_or(&key))
+}
+
 fn format_for(shortcut: &str, apple: bool) -> String {
     let keys = keys_for(shortcut, apple);
     keys.names
@@ -157,7 +181,7 @@ fn capitalize(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{format_for, spoken};
+    use super::{binding_for, format_for, spoken};
 
     #[test]
     fn formats_like_the_web() {
@@ -167,6 +191,16 @@ mod tests {
         assert_eq!(format_for("g o", true), "G O");
         assert_eq!(format_for("Delete", true), "Delete");
         assert_eq!(format_for("alt+ArrowUp", false), "Alt+↑");
+    }
+
+    #[test]
+    fn bindings_need_a_modifier() {
+        let binding = |shortcut| binding_for(shortcut, true);
+        assert_eq!(binding("mod+shift+d").as_deref(), Some("cmd-shift-d"));
+        assert_eq!(binding("alt+ArrowUp").as_deref(), Some("alt-up"));
+        assert_eq!(binding("mod++").as_deref(), Some("cmd-+"));
+        assert_eq!(binding("Delete"), None);
+        assert_eq!(binding_for("mod+k", false).as_deref(), Some("ctrl-k"));
     }
 
     #[test]

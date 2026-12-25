@@ -28,6 +28,8 @@ pub(crate) struct Values {
     pub(crate) invalid: bool,
     /// The element is in a popup, which is above the page.
     pub(crate) popup: bool,
+    /// The [`crate::Tooltip`] around the element takes the place of its own one.
+    pub(crate) tooltip: bool,
     /// The element is on a line of text.
     pub(crate) inline: bool,
     /// The element is in a table, which has a frame.

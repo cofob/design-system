@@ -12,6 +12,16 @@ use image::RgbaImage;
 const WIDTH: f32 = 640.;
 const HEIGHT: f32 = 3600.;
 
+/// Pages whose layer covers the window. Their open image has the height of a small window.
+const LAYERS: &[&str] = &[
+    "command-palette",
+    "confirm-dialog",
+    "dialog",
+    "drawer",
+    "toast-provider",
+];
+const LAYER_HEIGHT: f32 = 480.;
+
 /// Keys that open something on a page.
 const OPEN: &[(&str, &[&str])] = &[
     ("color-field", &["tab", "space", "right"]),
@@ -20,6 +30,31 @@ const OPEN: &[(&str, &[&str])] = &[
         "date-field",
         &["tab", "tab", "tab", "tab", "space", "right"],
     ),
+    ("command-palette", &["tab", "tab", "enter"]),
+    (
+        "toast-provider",
+        &["tab", "tab", "enter", "tab", "tab", "enter"],
+    ),
+    ("tooltip", &["tab"]),
+    ("confirm-dialog", &["tab", "tab", "enter"]),
+    ("dialog", &["tab", "tab", "enter"]),
+    ("drawer", &["tab", "tab", "enter"]),
+    (
+        "context-menu",
+        &[
+            "tab",
+            "tab",
+            "tab",
+            "tab",
+            "shift-f10",
+            "down",
+            "down",
+            "right",
+        ],
+    ),
+    ("dropdown-menu", &["tab", "tab", "tab", "enter"]),
+    ("menu-bar", &["tab", "tab", "enter", "down", "right"]),
+    ("popover", &["tab", "enter"]),
     ("listbox", &["tab"]),
     ("select", &["tab", "tab", "tab", "space", "down"]),
 ];
@@ -105,6 +140,8 @@ fn capture(
     keys: &[&str],
     scale: f32,
 ) -> RgbaImage {
+    let layer = !keys.is_empty() && LAYERS.contains(&page.id);
+    let height = if layer { LAYER_HEIGHT } else { HEIGHT };
     let mut cx = HeadlessAppContext::with_platform(
         platform::current_platform(true).text_system(),
         std::sync::Arc::new(()),
@@ -120,7 +157,7 @@ fn capture(
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(gpui::Bounds {
                 origin: Default::default(),
-                size: size(px(WIDTH), px(HEIGHT)),
+                size: size(px(WIDTH), px(height)),
             })),
             focus: false,
             show: false,

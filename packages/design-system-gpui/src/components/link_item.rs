@@ -2,8 +2,6 @@ use std::rc::Rc;
 
 use gpui::{App, ClickEvent, SharedString, Window};
 
-use crate::{Badge, Icon};
-
 pub(crate) type Follow = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
 /// A link of a navigation component.

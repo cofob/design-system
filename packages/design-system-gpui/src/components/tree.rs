@@ -23,7 +23,7 @@ use crate::{
         rows::{Row, RowsMemory, Selecting},
         rows_area::{RenderRow, RowsArea, is_lazy, rows_area},
         text_field::editor_style,
-        tooltip::{Side, Tooltip, tooltip},
+        tooltip::{Side, TooltipText, tooltip},
         tree_items::{
             TreeAction, TreeDirection, TreeItem, TreeMove, TreePlace, collect_ids, expand_parents,
             find_path, find_tree_move,
@@ -1056,10 +1056,11 @@ impl Actions {
         let button = tooltip(
             &id,
             focus_ring(button, focused, length(metrics.radius_sm), &theme),
-            Tooltip {
+            TooltipText {
                 text: action.label.clone(),
                 shortcut: None,
                 side: Side::Top,
+                delay: None,
             },
             focused,
             window,

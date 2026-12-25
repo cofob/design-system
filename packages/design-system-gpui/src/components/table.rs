@@ -2,8 +2,8 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, ClickEvent, Div, ElementId, FontWeight, InteractiveElement as _, IntoElement,
-    Length, ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
-    Styled as _, Window,
+    Length, MouseButton, ParentElement as _, RenderOnce, Role, SharedString,
+    StatefulInteractiveElement as _, Styled as _, Window,
     accesskit::{Live, SortDirection},
     div,
     prelude::FluentBuilder as _,
@@ -14,6 +14,7 @@ use gpui_kit::base::{self, TestSupportExt as _};
 use crate::{
     Icon, Skeleton,
     components::{
+        context_menu::is_menu_key,
         rows_area::{RenderRow, RowsArea, all_rows, is_lazy, rows_area},
         scroll_area::{keyboard_scroll, scroll_focus},
         table_selection::TableCheckbox,
@@ -195,11 +196,14 @@ impl TableSortHeader {
     }
 }
 
+type RowHandler = Rc<dyn Fn(&mut Window, &mut App)>;
+
 /// A row of a [`Table`].
 #[derive(Default)]
 pub struct TableRow {
     cells: Vec<TableCell>,
     current: bool,
+    on_context_menu: Option<RowHandler>,
 }
 
 impl TableRow {
@@ -215,6 +219,12 @@ impl TableRow {
     /// Marks the row that the page shows now.
     pub fn current(mut self, current: bool) -> Self {
         self.current = current;
+        self
+    }
+
+    /// Runs before a [`crate::ContextMenu`] around the table opens for this row.
+    pub fn on_context_menu(mut self, handler: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        self.on_context_menu = Some(Rc::new(handler));
         self
     }
 }
@@ -481,6 +491,15 @@ impl Look {
                 this.border_b_1().border_color(color(palette.border))
             })
             .when(last, |this| this.rounded_b(radius))
+            .when_some(row.on_context_menu, |this, handler| {
+                let from_key = handler.clone();
+                this.on_mouse_down(MouseButton::Right, move |_, window, cx| handler(window, cx))
+                    .on_key_down(move |event, window, cx| {
+                        if is_menu_key(event) {
+                            from_key(window, cx);
+                        }
+                    })
+            })
             .children(row.cells.into_iter().zip(columns).enumerate().map(
                 |(position, (cell, column))| {
                     let checkbox = matches!(cell, TableCell::Checkbox(_));

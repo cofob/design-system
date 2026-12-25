@@ -489,28 +489,46 @@
     "state": "planned"
   },
   "CommandPalette": {
-    "state": "planned"
+    "state": "done",
+    "api": "CommandPalette",
+    "styles": ["cofob"]
   },
   "Dialog": {
-    "state": "planned"
+    "state": "done",
+    "api": "Dialog",
+    "styles": ["cofob"]
   },
   "ConfirmDialog": {
-    "state": "planned"
+    "state": "done",
+    "api": "ConfirmDialog",
+    "styles": ["cofob"],
+    "note": "confirm_dialog asks from code"
   },
   "Drawer": {
-    "state": "planned"
+    "state": "done",
+    "api": "Drawer",
+    "styles": ["cofob"]
   },
   "Popover": {
-    "state": "planned"
+    "state": "done",
+    "api": "Popover",
+    "styles": ["cofob"]
   },
   "DropdownMenu": {
-    "state": "planned"
+    "state": "done",
+    "api": "DropdownMenu",
+    "styles": ["cofob"]
   },
   "ContextMenu": {
-    "state": "planned"
+    "state": "done",
+    "api": "ContextMenu",
+    "styles": ["cofob"]
   },
   "MenuBar": {
-    "state": "planned"
+    "state": "done",
+    "api": "MenuBar",
+    "styles": ["cofob"],
+    "note": "The menu bar of the system on macOS"
   },
   "Tabs": {
     "state": "done",
@@ -534,13 +552,19 @@
     "styles": ["cofob"]
   },
   "Tooltip": {
-    "state": "planned"
+    "state": "done",
+    "api": "Tooltip",
+    "styles": ["cofob"]
   },
   "ToastProvider": {
-    "state": "planned"
+    "state": "done",
+    "api": "ToastProvider",
+    "styles": ["cofob"]
   },
   "ToastViewport": {
-    "state": "planned"
+    "state": "done",
+    "api": "ToastViewport",
+    "styles": ["cofob"]
   },
   "BlueLine": {
     "state": "done",

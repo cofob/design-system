@@ -8,7 +8,8 @@ use crate::{
     components::{
         corner_badge::CornerBadge,
         tone::Tone,
-        tooltip::{Side, Tooltip, tooltip},
+        tooltip::{Side, TooltipText, tooltip},
+        trigger::Opens,
     },
     scope,
     theme::{Size, Theme},
@@ -61,6 +62,15 @@ impl IconButton {
             shortcut: None,
             disabled: false,
         }
+    }
+
+    pub(crate) fn name(&self) -> SharedString {
+        self.label.clone()
+    }
+
+    pub(crate) fn opens(mut self, opens: Opens) -> Self {
+        self.build = self.build.opens(opens);
+        self
     }
 
     pub fn icon(mut self, icon: Icon) -> Self {
@@ -209,10 +219,11 @@ impl RenderOnce for IconButton {
             tooltip(
                 &self.id,
                 button,
-                Tooltip {
+                TooltipText {
                     text: self.label,
                     shortcut: self.shortcut,
                     side: self.tooltip,
+                    delay: None,
                 },
                 focused,
                 window,

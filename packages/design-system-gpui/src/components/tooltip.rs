@@ -1,13 +1,18 @@
-//! The name of a button that shows only an icon.
+//! A short text next to an element.
+
+use std::time::Duration;
 
 use gpui::{
     AnyElement, App, AppContext as _, Bounds, Context, ElementId, Entity, InteractiveElement as _,
-    IntoElement, ParentElement as _, Pixels, Render, SharedString, StatefulInteractiveElement as _,
-    Styled as _, Window, div, prelude::FluentBuilder as _, relative,
+    IntoElement, ParentElement as _, Pixels, Render, RenderOnce, Role, SharedString,
+    StatefulInteractiveElement as _, Styled as _, Window, div, prelude::FluentBuilder as _,
+    relative,
 };
 use gpui_kit::base::{self, ElementExt as _, Placement, TooltipOverlay, TooltipRequest};
 
 use crate::{
+    components::modal::keyed_focus,
+    scope::{self, scoped},
     shortcut,
     theme::{Theme, color, length, shadow},
     tokens::{SHADOW_SM_DARK, SHADOW_SM_LIGHT},
@@ -37,17 +42,22 @@ impl From<Side> for Placement {
 
 /// The text of a tooltip.
 #[derive(Clone)]
-pub(crate) struct Tooltip {
+pub(crate) struct TooltipText {
     pub(crate) text: SharedString,
     pub(crate) shortcut: Option<SharedString>,
     pub(crate) side: Side,
+    /// The time until it opens under the pointer.
+    pub(crate) delay: Option<Duration>,
 }
 
-impl Render for Tooltip {
+impl Render for TooltipText {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = Theme::current(window, cx);
         let (palette, metrics) = (theme.palette, theme.metrics);
         div()
+            .id("tooltip")
+            .role(Role::Tooltip)
+            .aria_label(self.text.clone())
             .flex()
             .gap(length(metrics.space_2))
             .max_w(length(288.))
@@ -74,6 +84,7 @@ impl Render for Tooltip {
 struct Trigger {
     bounds: Bounds<Pixels>,
     focused: bool,
+    hovered: bool,
 }
 
 /// Shows a tooltip after the pointer rests on the element, and at once when the element has the focus ring.
@@ -81,48 +92,55 @@ struct Trigger {
 pub(crate) fn tooltip(
     id: &ElementId,
     child: impl IntoElement,
-    content: Tooltip,
+    content: TooltipText,
     focused: bool,
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
-    let Some(overlay) = overlay(window, cx) else {
+    let Some(overlay) = overlay(window, cx).filter(|_| !scope::values().tooltip) else {
         return child.into_any_element();
     };
     let state = window.use_keyed_state((id.clone(), "tooltip"), cx, |_, _| Trigger::default());
     let gap = length(Theme::current(window, cx).metrics.space_2).to_pixels(window.rem_size());
     let show = {
         let (state, overlay) = (state.clone(), overlay.clone());
-        move |window: &mut Window, cx: &mut App| {
-            let side = content.side;
+        move |at_once: bool, window: &mut Window, cx: &mut App| {
+            let (side, delay) = (content.side, content.delay);
             let content = cx.new(|_| content.clone());
             let request =
                 TooltipRequest::new(state.read(cx).bounds, move |_, _| content.clone().into())
                     .with_placement(side.into())
                     .with_offset(gap);
+            let request = match delay {
+                _ if at_once => request.with_show_delay(Duration::ZERO),
+                Some(delay) => request.with_show_delay(delay),
+                None => request,
+            };
             overlay.update(cx, |overlay, cx| overlay.request_show(request, window, cx));
         }
     };
     if state.read(cx).focused != focused {
         state.update(cx, |state, _| state.focused = focused);
-        let (show, overlay) = (show.clone(), overlay.clone());
+        let (show, overlay, state) = (show.clone(), overlay.clone(), state.clone());
         window.defer(cx, move |window, cx| {
             if focused {
-                show(window, cx);
-            } else {
+                show(true, window, cx);
+            } else if !state.read(cx).hovered {
                 overlay.update(cx, |overlay, cx| overlay.hide(cx));
             }
         });
     }
     let hide = overlay.clone();
     let escape = overlay.clone();
+    let pointer = state.clone();
     div()
         .id((id.clone(), "tooltip"))
         .flex()
         .on_prepaint(move |bounds, _, cx| state.update(cx, |state, _| state.bounds = bounds))
         .on_hover(move |hovered, window, cx| {
+            pointer.update(cx, |state, _| state.hovered = *hovered);
             if *hovered {
-                show(window, cx);
+                show(false, window, cx);
             } else {
                 overlay.update(cx, |overlay, cx| overlay.request_hide(window, cx));
             }
@@ -140,4 +158,63 @@ pub(crate) fn tooltip(
 fn overlay(window: &Window, cx: &App) -> Option<Entity<TooltipOverlay>> {
     let surface = base::Root::read(window, cx).plugin::<Surface>()?;
     Some(surface.read(cx).tooltips.clone())
+}
+
+/// Shows a short text after the pointer rests on the element, and at once when the keyboard focus is in it.
+#[derive(IntoElement)]
+pub struct Tooltip {
+    id: ElementId,
+    content: SharedString,
+    placement: Side,
+    delay: Duration,
+    child: AnyElement,
+}
+
+impl Tooltip {
+    pub fn new(
+        id: impl Into<ElementId>,
+        content: impl Into<SharedString>,
+        child: impl IntoElement,
+    ) -> Self {
+        Self {
+            id: id.into(),
+            content: content.into(),
+            placement: Side::Top,
+            delay: Duration::from_secs(1),
+            child: child.into_any_element(),
+        }
+    }
+
+    /// The default is above the element.
+    pub fn placement(mut self, placement: Side) -> Self {
+        self.placement = placement;
+        self
+    }
+
+    /// The time that the pointer rests on the element. The default is one second.
+    pub fn delay(mut self, delay: Duration) -> Self {
+        self.delay = delay;
+        self
+    }
+}
+
+impl RenderOnce for Tooltip {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let focus = keyed_focus(&self.id, "focus", window, cx);
+        let focused = focus.contains_focused(window, cx) && window.last_input_was_keyboard();
+        let child = div()
+            .id((self.id.clone(), "content"))
+            .role(Role::Group)
+            .aria_description(self.content.clone())
+            .track_focus(&focus)
+            .tab_stop(false)
+            .child(scoped(self.child, |values| values.tooltip = true));
+        let text = TooltipText {
+            text: self.content,
+            shortcut: None,
+            side: self.placement,
+            delay: Some(self.delay),
+        };
+        tooltip(&self.id, child, text, focused, window, cx)
+    }
 }
