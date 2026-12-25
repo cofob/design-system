@@ -255,9 +255,22 @@ public class MarkdownTests
     {
         var markdown = await Show(app, string.Concat(Enumerable.Repeat(part, count)) + "end");
         StringAssert.Contains(Text(markdown), "end");
+        // Each sign of the text is still there.
+        if (part == "[") Assert.AreEqual(count, Text(markdown).Count(letter => letter == '['));
         markdown.Source = "Short";
         await Ui.Settle();
         Assert.AreEqual("Short", Text(markdown));
+    });
+
+    [TestMethod]
+    public Task Headings_come_in_each_density() => Ui.Run(async app =>
+    {
+        foreach (var density in Enum.GetValues<CfDensity>())
+        {
+            app.Theme.Density = density;
+            var markdown = await Show(app, "# One\n\n## Two\n\n### Three\n\n#### Four");
+            Assert.HasCount(4, markdown.Headings);
+        }
     });
 
     [TestMethod]

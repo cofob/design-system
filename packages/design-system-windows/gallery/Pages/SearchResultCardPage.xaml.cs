@@ -19,7 +19,11 @@ public sealed partial class SearchResultCardPage : GalleryPage
 
     protected override void Ready() => ShowResults();
 
-    void ShowResults(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) => ShowResults();
+    void ShowResults(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    {
+        // The event of the first text can come after the page closed.
+        if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput) ShowResults();
+    }
 
     void ShowResults()
     {

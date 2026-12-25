@@ -25,6 +25,11 @@ sealed partial class MarkdownRenderer(CfMarkdown owner, MarkdownText text)
     /// <summary>Deeper content is only text. WinUI cannot measure hundreds of elements inside each other.</summary>
     const int maximumDepth = 16;
 
+    /// <summary>The same limit for the formats of a text. Each open bracket is also a level, but it has no element.</summary>
+    const int maximumInlineDepth = 32;
+
+    int inlineDepth;
+
     readonly Dictionary<HeadingBlock, FrameworkElement> headings = [];
     readonly Dictionary<int, Hyperlink> references = [], returns = [];
     readonly Dictionary<int, FrameworkElement> notes = [];
@@ -186,6 +191,12 @@ sealed partial class MarkdownRenderer(CfMarkdown owner, MarkdownText text)
     /// <summary>Writes the text. A TextBlock and a link can have no elements, so an image is its alternative text there.</summary>
     public void Write(InlineCollection target, ContainerInline source, bool isText, bool isInLink = false)
     {
+        if (inlineDepth == maximumInlineDepth)
+        {
+            target.Add(new Run { Text = string.Concat(source.Select(MarkdownText.TextOf)) });
+            return;
+        }
+        inlineDepth++;
         var isAfterTask = false;
         foreach (var inline in source)
         {
@@ -197,6 +208,7 @@ sealed partial class MarkdownRenderer(CfMarkdown owner, MarkdownText text)
             else Write(target, inline, isText, isInLink);
             isAfterTask = inline is TaskList;
         }
+        inlineDepth--;
     }
 
     void Write(InlineCollection target, Inline inline, bool isText, bool isInLink)
@@ -236,6 +248,8 @@ sealed partial class MarkdownRenderer(CfMarkdown owner, MarkdownText text)
                 Link(target, link.Url ?? "", link.Title, isInLink, inlines => Write(inlines, link, isText, isInLink: true));
                 break;
             case ContainerInline container:
+                // A sign that starts no format is a part of the text, and the next text is in it.
+                if (container is DelimiterInline sign) target.Add(new Run { Text = sign.ToLiteral() });
                 Write(target, container, isText, isInLink);
                 break;
         }

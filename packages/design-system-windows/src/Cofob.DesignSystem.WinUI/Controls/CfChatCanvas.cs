@@ -14,6 +14,8 @@ public sealed partial class CfChatCanvas : Panel
     static readonly (double Step, Point Start, CfColor Color)[] grids =
         [(28, new(5.6, 8.4), CfColor.ChatDot), (36, new(28.8, 25.2), CfColor.ChatDotSoft)];
 
+    /// <summary>The rows of each grid.</summary>
+    readonly List<Line>[] rows = [.. grids.Select(_ => new List<Line>())];
     Size drawn;
 
     /// <summary>Creates the background.</summary>
@@ -29,32 +31,47 @@ public sealed partial class CfChatCanvas : Panel
     /// <inheritdoc/>
     protected override Size ArrangeOverride(Size size)
     {
-        // Each row is a line with dashes of no length and round ends.
-        if (size.Width > drawn.Width || size.Height > drawn.Height)
+        if (size != drawn) Draw(size);
+        foreach (var child in Children) child.Arrange(new(default, size));
+        return size;
+    }
+
+    /// <summary>
+    /// Each row is a line with dashes of no length and round ends. The rows end at the edges, because a picture of the window
+    /// also has the space of the parts that a clip hides.
+    /// </summary>
+    void Draw(Size size)
+    {
+        drawn = size;
+        foreach (var ((step, start, color), lines) in grids.Zip(rows))
         {
-            drawn = new(Math.Max(drawn.Width, size.Width + 200), Math.Max(drawn.Height, size.Height + 200));
-            Children.Clear();
-            foreach (var (step, start, color) in grids)
+            var count = (int)Math.Max(0, Math.Ceiling((size.Height - start.Y) / step));
+            while (lines.Count > count)
             {
-                for (var y = start.Y; y < drawn.Height; y += step)
+                Children.Remove(lines[^1]);
+                lines.RemoveAt(lines.Count - 1);
+            }
+            while (lines.Count < count)
+            {
+                var y = start.Y + lines.Count * step;
+                var line = new Line
                 {
-                    var line = new Line
-                    {
-                        X1 = start.X,
-                        Y1 = y,
-                        X2 = drawn.Width,
-                        Y2 = y,
-                        StrokeThickness = Dot,
-                        StrokeDashArray = [0, step / Dot],
-                        StrokeDashCap = PenLineCap.Round,
-                        StrokeStartLineCap = PenLineCap.Round,
-                    };
-                    Children.Add(line.SetBrush(Shape.StrokeProperty, color));
-                    line.Measure(drawn);
-                }
+                    X1 = start.X,
+                    Y1 = y,
+                    Y2 = y,
+                    StrokeThickness = Dot,
+                    StrokeDashArray = [0, step / Dot],
+                    StrokeDashCap = PenLineCap.Round,
+                    StrokeStartLineCap = PenLineCap.Round,
+                };
+                lines.Add(line);
+                Children.Add(line.SetBrush(Shape.StrokeProperty, color));
+            }
+            foreach (var line in lines)
+            {
+                line.X2 = Math.Max(start.X, size.Width);
+                line.Measure(size);
             }
         }
-        foreach (var child in Children) child.Arrange(new(default, drawn));
-        return size;
     }
 }

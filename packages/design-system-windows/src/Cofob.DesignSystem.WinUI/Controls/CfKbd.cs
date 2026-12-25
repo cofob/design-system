@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -96,6 +97,8 @@ public sealed partial class CfKbd : Control
         foreach (var (text, index) in Texts(Keys).Select((text, index) => (text, index)))
         {
             var label = new TextBlock { Text = text, FontSize = font, VerticalAlignment = VerticalAlignment.Center };
+            // The control has the name, and a plus sign is too small for an element of its own.
+            AutomationProperties.SetAccessibilityView(label, AccessibilityView.Raw);
             if (index % 2 == 1)
             {
                 parts.Children.Add(label.SetBrush(TextBlock.ForegroundProperty, CfColor.TextMuted));

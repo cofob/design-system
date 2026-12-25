@@ -254,4 +254,14 @@ public class ThemeTests
         flyout.Hide();
         await Task.Delay(400);
     }
+
+    /// <summary>A style stops the application if a density does not have its resource.</summary>
+    [TestMethod]
+    public Task Each_density_has_the_same_resources() => Ui.Run(app =>
+    {
+        string[] Keys(CfDensity density) => [.. CfTheme.Load($"Density.{density}").Keys.Select(key => $"{key}").Order()];
+        var expected = Keys(CfDensity.Compact);
+        foreach (var density in (CfDensity[])[CfDensity.Comfortable, CfDensity.Dense]) CollectionAssert.AreEqual(expected, Keys(density), $"{density}");
+        return Task.CompletedTask;
+    });
 }

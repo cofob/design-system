@@ -25,7 +25,7 @@ static class ColorCheck
             foreach (var style in Enum.GetValues<CfStyle>())
             {
                 window.ClosePage();
-                theme.Style = style;
+                if (style != theme.Style) window.SetStyle(style, null);
                 foreach (var (first, second) in ((CfColorMode, CfColorMode)[])[(CfColorMode.Light, CfColorMode.Dark), (CfColorMode.Dark, CfColorMode.Light)])
                 {
                     theme.ColorMode = second;

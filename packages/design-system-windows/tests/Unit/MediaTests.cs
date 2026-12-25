@@ -179,6 +179,8 @@ public class MediaTests
         var (start, controls) = (video.Part<Button>("Start"), video.Part<FrameworkElement>("Controls"));
         Assert.AreEqual("Play video", Name(start));
         Assert.AreEqual(Visibility.Collapsed, controls.Visibility);
+        Assert.AreEqual(Visibility.Collapsed, video.Part<FrameworkElement>("ErrorPlace").Visibility);
+        Assert.AreEqual(Visibility.Collapsed, video.Part<FrameworkElement>("ErrorText").Visibility);
         Assert.IsTrue(players[0].IsMuted && players[0].IsLooping);
         Ui.Click(start);
         Assert.AreEqual(Visibility.Collapsed, start.Visibility);

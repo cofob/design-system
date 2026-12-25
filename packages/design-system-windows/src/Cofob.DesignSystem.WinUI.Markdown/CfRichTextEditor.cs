@@ -93,7 +93,8 @@ public sealed partial class CfRichTextEditor : CfField, ICfField
     public CfRichTextEditor()
     {
         toolbar = new(this);
-        frame.Style = (Style)Application.Current.Resources["CfRichTextFrameStyle"];
+        // Without a style of its own, the frame has the template of the theme.
+        frame.SetBrush(ForegroundProperty, CfColor.Text);
         frame.Content = new StackPanel { Children = { toolbar, input } };
         Content = frame;
         MessageEnd = counter;

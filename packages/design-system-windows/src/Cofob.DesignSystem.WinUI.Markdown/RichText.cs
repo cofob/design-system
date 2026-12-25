@@ -308,7 +308,7 @@ sealed partial class RichText(IReadOnlyList<RichTextLine> lines)
 
         static RichTextLine Line(ContainerInline? inlines, RichTextKind kind, int level)
         {
-            var (text, runs) = (new StringBuilder(), new List<RichTextRun>());
+            var (text, runs, depth) = (new StringBuilder(), new List<RichTextRun>(), 0);
             foreach (var inline in inlines ?? []) Add(inline, default);
             return new(text.ToString(), runs, kind, level);
 
@@ -337,7 +337,15 @@ sealed partial class RichText(IReadOnlyList<RichTextLine> lines)
 
             void Children(ContainerInline container, RichTextStyle style)
             {
+                // Thousands of open brackets are thousands of levels.
+                if (depth == 100)
+                {
+                    foreach (var child in container) Write(MarkdownText.TextOf(child), style);
+                    return;
+                }
+                depth++;
                 foreach (var child in container) Add(child, style);
+                depth--;
             }
 
             void Write(string part, RichTextStyle style)

@@ -5,6 +5,7 @@
 
     <Style TargetType="cf:CfAudioPlayer">
         <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="cf:CfAudioPlayer">
@@ -132,6 +133,7 @@
 
     <Style TargetType="cf:CfVideoPlayer">
         <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="cf:CfVideoPlayer">
@@ -162,7 +164,8 @@
                                         FontSize="{ThemeResource CfFontMd}"
                                         Foreground="White"
                                         TextAlignment="Center"
-                                        TextWrapping="Wrap" />
+                                        TextWrapping="Wrap"
+                                        Visibility="Collapsed" />
                                 </Border>
                                 <Grid RowSpacing="{ThemeResource CfSpace2}">
                                     <Grid.RowDefinitions>
@@ -278,6 +281,7 @@
 
     <Style TargetType="cf:CfVoiceRecorder">
         <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
         <Setter Property="MaxWidth" Value="704" />
         <Setter Property="Template">
             <Setter.Value>

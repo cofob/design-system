@@ -165,7 +165,8 @@ function density(values) {
     [
       ...fonts.flatMap(([name, { small, large }]) => [
         double(name, small),
-        ...(small === large ? [] : [double(`${name}-wide`, large)]),
+        // A style of a heading stops the application if one density does not have the resource.
+        ...(/^[2-5]xl$/.test(name.replace("font-", "")) ? [double(`${name}-wide`, large)] : []),
       ]),
       ...Object.entries(fontSize).map(([name, { small }]) =>
         double(`line-${name}`, round(small * lineHeight.normal)),

@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -130,6 +129,9 @@ public sealed partial class CfAsciinemaPlayer : Grid
     /// <summary>The state of the player.</summary>
     public CfAsciinemaPlayerStatus Status { get; private set; }
 
+    /// <summary>The reason after an error, for a log. It is not a text for a person.</summary>
+    public string? ErrorMessage { get; private set; }
+
     /// <summary>It plays now.</summary>
     public bool IsPlaying { get; private set; }
 
@@ -190,6 +192,7 @@ public sealed partial class CfAsciinemaPlayer : Grid
     {
         if (!IsLoaded) return;
         Stop();
+        ErrorMessage = null;
         SetStatus(CfAsciinemaPlayerStatus.Loading);
         run = new();
         Run(run.Token);
@@ -220,7 +223,7 @@ public sealed partial class CfAsciinemaPlayer : Grid
         {
             // Without WebView2, the next player tries again.
             if (environment is { IsCompletedSuccessfully: false }) environment = null;
-            Fail(error.Message, token);
+            Fail($"{error.GetType().Name} 0x{error.HResult:X8}: {error.Message}", token);
         }
     }
 
@@ -339,8 +342,8 @@ public sealed partial class CfAsciinemaPlayer : Grid
     void Fail(string reason, CancellationToken token)
     {
         if (token.IsCancellationRequested) return;
-        Debug.WriteLine($"No recording: {reason}");
         Stop();
+        ErrorMessage = reason;
         SetStatus(CfAsciinemaPlayerStatus.Failed);
     }
 

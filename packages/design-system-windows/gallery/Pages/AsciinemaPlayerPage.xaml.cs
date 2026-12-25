@@ -37,8 +37,8 @@ public sealed partial class AsciinemaPlayerPage : GalleryPage
 
     static async Task<string> LoadRecording(CancellationToken token)
     {
-        // Pictures show the error.
-        if (!App.IsSavingPictures) await Task.Delay(1000, token);
+        // The tests show the error at once.
+        if (App.IsForPerson) await Task.Delay(1000, token);
         throw new IOException("There is no recording.");
     }
 

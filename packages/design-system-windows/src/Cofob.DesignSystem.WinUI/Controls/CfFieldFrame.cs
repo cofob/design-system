@@ -94,6 +94,13 @@ public sealed partial class CfFieldFrame : Control
     /// <summary>A horizontal move of the pointer on the label or on the leading content changes the value.</summary>
     public static readonly DependencyProperty IsScrubEnabledProperty = Register(nameof(IsScrubEnabled), typeof(bool), false, Arrange);
 
+    /// <summary>The last frame with an icon or other content.</summary>
+    static readonly DependencyProperty FrameProperty =
+        DependencyProperty.RegisterAttached("Frame", typeof(object), typeof(CfFieldFrame), new(null));
+
+    /// <summary>The field has a new frame, so this one must not take the content back.</summary>
+    bool isReplaced;
+
     /// <summary>Creates the frame.</summary>
     public CfFieldFrame()
     {
@@ -221,9 +228,11 @@ public sealed partial class CfFieldFrame : Control
     /// <summary>An icon gets the icon size of the density. Other content keeps its size.</summary>
     void SetSlot(string part, object? content)
     {
+        if (isReplaced) return;
         var box = (Viewbox)GetTemplateChild($"{part}Icon");
         var presenter = (ContentPresenter)GetTemplateChild(part);
         var icon = content as IconElement;
+        if (content is UIElement element) Take(element);
         if (box.Child != icon)
         {
             presenter.Content = null;
@@ -232,6 +241,32 @@ public sealed partial class CfFieldFrame : Control
         presenter.Content = icon is null ? content : null;
         box.Visibility = icon is null ? Visibility.Collapsed : Visibility.Visible;
         ((UIElement)GetTemplateChild($"{part}Area")).Visibility = content is null or "" ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    /// <summary>
+    /// Takes an element out of the frame that has it. When a field gets another template, the new frame comes while the element
+    /// is still in the old one, and an element cannot be in two places. The old frame is not in the window, so
+    /// VisualTreeHelper does not find it.
+    /// </summary>
+    void Take(UIElement element)
+    {
+        if (element.GetValue(FrameProperty) is WeakReference<CfFieldFrame> reference && reference.TryGetTarget(out var old))
+        {
+            if (old == this) return;
+            old.Release(element);
+        }
+        element.SetValue(FrameProperty, new WeakReference<CfFieldFrame>(this));
+    }
+
+    void Release(UIElement element)
+    {
+        foreach (var part in (string[])["Leading", "Trailing"])
+        {
+            if (GetTemplateChild($"{part}Icon") is Viewbox box && box.Child == element) box.Child = null;
+            else if (GetTemplateChild(part) is ContentPresenter presenter && ReferenceEquals(presenter.Content, element)) presenter.Content = null;
+            else continue;
+            isReplaced = true;
+        }
     }
 }
 
