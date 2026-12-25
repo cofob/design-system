@@ -402,7 +402,8 @@ public class ChatTests
         var thread = await app.Show(new CfChatThread { Width = 500, Messages = messages });
         await Arrive(thread, "9999");
         await ArriveAtEnd(thread);
-        Assert.IsNull(thread.RowOf("0"));
+        // The list gives the first rows back a moment after it moved to the end.
+        await Ui.Until(() => thread.RowOf("0") is null);
         Assert.IsLessThan(100, thread.List!.Descendants().OfType<CfChatRow>().Count());
 
         Assert.IsTrue(thread.ShowMessage("5000"));
@@ -573,5 +574,26 @@ public class ChatTests
         // Own messages are at the end, and the other ones at the start.
         double Start(string id) => ((CfChatRow)Row(thread, id).ContentTemplateRoot).Bubble!.TransformToVisual(thread).TransformPoint(default).X;
         Assert.IsLessThan(Start("2"), Start("1"));
+    });
+
+    [TestMethod]
+    public Task Dots_end_at_the_edges_of_the_thread() => Ui.Run(async app =>
+    {
+        var thread = await app.Show(new CfChatThread { Width = 500, Height = 300, Messages = new[] { Text(1) } });
+        await Check();
+        (thread.Width, thread.Height) = (400, 200);
+        await Check();
+        (thread.Width, thread.Height) = (600, 400);
+        await Check();
+
+        async Task Check()
+        {
+            await Ui.Settle();
+            var canvas = thread.Descendants().OfType<CfChatCanvas>().Single();
+            var lines = canvas.Children.Cast<Microsoft.UI.Xaml.Shapes.Line>().ToArray();
+            Assert.AreEqual(canvas.ActualWidth, lines.Max(line => line.X2), 1);
+            Assert.IsLessThanOrEqualTo(canvas.ActualHeight, lines.Max(line => line.Y2));
+            Assert.IsGreaterThan(canvas.ActualHeight - 28, lines.Max(line => line.Y2));
+        }
     });
 }

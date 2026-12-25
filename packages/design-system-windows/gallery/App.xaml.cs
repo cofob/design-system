@@ -30,6 +30,9 @@ public partial class App : Application
 
     public static bool IsSavingPictures { get; private set; }
 
+    /// <summary>The tests have no time for the delays of the examples.</summary>
+    public static bool IsForPerson { get; private set; }
+
     public CfTheme DesignTheme => Resources.MergedDictionaries.OfType<CfTheme>().Single();
 
     protected override async void OnLaunched(LaunchActivatedEventArgs args)
@@ -50,10 +53,10 @@ public partial class App : Application
         // An example that opens a dialog has no caller that gets its error.
         if (Report.Path is not null) UnhandledException += (_, error) => Report.Error(error.Exception);
         var seconds = Read("--background");
-        var isForPerson = !IsSavingPictures && seconds is null;
-        var page = Read("--page")?.Split(',')[0] ?? (isForPerson ? LastPage.Read() : null);
-        window = new MainWindow(DesignTheme, page, isForPerson || documentation is not null || showroom is not null || arguments.Contains("--docs"));
-        if (isForPerson)
+        IsForPerson = !IsSavingPictures && seconds is null;
+        var page = Read("--page")?.Split(',')[0] ?? (IsForPerson ? LastPage.Read() : null);
+        window = new MainWindow(DesignTheme, page, IsForPerson || documentation is not null || showroom is not null || arguments.Contains("--docs"));
+        if (IsForPerson)
         {
             window.Opened += LastPage.Write;
             window.Activate();

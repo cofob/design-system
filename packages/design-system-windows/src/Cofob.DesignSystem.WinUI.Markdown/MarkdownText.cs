@@ -96,16 +96,15 @@ sealed partial class MarkdownText
     [GeneratedRegex(@"[^\p{L}\p{M}\p{N}\p{Pc}\s-]")]
     private static partial Regex NotInId { get; }
 
-    /// <summary>The visible text.</summary>
+    /// <summary>The visible text. It can have thousands of levels, so this does not call itself.</summary>
     public static string TextOf(Markdig.Syntax.Inlines.Inline? inline)
     {
         var text = new StringBuilder();
-        Add(inline);
-        return text.ToString();
-
-        void Add(Markdig.Syntax.Inlines.Inline? inline)
+        var rest = new Stack<Markdig.Syntax.Inlines.Inline>();
+        if (inline is not null) rest.Push(inline);
+        while (rest.TryPop(out var next))
         {
-            switch (inline)
+            switch (next)
             {
                 case LiteralInline literal: text.Append(literal.Content.AsSpan()); break;
                 case HtmlEntityInline entity: text.Append(entity.Transcoded.AsSpan()); break;
@@ -113,10 +112,12 @@ sealed partial class MarkdownText
                 case AutolinkInline link: text.Append(link.Url); break;
                 case LineBreakInline: text.Append(' '); break;
                 case ContainerInline container:
-                    foreach (var child in container) Add(child);
+                    if (container is DelimiterInline sign) text.Append(sign.ToLiteral());
+                    for (var child = container.LastChild; child is not null; child = child.PreviousSibling) rest.Push(child);
                     break;
             }
         }
+        return text.ToString();
     }
 
     /// <summary>The text of a block that has too many levels.</summary>

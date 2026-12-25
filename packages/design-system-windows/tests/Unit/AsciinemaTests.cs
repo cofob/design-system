@@ -19,10 +19,11 @@ public class AsciinemaTests
     [TestInitialize]
     public void Start() => CfFullScreen.ChangesWindow = false;
 
-    static async Task Until(Func<bool> condition, string text)
+    static async Task Until(Func<bool> condition, string text, CfAsciinemaPlayer? player = null)
     {
         for (var wait = 0; !condition(); wait++)
         {
+            if (player?.ErrorMessage is { } error) Assert.Fail($"{text}: {error}");
             Assert.IsLessThan(200, wait, text);
             await Task.Delay(100);
         }
@@ -33,8 +34,7 @@ public class AsciinemaTests
     {
         var player = await app.Show(new CfAsciinemaPlayer { Width = 600, Label = "Tests", Recording = recording });
         Assert.AreEqual(CfAsciinemaPlayerStatus.Loading, player.Status);
-        await Until(() => player.Status != CfAsciinemaPlayerStatus.Loading, "It loads");
-        Assert.AreEqual(CfAsciinemaPlayerStatus.Ready, player.Status);
+        await Until(() => player.Status == CfAsciinemaPlayerStatus.Ready, "It loads", player);
         await Until(() => player.ActualHeight > 60, "The page tells its height");
         Assert.AreEqual(Visibility.Collapsed, player.Children.OfType<InfoBar>().Single().Visibility);
         Assert.AreEqual("Tests", AutomationProperties.GetName(player.View!));
@@ -56,7 +56,7 @@ public class AsciinemaTests
     public Task The_page_has_no_network() => Ui.Run(async app =>
     {
         var player = await app.Show(new CfAsciinemaPlayer { Width = 600, Recording = recording });
-        await Until(() => player.Status == CfAsciinemaPlayerStatus.Ready, "It loads");
+        await Until(() => player.Status == CfAsciinemaPlayerStatus.Ready, "It loads", player);
         var page = player.View!.CoreWebView2;
         await page.ExecuteScriptAsync("location.href = 'https://example.invalid/'; open('https://example.invalid/')");
         // The policy of the page or the answer of the player refuses each of them.
@@ -83,6 +83,7 @@ public class AsciinemaTests
         await Until(() => player.Status == CfAsciinemaPlayerStatus.Failed, "The load fails");
         var message = player.Children.OfType<InfoBar>().Single();
         Assert.AreEqual("Unavailable", message.Title);
+        StringAssert.Contains(player.ErrorMessage, nameof(IOException));
         Assert.IsNull(message.Content);
         player.FallbackClick += (_, _) => clicks++;
         Ui.Click((HyperlinkButton)message.Content);
@@ -91,7 +92,7 @@ public class AsciinemaTests
         player.Load = null;
         player.Recording = recording;
         Assert.AreEqual(CfAsciinemaPlayerStatus.Loading, player.Status);
-        await Until(() => player.Status == CfAsciinemaPlayerStatus.Ready, "The next recording loads");
+        await Until(() => player.Status == CfAsciinemaPlayerStatus.Ready, "The next recording loads", player);
     });
 
     [TestMethod]

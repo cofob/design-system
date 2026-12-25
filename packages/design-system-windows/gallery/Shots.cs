@@ -25,7 +25,8 @@ static class Shots
             {
                 var parts = picture.Split('.');
                 window.ClosePage();
-                theme.Style = Enum.Parse<CfStyle>(parts[1], true);
+                var style = Enum.Parse<CfStyle>(parts[1], true);
+                if (style != theme.Style) window.SetStyle(style, null);
                 theme.ColorMode = parts[2] == "dark" ? CfColorMode.Dark : CfColorMode.Light;
                 theme.Density = parts.Length > 4 ? Enum.Parse<CfDensity>(parts[3], true) : CfDensity.Compact;
                 window.Open(names.Name);
@@ -44,8 +45,9 @@ static class Shots
                 }
                 else
                 {
-                    await Settle();
                     var panel = window.Page.Panel;
+                    await Loaded(window.Page);
+                    await Settle();
                     // The items of a list come in with a longer transition.
                     if (HasList(panel)) await Task.Delay(1000);
                     await ImagesLoaded(panel);
@@ -67,9 +69,10 @@ static class Shots
             var parts = name.Split('.');
             var isNarrow = parts[3] == "narrow";
             window.AppWindow.Resize(new(isNarrow ? 800 : 1280, isNarrow ? 600 : 800));
-            window.SetStyle(Enum.Parse<CfStyle>(parts[2], true));
+            window.SetStyle(Enum.Parse<CfStyle>(parts[2], true), null);
             theme.ColorMode = parts[3] == "dark" ? CfColorMode.Dark : CfColorMode.Light;
             window.Go(parts[1]);
+            await Loaded(window.Page);
             await Settle();
             await Task.Delay(1000);
             var root = (Grid)window.Content;
@@ -200,6 +203,13 @@ static class Shots
         await NextFrame();
     }
 
+    /// <summary>The first page of a run can need more time than <see cref="Settle"/>, and its transitions start after that.</summary>
+    static async Task Loaded(FrameworkElement page)
+    {
+        while (!page.IsLoaded) await Task.Delay(20);
+        await NextFrame();
+    }
+
     /// <summary>Waits until the fonts are loaded and the short transitions are over.</summary>
     static Task Settle() => Task.Delay(450);
 
@@ -324,6 +334,11 @@ static class Shots
         }
         var bitmap = new RenderTargetBitmap();
         await bitmap.RenderAsync(element);
+        // A part outside the page makes the picture larger, and then WinUI can make all of it smaller.
+        if (element is StackPanel && Math.Abs(bitmap.PixelWidth - element.ActualSize.X * element.XamlRoot.RasterizationScale) > 1)
+        {
+            throw new InvalidOperationException($"The page is {element.ActualSize.X} wide, but its picture has {bitmap.PixelWidth} pixels.");
+        }
         return bitmap;
     }
 

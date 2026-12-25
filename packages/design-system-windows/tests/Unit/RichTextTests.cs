@@ -314,4 +314,16 @@ public class RichTextTests
         form.Submit();
         Assert.AreEqual(1, submits);
     });
+
+    [TestMethod]
+    [DataRow(CfStyle.Cofob)]
+    [DataRow(CfStyle.System)]
+    public Task The_text_and_the_tools_have_a_box(CfStyle style) => Ui.Run(async app =>
+    {
+        var editor = await app.Show(new CfRichTextEditor { Header = "Note", Value = "Text", Width = 500 });
+        Assert.IsGreaterThan(60, editor.Input.ActualHeight);
+        Assert.IsGreaterThan(20, editor.Toolbar.ActualHeight);
+        var surface = editor.Descendants().OfType<CfFieldFrame>().Single(frame => frame.Content is StackPanel).Part<Border>("Surface");
+        Assert.IsGreaterThan(editor.Input.ActualHeight + editor.Toolbar.ActualHeight - 1, surface.ActualHeight);
+    }, style);
 }

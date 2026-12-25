@@ -308,4 +308,46 @@ public class FieldTests
         await Ui.Settle();
         Assert.AreEqual(Visibility.Visible, select.Part<Border>("FocusRing").Visibility);
     }, style);
+
+    /// <summary>A change of the theme style can give a field in the window a new template.</summary>
+    [TestMethod]
+    [DataRow(CfStyle.Cofob)]
+    [DataRow(CfStyle.System)]
+    public Task Content_of_a_field_moves_into_a_new_template(CfStyle style) => Ui.Run(async app =>
+    {
+        var (icon, button) = (new FontIcon { Glyph = "\uE721" }, new Button { Content = "Go" });
+        var field = await app.Show(new TextBox { Header = "Search", Leading = icon, Trailing = button });
+        var template = field.Template;
+        for (var change = 0; change < 2; change++)
+        {
+            var old = field.Descendants().OfType<CfFieldFrame>().Single();
+            field.Template = null;
+            field.UpdateLayout();
+            field.Template = template;
+            await Ui.Settle();
+            var frame = field.Descendants().OfType<CfFieldFrame>().Single();
+            Assert.AreNotSame(old, frame);
+            Assert.AreSame(icon, frame.Part<Viewbox>("LeadingIcon").Child);
+            Assert.AreSame(button, frame.Part<ContentPresenter>("Trailing").Content);
+            Assert.IsGreaterThan(0, button.ActualWidth);
+        }
+    }, style);
+
+    [TestMethod]
+    [DataRow(CfStyle.Cofob, CfStyle.System)]
+    [DataRow(CfStyle.System, CfStyle.Cofob)]
+    public Task Fields_with_an_icon_keep_it_when_the_style_changes(CfStyle first, CfStyle second) => Ui.Run(async app =>
+    {
+        var icons = new[] { new FontIcon { Glyph = "\uE721" }, new FontIcon { Glyph = "\uE721" } };
+        var search = new AutoSuggestBox { QueryIcon = icons[0], Width = 200 };
+        var field = new TextBox { Leading = icons[1], Width = 200 };
+        await app.Show(new StackPanel { Children = { search, field } });
+        foreach (var style in (CfStyle[])[second, first])
+        {
+            app.Theme.Style = style;
+            await Ui.Settle();
+            foreach (var icon in icons) Assert.IsGreaterThan(0, icon.ActualWidth, $"{style}");
+            Assert.AreSame(icons[1], field.Descendants().OfType<CfFieldFrame>().Single().Part<Viewbox>("LeadingIcon").Child);
+        }
+    }, first);
 }

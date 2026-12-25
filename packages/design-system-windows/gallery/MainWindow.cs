@@ -117,14 +117,15 @@ sealed partial class MainWindow : Window
     }
 
     /// <summary>The style can change only while no control of the page is in the window.</summary>
-    public void SetStyle(CfStyle style)
+    public void SetStyle(CfStyle style, string? page)
     {
-        foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(Content.XamlRoot)) popup.IsOpen = false;
+        // Before its first frame, the window has no root.
+        if (Content.XamlRoot is { } root) foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(root)) popup.IsOpen = false;
         ClosePage();
         Content = null;
         theme.Style = style;
         Build();
-        Go(PageName);
+        if (page is not null) Go(page);
     }
 
     /// <summary>Finds a page by its name and its description.</summary>
@@ -189,7 +190,7 @@ sealed partial class MainWindow : Window
         {
             Choice("Style", theme.Style, value => DispatcherQueue.TryEnqueue(() =>
             {
-                SetStyle(value);
+                SetStyle(value, PageName);
                 titleBar.Loaded += (_, _) => (titleBar.RightHeader as Panel)?.Children.OfType<ComboBox>().First().Focus(FocusState.Programmatic);
             })),
             Choice("Color", theme.ColorMode, value => theme.ColorMode = value),

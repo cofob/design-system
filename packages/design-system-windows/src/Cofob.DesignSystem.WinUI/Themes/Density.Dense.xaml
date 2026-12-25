@@ -8,9 +8,13 @@
     <x:Double x:Key="CfFontLg">14</x:Double>
     <x:Double x:Key="CfFontXl">16</x:Double>
     <x:Double x:Key="CfFont2xl">18</x:Double>
+    <x:Double x:Key="CfFont2xlWide">18</x:Double>
     <x:Double x:Key="CfFont3xl">20</x:Double>
+    <x:Double x:Key="CfFont3xlWide">20</x:Double>
     <x:Double x:Key="CfFont4xl">24</x:Double>
+    <x:Double x:Key="CfFont4xlWide">24</x:Double>
     <x:Double x:Key="CfFont5xl">30</x:Double>
+    <x:Double x:Key="CfFont5xlWide">30</x:Double>
     <x:Double x:Key="CfLineXs">15.4</x:Double>
     <x:Double x:Key="CfLineSm">16.8</x:Double>
     <x:Double x:Key="CfLineMd">18.2</x:Double>

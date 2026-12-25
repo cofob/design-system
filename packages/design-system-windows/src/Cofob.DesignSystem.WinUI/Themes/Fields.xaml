@@ -287,14 +287,6 @@
         </Setter>
     </Style>
 
-    <!-- The box of a CfRichTextEditor -->
-    <Style x:Key="CfRichTextFrameStyle" TargetType="cf:CfFieldFrame">
-        <Setter Property="Background" Value="{ThemeResource TextControlBackground}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource TextControlBorderBrush}" />
-        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
-        <Setter Property="Kind" Value="Text" />
-    </Style>
-
     <!-- PasswordInput -->
     <Style x:Key="CfPasswordInputMdStyle" TargetType="PasswordBox">
         <Setter Property="Background" Value="{ThemeResource TextControlBackground}" />

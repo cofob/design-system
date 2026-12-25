@@ -1,5 +1,6 @@
 using Cofob.DesignSystem;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
 
@@ -27,6 +28,8 @@ sealed class DocElements(Action<string> open)
     public HyperlinkButton Link(string page)
     {
         var link = new HyperlinkButton { Content = page };
+        // A screen reader says the kind of the control after the name, and "Link link" says nothing.
+        if (page == "Link") AutomationProperties.SetName(link, "Link component");
         link.Click += (_, _) => open(page);
         return link;
     }
