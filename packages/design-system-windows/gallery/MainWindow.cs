@@ -66,7 +66,7 @@ sealed partial class MainWindow : Window
     {
         PageName = name;
         Page = (GalleryPage)Activator.CreateInstance(Type.GetType($"Cofob.Gallery.Pages.{name}Page")!)!;
-        AutomationProperties.SetName(Page, name);
+        AutomationProperties.SetName((ScrollViewer)Page.Content, name);
         navigation.Content = Page;
     }
 

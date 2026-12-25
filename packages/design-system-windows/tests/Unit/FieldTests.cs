@@ -205,6 +205,18 @@ public class FieldTests
     });
 
     [TestMethod]
+    public Task Controls_keep_their_own_names() => Ui.Run(async app =>
+    {
+        var (first, second, text) = (new CheckBox { Content = "Read" }, new CheckBox { Content = "Accept" }, new TextBox());
+        await app.Show(new CfFieldRow { Header = "Access", Children = { first } });
+        Assert.AreEqual("Read", FrameworkElementAutomationPeer.CreatePeerForElement(first).GetName());
+        await app.Show(new CfField { Header = "Terms", Content = second });
+        Assert.AreEqual("Accept", FrameworkElementAutomationPeer.CreatePeerForElement(second).GetName());
+        await app.Show(new CfField { Header = "Name", Content = text });
+        Assert.AreEqual("Name", FrameworkElementAutomationPeer.CreatePeerForElement(text).GetName());
+    });
+
+    [TestMethod]
     public Task Fieldset_disables_its_fields() => Ui.Run(async app =>
     {
         var field = new TextBox();

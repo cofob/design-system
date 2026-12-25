@@ -162,6 +162,9 @@ public class ChoiceTests
         var rows = list.Items.Select(item => (ListViewItem)list.ContainerFromItem(item)).ToArray();
         Assert.AreEqual(rows[0].ActualHeight, rows[1].ActualHeight, 0.6, "The trailing text does not make the row higher");
         Assert.AreEqual("Open scene, 14:00", Peer(time).GetName());
+        Assert.AreEqual("Open scene, 14:00", Peer(rows[1]).GetName());
+        time.Trailing = "15:00";
+        Assert.AreEqual("Open scene, 15:00", Peer(rows[1]).GetName());
         list.SelectedIndex = 1;
         await Ui.Settle();
         if (style == CfStyle.Cofob) Assert.AreEqual(app.Token("Accent"), time.Part<TextBlock>("Label").Foreground.Color());
@@ -263,6 +266,7 @@ public class ChoiceTests
         CollectionAssert.AreEqual((string[])["one", "two", "three"], field.Values.ToArray());
         Assert.IsGreaterThan(0, changes);
         Assert.AreEqual(3, field.Descendants().OfType<CfChip>().Count());
+        Assert.AreEqual((2, 3), (Peer(field.Descendants().OfType<CfChip>().ElementAt(1)).GetPositionInSet(), Peer(field.Descendants().OfType<CfChip>().First()).GetSizeOfSet()));
 
         // One pasted value is still text that a person can edit.
         field.Paste("four");

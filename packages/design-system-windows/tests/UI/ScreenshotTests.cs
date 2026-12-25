@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Cofob.Gallery;
 using Windows.Graphics.Imaging;
@@ -29,17 +30,20 @@ public class ScreenshotTests
     {
         if (Directory.Exists(shots)) foreach (var old in Directory.GetFiles(shots, "*.png")) File.Delete(old);
         Directory.CreateDirectory(shots);
-        using var gallery = Gallery.Start("--shots", shots);
+        // One gallery would need more than 10 minutes for all pages.
+        var pages = PageNames.All.Select((page, index) => (page.Name, Part: index % 3)).GroupBy(page => page.Part, page => page.Name);
+        Process[] galleries = [.. pages.Select(part => Gallery.Start("--shots", shots, "--page", string.Join(',', part)))];
+        using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(10));
         try
         {
-            await gallery.WaitForExitAsync(new CancellationTokenSource(TimeSpan.FromMinutes(10)).Token);
+            await Task.WhenAll(galleries.Select(gallery => gallery.WaitForExitAsync(limit.Token)));
         }
         finally
         {
-            if (!gallery.HasExited) gallery.Kill();
+            foreach (var gallery in galleries.Where(gallery => !gallery.HasExited)) gallery.Kill();
         }
         var error = Path.Combine(shots, "error.txt");
-        Assert.AreEqual(0, gallery.ExitCode, File.Exists(error) ? File.ReadAllText(error) : "The gallery stopped.");
+        Assert.IsTrue(galleries.All(gallery => gallery.ExitCode == 0), File.Exists(error) ? File.ReadAllText(error) : "The gallery stopped.");
     }
 
     public static IEnumerable<object[]> Names =>

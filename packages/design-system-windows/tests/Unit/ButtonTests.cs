@@ -31,6 +31,22 @@ public class ButtonTests
     [TestMethod]
     [DataRow(CfStyle.Cofob)]
     [DataRow(CfStyle.System)]
+    public Task The_color_fills_the_whole_button(CfStyle style) => Ui.Run(async app =>
+    {
+        foreach (var variant in (CfVariant[])[CfVariant.Primary, CfVariant.Danger])
+        {
+            foreach (var button in (Control[])[new Button { Content = "Save", Variant = variant }, new HyperlinkButton { Content = "Save", Variant = variant }])
+            {
+                await app.Show(button);
+                // The border is transparent, so a background in it would make the button smaller.
+                Assert.IsTrue(button.BorderThickness == default || button.BackgroundSizing == BackgroundSizing.OuterBorderEdge, $"{button.GetType().Name} {variant}");
+            }
+        }
+    }, style);
+
+    [TestMethod]
+    [DataRow(CfStyle.Cofob)]
+    [DataRow(CfStyle.System)]
     public Task Variants(CfStyle style) => Ui.Run(async app =>
     {
         await Check(CfVariant.Primary, "Accent", "AccentContrast");

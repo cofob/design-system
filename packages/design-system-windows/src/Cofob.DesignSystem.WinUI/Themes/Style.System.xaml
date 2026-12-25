@@ -97,7 +97,7 @@
         <Setter Property="ContentTemplate" Value="{StaticResource CfButtonContentTemplate}" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
         <Setter Property="FocusVisualMargin" Value="-3" />
-        <Setter Property="BackgroundSizing" Value="InnerBorderEdge" />
+        <Setter Property="BackgroundSizing" Value="OuterBorderEdge" />
         <Setter Property="Template" Value="{StaticResource CfButtonTemplate}" />
     </Style>
     <Style x:Key="CfIconButtonBaseStyle" BasedOn="{StaticResource CfButtonBaseStyle}" TargetType="ButtonBase">

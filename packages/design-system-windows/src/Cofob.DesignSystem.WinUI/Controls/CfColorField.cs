@@ -132,14 +132,12 @@ public sealed partial class CfColorField : Control, ICfField
         Value = next;
         isWriting = false;
         Render();
-        if (!HasChange()) committed = next;
+        if (!isChanging) committed = next;
         if (next != old) ValueChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    bool isChanging;
-
     /// <summary>A person changes the value, so its end is a commit.</summary>
-    bool HasChange() => isChanging;
+    bool isChanging;
 
     void Change(string value)
     {

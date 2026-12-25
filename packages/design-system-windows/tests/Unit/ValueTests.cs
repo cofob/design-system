@@ -220,6 +220,8 @@ public class ValueTests
         field.Add(new[] { Upload("f.exe") });
         Assert.AreEqual((2, "1 file was not accepted.", 2), (field.Files.Count, field.ShownError, changes));
         await Ui.Settle();
+        var last = FrameworkElementAutomationPeer.CreatePeerForElement(field.Descendants().OfType<CfUploadRow>().Last());
+        Assert.AreEqual((2, 2), (last.GetPositionInSet(), last.GetSizeOfSet()));
         var zone = field.Part<CfDropZone>("Zone");
         Assert.IsFalse(AutomationProperties.GetIsDataValidForForm(zone));
         Assert.AreEqual("Photos Choose files or drag them here", AutomationProperties.GetName(zone));

@@ -297,7 +297,10 @@ public abstract partial class CfEntryField : Control, ICfField
             for (var index = 0; index < texts.Count; index++)
             {
                 var label = texts[index];
-                panel.Children.Insert(index, new CfChip { Text = label, RemoveName = RemoveLabel(label), Removed = () => Remove(label) });
+                var chip = new CfChip { Text = label, RemoveName = RemoveLabel(label), Removed = () => Remove(label) };
+                AutomationProperties.SetPositionInSet(chip, index + 1);
+                AutomationProperties.SetSizeOfSet(chip, texts.Count);
+                panel.Children.Insert(index, chip);
             }
             if (focused >= 0) FocusChip(focused);
             panel.InvalidateMeasure();

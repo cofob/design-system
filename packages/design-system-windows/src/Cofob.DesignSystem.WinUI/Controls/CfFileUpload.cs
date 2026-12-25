@@ -288,6 +288,8 @@ public sealed partial class CfFileUpload : Control, ICfField
                 if (position != index) list.Children.Move((uint)position, (uint)index);
                 row.Update();
             }
+            AutomationProperties.SetPositionInSet(list.Children[index], index + 1);
+            AutomationProperties.SetSizeOfSet(list.Children[index], files.Count);
         }
         list.Visibility = files.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }

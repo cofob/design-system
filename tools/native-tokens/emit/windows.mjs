@@ -199,7 +199,10 @@ function density(values) {
       ),
       // A small label is in the middle of the same line.
       double("choice-content-height", round(fontSize.md.small * lineHeight.normal)),
-      double("choice-gap", round(Math.max(0, space[2] - Math.max(0, values.targetSize - fontSize.md.small * lineHeight.normal)))),
+      double(
+        "choice-gap",
+        round(Math.max(0, space[2] - Math.max(0, values.targetSize - fontSize.md.small * lineHeight.normal))),
+      ),
       ...Object.entries({ sm: 3, md: 4, lg: 5 }).flatMap(([step, side]) => [
         double(`segment-height-${step}`, control[`height-${step}`] - 2 * space["0-5"] - 2),
         thickness(`segment-padding-${step}`, space[side], control["padding-block-sm"]),

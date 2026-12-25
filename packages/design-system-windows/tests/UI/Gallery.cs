@@ -19,7 +19,7 @@ sealed class Gallery : IDisposable
 
     public Gallery(string page, params string[] arguments)
     {
-        process = Start(["--page", page, "--background", "300", .. arguments]);
+        process = Start(["--page", page, "--background", "900", .. arguments]);
         Window = Retry.WhileNull(
             () => automation.GetDesktop().FindFirstChild(find => find.ByProcessId(process.Id))?.AsWindow(),
             TimeSpan.FromSeconds(20)).Result ?? throw new TimeoutException("The gallery did not open.");
@@ -46,9 +46,7 @@ sealed class Gallery : IDisposable
     public void Open(string page)
     {
         Find<AutomationElement>(page, FlaUI.Core.Definitions.ControlType.ListItem).Patterns.SelectionItem.Pattern.Select();
-        Retry.WhileNull(
-            () => Window.FindFirstDescendant(find => find.ByName(page).And(find.ByControlType(FlaUI.Core.Definitions.ControlType.Custom))),
-            TimeSpan.FromSeconds(10));
+        Find<AutomationElement>(page, FlaUI.Core.Definitions.ControlType.Pane);
     }
 
     /// <summary>Finds a control by its accessible name.</summary>

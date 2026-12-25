@@ -41,6 +41,9 @@ public partial class CfField : ContentControl
     /// <summary>The controls that have the error of the field.</summary>
     private protected virtual Control[] Controls => FirstControl(Content as DependencyObject) is { } first ? [first] : [];
 
+    /// <summary>The label is also the name of the control.</summary>
+    private protected virtual bool NamesControls => true;
+
     /// <summary>Gives the control the name, the message, and the border of the field.</summary>
     void Describe()
     {
@@ -50,7 +53,10 @@ public partial class CfField : ContentControl
         foreach (var control in Controls)
         {
             // The control is an own element for assistive technology, so it needs the name of the field.
-            if (Header is string name && AutomationProperties.GetName(control) is "") AutomationProperties.SetName(control, name);
+            if (NamesControls && Header is string name && AutomationProperties.GetName(control) is "" && control is not ContentControl { Content: string })
+            {
+                AutomationProperties.SetName(control, name);
+            }
             if (message is not null && AutomationProperties.GetDescribedBy(control) is { } described && !described.Contains(message)) described.Add(message);
             AutomationProperties.SetIsRequiredForForm(control, Cf.GetIsRequired(this));
             AutomationProperties.SetIsDataValidForForm(control, !error);
@@ -108,6 +114,9 @@ public sealed partial class CfFieldRow : CfField
 
     /// <inheritdoc cref="ActionProperty"/>
     public object? Action { get => GetValue(ActionProperty); set => SetValue(ActionProperty, value); }
+
+    /// <summary>The label is the name of the group, and each control has its own name.</summary>
+    private protected override bool NamesControls => false;
 
     private protected override Control[] Controls => [.. panel.Children.OfType<Control>()];
 

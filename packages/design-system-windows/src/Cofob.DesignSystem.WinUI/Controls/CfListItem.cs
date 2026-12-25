@@ -1,5 +1,6 @@
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -32,6 +33,7 @@ public sealed partial class CfListItem : Control
     public static readonly DependencyProperty IsMutedProperty = Register(nameof(IsMuted), typeof(bool), false);
 
     SelectorItem? item;
+    string itemName = "";
 
     /// <summary>Creates the content.</summary>
     public CfListItem() => DefaultStyleKey = typeof(CfListItem);
@@ -62,8 +64,17 @@ public sealed partial class CfListItem : Control
     /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new Peer(this);
 
+    /// <summary>WinUI gives an item with a control in it no name.</summary>
+    void NameItem()
+    {
+        if (item is null || AutomationProperties.GetName(item) != itemName) return;
+        itemName = ToString();
+        AutomationProperties.SetName(item, itemName);
+    }
+
     void Update()
     {
+        NameItem();
         if (GetTemplateChild("Label") is not TextBlock label) return;
         var description = (TextBlock)GetTemplateChild("Description");
         var meta = (TextBlock)GetTemplateChild("Meta");
@@ -107,7 +118,7 @@ public sealed partial class CfListItem : Control
         static Visibility Show(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    /// <summary>The item in the list reads the texts, so its name is all of them.</summary>
+    /// <summary>All texts. They are the name of the item in the list.</summary>
     public override string ToString() => string.Join(", ", ((string?[])[Label, Description, Meta, Trailing as string]).Where(text => !string.IsNullOrEmpty(text)));
 
     sealed partial class Peer(CfListItem owner) : FrameworkElementAutomationPeer(owner)
