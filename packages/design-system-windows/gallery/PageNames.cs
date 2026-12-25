@@ -115,6 +115,16 @@ public record PageNames(
         new("List", States: true, Dense: true),
         new("Tree", States: true, Dense: true),
         new("Log", Dark: true, Rtl: true),
+        new("Prose", Dark: true, Rtl: true),
+        new("CodeBlock", Dark: true, Rtl: true, Dense: true),
+        new("Markdown", Rtl: true),
+        new("TerminalCodeBlock", Dark: true),
+        new("TableOfContents", Dark: true, Rtl: true),
+        new("InlineEmoji", Sizes: false),
+        new("Figure", Rtl: true),
+        new("PostCard", Dark: true, Rtl: true),
+        new("LatestPostCard", Dark: true, Rtl: true),
+        new("SearchResultCard", Dark: true, Rtl: true),
     ];
 
     /// <summary>The names of the pictures, such as text-field.cofob.light.dense.png.</summary>

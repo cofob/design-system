@@ -1,0 +1,39 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.LatestPostCardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfLatestPostCard NavigateUri="https://design.cofob.dev/">
+            <cf:CfLatestPostCard.Post>
+                <cf:CfPost
+                    Title="How to set up WireGuard"
+                    Description="Install the server, add a client, and check the connection."
+                    Published="19 July 2026"
+                    ReadingTime="4 min read" />
+            </cf:CfLatestPostCard.Post>
+        </cf:CfLatestPostCard>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="With an image">
+        <cf:CfLatestPostCard NavigateUri="https://design.cofob.dev/">
+            <cf:CfLatestPostCard.Post>
+                <cf:CfPost
+                    Title="Photos from Lake Bled"
+                    Description="Twelve photos from July."
+                    Image="ms-appx:///Assets/lake.png"
+                    ImageLabel="A lake between two hills" />
+            </cf:CfLatestPostCard.Post>
+        </cf:CfLatestPostCard>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Eyebrow and heading level">
+        <cf:CfLatestPostCard Eyebrow="New project" NavigateUri="https://design.cofob.dev/">
+            <cf:CfLatestPostCard.Post>
+                <cf:CfPost Title="Backup tool 2.0" />
+            </cf:CfLatestPostCard.Post>
+        </cf:CfLatestPostCard>
+    </local:Example>
+</local:GalleryPage>

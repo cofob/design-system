@@ -1450,4 +1450,351 @@
         <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusLg}" />
         <Setter Property="ItemContainerStyle" Value="{StaticResource CfListRowBorderedStyle}" />
     </Style>
+
+    <!-- CfCodeBlock and CfTerminalCodeBlock -->
+    <Style x:Key="CfCodeBlockTextStyle" TargetType="RichTextBlock">
+        <Setter Property="Margin" Value="0,-2,0,2" />
+        <Setter Property="FontFamily" Value="{StaticResource CfFontMono}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfCodeBlockLine}" />
+        <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="FlowDirection" Value="LeftToRight" />
+        <Setter Property="IsTextSelectionEnabled" Value="True" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+    </Style>
+    <Style x:Key="CfCodeBlockLabelStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource CfFontMono}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontXs}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfCodeBlockLabelLine}" />
+        <Setter Property="CharacterSpacing" Value="35" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="CfTerminalPromptStyle" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,-2,0,2" />
+        <Setter Property="FontFamily" Value="{StaticResource CfFontMono}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfCodeBlockLine}" />
+        <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+        <Setter Property="Foreground" Value="{ThemeResource CfAccentBrush}" />
+    </Style>
+    <!-- A part that scrolls to the side. CfSideScroll makes it a tab stop if it can scroll. -->
+    <Style x:Key="CfSideScrollStyle" BasedOn="{StaticResource DefaultScrollViewerStyle}" TargetType="ScrollViewer">
+        <Setter Property="HorizontalScrollMode" Value="Auto" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+        <Setter Property="VerticalScrollMode" Value="Disabled" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="FlowDirection" Value="LeftToRight" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="0" />
+    </Style>
+    <Style x:Key="CfCodeCopyStyle" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusSm}" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontXs}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{ThemeResource CfAccentBrush}" />
+        <Setter Property="Padding" Value="{ThemeResource CfCodeBlockCopyPadding}" />
+        <Setter Property="MinHeight" Value="{ThemeResource CfControlHeightXs}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <ContentPresenter
+                        x:Name="Presenter"
+                        Padding="{TemplateBinding Padding}"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        AutomationProperties.AccessibilityView="Raw"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        Content="{TemplateBinding Content}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Foreground="{TemplateBinding Foreground}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Background" Value="{ThemeResource CfSurfaceRaisedBrush}" />
+                                        <Setter Target="Presenter.BorderBrush" Value="{ThemeResource CfBorderBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Background" Value="{ThemeResource CfSurfaceMutedBrush}" />
+                                        <Setter Target="Presenter.BorderBrush" Value="{ThemeResource CfBorderBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </ContentPresenter>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- The tabs of the files in a CfCodeBlock. The code is not the panel of the tabs, so this place is empty. -->
+    <Style x:Key="CfCodeFilesStyle" TargetType="cf:CfTabs">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="TabNavigation" Value="Local" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="{ThemeResource CfSpace4}" />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfTabs">
+                    <Grid>
+                        <ScrollViewer
+                            HorizontalScrollBarVisibility="Hidden"
+                            HorizontalScrollMode="Auto"
+                            IsTabStop="False"
+                            VerticalScrollBarVisibility="Disabled"
+                            VerticalScrollMode="Disabled">
+                            <ItemsPresenter />
+                        </ScrollViewer>
+                        <ScrollViewer x:Name="Scroller" IsTabStop="False" Visibility="Collapsed">
+                            <cf:CfTabPanel x:Name="Presenter" />
+                        </ScrollViewer>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="CfCodeFileStyle" TargetType="cf:CfTab">
+        <Setter Property="FontFamily" Value="{StaticResource CfFontMono}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontXs}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="cf:CfTab">
+                    <Grid Background="Transparent">
+                        <ContentPresenter
+                            x:Name="Presenter"
+                            VerticalAlignment="Center"
+                            Content="{TemplateBinding Header}"
+                            Foreground="{TemplateBinding Foreground}" />
+                        <Border x:Name="Line" Height="2" VerticalAlignment="Bottom" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed" />
+                                <VisualState x:Name="Disabled" />
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                        <Setter Target="Line.Background" Value="{ThemeResource CfAccentBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedPointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                        <Setter Target="Line.Background" Value="{ThemeResource CfAccentBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedPressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                        <Setter Target="Line.Background" Value="{ThemeResource CfAccentBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="CheckedDisabled" />
+                                <VisualState x:Name="Indeterminate" />
+                                <VisualState x:Name="IndeterminatePointerOver" />
+                                <VisualState x:Name="IndeterminatePressed" />
+                                <VisualState x:Name="IndeterminateDisabled" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- CfProse -->
+    <Style x:Key="CfProseTextStyle" BasedOn="{StaticResource CfTextMdStyle}" TargetType="TextBlock">
+        <Setter Property="LineHeight" Value="{ThemeResource CfProseLine}" />
+        <Setter Property="IsTextSelectionEnabled" Value="True" />
+    </Style>
+    <Style x:Key="CfProseNoteStyle" BasedOn="{StaticResource CfTextSmStyle}" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="IsTextSelectionEnabled" Value="True" />
+    </Style>
+    <Style x:Key="CfProseRichTextStyle" TargetType="RichTextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource CfFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfProseLine}" />
+        <Setter Property="LineStackingStrategy" Value="BaselineToBaseline" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="IsTextSelectionEnabled" Value="True" />
+    </Style>
+    <Style x:Key="CfProseCellStyle" BasedOn="{StaticResource CfTextSmStyle}" TargetType="TextBlock">
+        <Setter Property="IsTextSelectionEnabled" Value="True" />
+    </Style>
+    <Style x:Key="CfProseHeading2Style" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource CfFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFont2xl}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfProseHeadingLine2xl}" />
+        <Setter Property="cf:CfTemplate.HeadingWide" Value="{ThemeResource CfFont2xlWide}" />
+        <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="IsTextSelectionEnabled" Value="True" />
+    </Style>
+    <Style x:Key="CfProseHeading1Style" BasedOn="{StaticResource CfProseHeading2Style}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{ThemeResource CfFont3xl}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfProseHeadingLine3xl}" />
+        <Setter Property="cf:CfTemplate.HeadingWide" Value="{ThemeResource CfFont3xlWide}" />
+    </Style>
+    <Style x:Key="CfProseHeading3Style" BasedOn="{StaticResource CfProseHeading2Style}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{ThemeResource CfFontXl}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfProseHeadingLineXl}" />
+        <Setter Property="cf:CfTemplate.HeadingWide" Value="0" />
+    </Style>
+    <Style x:Key="CfProseHeading4Style" BasedOn="{StaticResource CfProseHeading2Style}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{ThemeResource CfFontLg}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfProseHeadingLineLg}" />
+        <Setter Property="cf:CfTemplate.HeadingWide" Value="0" />
+    </Style>
+    <Style x:Key="CfProseHeading5Style" BasedOn="{StaticResource CfProseHeading2Style}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfProseHeadingLineMd}" />
+        <Setter Property="cf:CfTemplate.HeadingWide" Value="0" />
+    </Style>
+    <Style x:Key="CfProseHeading6Style" BasedOn="{StaticResource CfProseHeading2Style}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfProseHeadingLineSm}" />
+        <Setter Property="cf:CfTemplate.HeadingWide" Value="0" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+    </Style>
+
+    <!-- CfTableOfContents -->
+    <Style x:Key="CfContentsLinkStyle" TargetType="ButtonBase">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontSm}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextMutedBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CfBorderBrush}" />
+        <Setter Property="BorderThickness" Value="2,0,0,0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ButtonBase">
+                    <Grid
+                        Padding="{TemplateBinding Padding}"
+                        Background="Transparent"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}">
+                        <ContentPresenter
+                            x:Name="Presenter"
+                            AutomationProperties.AccessibilityView="Raw"
+                            Content="{TemplateBinding Content}"
+                            Foreground="{TemplateBinding Foreground}"
+                            LineHeight="{ThemeResource CfContentsLine}"
+                            TextWrapping="Wrap" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Presenter.Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- CfPostCard, CfLatestPostCard, and CfSearchResultCard. The code gives the colors under the pointer. -->
+    <Style x:Key="CfPostTitleStyle" BasedOn="{StaticResource CfTextMdStyle}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{ThemeResource CfFontXl}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfProseHeadingLineXl}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextStrongBrush}" />
+        <Setter Property="TextTrimming" Value="None" />
+    </Style>
+    <Style x:Key="CfPostTitleLargeStyle" BasedOn="{StaticResource CfPostTitleStyle}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{ThemeResource CfFont2xl}" />
+        <Setter Property="LineHeight" Value="{ThemeResource CfProseHeadingLine2xl}" />
+        <Setter Property="cf:CfTemplate.HeadingWide" Value="{ThemeResource CfFont2xlWide}" />
+        <Setter Property="CharacterSpacing" Value="-25" />
+    </Style>
+    <Style x:Key="CfPostCardBaseStyle" TargetType="HyperlinkButton">
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource CfFontMd}" />
+        <Setter Property="Foreground" Value="{ThemeResource CfTextBrush}" />
+        <Setter Property="Background" Value="{ThemeResource CfSurfaceMutedBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CfBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{ThemeResource CfRadiusLg}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource CfFocusBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="{ThemeResource CfFocusThickness}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="{ThemeResource CfFocusMargin}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="HyperlinkButton">
+                    <Border
+                        x:Name="Surface"
+                        Background="{TemplateBinding Background}"
+                        BackgroundSizing="OuterBorderEdge"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                        <Grid x:Name="Root" CornerRadius="{TemplateBinding CornerRadius}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

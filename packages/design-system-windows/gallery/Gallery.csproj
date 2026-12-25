@@ -13,6 +13,8 @@
     <Content Include="Assets\*.png" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />
     <ProjectReference Condition="'$(CfPackageVersion)' == ''" Include="../src/Cofob.DesignSystem.WinUI/Cofob.DesignSystem.WinUI.csproj" />
+    <ProjectReference Condition="'$(CfPackageVersion)' == ''" Include="../src/Cofob.DesignSystem.WinUI.Markdown/Cofob.DesignSystem.WinUI.Markdown.csproj" />
     <PackageReference Condition="'$(CfPackageVersion)' != ''" Include="Cofob.DesignSystem.WinUI" />
+    <PackageReference Condition="'$(CfPackageVersion)' != ''" Include="Cofob.DesignSystem.WinUI.Markdown" />
   </ItemGroup>
 </Project>

@@ -341,6 +341,38 @@ function density(values) {
       thickness("list-row-end-margin", space[3], 0, 0, 0),
       thickness("log-padding", 0, space[2]),
       thickness("log-line-padding", space[3], 0),
+      // CfProse, CfCodeBlock, CfTerminalCodeBlock, CfTableOfContents, and the cards of posts
+      double("prose-line", round(fontSize.md.small * (lineHeight.normal + 0.15))),
+      ...["sm", "md", "lg", "xl", "2xl", "3xl"].map((step) =>
+        double(`prose-heading-line-${step}`, round(fontSize[step].small * lineHeight.snug)),
+      ),
+      double("code-block-line", round(fontSize.sm.small * (lineHeight.normal + 0.1))),
+      double("code-block-label-line", round(fontSize.xs.small * lineHeight.snug)),
+      thickness("code-block-bar-padding", space[4], space["1-5"], space[2], space["1-5"]),
+      thickness("code-block-files-margin", 0, -space["1-5"]),
+      // The code font puts its text 2 under the middle of a line.
+      thickness("code-block-text-margin", space[4], space[4] - 2, space[4], space[4] + 2),
+      thickness("code-block-number-margin", space[4], space[4] - 2, 0, space[4] + 2),
+      thickness("code-block-copy-padding", space[2], 0),
+      thickness("terminal-command-padding", space[4], space[3], space[2], space[3]),
+      thickness("terminal-output-padding", space[4], space[3] - 2, space[4], space[3] + 2),
+      thickness(
+        "terminal-copy-margin",
+        0,
+        Math.round((fontSize.sm.small * (lineHeight.normal + 0.1) - control["height-xs"]) / 2),
+      ),
+      ...[space[3], space[6], space[6] + space[3]].map((start, level) =>
+        thickness(
+          `contents-link-padding-${level}`,
+          start,
+          round(Math.max(space["1-5"], (values.targetSize - fontSize.sm.small * lineHeight.snug) / 2)),
+          space[3],
+          round(Math.max(space["1-5"], (values.targetSize - fontSize.sm.small * lineHeight.snug) / 2)),
+        ),
+      ),
+      double("contents-line", round(fontSize.sm.small * lineHeight.snug)),
+      thickness("contents-title-margin", 0, 0, 0, space[2]),
+      double("post-picture-height", 192 * values.scale),
       double("tree-toggle", space[1] + size[5]),
       double("tree-glyph", round(12 * values.scale)),
       thickness("tree-row-padding", space[1], 0),

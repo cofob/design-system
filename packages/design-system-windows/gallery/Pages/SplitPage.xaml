@@ -32,6 +32,32 @@
         </cf:CfSplit>
     </local:Example>
 
+    <local:Example HorizontalContentAlignment="Stretch" Title="Sticky table of contents">
+        <ScrollViewer
+            Height="256"
+            AutomationProperties.Name="Backups"
+            IsTabStop="True">
+            <cf:CfSplit IsSideSticky="True" SideWidth="160">
+                <cf:CfTableOfContents cf:CfSplit.IsSide="True">
+                    <cf:CfTableOfContentsItem Label="Schedule" Target="{x:Bind Schedule}" />
+                    <cf:CfTableOfContentsItem Label="Storage" Target="{x:Bind Storage}" />
+                    <cf:CfTableOfContentsItem Label="Restore" Target="{x:Bind Restore}" />
+                </cf:CfTableOfContents>
+                <cf:CfProse>
+                    <TextBlock x:Name="Schedule" cf:Cf.Heading="2" Text="Schedule" />
+                    <TextBlock Text="The first backup runs at night. It copies all files, so it takes about an hour." />
+                    <TextBlock Text="Later backups copy only the changed files. They take a few minutes." />
+                    <TextBlock x:Name="Storage" cf:Cf.Heading="2" Text="Storage" />
+                    <TextBlock Text="Each backup goes to a second disk and to a server in another city." />
+                    <TextBlock Text="The server keeps the backups of the last 90 days." />
+                    <TextBlock x:Name="Restore" cf:Cf.Heading="2" Text="Restore" />
+                    <TextBlock Text="Select a day and a folder. The files go to a new folder next to the original." />
+                    <TextBlock Text="Test this once a month." />
+                </cf:CfProse>
+            </cf:CfSplit>
+        </ScrollViewer>
+    </local:Example>
+
     <local:Example HorizontalContentAlignment="Stretch" Title="Narrow">
         <cf:CfSplit Width="400" HorizontalAlignment="Left">
             <local:Card cf:CfSplit.IsSide="True" Content="Folders" />

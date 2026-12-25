@@ -1,0 +1,38 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.TerminalCodeBlockPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfTerminalCodeBlock Entries="{x:Bind Install}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Several commands">
+        <cf:CfTerminalCodeBlock Entries="{x:Bind Build}" Label="Build the site" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Colors and links">
+        <cf:CfTerminalCodeBlock Entries="{x:Bind Test}" Label="Test results" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Prompt">
+        <cf:CfTerminalCodeBlock Entries="{x:Bind Version}" Label="PowerShell" Prompt="PS&gt;" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Without a copy button">
+        <cf:CfTerminalCodeBlock Entries="{x:Bind Log}" IsCopyable="False" Label="Build log" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Labels">
+        <cf:CfTerminalCodeBlock
+            CopiedLabel="Done"
+            CopyErrorLabel="Copy failed"
+            CopyLabel="Copy"
+            Entries="{x:Bind Disk}"
+            Label="Free disk space"
+            OutputLabel="Disk space"
+            ResetAfter="0:0:4" />
+    </local:Example>
+</local:GalleryPage>

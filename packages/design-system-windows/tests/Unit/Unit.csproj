@@ -10,5 +10,6 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK" />
     <ProjectReference Include="../../src/Cofob.DesignSystem.WinUI/Cofob.DesignSystem.WinUI.csproj" />
+    <ProjectReference Include="../../src/Cofob.DesignSystem.WinUI.Markdown/Cofob.DesignSystem.WinUI.Markdown.csproj" />
   </ItemGroup>
 </Project>

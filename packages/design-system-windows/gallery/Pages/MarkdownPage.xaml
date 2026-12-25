@@ -1,0 +1,100 @@
+<local:GalleryPage
+    x:Class="Cofob.Gallery.Pages.MarkdownPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Gallery">
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Basic">
+        <cf:CfMarkdown Source="{x:Bind BasicText}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Syntax">
+        <cf:CfMarkdown HeadingOffset="1" Size="Default" Source="{x:Bind SyntaxText}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Table">
+        <cf:CfMarkdown Source="{x:Bind TableText}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Task list">
+        <cf:CfMarkdown Source="{x:Bind TasksText}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Code">
+        <cf:CfMarkdown Source="{x:Bind CodeText}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Code title and marked lines">
+        <cf:CfMarkdown Source="{x:Bind CodeTitleText}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Code without a toolbar">
+        <cf:CfMarkdown IsCopyable="False" ShowLanguage="False" Source="{x:Bind PlainCodeText}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Highlighting">
+        <cf:CfMarkdown Highlighter="{x:Bind Bash}" Source="{x:Bind HighlightingText}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Custom components">
+        <cf:CfMarkdown Components="{x:Bind Components}" OpenLink="{x:Bind OpenPage}" Source="{x:Bind CustomText}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Without some syntax">
+        <cf:CfMarkdown Features="None" HeadingOffset="2" Source="{x:Bind FeaturesText}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Table of contents">
+        <cf:CfGrid Columns="2">
+            <cf:CfTableOfContents x:Name="Contents" />
+            <cf:CfMarkdown x:Name="Guide" Source="{x:Bind GuideText}" />
+        </cf:CfGrid>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Heading IDs">
+        <cf:CfMarkdown Source="{x:Bind HeadingIdsText}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Untrusted text">
+        <cf:CfMarkdown
+            Features="Tables,TaskLists,Strikethrough,Autolinks,Footnotes"
+            Html="Omit"
+            LinkProtocols="{x:Bind Https}"
+            Source="{x:Bind UntrustedText}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Inline">
+        <cf:CfMarkdown IsInline="True" Source="{x:Bind InlineText}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Line breaks">
+        <cf:CfMarkdown HasLineBreaks="True" Source="{x:Bind LineBreaksText}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Links">
+        <cf:CfMarkdown
+            LinkProtocols="{x:Bind Protocols}"
+            OpenLink="{x:Bind OpenPage}"
+            Source="{x:Bind LinksText}"
+            TransformLinkUrl="{x:Bind WikiPage}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Images">
+        <cf:CfMarkdown
+            ImageProtocols="{x:Bind Package}"
+            Source="{x:Bind ImagesText}"
+            TransformImageUrl="{x:Bind Asset}" />
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Streaming">
+        <StackPanel cf:Cf.Gap="Md">
+            <Button Click="Stream" Content="Stream" />
+            <cf:CfMarkdown x:Name="Answer" Source="{x:Bind AnswerText}" />
+        </StackPanel>
+    </local:Example>
+
+    <local:Example HorizontalContentAlignment="Stretch" Title="Translated labels">
+        <cf:CfMarkdown Labels="{x:Bind German}" Source="{x:Bind TranslatedText}" />
+    </local:Example>
+</local:GalleryPage>
