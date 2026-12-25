@@ -50,6 +50,19 @@ public static partial class Cf
             CfTemplate.SetDismissCommand(dialog, hide);
         }
         owner.ActualThemeChanged += FollowTheme;
+        // A dialog that closed just before gives the focus back late, and takes it from this one. So this brings it back.
+        Control? last = null;
+        void KeepFocus(object? sender, FocusManagerGotFocusEventArgs args)
+        {
+            if (!IsBehindDialog(args.NewFocusedElement, owner.XamlRoot)) last = args.NewFocusedElement as Control ?? last;
+            else dialog.DispatcherQueue.TryEnqueue(() =>
+            {
+                if (OpenDialog == dialog) last?.Focus(FocusState.Programmatic);
+            });
+        }
+        void Release(ContentDialog sender, ContentDialogClosingEventArgs args) => FocusManager.GotFocus -= KeepFocus;
+        FocusManager.GotFocus += KeepFocus;
+        dialog.Closing += Release;
         OpenDialog = dialog;
         try
         {
@@ -58,6 +71,8 @@ public static partial class Cf
         finally
         {
             owner.ActualThemeChanged -= FollowTheme;
+            FocusManager.GotFocus -= KeepFocus;
+            dialog.Closing -= Release;
             if (OpenDialog == dialog) OpenDialog = null;
             // The focus belongs to the next dialog if there is one.
             if (OpenDialog is null && owner is Control { IsLoaded: true } control && !HasVisibleFocus(owner.XamlRoot)) control.Focus(FocusState.Programmatic);
@@ -66,6 +81,13 @@ public static partial class Cf
 
     /// <summary>The dialog that opened last, for the pictures of the gallery.</summary>
     internal static ContentDialog? OpenDialog { get; private set; }
+
+    /// <summary>The element is in the page and not in a dialog, a list, or a menu.</summary>
+    static bool IsBehindDialog(DependencyObject? element, XamlRoot root)
+    {
+        while (element is not null && element != root.Content) element = VisualTreeHelper.GetParent(element);
+        return element is not null;
+    }
 
     /// <summary>A menu that opened the dialog closes with it, and then no element has the focus.</summary>
     static bool HasVisibleFocus(XamlRoot root) => FocusManager.GetFocusedElement(root) is FrameworkElement { IsLoaded: true, ActualHeight: > 0 } element

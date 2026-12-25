@@ -402,6 +402,24 @@ public class OverlayTests
     });
 
     [TestMethod]
+    public Task Dialog_right_after_another_one_keeps_the_focus() => Ui.Run(async app =>
+    {
+        var opener = await Opener(app);
+        for (var round = 0; round < 4; round++)
+        {
+            var palette = Palette();
+            var shown = await Open(palette, () => palette.ShowAsync(opener));
+            await Task.Delay(200);
+            Assert.AreSame(palette.Input, Focused(app), $"{round}");
+            // The next palette opens at once, before WinUI is ready with this one.
+            palette.Hide();
+            await shown;
+        }
+        await Ui.Settle();
+        Assert.AreSame(opener, Focused(app));
+    });
+
+    [TestMethod]
     public Task Palette_searches_and_runs_with_the_keys() => Ui.Run(async app =>
     {
         var opener = await Opener(app);
