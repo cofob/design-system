@@ -59,6 +59,8 @@ npm run deploy:showroom
 one-time control-plane step; ongoing production and branch-preview deployments are triggered by the
 Cloudflare Git integration.
 
+The build also reads the galleries and the state files of the native packages. It does not build the packages.
+
 ## CDN
 
 `https://design.cofob.dev/cdn/<package>/<version>/` serves the `css` and `asciinema-player` packages. A Pages

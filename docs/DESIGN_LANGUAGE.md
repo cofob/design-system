@@ -34,6 +34,13 @@ The theme preference is `light`, `dark`, or `system`, stored under `cf-theme`. `
 - Motion explains a state change and takes 150 to 240 ms. With reduced motion, the state changes without movement.
 - Keep the focus outline visible on all surfaces.
 
+## Native platforms
+
+- The style `cofob` has the look of the web. The style `system` has the controls of the platform with the colors and the font of the design system.
+- The behavior is the one of the platform in both styles: keyboard, focus, scrolling, menus, dialogs, and touch targets.
+- The names, the examples, and the texts are the ones of the web components.
+- The default density is `compact` on computers and `comfortable` on touch devices.
+
 ## Text
 
 - Labels are short and literal. A link names its destination.
