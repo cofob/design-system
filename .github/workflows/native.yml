@@ -192,6 +192,7 @@ jobs:
           xcodebuild test -scheme design-system-apple-Package
           -destination "platform=iOS Simulator,name=iPhone 17,OS=27.2"
           -destination "platform=iOS Simulator,name=iPad Pro 11-inch (M5),OS=27.2"
+          -maximum-concurrent-test-simulator-destinations 1
           -derivedDataPath "$RUNNER_TEMP/DerivedData"
       - run: >-
           xcodebuild build-for-testing -project Gallery/Gallery.xcodeproj -scheme "Gallery iOS"
