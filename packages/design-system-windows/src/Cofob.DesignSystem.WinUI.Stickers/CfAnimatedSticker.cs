@@ -176,9 +176,9 @@ public abstract partial class CfAnimatedPicture : Panel
         catch (OperationCanceledException)
         {
         }
-        catch (Exception error) when (error is InvalidDataException or ArgumentException)
+        catch (Exception error)
         {
-            // The last good frame stays.
+            // An error of the file or of the graphics card must not end the application. The last good frame stays.
             Debug.WriteLine($"Sticker {Source}: {error.Message}");
         }
         finally
