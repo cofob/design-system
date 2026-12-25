@@ -120,7 +120,8 @@ private struct CfVideoFrame: View {
 
   var body: some View {
     let player = playback.player
-    Group {
+    // Not a Group: without a child, it has no modifiers, and the full screen closes.
+    ZStack {
       if theme.style == .system, isEnabled, let video = player.videoPlayer {
         VideoPlayer(player: video) {
           ZStack {

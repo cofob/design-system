@@ -42,7 +42,7 @@ Nothing is published yet, and no workflow publishes these packages. The release 
 | `design-system-android` | Maven Central      | `dev.cofob.design:core`, `markdown`, `media`, `asciinema`, `stickers`                                                                      |
 | `design-system-windows` | nuget.org          | `Cofob.DesignSystem.WinUI`, `Cofob.DesignSystem.WinUI.Markdown`, `Cofob.DesignSystem.WinUI.Stickers`, `Cofob.DesignSystem.WinUI.Asciinema` |
 | `design-system-gpui`    | crates.io          | `cofob-design-system`                                                                                                                      |
-| `design-system-apple`   | a mirror on GitHub | `design-system-apple`                                                                                                                      |
+| `design-system-apple`   | a mirror on GitHub | `design-system-apple` with the products `CofobDesign`, `CofobMarkdown`, and `CofobAsciinema`                                               |
 
 A published version is permanent. Maven Central and nuget.org delete nothing on request, and crates.io deletes only a new or
 little used crate. nuget.org can hide a version, and crates.io can yank it.

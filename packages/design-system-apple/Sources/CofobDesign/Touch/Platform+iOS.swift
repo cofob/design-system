@@ -14,6 +14,17 @@
     static let alertClosingTime = Duration.milliseconds(600)
     static let closesDialogsAtTheBottom = false
 
+    /// A `TextEditor` cannot undo the changes of the app.
+    static let hasTextHistory = false
+
+    /// The undo manager of the focused text view.
+    @MainActor static var focusedUndoManager: UndoManager? {
+      let finder = CfUndoFinder()
+      UIApplication.shared.sendAction(
+        #selector(UIResponder.cfFindUndoManager(_:)), to: nil, from: finder, for: nil)
+      return finder.manager
+    }
+
     /// The margins of a stock `TextEditor` around its text, with the opposite sign.
     static let textEditorInsets = EdgeInsets(top: -8, leading: -5, bottom: -8, trailing: -5)
 
@@ -256,6 +267,16 @@
       } else {
         content
       }
+    }
+  }
+
+  @MainActor private final class CfUndoFinder: NSObject {
+    var manager: UndoManager?
+  }
+
+  extension UIResponder {
+    @objc fileprivate func cfFindUndoManager(_ finder: Any?) {
+      (finder as? CfUndoFinder)?.manager = undoManager
     }
   }
 #endif

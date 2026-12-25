@@ -93,7 +93,9 @@ public struct CfRichTextEditor: View {
     }
     .sheet(isPresented: $editsLink) { CfRichTextLinkDialog(state: state, labels: labels) }
     .background { if isFocused, !readOnly { shortcuts } }
-    .onChange(of: undoManager, initial: true) { state.undoManager = undoManager }
+    .onChange(of: undoManager, initial: true) {
+      if CfPlatform.hasTextHistory { state.undoManager = undoManager }
+    }
     .onReceive(NotificationCenter.default.publisher(for: .NSUndoManagerDidUndoChange)) { _ in
       state.updateHistory()
     }
@@ -101,7 +103,16 @@ public struct CfRichTextEditor: View {
       state.updateHistory()
     }
     .onChange(of: state.changes) { state.finishChange(maxLength: maxLength) }
+    .task(id: TextHistory(text: state.attributed, isFocused: isFocused)) {
+      // After the update of the text view, which removes the steps.
+      if isFocused { state.connectHistory(to: CfPlatform.focusedUndoManager) }
+    }
     .onChange(of: state.selection) { old, _ in state.correctSelection(from: old) }
+  }
+
+  private struct TextHistory: Equatable {
+    let text: AttributedString
+    let isFocused: Bool
   }
 
   private func text(_ look: CfRichTextLook) -> some View {

@@ -5,6 +5,10 @@
     /// The smallest width in which the days of the stock calendar fit.
     static let calendarWidth = 140.0
 
+    /// A `TextEditor` can undo the changes of the app.
+    static let hasTextHistory = true
+    @MainActor static var focusedUndoManager: UndoManager? { nil }
+
     /// The margins of a stock `TextEditor` around its text, with the opposite sign.
     static let textEditorInsets = EdgeInsets(top: 0, leading: -5, bottom: 0, trailing: -5)
 

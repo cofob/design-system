@@ -142,6 +142,8 @@ private struct CfRichTextHeadings: View {
           name
           Spacer(minLength: 0)
           Image(systemName: "chevron.down").cfFont(\.fontXs, weight: .semibold)
+            // Otherwise the menu is in the tree two times.
+            .accessibilityHidden(true)
         }
       case .system: name
       }

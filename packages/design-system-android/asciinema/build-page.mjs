@@ -12,9 +12,10 @@ import { build } from "esbuild";
 const { version } = JSON.parse(
   await readFile(new URL("../../../node_modules/asciinema-player/package.json", import.meta.url), "utf8"),
 );
-const folders = ["src/main/assets/cofob-asciinema/", "../../design-system-apple/Sources/CofobAsciinema/Page/"].map(
-  (folder) => fileURLToPath(new URL(folder, import.meta.url)),
-);
+const folders = [
+  "src/main/assets/cofob-asciinema/",
+  "../../design-system-apple/Sources/CofobAsciinema/Page/",
+].map((folder) => fileURLToPath(new URL(folder, import.meta.url)));
 const notice = `/*! Includes asciinema-player ${version}, © Marcin Kulik, Apache-2.0. */`;
 
 const { outputFiles } = await build({

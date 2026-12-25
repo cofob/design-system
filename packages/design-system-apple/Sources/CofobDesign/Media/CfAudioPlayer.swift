@@ -79,6 +79,7 @@ private struct CfAudioControls: View {
   let playback: CfPlayback
   let labels: CfAudioPlayerLabels
 
+  @Environment(\.dynamicTypeSize) private var textSize
   @Environment(\.cfMetrics) private var metrics
 
   var body: some View {
@@ -91,8 +92,10 @@ private struct CfAudioControls: View {
       HStack(spacing: metrics.space2) {
         button(playback.isMuted ? labels.unmute : labels.mute, playback.volumeSymbol, playback.toggleMute)
         playback.volume(labels.volume)
-        CfMediaTime(text: playback.times)
+        if !textSize.isAccessibilitySize { CfMediaTime(text: playback.times) }
       }
+      // Large text needs the width of the volume.
+      if textSize.isAccessibilitySize { CfMediaTime(text: playback.times) }
       if playback.player.hasFailed { CfMediaError(text: labels.error) }
     }
     .padding(metrics.space2)
@@ -187,6 +190,7 @@ private struct CfWaveform: View {
       context.stroke(bars, with: .style(.cf(\.accent)), style: line)
     }
     .frame(height: 28 * metrics.densityScale)
+    .frame(minHeight: metrics.targetSize)
     .contentShape(.rect)
     .onGeometryChange(for: Double.self) {
       $0.size.width

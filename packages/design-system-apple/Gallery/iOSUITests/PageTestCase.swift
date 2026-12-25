@@ -47,7 +47,9 @@ class PageTestCase: GalleryTestCase {
   /// The area of each control has at least 44 pt, and areas of neighbors do not overlap. Attached buttons share a
   /// border of 1 pt. The frame is rounded to pixels.
   private func checkTargets(_ place: String) throws {
-    let hasText = ["Prose", "Markdown", "TerminalCodeBlock"].contains { place.hasPrefix($0) }
+    let hasText = ["Prose", "Markdown", "RichTextEditor", "TerminalCodeBlock"].contains {
+      place.hasPrefix($0)
+    }
     let controls = try controls().filter { !hasText || $0.elementType != .link }
     for (index, control) in controls.enumerated() where !Self.linksInText.contains(control.label) {
       let text = "\(place), \(control.label): \(control.frame)"

@@ -13,12 +13,33 @@ final class MediaTests: GalleryTestCase {
     show("RichTextEditor")
     let editor = app.textViews["Note"].firstMatch
     editor.tap()
-    app.buttons["Bold"].firstMatch.tap()
+    app.switches["Bold"].firstMatch.tap()
     app.typeText("Text")
     XCTAssertEqual(editor.value as? String, "Text")
-    XCTAssertTrue(app.buttons["Bold"].firstMatch.isSelected)
-    app.buttons["Undo"].firstMatch.tap()
+    expect(app.switches["Bold"].firstMatch, value: "1")
+    let undo = app.buttons["Undo"].firstMatch
+    undo.tap()
     expect(editor, value: "")
+    // The first undo after a shortcut brings its characters back.
+    app.typeText("# ")
+    let style = app.buttons["Text style"].firstMatch
+    expect(style, value: "Heading 1")
+    undo.tap()
+    expect(style, value: "Text")
+    expect(editor, value: "# ")
+    app.typeText("a")
+    app.buttons["Text style"].firstMatch.tap()
+    app.buttons["Heading 2"].firstMatch.tap()
+    expect(style, value: "Heading 2")
+    undo.tap()
+    expect(style, value: "Text")
+    expect(editor, value: "# a")
+    undo.tap()
+    expect(editor, value: "# ")
+    app.buttons["Redo"].firstMatch.tap()
+    expect(editor, value: "# a")
+    app.buttons["Redo"].firstMatch.tap()
+    expect(style, value: "Heading 2")
   }
 
   func testAudio() {

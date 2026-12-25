@@ -6,4 +6,5 @@
 - Put a `CfDialog` into a stock `sheet`. For a question with two answers, use `cfConfirm`.
 - Put `cfToasts()` around the content of a window. `CfToaster` in the environment shows a toast.
 - For a long list, put `CfListRow` into a stock `List` with `cfListStyle()`. A table with `cfTable` and without `rows` makes only the visible rows.
-- There are no optional modules.
+- `CfMarkdown`, and Markdown for `CfRichTextEditor`, are in the product `CofobMarkdown` of the same package. It brings swift-cmark.
+- `CfAsciinemaPlayer` is in the product `CofobAsciinema`. It shows the web player in a `WKWebView` and loads nothing from the network.

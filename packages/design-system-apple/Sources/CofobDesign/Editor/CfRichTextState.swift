@@ -23,6 +23,10 @@ public final class CfRichTextState {
   /// Texts between a change of the person and the correction of the bullets. The OS has a step for them.
   @ObservationIgnored private var unfinished: Set<String> = []
   @ObservationIgnored weak var undoManager: UndoManager? { didSet { updateHistory() } }
+  /// On the Mac, the `TextEditor` has all steps.
+  @ObservationIgnored private let history = CfPlatform.hasTextHistory ? nil : CfRichTextHistory()
+  /// The correction of a change of the person is not a step of its own.
+  @ObservationIgnored private var isCorrecting = false
 
   /// - Parameter linkProtocols: Other links become text.
   public init(
@@ -30,6 +34,7 @@ public final class CfRichTextState {
   ) {
     self.linkProtocols = linkProtocols
     attributed = value.attributed { linkProtocols.contains($0.scheme?.lowercased() ?? "") }
+    undoManager = history?.manager
   }
 
   // MARK: Value
@@ -161,9 +166,35 @@ public final class CfRichTextState {
   public func undo() { undoManager?.undo() }
   public func redo() { undoManager?.redo() }
 
+  func connectHistory(to text: UndoManager?) {
+    if let text { history?.connect(to: text, of: self) }
+  }
+
   func updateHistory() {
     canUndo = undoManager?.canUndo ?? false
     canRedo = undoManager?.canRedo ?? false
+  }
+
+  var step: CfRichTextHistory.Step { CfRichTextHistory.Step(text: attributed, selection: selection) }
+
+  func restore(_ step: CfRichTextHistory.Step) {
+    change = nil
+    attributed = step.text
+    selection = step.selection
+  }
+
+  /// Adds a step if the change is more than a new cursor.
+  private func addStep(from old: CfRichTextHistory.Step) {
+    guard let history, old.text != attributed else { return }
+    // A typed text without a new line.
+    let before = Array(old.text.characters)
+    let after = Array(attributed.characters)
+    let start = zip(before, after).prefix { $0 == $1 }.count
+    let inserted = after.dropFirst(start).prefix(max(0, after.count - before.count))
+    let isTyped =
+      !inserted.isEmpty && !inserted.contains("\n") && before[start...] == after[inserted.endIndex...]
+    history.add(old, typed: isTyped ? start..<inserted.endIndex : nil, to: self)
+    updateHistory()
   }
 
   // MARK: Input
@@ -185,6 +216,7 @@ public final class CfRichTextState {
     updateHistory()
     guard let change else { return }
     self.change = nil
+    let old = CfRichTextHistory.Step(text: change.text, selection: change.selection)
     if let undoes = change.undoes {
       // The step before was the change of the person, and this one was only the correction.
       if unfinished.contains(String(attributed.characters)) {
@@ -203,9 +235,18 @@ public final class CfRichTextState {
       attributed = change.text
       selection = change.selection
     } else {
+      let typed = step
+      isCorrecting = true
       let isShortcut = correct(change)
+      isCorrecting = false
       // The first undo after a shortcut brings its characters back.
-      if isShortcut { return }
+      if isShortcut {
+        history?.add(old, to: self)
+        history?.add(typed, to: self)
+        updateHistory()
+        return
+      }
+      addStep(from: old)
     }
     if attributed != written {
       if unfinished.count > 1000 { unfinished = [] }
@@ -312,13 +353,15 @@ public final class CfRichTextState {
     selection = AttributedTextSelection(insertionPoint: attributed.cfIndex(target))
   }
 
-  /// Changes the text with the selection. The `TextEditor` registers it for undo.
+  /// Changes the text with the selection. On the Mac, the `TextEditor` registers it for undo.
   private func edit(_ body: (inout AttributedString, inout AttributedTextSelection) -> Void) {
+    let old = step
     var text = attributed
     var selection = selection
     body(&text, &selection)
     attributed = text
     self.selection = selection
+    if !isCorrecting { addStep(from: old) }
     updateHistory()
   }
 

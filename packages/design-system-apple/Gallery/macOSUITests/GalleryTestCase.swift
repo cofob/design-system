@@ -151,6 +151,7 @@ class GalleryTestCase: XCTestCase {
       "Move Faster search": .menu(item: "Move to Released"),
       "Move Offline mode": .menu(item: "Move to Review"),
     ],
+    "RichTextEditor": ["Text style": .menu(item: "Heading 2")],
     "Link": ["installation guide": .link(path: "/installation/")],
     "ButtonGroup": ["More": .menu(item: "Schedule")],
     "FieldLayout": ["Room type": .picker(option: "Storage"), "Language": .picker(option: "German")],
