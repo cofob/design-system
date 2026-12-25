@@ -60,8 +60,9 @@ this repository.
 ### Native packages
 
 - `packages/design-system-windows` (WinUI 3), `design-system-apple` (SwiftUI for macOS and iOS),
-  `design-system-android` (Jetpack Compose), and `design-system-gpui` (Rust) are not npm workspaces and are not
-  published yet. Each README has the commands for builds, tests, and stored pictures.
+  `design-system-android` (Jetpack Compose), and `design-system-gpui` (Rust) are private npm workspaces only for their
+  versions. npm does not build, test, or publish them. They are not published yet. Each README has the commands for
+  builds, tests, and stored pictures.
 - Windows, Apple, and Android have the styles `cofob`, which looks like the web, and `system`, which uses the
   controls of the platform. gpui has only `cofob`.
 - Colors, sizes, and fonts come from the CSS tokens. After a change of a token, run `npm run tokens:native`. Do not
@@ -179,6 +180,10 @@ npm run check:packages
 - The CSS, React, Svelte, Asciinema Player, Markdown, and Editor packages are a fixed Changesets group and must be versioned
   together. The assets and stickers packages are versioned independently.
 - Add a changeset for publishable user-facing changes; do not edit package versions by hand.
+- The native packages have a version each. `npm run version-packages` writes it from `package.json` into the files of the
+  build tools, and `npm run check:native` compares them. The release workflow publishes and tags none of them. Keep
+  `private` in their `package.json`, `privatePackages.tag` in `.changeset/config.json`, and `publish = false` in
+  `Cargo.toml`. See `docs/OPERATIONS.md`.
 - The release workflow publishes every package to GitHub Packages under the `@cofob` scope and, through
   `scripts/publish-npm.mjs`, to the public npm registry under the `@cofob2` scope with the same versions. Source
   workspaces keep the `@cofob` scope; see `docs/OPERATIONS.md` for npm trusted publishing.
