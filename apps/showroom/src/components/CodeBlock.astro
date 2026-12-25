@@ -3,7 +3,24 @@ import { Code } from "astro:components";
 
 interface Props {
   code: string;
-  lang?: "bash" | "css" | "html" | "ini" | "javascript" | "markdown" | "svelte" | "tsx" | "typescript";
+  lang?:
+    | "bash"
+    | "css"
+    | "csharp"
+    | "html"
+    | "ini"
+    | "javascript"
+    | "kotlin"
+    | "markdown"
+    | "rust"
+    | "svelte"
+    | "swift"
+    | "toml"
+    | "tsx"
+    | "typescript"
+    | "xml";
+  /** Name of the language in the toolbar. */
+  language?: string;
   label?: string;
   showLanguage?: boolean;
   copyable?: boolean;
@@ -15,6 +32,7 @@ interface Props {
 const {
   code,
   lang = "typescript",
+  language = lang,
   label,
   showLanguage = true,
   copyable = true,
@@ -35,7 +53,7 @@ const Area = live ? "div" : Fragment;
   {
     (showLanguage || copyable) && (
       <div class="cf-code-block__toolbar">
-        {showLanguage ? <span class="cf-code-block__language">{lang}</span> : <span />}
+        {showLanguage ? <span class="cf-code-block__language">{language}</span> : <span />}
         {live && (
           <button
             class="astro-live-reset"
@@ -55,9 +73,9 @@ const Area = live ? "div" : Fragment;
             data-copy-label="Copy"
             data-copied-label="Copied"
             data-copy-error-label="Try again"
-            data-copy-aria-label={`Copy ${lang} code`}
+            data-copy-aria-label={`Copy ${language} code`}
             data-copied-aria-label="Code copied to clipboard"
-            aria-label={`Copy ${lang} code`}
+            aria-label={`Copy ${language} code`}
           >
             <span data-cf-copy-label>Copy</span>
           </button>

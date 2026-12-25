@@ -1,0 +1,42 @@
+---
+import CodeBlock from "../../components/CodeBlock.astro";
+import InlineCode from "../../components/InlineCode.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import TerminalCodeBlock from "../../components/TerminalCodeBlock.astro";
+import Layout from "../../layouts/Layout.astro";
+import { cloneCommand, nativeSetup } from "../../native/setup";
+---
+
+<Layout title="Native platforms" description="Packages for Windows, macOS, iOS, iPadOS, Android, and gpui.">
+  <PageHeader title="Native platforms" />
+
+  <div class="cf-prose astro-doc-content">
+    <p>
+      The packages are not published yet. Clone the repository next to your project and use the package from
+      the folder.
+    </p>
+    <TerminalCodeBlock entries={[{ command: cloneCommand }]} label="Clone the repository" />
+    <p>
+      The code of each component is on its page, in the tabs Swift, Kotlin, C#, and Rust.{" "}
+      <a href="/native/components/">State of the components</a>
+    </p>
+    {
+      nativeSetup.map(({ title, requirements, install, theme, options, directory }) => (
+        <Fragment>
+          <h2>{title}</h2>
+          <p>{requirements}</p>
+          <CodeBlock code={install.code} lang={install.language} label={`${title} package`} />
+          <CodeBlock code={theme.code} lang={theme.language} label={`${title} theme`} />
+          <p>
+            <InlineCode text={options} />
+          </p>
+          <p>
+            <a href={`https://github.com/cofob/design-system/blob/main/${directory}/README.md`}>
+              README for {title}
+            </a>
+          </p>
+        </Fragment>
+      ))
+    }
+  </div>
+</Layout>

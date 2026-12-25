@@ -6,7 +6,8 @@ may refine them for its own directory.
 ## Project intent
 
 This repository is the portable design system for cofob.dev sites. It is an npm-workspaces monorepo with a
-shared CSS/controller foundation, React and Svelte adapters, example projects, and an Astro showroom.
+shared CSS/controller foundation, React and Svelte adapters, example projects, and an Astro showroom. Native packages
+for Windows, Apple platforms, Android, and gpui are next to them.
 
 The design is minimal, and so are the site and the documentation. Titles are literal. Do not add slogans, labels above
 headings, decorative icons, or sections that a reader does not need. See `docs/DESIGN_LANGUAGE.md`.
@@ -56,6 +57,27 @@ this repository.
 - Do not introduce utility CSS generators, CSS-in-JS, framework-specific style copies, or hard-coded theme colors.
 - Use semantic tokens for color, spacing, type, radii, shadows, z-index, and motion.
 
+### Native packages
+
+- `packages/design-system-windows` (WinUI 3), `design-system-apple` (SwiftUI for macOS and iOS),
+  `design-system-android` (Jetpack Compose), and `design-system-gpui` (Rust) are not npm workspaces and are not
+  published yet. Each README has the commands for builds, tests, and stored pictures.
+- Windows, Apple, and Android have the styles `cofob`, which looks like the web, and `system`, which uses the
+  controls of the platform. gpui has only `cofob`.
+- Colors, sizes, and fonts come from the CSS tokens. After a change of a token, run `npm run tokens:native`. Do not
+  edit the generated files.
+- `apps/showroom/src/data/native/<platform>.json` has the state of each component: `done` with the name in the
+  package (`api`) or the control of the platform (`system`), `planned`, or `none` with a `reason`. A `note` says a
+  difference that a user must know.
+- Each package has a gallery with one page for each component. The showroom reads the code of its examples from
+  there, see `apps/showroom/src/native/`. Give an example the title from `src/examples/<Component>/examples.json` if
+  it shows the same.
+- `npm run check:native` checks the tokens, the state files, and that every component that is done has an example.
+- Git keeps every stored picture forever. Store pictures once at the end of the work, dark only for a component with
+  colors of its own, and stay below about 10 MB for each platform. Take them only in the environment that the README
+  names.
+- The jobs are in `.github/workflows/native.yml` and run only if a native package or the tokens change.
+
 ## Public component work
 
 When adding or changing a public component:
@@ -71,7 +93,8 @@ When adding or changing a public component:
 7. Add usage examples in `apps/showroom/src/examples/<Component>/`: `examples.json` with the order and titles, and
    `<id>.html`, `<id>.tsx`, and `<id>.svelte` for each example. The component page renders these files and shows
    their code. Together they must use every parameter; add an example for each different use of the component.
-8. Cover behavior, accessibility, package exports, and visual changes at the appropriate test layer.
+8. Add the component to the state files of the native platforms as `planned`, or as `none` with a reason.
+9. Cover behavior, accessibility, package exports, and visual changes at the appropriate test layer.
 
 Composition should be idiomatic: React uses `children`/React nodes, Svelte uses snippets, and HTML uses semantic
 children and data attributes. Router-specific imports do not belong in portable components.
@@ -109,6 +132,8 @@ children and data attributes. Router-specific imports do not belong in portable 
   `tests/e2e/templates.spec.ts` runs their code.
 - Say when to use a component, and when another one fits better, in `apps/showroom/src/data/component-usage.json`.
   Say what a color token is for in `token-usage.json`.
+- `/native/` has the setup of the native packages, from `apps/showroom/src/native/setup.ts`, and
+  `/native/components/` has the state of the components. The llms files of the native packages use the same data.
 - Do not remove visual snapshot baselines merely to make tests pass; inspect the change and update snapshots only
   when the new rendering is intentional.
 
@@ -122,6 +147,7 @@ npm run lint
 npm run check:manifest
 npm run check:docs
 npm run check:public-api
+npm run check:native
 npm run check:examples
 npm run typecheck
 npm run build

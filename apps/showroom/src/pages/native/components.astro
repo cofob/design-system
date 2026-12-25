@@ -1,0 +1,67 @@
+---
+import PageHeader from "../../components/PageHeader.astro";
+import Table from "../../components/Table.astro";
+import groups from "../../data/components.json";
+import Layout from "../../layouts/Layout.astro";
+import { platforms } from "../../native/platforms";
+
+const slugOf = (name: string) => name.replaceAll(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+const columns = Object.values(platforms);
+const count = (states: (typeof columns)[number]["states"], state: string) =>
+  Object.values(states).filter((entry) => entry.state === state).length;
+---
+
+<Layout title="Native components" description="State of each component on the native platforms.">
+  <PageHeader title="Native components" />
+
+  <Table
+    label="Native components"
+    minWidth="60rem"
+    density="compact"
+    headerTone="muted"
+    striped={false}
+    class="astro-parameter-table"
+  >
+    <thead>
+      <tr>
+        <th scope="col">Component</th>
+        {columns.map(({ title }) => <th scope="col">{title}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Done</th>
+        {
+          columns.map(({ states }) => (
+            <td>
+              {count(states, "done")} of {Object.keys(states).length - count(states, "none")}
+            </td>
+          ))
+        }
+      </tr>
+      {
+        groups.flatMap(({ components }) =>
+          components.map(({ name }) => (
+            <tr>
+              <th scope="row">
+                <a class="cf-link" href={`/components/${slugOf(name)}/`}>
+                  {name}
+                </a>
+              </th>
+              {columns.map(({ states }) => {
+                const { state, api, system } = states[name]!;
+                return (
+                  <td>
+                    {state === "done" && <code>{api ?? system}</code>}
+                    {state === "planned" && "Planned"}
+                    {state === "none" && "No"}
+                  </td>
+                );
+              })}
+            </tr>
+          )),
+        )
+      }
+    </tbody>
+  </Table>
+</Layout>

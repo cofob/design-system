@@ -1,0 +1,108 @@
+import type { NativeTab } from "./examples.ts";
+
+interface Code {
+  language: "kotlin" | "rust" | "swift" | "toml" | "xml";
+  code: string;
+}
+
+export interface NativeSetup {
+  tab: NativeTab;
+  title: string;
+  requirements: string;
+  /** Adds the package from a clone of the repository. After the first release, this is the real command. */
+  install: Code;
+  theme: Code;
+  options: string;
+  /** The folder with the README. */
+  directory: string;
+}
+
+export const cloneCommand = "git clone https://github.com/cofob/design-system.git";
+
+/** The texts have code between backticks. */
+export const nativeSetup: NativeSetup[] = [
+  {
+    tab: "csharp",
+    title: "Windows",
+    requirements: "Windows 11 24H2 (10.0.26100), .NET 11, and Windows App SDK 2.7.",
+    install: {
+      language: "xml",
+      code: `<ProjectReference Include="../design-system/packages/design-system-windows/src/Cofob.DesignSystem.WinUI/Cofob.DesignSystem.WinUI.csproj" />`,
+    },
+    theme: {
+      language: "xml",
+      code: `<ResourceDictionary.MergedDictionaries>
+    <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+    <cf:CfTheme xmlns:cf="using:Cofob.DesignSystem" Style="Cofob" ColorMode="System" Density="Compact" />
+</ResourceDictionary.MergedDictionaries>`,
+    },
+    options:
+      "Call `Register(window)` of the theme after you set the content of a window. `Style` is `Cofob` or `System`. `Density` is `Comfortable`, `Compact`, or `Dense`, and `Cf.Density` sets it for one element.",
+    directory: "packages/design-system-windows",
+  },
+  {
+    tab: "swift",
+    title: "macOS, iOS, and iPadOS",
+    requirements: "macOS 27 or iOS 27, and Swift 6.4.",
+    install: {
+      language: "swift",
+      code: `.package(path: "../design-system/packages/design-system-apple")
+.product(name: "CofobDesign", package: "design-system-apple")`,
+    },
+    theme: {
+      language: "swift",
+      code: `import CofobDesign
+
+WindowGroup {
+  ContentView()
+    .cofobTheme(CofobTheme(style: .cofob, colorMode: .system))
+}`,
+    },
+    options:
+      "`style` is `.cofob` or `.system`. `density` is `.comfortable`, `.compact`, or `.dense`. The default is `.compact` on the Mac and `.comfortable` on touch devices. `.environment(\\.cofobTheme.density, .dense)` sets it for one view.",
+    directory: "packages/design-system-apple",
+  },
+  {
+    tab: "kotlin",
+    title: "Android",
+    requirements: "Android 11 (API 30) and Jetpack Compose.",
+    install: {
+      language: "kotlin",
+      code: `// settings.gradle.kts
+includeBuild("../design-system/packages/design-system-android")
+
+// build.gradle.kts
+implementation("design-system-android:core")`,
+    },
+    theme: {
+      language: "kotlin",
+      code: `setContent {
+    CofobTheme(style = CfStyle.Cofob, colorMode = CfColorMode.System) {
+        App()
+    }
+}`,
+    },
+    options:
+      "`style` is `Cofob` or `System`. `density` is `Comfortable`, which is the default, `Compact`, or `Dense`. `CofobDensity` sets it for a part of the app.",
+    directory: "packages/design-system-android",
+  },
+  {
+    tab: "rust",
+    title: "gpui",
+    requirements: "Rust 1.101 and gpui 0.3, on Windows, macOS, or Linux.",
+    install: {
+      language: "toml",
+      code: `cofob-design-system = { path = "../design-system/packages/design-system-gpui" }`,
+    },
+    theme: {
+      language: "rust",
+      code: `cofob_design_system::init(cx);
+Theme::set_color_mode(ColorMode::System, cx);
+Theme::set_density(Density::Compact, cx);
+open_window(WindowOptions::default(), cx, |_, cx| cx.new(|_| App)).detach();`,
+    },
+    options:
+      "There is one style, `cofob`. The density is `Comfortable`, `Compact`, which is the default, or `Dense`. `density` of `DensityExt` sets it for one element.",
+    directory: "packages/design-system-gpui",
+  },
+];

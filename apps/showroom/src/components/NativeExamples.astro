@@ -1,0 +1,50 @@
+---
+import { getComponentExamples } from "../data/component-examples";
+import { getNativePage } from "../data/native-examples";
+import type { NativeTab } from "../native/examples";
+import { readState, sortExamples } from "../native/platforms";
+import CodeBlock from "./CodeBlock.astro";
+import InlineCode from "./InlineCode.astro";
+
+interface Props {
+  component: string;
+  tab: NativeTab;
+}
+
+const { component, tab } = Astro.props;
+const page = getNativePage(tab, component);
+const titles = getComponentExamples(component).map(({ title }) => title);
+const languages = { swift: "Swift", kotlin: "Kotlin", xml: "XAML", csharp: "C#", rust: "Rust" };
+---
+
+{
+  readState(component, tab).map((text) => (
+    <p class="astro-note">
+      <InlineCode {text} />
+    </p>
+  ))
+}
+{
+  sortExamples(page?.examples ?? [], titles).map(({ title, code }) => (
+    <section class="astro-example">
+      <h2>{title}</h2>
+      {code.map((part) => (
+        <CodeBlock
+          code={part.code}
+          lang={part.language}
+          language={languages[part.language]}
+          label={`${title} ${languages[part.language]} code`}
+        />
+      ))}
+    </section>
+  ))
+}
+{
+  page && (
+    <p class="astro-note">
+      <a class="cf-link" href={`https://github.com/cofob/design-system/blob/main/${page.path}`}>
+        Source
+      </a>
+    </p>
+  )
+}

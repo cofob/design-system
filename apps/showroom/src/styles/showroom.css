@@ -124,6 +124,14 @@
   font-size: var(--cf-font-size-sm);
 }
 
+.astro-note:first-child {
+  margin-block-start: 0;
+}
+
+.astro-note + .astro-example {
+  margin-block-start: var(--cf-space-6);
+}
+
 .astro-component-list {
   display: grid;
   gap: var(--cf-space-3);
@@ -144,7 +152,8 @@
 
 .astro-framework-tabs {
   display: flex;
-  gap: var(--cf-space-4);
+  flex-wrap: wrap;
+  gap: 0 var(--cf-space-4);
   margin-block-end: var(--cf-space-4);
 }
 
