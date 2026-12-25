@@ -2,12 +2,9 @@ package dev.cofob.design
 
 import android.icu.number.NumberFormatter
 import android.text.format.DateFormat
-import androidx.compose.foundation.layout.add
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.coerceIn
 import java.math.MathContext
 import java.time.Instant
 import java.time.LocalDateTime

@@ -20,7 +20,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.setText
-import androidx.compose.ui.text.substring
 import androidx.compose.ui.unit.dp
 import dev.cofob.design.tokens.CfConstants
 

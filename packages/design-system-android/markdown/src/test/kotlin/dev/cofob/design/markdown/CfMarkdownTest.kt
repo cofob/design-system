@@ -5,7 +5,6 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performFirstLinkClick
-import androidx.compose.ui.text.substring
 import dev.cofob.design.CfStyle
 import dev.cofob.design.StyleTest
 import org.junit.Assert.assertEquals

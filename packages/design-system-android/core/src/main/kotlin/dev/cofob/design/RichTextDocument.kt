@@ -1,8 +1,5 @@
 package dev.cofob.design
 
-import androidx.compose.foundation.layout.add
-import androidx.compose.ui.text.coerceIn
-import androidx.compose.ui.text.substring
 import java.util.Locale
 
 /** Formats of one character. */

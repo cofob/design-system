@@ -14,7 +14,6 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.coerceIn
 import androidx.compose.ui.unit.dp
 import dev.cofob.design.CfInlineEmoji
 import dev.cofob.design.CfSize

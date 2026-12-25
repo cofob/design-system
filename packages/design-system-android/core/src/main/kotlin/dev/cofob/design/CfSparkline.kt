@@ -1,7 +1,6 @@
 package dev.cofob.design
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -18,7 +17,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.coerceIn
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 

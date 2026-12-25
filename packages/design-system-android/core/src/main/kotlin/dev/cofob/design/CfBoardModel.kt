@@ -1,11 +1,9 @@
 package dev.cofob.design
 
-import androidx.compose.foundation.layout.add
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.getOrNull
 
 /**
  * A card of [CfBoard].

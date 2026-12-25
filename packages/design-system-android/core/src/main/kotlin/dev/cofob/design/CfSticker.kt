@@ -20,7 +20,6 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.text.coerceIn
 import androidx.compose.ui.unit.dp
 import dev.cofob.design.tokens.CfConstants
 

@@ -1,7 +1,6 @@
 package dev.cofob.design
 
 import androidx.compose.runtime.Immutable
-import androidx.compose.ui.text.Paragraph
 
 public enum class CfRichTextBlockType { Paragraph, Heading, BulletList, OrderedList }
 

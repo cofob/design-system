@@ -1,7 +1,6 @@
 package dev.cofob.design
 
 import android.os.SystemClock
-import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
@@ -15,11 +14,7 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.coerceIn
-import androidx.compose.ui.text.substring
-import androidx.compose.ui.text.withStyle
 
 /** A format of a part of the text. */
 public enum class CfRichTextFormat { Bold, Italic, Code }
