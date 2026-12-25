@@ -1,4 +1,6 @@
-use gpui::{App, IntoElement, RenderOnce, Styled as _, Svg, Window, svg};
+use gpui::{
+    App, IntoElement, RenderOnce, Styled as _, Svg, Transformation, Window, percentage, svg,
+};
 
 use crate::theme::{Density, Theme, length};
 
@@ -21,6 +23,14 @@ impl Icon {
     /// The size in pixels at a zoom of 1. The default follows the density.
     pub fn size(mut self, size: f32) -> Self {
         self.size = Some(size);
+        self
+    }
+
+    /// Turns the icon. 1 is a full turn.
+    pub(crate) fn turned(mut self, turns: f32) -> Self {
+        self.svg = self
+            .svg
+            .with_transformation(Transformation::rotate(percentage(turns)));
         self
     }
 }

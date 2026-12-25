@@ -461,16 +461,26 @@
     "state": "planned"
   },
   "Pagination": {
-    "state": "planned"
+    "state": "done",
+    "api": "Pagination",
+    "styles": ["cofob"],
+    "note": "A callback in place of links"
   },
   "PageLinks": {
-    "state": "planned"
+    "state": "done",
+    "api": "PageLinks",
+    "styles": ["cofob"]
   },
   "Breadcrumbs": {
-    "state": "planned"
+    "state": "done",
+    "api": "Breadcrumbs",
+    "styles": ["cofob"]
   },
   "Stepper": {
-    "state": "planned"
+    "state": "done",
+    "api": "Stepper",
+    "styles": ["cofob"],
+    "note": "A callback in place of links"
   },
   "TableOfContents": {
     "state": "planned"
@@ -503,16 +513,25 @@
     "state": "planned"
   },
   "Tabs": {
-    "state": "planned"
+    "state": "done",
+    "api": "Tabs",
+    "styles": ["cofob"],
+    "note": "The shared selection is in memory only"
   },
   "TabNav": {
-    "state": "planned"
+    "state": "done",
+    "api": "TabNav",
+    "styles": ["cofob"]
   },
   "Accordion": {
-    "state": "planned"
+    "state": "done",
+    "api": "Accordion",
+    "styles": ["cofob"]
   },
   "Disclosure": {
-    "state": "planned"
+    "state": "done",
+    "api": "Disclosure",
+    "styles": ["cofob"]
   },
   "Tooltip": {
     "state": "planned"

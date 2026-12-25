@@ -111,4 +111,12 @@ pages! {
     table_empty "table-empty" "TableEmpty" plain false false,
     list "list" "List" plain true false,
     tree "tree" "Tree" plain true false,
+    pagination "pagination" "Pagination" plain true false,
+    page_links "page-links" "PageLinks" plain false false,
+    breadcrumbs "breadcrumbs" "Breadcrumbs" plain false false,
+    stepper "stepper" "Stepper" plain false true,
+    tabs "tabs" "Tabs" plain true true,
+    tab_nav "tab-nav" "TabNav" plain false false,
+    accordion "accordion" "Accordion" plain false false,
+    disclosure "disclosure" "Disclosure" plain false false,
 }
