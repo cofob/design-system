@@ -74,7 +74,7 @@ this repository.
   it shows the same.
 - `npm run check:native` checks the tokens, the state files, and that every component that is done has an example.
 - Git keeps every stored picture forever. Store pictures once at the end of the work, dark only for a component with
-  colors of its own, and stay below about 10 MB for each platform. Take them only in the environment that the README
+  colors of its own, and stay below about 15 MB for each platform. Take them only in the environment that the README
   names.
 - The jobs are in `.github/workflows/native.yml` and run only if a native package or the tokens change.
 
