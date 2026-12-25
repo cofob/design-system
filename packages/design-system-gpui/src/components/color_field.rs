@@ -18,6 +18,7 @@ use crate::{
         },
     },
     focus_ring::{focus_ring, focus_visible},
+    focus_target::{focus_target, forward_focus},
     theme::{ROOT_FONT_SIZE, Theme, color, length},
 };
 
@@ -51,7 +52,10 @@ pub struct ColorField {
     default_value: SharedString,
     labels: ColorFieldLabels,
     handlers: Handlers<SharedString>,
+    focus_target: Option<FocusHandle>,
 }
+
+focus_target!(ColorField);
 
 field_props!(ColorField);
 
@@ -64,6 +68,7 @@ impl ColorField {
             default_value: SharedString::default(),
             labels: ColorFieldLabels::default(),
             handlers: Handlers::default(),
+            focus_target: None,
         }
     }
 
@@ -241,6 +246,7 @@ impl RenderOnce for ColorField {
             window,
             cx,
         );
+        forward_focus(self.focus_target.as_ref(), &focus, window, cx);
         let height = theme.control_height(self.props.size).0 * ROOT_FONT_SIZE;
         let swatch = swatch(
             Swatch {
@@ -340,7 +346,7 @@ fn sliders(
         .flex_col()
         .w(length(240. * theme.metrics.density_scale))
         .gap(length(theme.metrics.space_3))
-        .child(slider(0, "hue", labels.hue, 360.).focus_handle(hue))
+        .child(slider(0, "hue", labels.hue, 360.).own_focus(hue))
         .child(slider(1, "saturation", labels.saturation, 100.))
         .child(slider(2, "lightness", labels.lightness, 100.))
         .into_any_element()

@@ -5,6 +5,7 @@ mod buttons;
 mod choice;
 mod common;
 mod fields;
+mod focus_target;
 mod layout;
 mod lists;
 mod switch;

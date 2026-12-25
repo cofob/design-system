@@ -20,6 +20,7 @@ use crate::{
         value::value,
     },
     focus_ring::{focus_ring, focus_visible},
+    focus_target::{focus_target, forward_focus},
     icon::Icon,
     icons,
     theme::{Theme, color, length},
@@ -35,7 +36,10 @@ pub struct Select {
     default_value: Option<SharedString>,
     placeholder: Option<SharedString>,
     on_value_change: Option<ValueHandler>,
+    focus_target: Option<FocusHandle>,
 }
+
+focus_target!(Select);
 
 field_props!(Select);
 
@@ -49,6 +53,7 @@ impl Select {
             default_value: None,
             placeholder: None,
             on_value_change: None,
+            focus_target: None,
         }
     }
 
@@ -227,6 +232,7 @@ impl RenderOnce for Select {
                 .text_color(color(palette.text))
                 .child(Icon::new(icons::TRIANGLE_DOWN).size(10.)),
         );
+        forward_focus(self.focus_target.as_ref(), &trigger, window, cx);
         let ring = open || focus_visible(&trigger, window);
         let mut popup = Popup::new(
             (self.id.clone(), "popup"),

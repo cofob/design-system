@@ -1,7 +1,7 @@
-use cofob_design_system::{
+use cofob_design_system::{length, 
     Button, ColorField, ColorFieldLabels, Form, Gap, Size, Stack, Text,
 };
-use gpui::{App, Div, ParentElement as _, SharedString, Styled as _, Window, div, px};
+use gpui::{App, Div, ParentElement as _, SharedString, Styled as _, Window, div};
 
 use crate::example::{column, example, page, row};
 
@@ -92,7 +92,7 @@ pub fn examples(window: &mut Window, cx: &mut App) -> Div {
         .child(example(
             "In a row",
             row(16.).child("Visitors").child(
-                div().w(px(128.)).child(
+                div().w(length(128.)).child(
                     ColorField::new("visitors")
                         .accessibility_label("Visitors")
                         .labels(ColorFieldLabels {

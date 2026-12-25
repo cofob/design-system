@@ -1,8 +1,8 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, Axis, ElementId, IntoElement, ParentElement as _, RenderOnce, SharedString,
-    StatefulInteractiveElement as _, Window, prelude::FluentBuilder as _,
+    AnyElement, App, Axis, ElementId, FocusHandle, IntoElement, ParentElement as _, RenderOnce,
+    SharedString, StatefulInteractiveElement as _, Window, prelude::FluentBuilder as _,
 };
 use gpui_kit::base;
 
@@ -13,6 +13,7 @@ use crate::{
         radio::Radio,
         value::value,
     },
+    focus_target::focus_target,
     scope::{self, scoped},
     theme::Theme,
 };
@@ -33,7 +34,10 @@ pub struct RadioGroup {
     disabled: bool,
     on_value_change: Option<ValueHandler>,
     children: Vec<AnyElement>,
+    focus_target: Option<FocusHandle>,
 }
+
+focus_target!(RadioGroup);
 
 impl RadioGroup {
     pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
@@ -49,6 +53,7 @@ impl RadioGroup {
             disabled: false,
             on_value_change: None,
             children: Vec::new(),
+            focus_target: None,
         }
     }
 
@@ -112,6 +117,12 @@ impl RenderOnce for RadioGroup {
         let disabled = self.disabled || scope::values().disabled;
         let (current, set) = value(&self.id, self.value, || self.default_value, window, cx);
         let size = self.options.len();
+        let first = self
+            .options
+            .iter()
+            .filter(|option| !option.disabled)
+            .min_by_key(|option| option.value != current)
+            .map(|option| option.value.clone());
         let options = self.options.into_iter().map(|option| {
             let (set, on_value_change) = (set.clone(), self.on_value_change.clone());
             let value = option.value.clone();
@@ -124,6 +135,12 @@ impl RenderOnce for RadioGroup {
                         on_value_change(&value, window, cx);
                     }
                 })
+                .when_some(
+                    self.focus_target
+                        .as_ref()
+                        .filter(|_| first.as_ref() == Some(&option.value)),
+                    Radio::focus_handle,
+                )
                 .when_some(option.description, |this, description| {
                     this.description(description)
                 })

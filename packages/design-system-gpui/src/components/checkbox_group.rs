@@ -1,9 +1,9 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, ElementId, InteractiveElement as _, IntoElement, ParentElement as _,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
-    prelude::FluentBuilder as _,
+    AnyElement, App, ElementId, FocusHandle, InteractiveElement as _, IntoElement,
+    ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
+    Styled as _, Window, div, prelude::FluentBuilder as _,
 };
 
 use crate::{
@@ -15,6 +15,7 @@ use crate::{
         radio_group::option_id,
         value::{toggled, value},
     },
+    focus_target::focus_target,
     scope::{self, scoped},
     theme::{Theme, length},
 };
@@ -36,7 +37,10 @@ pub struct CheckboxGroup {
     disabled: bool,
     on_value_change: Option<ValuesHandler>,
     children: Vec<AnyElement>,
+    focus_target: Option<FocusHandle>,
 }
+
+focus_target!(CheckboxGroup);
 
 impl CheckboxGroup {
     pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
@@ -53,6 +57,7 @@ impl CheckboxGroup {
             disabled: false,
             on_value_change: None,
             children: Vec::new(),
+            focus_target: None,
         }
     }
 
@@ -126,6 +131,11 @@ impl RenderOnce for CheckboxGroup {
         let disabled = self.disabled || scope::values().disabled;
         let (current, set) = value(&self.id, self.value, || self.default_value, window, cx);
         let current = Rc::new(current);
+        let first = self
+            .options
+            .iter()
+            .find(|option| !option.disabled)
+            .map(|option| option.value.clone());
         let options = self.options.into_iter().map(|option| {
             let (set, on_value_change) = (set.clone(), self.on_value_change.clone());
             let (current, value) = (current.clone(), option.value.clone());
@@ -139,6 +149,12 @@ impl RenderOnce for CheckboxGroup {
                         on_value_change(&values, window, cx);
                     }
                 })
+                .when_some(
+                    self.focus_target
+                        .as_ref()
+                        .filter(|_| first.as_ref() == Some(&option.value)),
+                    Checkbox::focus_handle,
+                )
                 .when_some(option.description, |this, description| {
                     this.description(description)
                 })

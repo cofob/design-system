@@ -13,10 +13,22 @@ Use `open_window` and not `cx.open_window`. It adds the theme, the focus order, 
 
 Large text grows with the width of the window between 320 and 1200 pixels. Controls keep their size.
 
+## Values and focus
+
+Dates are texts such as `2026-08-10`, times are texts such as `09:30`, and colors are texts such as `#0ea5e9`. An empty
+text is an empty field.
+
+A control with an identifier takes the focus from `focus_handle`. Use it for the errors of a `Form`. A control with a
+state, such as `TextField`, has the handle in the state.
+
+The file dialog of the system cannot show only some types. `FileUpload` checks the files after the selection.
+
 ## Accessibility
 
 gpui 0.3 has no states for a required and an invalid control. The accessible name says them, for example
 "Email, required, Enter an address." A screen reader cannot list the invalid controls of a form.
+
+The name also has the other texts that gpui cannot give: the formatted value of a Slider, and the unit of a NumberField.
 
 gpui does not report the contrast setting of the system. Call `Theme::set_high_contrast`.
 

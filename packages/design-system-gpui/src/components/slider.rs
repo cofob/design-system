@@ -13,6 +13,7 @@ use gpui_kit::base::{
 use crate::{
     components::field::{FieldMessage, FieldPlace, field_label},
     focus_ring::{focus_ring, focus_visible},
+    focus_target::{focus_target, forward_focus},
     number::NumberRules,
     scope,
     theme::{Theme, color, length},
@@ -49,7 +50,10 @@ pub struct Slider {
     on_value_commit: Option<NumberHandler>,
     focus: Option<FocusHandle>,
     colors: Vec<Hsla>,
+    focus_target: Option<FocusHandle>,
 }
+
+focus_target!(Slider);
 
 impl Slider {
     pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
@@ -70,6 +74,7 @@ impl Slider {
             on_value_commit: None,
             focus: None,
             colors: Vec::new(),
+            focus_target: None,
         }
     }
 
@@ -145,7 +150,8 @@ impl Slider {
         self
     }
 
-    pub(crate) fn focus_handle(mut self, focus: &FocusHandle) -> Self {
+    /// The control uses this handle in place of an own one.
+    pub(crate) fn own_focus(mut self, focus: &FocusHandle) -> Self {
         self.focus = Some(focus.clone());
         self
     }
@@ -261,6 +267,7 @@ impl RenderOnce for Slider {
         });
         let (slider, value) = (state.read(cx).slider.clone(), state.read(cx).value);
         let focus = self.focus.unwrap_or_else(|| state.read(cx).focus.clone());
+        forward_focus(self.focus_target.as_ref(), &focus, window, cx);
         let shown = SharedString::from(match self.format_value {
             Some(format) => format(value),
             None => value.to_string(),
@@ -345,7 +352,10 @@ fn track(
 ) -> AnyElement {
     let palette = theme.palette;
     let scale = theme.metrics.density_scale;
-    let (thumb, line) = (16. * scale, 8. * scale);
+    let (thumb, line_height) = (16. * scale, 8. * scale);
+    // The target of the pointer has the same height at every density.
+    let height = 24.;
+    let line_top = (height - line_height) / 2.;
     let part = slider.read(cx).percentage().end;
     let opacity = if disabled { 0.5 } else { 1. };
     let accent = color(if disabled {
@@ -357,10 +367,10 @@ fn track(
     let colored = !colors.is_empty();
     let line = div()
         .absolute()
-        .top(length(12. * scale - line / 2.))
+        .top(length(line_top))
         .left_0()
         .w_full()
-        .h(length(line))
+        .h(length(line_height))
         .overflow_hidden()
         .rounded_full()
         .border_1()
@@ -378,9 +388,9 @@ fn track(
     let filled = (!colored).then(|| {
         div()
             .absolute()
-            .top(length(8. * scale))
+            .top(length(line_top))
             .left(length(-thumb / 2.))
-            .h(length(8. * scale))
+            .h(length(line_height))
             .pr(length(thumb / 2.))
             .w(relative(part))
             .min_w(length(thumb / 2.))
@@ -399,7 +409,7 @@ fn track(
         .disabled(disabled)
         .relative()
         .w_full()
-        .h(length(24. * scale))
+        .h(length(height))
         .cursor(if disabled {
             CursorStyle::OperationNotAllowed
         } else {
@@ -419,7 +429,7 @@ fn track(
                     SliderThumb::new(slider)
                         .disabled(disabled)
                         .absolute()
-                        .top(length(4. * scale))
+                        .top(length((height - thumb) / 2.))
                         .left(relative(part))
                         .ml(length(-thumb / 2.))
                         .child(focus_ring(dot, ring, length(thumb / 2.), theme)),

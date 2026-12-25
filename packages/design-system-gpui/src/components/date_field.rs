@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
 use gpui::{
-    App, CursorStyle, ElementId, Focusable as _, InteractiveElement as _, IntoElement,
+    App, CursorStyle, ElementId, FocusHandle, Focusable as _, InteractiveElement as _, IntoElement,
     KeyDownEvent, MouseButton, ParentElement as _, RenderOnce, Role, SharedString, Styled as _,
     Window, div, prelude::FluentBuilder as _,
 };
@@ -16,6 +16,7 @@ use crate::{
         typed_input::{Handlers, InputOptions, Rules, typed_control, typed_input, typed_keys},
     },
     focus_ring::focus_ring,
+    focus_target::{focus_target, forward_focus},
     icons,
     theme::{Theme, length},
 };
@@ -70,7 +71,10 @@ pub struct DateField {
     max: SharedString,
     labels: DateFieldLabels,
     handlers: Handlers<SharedString>,
+    focus_target: Option<FocusHandle>,
 }
+
+focus_target!(DateField);
 
 field_props!(DateField);
 
@@ -85,6 +89,7 @@ impl DateField {
             max: SharedString::default(),
             labels: DateFieldLabels::default(),
             handlers: Handlers::default(),
+            focus_target: None,
         }
     }
 
@@ -219,6 +224,7 @@ impl RenderOnce for DateField {
             window,
             cx,
         );
+        forward_focus(self.focus_target.as_ref(), &focus, window, cx);
         let toggle = {
             let (state, popup, calendar) = (state.clone(), popup.clone(), calendar.clone());
             let focus = focus.clone();

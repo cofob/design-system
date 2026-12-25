@@ -1,5 +1,5 @@
 use cofob_design_system::{
-    Button, FieldList, FieldListLabels, FieldListRow, Form, Stack, Text, TextField, TextFieldState,
+    Button, Checkbox, FieldList, FieldListLabels, FieldListRow, Form, Stack, Text, TextField, TextFieldState,
 };
 use gpui::{
     AnyView, App, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render,
@@ -30,6 +30,8 @@ impl Row {
 }
 
 struct FieldListPage {
+    variables: Vec<Row>,
+    secrets: Vec<usize>,
     links: Vec<Row>,
     guests: Vec<Row>,
     redirects: Vec<Row>,
@@ -44,6 +46,11 @@ pub fn open(window: &mut Window, cx: &mut App) -> AnyView {
             Row::new(1, "Blog", "https://example.com", window, cx),
             Row::new(2, "Code", "https://example.org", window, cx),
         ],
+        variables: vec![
+            Row::new(1, "PORT", "8080", window, cx),
+            Row::new(2, "API_TOKEN", "example", window, cx),
+        ],
+        secrets: vec![2],
         guests: vec![Row::new(1, "Mira", "mira@example.com", window, cx)],
         redirects: vec![
             Row::new(1, "/old", "/new", window, cx),
@@ -139,9 +146,46 @@ impl Render for FieldListPage {
                     .child(TextField::new(&phone.first).label("Telefon"))
             }));
 
+        let names: Vec<_> = self
+            .variables
+            .iter()
+            .map(|variable| variable.first.read(cx).value(cx))
+            .collect();
+        let secrets = cx.entity();
+        let variables = self
+            .list("variables", |page| &mut page.variables, cx)
+            .accessibility_label("Variables")
+            .columns([Some(2.), Some(3.), None])
+            .add_label("Add variable")
+            .rows(self.variables.iter().enumerate().map(|(index, variable)| {
+                let id = variable.id;
+                FieldListRow::new(("variable", id), format!("Variable {}", index + 1))
+                    .child(TextField::new(&variable.first).label("Name"))
+                    .child(TextField::new(&variable.second).label("Value"))
+                    .child(
+                        Checkbox::new(("secret", id), "Secret")
+                            .checked(self.secrets.contains(&id))
+                            .on_checked_change({
+ let page = secrets.clone();
+ move |checked, _, cx| page.update(cx, |page, cx| {
+                                page.secrets.retain(|secret| *secret != id);
+                                if checked {
+                                    page.secrets.push(id);
+                                }
+                                cx.notify();
+                            }) }),
+                    )
+            }));
+
         let submit = cx.entity();
         page(window, cx)
             .child(wide_example("Basic", links))
+            .child(wide_example(
+                "Column widths",
+                Stack::new()
+                    .child(variables)
+                    .child(Text::new(format!("Names: {}", names.join(", ")))),
+            ))
             .child(wide_example(
                 "Limit and form",
                 Stack::new()

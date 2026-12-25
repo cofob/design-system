@@ -4,6 +4,7 @@
 
 mod components;
 mod focus_ring;
+mod focus_target;
 mod icon;
 mod icons;
 mod number;

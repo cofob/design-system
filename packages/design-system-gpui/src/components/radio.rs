@@ -13,6 +13,7 @@ use crate::{
         value::value,
     },
     focus_ring::{focus_ring, focus_visible},
+    focus_target::{focus_target, forward_focus},
     scope,
     theme::{Size, Theme, color, length, mix},
     tokens::DURATION_FAST,
@@ -32,7 +33,10 @@ pub struct Radio {
     size: Size,
     disabled: bool,
     on_checked_change: Option<CheckedHandler>,
+    focus_target: Option<FocusHandle>,
 }
+
+focus_target!(Radio);
 
 impl Radio {
     pub fn new(id: impl Into<ElementId>, label: impl Into<TextPart>) -> Self {
@@ -46,6 +50,7 @@ impl Radio {
             size: Size::default(),
             disabled: false,
             on_checked_change: None,
+            focus_target: None,
         }
     }
 
@@ -112,6 +117,7 @@ impl RenderOnce for Radio {
         let disabled = self.disabled || scope::values().disabled;
         let (checked, set) = value(&self.id, self.checked, || self.default_checked, window, cx);
         let focus = radio_focus(&self.id, window, cx);
+        forward_focus(self.focus_target.as_ref(), &focus, window, cx);
         let progress = base::transition(
             (self.id.clone(), "progress"),
             if checked { 1. } else { 0. },

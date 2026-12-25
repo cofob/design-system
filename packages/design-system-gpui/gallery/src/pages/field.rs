@@ -1,12 +1,15 @@
-use cofob_design_system::{Button, ButtonVariant, Field, Gap, Inline, TextField};
+use cofob_design_system::{Button, ButtonVariant, DateField, Field, Gap, Inline, NumberField, TextField, TimeField};
 use gpui::{App, Div, Focusable as _, ParentElement as _, Window};
 
 use crate::example::{column, example, page, text};
 
 pub fn examples(window: &mut Window, cx: &mut App) -> Div {
-    let date = text("release-date", "", window, cx);
-    let time = text("start-time", "", window, cx);
-    let guests = text("guests", "12", window, cx);
+    let [date, time, guests] = ["date-focus", "time-focus", "guests-focus"].map(|id| {
+        window
+            .use_keyed_state(id, cx, |_, cx| cx.focus_handle())
+            .read(cx)
+            .clone()
+    });
     let link = text("invite-link", "https://example.com/i/4f2a", window, cx);
 
     let form = || column(0.);
@@ -15,27 +18,27 @@ pub fn examples(window: &mut Window, cx: &mut App) -> Div {
             "Basic",
             form().child(
                 Field::new("Release date")
-                    .focus_handle(&date.focus_handle(cx))
-                    .child(TextField::new(&date).accessibility_label("Release date")),
+                    .focus_handle(&date)
+                    .child(DateField::new("release-date").accessibility_label("Release date").focus_handle(&date)),
             ),
         ))
         .child(example(
             "Hint and required",
             form().child(
                 Field::new("Start time")
-                    .focus_handle(&time.focus_handle(cx))
+                    .focus_handle(&time)
                     .hint("In your time zone.")
                     .required(true)
-                    .child(TextField::new(&time).accessibility_label("Start time, required")),
+                    .child(TimeField::new("start-time").accessibility_label("Start time").required(true).focus_handle(&time)),
             ),
         ))
         .child(example(
             "With an error",
             form().child(
                 Field::new("Guests")
-                    .focus_handle(&guests.focus_handle(cx))
+                    .focus_handle(&guests)
                     .error(Some("Enter a number from 1 to 8."))
-                    .child(TextField::new(&guests).accessibility_label("Guests")),
+                    .child(NumberField::new("guests").accessibility_label("Guests").min(1.).max(8.).default_value(12.).show_step_buttons(false).focus_handle(&guests)),
             ),
         ))
         .child(example(

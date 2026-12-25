@@ -18,6 +18,7 @@ use crate::{
         value::value,
     },
     focus_ring::{focus_ring, focus_visible},
+    focus_target::{focus_target, forward_focus},
     scope,
     theme::{Theme, color, length, mix},
     tokens::FONT_WEIGHT_SEMIBOLD,
@@ -87,6 +88,8 @@ impl Default for FileUploadLabels {
     }
 }
 
+type ReadState = Rc<dyn Fn(&UploadFile) -> Option<UploadState>>;
+type RemoveHandler = Rc<dyn Fn(&mut Window, &mut App)>;
 type FilesHandler = Rc<dyn Fn(&[UploadFile], &mut Window, &mut App)>;
 type FileHandler = Rc<dyn Fn(&UploadFile, &mut Window, &mut App)>;
 
@@ -104,14 +107,17 @@ pub struct FileUpload {
     max_size: Option<u64>,
     files: Option<Vec<UploadFile>>,
     default_files: Vec<UploadFile>,
-    file_state: Option<Rc<dyn Fn(&UploadFile) -> Option<UploadState>>>,
+    file_state: Option<ReadState>,
     thumbnails: bool,
     required: bool,
     disabled: bool,
     labels: FileUploadLabels,
     on_files_change: Option<FilesHandler>,
     on_retry: Option<FileHandler>,
+    focus_target: Option<FocusHandle>,
 }
+
+focus_target!(FileUpload);
 
 impl FileUpload {
     pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
@@ -134,6 +140,7 @@ impl FileUpload {
             labels: FileUploadLabels::default(),
             on_files_change: None,
             on_retry: None,
+            focus_target: None,
         }
     }
 
@@ -341,6 +348,7 @@ impl RenderOnce for FileUpload {
             .use_keyed_state((self.id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
+        forward_focus(self.focus_target.as_ref(), &focus, window, cx);
 
         let limits = Limits {
             accept: self.accept,
@@ -586,7 +594,7 @@ struct FileRow {
     opacity: f32,
     /// The control that gets the focus when a button disappears.
     focus: FocusHandle,
-    on_remove: Rc<dyn Fn(&mut Window, &mut App)>,
+    on_remove: RemoveHandler,
     on_retry: Option<FileHandler>,
 }
 

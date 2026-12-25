@@ -1,4 +1,4 @@
-use cofob_design_system::{Fieldset, TextField};
+use cofob_design_system::{Checkbox, Fieldset, TextField};
 use gpui::{App, Div, ParentElement as _, Window};
 
 use crate::example::{column, example, page, text};
@@ -36,7 +36,8 @@ pub fn examples(window: &mut Window, cx: &mut App) -> Div {
                 Fieldset::new("custom-domain", "Custom domain")
                     .description("Your plan has no custom domain.")
                     .disabled(true)
-                    .child(TextField::new(&domain).label("Domain")),
+                    .child(TextField::new(&domain).label("Domain"))
+                    .child(Checkbox::new("redirect", "Redirect from www")),
             ),
         ))
 }

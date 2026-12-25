@@ -26,11 +26,13 @@ use crate::{
 const FIRST_DAY: Weekday = Weekday::Monday;
 const DAY_WIDTH: f32 = 40.;
 
+type DateHandler = Box<dyn Fn(Date, &mut Window, &mut App)>;
+
 pub(crate) struct Month {
     calendar: Entity<CalendarState>,
     focus: FocusHandle,
     limits: (Option<Date>, Option<Date>),
-    chosen: Option<Box<dyn Fn(Date, &mut Window, &mut App)>>,
+    chosen: Option<DateHandler>,
     _events: Subscription,
 }
 

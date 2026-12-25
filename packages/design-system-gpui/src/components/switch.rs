@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use gpui::{
-    App, ElementId, IntoElement, ParentElement as _, RenderOnce, SharedString,
+    App, ElementId, FocusHandle, IntoElement, ParentElement as _, RenderOnce, SharedString,
     StatefulInteractiveElement as _, Styled as _, Window, div, prelude::FluentBuilder as _,
 };
 use gpui_kit::base::{self, Easing, Transition};
@@ -9,6 +9,7 @@ use gpui_kit::base::{self, Easing, Transition};
 use crate::{
     components::choice::{ChoiceRow, choice_field, choice_opacity, mark_scale},
     focus_ring::{focus_ring, focus_visible},
+    focus_target::{focus_target, forward_focus},
     scope,
     theme::{Size, Theme, color, length, mix, shadow},
     tokens::{DURATION_NORMAL, EASE_EMPHASIZED, SHADOW_XS_DARK, SHADOW_XS_LIGHT},
@@ -29,7 +30,10 @@ pub struct Switch {
     size: Size,
     disabled: bool,
     on_checked_change: Option<ChangeHandler>,
+    focus_target: Option<FocusHandle>,
 }
+
+focus_target!(Switch);
 
 impl Switch {
     pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
@@ -44,6 +48,7 @@ impl Switch {
             size: Size::default(),
             disabled: false,
             on_checked_change: None,
+            focus_target: None,
         }
     }
 
@@ -108,6 +113,7 @@ impl RenderOnce for Switch {
             .use_keyed_state((self.id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
+        forward_focus(self.focus_target.as_ref(), &focus, window, cx);
         let ring = focus_visible(&focus, window);
 
         let [x1, y1, x2, y2] = EASE_EMPHASIZED;

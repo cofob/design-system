@@ -1,7 +1,7 @@
-use cofob_design_system::{Choice, Gap, Radio, RadioGroup, Stack, Text, TextField};
+use cofob_design_system::{Choice, Gap, Radio, RadioGroup, Stack, Text, DateField};
 use gpui::{App, Div, ParentElement as _, SharedString, Window};
 
-use crate::example::{column, example, page, text};
+use crate::example::{column, example, page};
 
 pub fn examples(window: &mut Window, cx: &mut App) -> Div {
     let interval = window.use_keyed_state("interval", cx, |_, _| SharedString::from("daily"));
@@ -9,7 +9,6 @@ pub fn examples(window: &mut Window, cx: &mut App) -> Div {
     let deadline = window.use_keyed_state("deadline", cx, |_, _| false);
     let on_a_date = *deadline.read(cx);
     let no_deadline = deadline.clone();
-    let date = text("deadline-date", "", window, cx);
     let form = || column(0.);
 
     page(window, cx)
@@ -89,9 +88,7 @@ pub fn examples(window: &mut Window, cx: &mut App) -> Div {
                             .on_checked_change(move |_, _, cx| deadline.write(cx, true)),
                     )
                     .child(
-                        TextField::new(&date)
-                            .accessibility_label("Deadline date")
-                            .placeholder("2026-12-31"),
+                        DateField::new("deadline-date").accessibility_label("Deadline date"),
                     ),
             ),
         ))

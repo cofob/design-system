@@ -1,5 +1,5 @@
 use cofob_design_system::{
-    Align, Button, ButtonVariant, Container, Gap, Heading, Inline, Justify, Text, TextField,
+    Align, Button, ButtonVariant, Checkbox, Container, Size, Gap, Heading, Inline, Justify, Text, TextField,
     TextFieldState, TextTone, length,
 };
 use gpui::{
@@ -50,6 +50,18 @@ impl Render for InlinePage {
             .gap(Gap::Xs)
             .child(small_card("Draft"))
             .child(small_card("Published\n20 July 2026"));
+        let no_wrap = Inline::new()
+            .gap(Gap::Sm)
+            .wrap(false)
+            .child(Checkbox::new(
+                "weekly-summary",
+                "Send a weekly summary of the changes to all project members",
+            ))
+            .child(
+                Button::new("edit", "Edit")
+                    .size(Size::Sm)
+                    .variant(ButtonVariant::Secondary),
+            );
         let field = Inline::new()
             .align(Align::End)
             .gap(Gap::Sm)
@@ -67,6 +79,7 @@ impl Render for InlinePage {
             .child(example("Alignment", alignment))
             .child(example("List", list))
             .child(example("Equal height", equal_height))
+            .child(example("No wrap", no_wrap))
             .child(example("Field and button", field))
     }
 }

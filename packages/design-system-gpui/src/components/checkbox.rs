@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use gpui::{
-    App, ElementId, IntoElement, ParentElement as _, RenderOnce, SharedString,
+    App, ElementId, FocusHandle, IntoElement, ParentElement as _, RenderOnce, SharedString,
     StatefulInteractiveElement as _, Styled as _, Window, div, prelude::FluentBuilder as _,
 };
 use gpui_kit::base::{self, CheckboxState, Easing, Transition};
@@ -13,6 +13,7 @@ use crate::{
         value::value,
     },
     focus_ring::{focus_ring, focus_visible},
+    focus_target::{focus_target, forward_focus},
     icon::Icon,
     icons, scope,
     theme::{Size, Theme, color, length, mix},
@@ -36,7 +37,10 @@ pub struct Checkbox {
     required: bool,
     disabled: bool,
     on_checked_change: Option<ChangeHandler>,
+    focus_target: Option<FocusHandle>,
 }
+
+focus_target!(Checkbox);
 
 impl Checkbox {
     pub fn new(id: impl Into<ElementId>, label: impl Into<TextPart>) -> Self {
@@ -53,6 +57,7 @@ impl Checkbox {
             required: false,
             disabled: false,
             on_checked_change: None,
+            focus_target: None,
         }
     }
 
@@ -136,6 +141,7 @@ impl RenderOnce for Checkbox {
             .use_keyed_state((self.id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
+        forward_focus(self.focus_target.as_ref(), &focus, window, cx);
         let [x1, y1, x2, y2] = EASE_STANDARD;
         let easing = Easing::cubic_bezier(x1, y1, x2, y2).expect("the token is a valid curve");
         let progress = base::transition(

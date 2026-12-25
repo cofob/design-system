@@ -1,6 +1,6 @@
 use std::{rc::Rc, time::Duration};
 
-use cofob_design_system::{Button, Form, TextField};
+use cofob_design_system::{Button, Checkbox, Form, Select, TextField};
 use gpui::{App, Div, Focusable as _, ParentElement as _, SharedString, Window};
 
 use crate::example::{column, example, page, text};
@@ -41,6 +41,14 @@ pub fn examples(window: &mut Window, cx: &mut App) -> Div {
 
     let nickname = text("nickname", "mira", window, cx);
     let nickname_error: SharedString = "Enter another nickname. This one is taken.".into();
+    let plan_error: SharedString = "Select a plan.".into();
+    let terms_error: SharedString = "Accept the terms.".into();
+    let [plan, terms] = ["plan-focus", "terms-focus"].map(|id| {
+        window
+            .use_keyed_state(id, cx, |_, cx| cx.focus_handle())
+            .read(cx)
+            .clone()
+    });
 
     let errors = |error: &Option<SharedString>, field: &gpui::FocusHandle| {
         error.clone().map(|error| (field.clone(), error))
@@ -95,12 +103,29 @@ pub fn examples(window: &mut Window, cx: &mut App) -> Div {
             "Error summary",
             form().child(
                 Form::new("join")
-                    .errors([(nickname.focus_handle(cx), nickname_error.clone())])
+                    .errors([
+                        (nickname.focus_handle(cx), nickname_error.clone()),
+                        (plan.clone(), plan_error.clone()),
+                        (terms.clone(), terms_error.clone()),
+                    ])
                     .summary("Correct these fields")
                     .child(
                         TextField::new(&nickname)
                             .label("Nickname")
                             .error(Some(nickname_error)),
+                    )
+                    .child(
+                        Select::new("plan")
+                            .label("Plan")
+                            .placeholder("Select a plan")
+                            .options([("free", "Free"), ("team", "Team")])
+                            .error(Some(plan_error))
+                            .focus_handle(&plan),
+                    )
+                    .child(
+                        Checkbox::new("terms", "I accept the terms")
+                            .error(Some(terms_error))
+                            .focus_handle(&terms),
                     )
                     .child(Button::new("join-button", "Join")),
             ),

@@ -1,7 +1,7 @@
 use std::rc::Rc;
 
 use gpui::{
-    App, CursorStyle, ElementId, InteractiveElement as _, IntoElement, MouseButton,
+    App, CursorStyle, ElementId, FocusHandle, InteractiveElement as _, IntoElement, MouseButton,
     ParentElement as _, RenderOnce, Role, SharedString, Styled as _, Window, div,
     prelude::FluentBuilder as _,
 };
@@ -12,6 +12,7 @@ use crate::{
         typed_input::{Handlers, InputOptions, Rules, typed_control, typed_input, typed_keys},
     },
     focus_ring::focus_ring,
+    focus_target::{focus_target, forward_focus},
     icon::Icon,
     icons,
     number::NumberRules,
@@ -32,7 +33,10 @@ pub struct TimeField {
     max: SharedString,
     step: u32,
     handlers: Handlers<SharedString>,
+    focus_target: Option<FocusHandle>,
 }
+
+focus_target!(TimeField);
 
 field_props!(TimeField);
 
@@ -47,6 +51,7 @@ impl TimeField {
             max: SharedString::default(),
             step: 60,
             handlers: Handlers::default(),
+            focus_target: None,
         }
     }
 
@@ -206,6 +211,7 @@ impl RenderOnce for TimeField {
             window,
             cx,
         );
+        forward_focus(self.focus_target.as_ref(), &focus, window, cx);
         let input = state.read(cx).input.clone();
         let ring = focus.is_focused(window);
         let control = control

@@ -2,9 +2,9 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, AppContext as _, CursorStyle, DragMoveEvent, ElementId, Empty, Entity,
-    InteractiveElement as _, IntoElement, MouseButton, MouseDownEvent, ParentElement as _, Pixels,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement as _, Styled as _, Subscription,
-    TextAlign, Window, div, prelude::FluentBuilder as _,
+    FocusHandle, InteractiveElement as _, IntoElement, MouseButton, MouseDownEvent,
+    ParentElement as _, Pixels, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
+    Styled as _, Subscription, TextAlign, Window, div, prelude::FluentBuilder as _,
 };
 use gpui_kit::base::{self, TestSupportExt as _};
 
@@ -17,6 +17,7 @@ use crate::{
         },
     },
     focus_ring::focus_ring,
+    focus_target::{focus_target, forward_focus},
     icon::Icon,
     icons,
     number::{NumberRules, calculate, parse, scale_steps},
@@ -46,7 +47,10 @@ pub struct NumberField {
     increment_label: SharedString,
     mixed_label: SharedString,
     handlers: Handlers<Option<f64>>,
+    focus_target: Option<FocusHandle>,
 }
+
+focus_target!(NumberField);
 
 field_props!(NumberField);
 
@@ -69,6 +73,7 @@ impl NumberField {
             increment_label: "Increase".into(),
             mixed_label: "Different values".into(),
             handlers: Handlers::default(),
+            focus_target: None,
         }
     }
 
@@ -295,6 +300,7 @@ impl RenderOnce for NumberField {
             window,
             cx,
         );
+        forward_focus(self.focus_target.as_ref(), &focus, window, cx);
         let ring = focus.is_focused(window);
         let size = self.props.size;
         let height = theme.control_height(size).0 * ROOT_FONT_SIZE;

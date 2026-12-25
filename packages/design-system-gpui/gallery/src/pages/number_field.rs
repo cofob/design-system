@@ -1,8 +1,8 @@
-use cofob_design_system::{
+use cofob_design_system::{length, 
     Align, Button, ButtonVariant, Density, DensityExt as _, Form, Gap, Icon, NumberField, Size,
     Stack, Text, Theme, color,
 };
-use gpui::{App, Div, ParentElement as _, Styled as _, Window, div, px};
+use gpui::{App, Div, ParentElement as _, Styled as _, Window, div};
 
 use crate::{
     example::{column, example, page, row},
@@ -199,7 +199,7 @@ pub fn examples(window: &mut Window, cx: &mut App) -> Div {
         .child(example(
             "In a row",
             row(16.).child("Notebook").child(
-                div().w(px(128.)).child(
+                div().w(length(128.)).child(
                     NumberField::new("quantity")
                         .accessibility_label("Notebook quantity")
                         .decrement_label("Remove one")
@@ -240,10 +240,10 @@ pub fn examples(window: &mut Window, cx: &mut App) -> Div {
                     )
                     .child(
                         div()
-                            .size(px(120.))
+                            .size(length(120.))
                             .border_2()
                             .border_color(color(palette.text))
-                            .rounded(px(corner as f32)),
+                            .rounded(length(corner as f32)),
                     )
                     .child(
                         Button::new("undo", format!("Undo ({changes})"))
@@ -261,8 +261,8 @@ pub fn examples(window: &mut Window, cx: &mut App) -> Div {
             "In a property panel",
             div()
                 .flex()
-                .gap(px(4.))
-                .w(px(256.))
+                .gap(length(4.))
+                .w(length(256.))
                 .children(
                     [("X", 1.25), ("Y", -12.5), ("Z", 0.)].map(|(axis, value)| {
                         div().flex_1().min_w_0().child(
