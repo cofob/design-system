@@ -131,6 +131,14 @@ public class DisplayTests
         await Ui.Settle();
         Assert.AreEqual(Visibility.Visible, items[1].Part<Rectangle>("Line").Visibility, "The last event is another one");
         Assert.AreEqual(3, AutomationProperties.GetSizeOfSet(items[0]));
+        var link = new HyperlinkButton { Content = "Open the parcel" };
+        items[1].Title = link;
+        await Ui.Settle();
+        Assert.IsTrue(link.ActualHeight > 0, "The title can be a link");
+        Assert.AreEqual("Success: Open the parcel", Peer(items[1]).GetName());
+        items[1].Title = "Sent";
+        await Ui.Settle();
+        Assert.IsFalse(link.IsLoaded);
     });
 
     [TestMethod]
@@ -202,6 +210,12 @@ public class DisplayTests
         Assert.AreEqual("1.5 MiB", CfFormat.Bytes(1536000, true).Replace('\u00a0', ' '));
         Assert.AreEqual("1 MB", CfFormat.Bytes(999_999));
         Assert.AreEqual("512 bytes", CfFormat.Bytes(512));
+        (string Text, TimeSpan Value)[] durations =
+        [
+            ("0s", default), ("240ms", TimeSpan.FromMilliseconds(240)), ("1.5s", TimeSpan.FromMilliseconds(1500)), ("3m 4s", new(0, 3, 4)),
+            ("1h", TimeSpan.FromMilliseconds(3_599_900)), ("2h 5m", new(2, 5, 10)), ("3d 2h", new(3, 2, 1, 0)), ("-1m", new(0, -1, 0)),
+        ];
+        foreach (var (text, value) in durations) Assert.AreEqual(text, CfFormat.Duration(value));
         Assert.AreEqual("1,5 Mo", CfFormat.Bytes(1536000, false, french).Replace('\u00a0', ' ').Replace('\u202f', ' '));
         var now = DateTimeOffset.UtcNow;
         Assert.AreEqual("now", CfFormat.RelativeTime(now.AddSeconds(-20), now));

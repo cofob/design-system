@@ -29,7 +29,7 @@ public sealed partial class CfForm : ContentControl
     public static readonly DependencyProperty SummaryProperty =
         DependencyProperty.Register(nameof(Summary), typeof(string), typeof(CfForm), new(""));
 
-    /// <summary>Blocks another submit.</summary>
+    /// <summary>Blocks another submit. <see cref="Action"/> sets it.</summary>
     public static readonly DependencyProperty IsPendingProperty =
         DependencyProperty.Register(nameof(IsPending), typeof(bool), typeof(CfForm), new(false));
 
@@ -39,7 +39,7 @@ public sealed partial class CfForm : ContentControl
 
     /// <summary>
     /// The button submits its form. Set it on a ContentDialog for the primary button and a form in the content. The dialog then
-    /// closes only if each required field has a value.
+    /// closes only if each required field has a value and <see cref="Action"/> succeeds.
     /// </summary>
     public static readonly DependencyProperty IsSubmitProperty = DependencyProperty.RegisterAttached(
         "IsSubmit", typeof(bool), typeof(CfForm), new(false, OnSubmitChanged));
@@ -47,7 +47,7 @@ public sealed partial class CfForm : ContentControl
     readonly CfFormSummary list = new() { Visibility = Visibility.Collapsed };
     readonly StackPanel fields = new() { Gap = CfGap.Md };
     readonly HashSet<Control> marked = [];
-    bool isInDialog;
+    ContentDialog? dialog;
 
     /// <summary>Creates the form.</summary>
     public CfForm()
@@ -58,7 +58,7 @@ public sealed partial class CfForm : ContentControl
         KeyDown += (_, args) =>
         {
             // In a dialog, Enter presses the primary button.
-            var submits = !isInDialog && args.OriginalSource is TextBox { AcceptsReturn: false } or PasswordBox;
+            var submits = dialog is null && args.OriginalSource is TextBox { AcceptsReturn: false } or PasswordBox;
             if (args.Handled || args.Key != VirtualKey.Enter || !submits) return;
             args.Handled = true;
             Submit();
@@ -89,10 +89,20 @@ public sealed partial class CfForm : ContentControl
     /// <summary>A person submitted the form, and each required field has a value. A text of spaces is no value.</summary>
     public event EventHandler? Submitted;
 
-    /// <summary>Checks the required fields and raises <see cref="Submitted"/>.</summary>
-    public void Submit() => TrySubmit();
+    /// <summary>
+    /// Sends the values, after a submit without an empty required field. The form is pending until the task ends, and the submit
+    /// button shows it. A dialog closes only if the result is true. For an error, set <see cref="Errors"/> and return false.
+    /// </summary>
+    public Func<Task<bool>>? Action { get; set; }
 
-    bool TrySubmit()
+    /// <summary>Checks the required fields, and raises <see cref="Submitted"/> if each one has a value.</summary>
+    public async void Submit()
+    {
+        if (Check()) await Send(Submitters());
+    }
+
+    /// <summary>Shows the empty required fields.</summary>
+    bool Check()
     {
         if (IsPending) return false;
         var missing = Fields().Where(field => AutomationProperties.GetIsRequiredForForm(field) && field.IsEnabled && IsEmpty(field)).ToArray();
@@ -100,14 +110,37 @@ public sealed partial class CfForm : ContentControl
         {
             Errors = null;
             Show([]);
-            Submitted?.Invoke(this, EventArgs.Empty);
             return true;
         }
         Show([.. missing.Select(field => (field, RequiredMessage))]);
         return false;
     }
 
-    /// <summary>The fields in the order of the form. A field in another field, such as the text of a NumberBox, is not one.</summary>
+    async Task<bool> Send(ButtonBase[] buttons)
+    {
+        Submitted?.Invoke(this, EventArgs.Empty);
+        if (Action is not { } action) return true;
+        IsPending = true;
+        foreach (var button in buttons) Cf.SetIsLoading(button, true);
+        try
+        {
+            return await action();
+        }
+        finally
+        {
+            IsPending = false;
+            foreach (var button in buttons) Cf.SetIsLoading(button, false);
+        }
+    }
+
+    ButtonBase[] Submitters()
+    {
+        return [.. Walk(fields).Where(GetIsSubmit)];
+
+        static IEnumerable<ButtonBase> Walk(DependencyObject root) => Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(root))
+            .Select(index => VisualTreeHelper.GetChild(root, index)).SelectMany(child => child is ButtonBase button ? Enumerable.Repeat(button, 1) : Walk(child));
+    }
+
     IEnumerable<Control> Fields()
     {
         return Walk(fields);
@@ -175,7 +208,7 @@ public sealed partial class CfForm : ContentControl
     {
         for (var element = XamlRoot is null ? null : FocusManager.GetFocusedElement(XamlRoot) as DependencyObject; element is not null; element = VisualTreeHelper.GetParent(element))
         {
-            if (element == this) return true;
+            if (element == this || element == dialog) return true;
         }
         return false;
     }
@@ -188,10 +221,12 @@ public sealed partial class CfForm : ContentControl
         {
             dialog.Loaded -= Find;
             dialog.PrimaryButtonClick -= Press;
+            dialog.Closing -= Stay;
             if (!(bool)args.NewValue) return;
             dialog.DefaultButton = ContentDialogButton.Primary;
             dialog.Loaded += Find;
             dialog.PrimaryButtonClick += Press;
+            dialog.Closing += Stay;
             return;
         }
         if (target is not ButtonBase button) return;
@@ -205,9 +240,31 @@ public sealed partial class CfForm : ContentControl
             (parent as CfForm)?.Submit();
         }
 
-        static void Find(object sender, RoutedEventArgs args) => FormOf(sender)?.isInDialog = true;
+        static void Find(object sender, RoutedEventArgs args) => FormOf(sender)?.dialog = (ContentDialog)sender;
 
-        static void Press(ContentDialog dialog, ContentDialogButtonClickEventArgs args) => args.Cancel = FormOf(dialog)?.TrySubmit() == false;
+        static async void Press(ContentDialog dialog, ContentDialogButtonClickEventArgs args)
+        {
+            if (FormOf(dialog) is not { } form) return;
+            if (!form.Check())
+            {
+                args.Cancel = true;
+                return;
+            }
+            var deferral = args.GetDeferral();
+            var close = Cf.DialogPart(dialog, "CloseButton") as Button;
+            if (form.Action is not null) close?.IsEnabled = false;
+            try
+            {
+                args.Cancel = !await form.Send(Cf.DialogPart(dialog, "PrimaryButton") is Button primary ? [primary] : []);
+            }
+            finally
+            {
+                close?.IsEnabled = true;
+                deferral.Complete();
+            }
+        }
+
+        static void Stay(ContentDialog dialog, ContentDialogClosingEventArgs args) => args.Cancel = FormOf(dialog)?.IsPending == true;
 
         static CfForm? FormOf(object dialog) => ((ContentDialog)dialog).Content as CfForm;
     }

@@ -59,6 +59,43 @@ public static partial class CfFormat
             : Icu(value, $"unit/{units[unit]} unit-width-short .#", culture);
     }
 
+    static readonly (string Unit, TimeSpan Size)[] durationUnits =
+        [("day", TimeSpan.FromDays(1)), ("hour", TimeSpan.FromHours(1)), ("minute", TimeSpan.FromMinutes(1)), ("second", TimeSpan.FromSeconds(1))];
+
+    /// <summary>A duration with its two largest units: 2h 5m, 1.5s, or 240ms.</summary>
+    public static string Duration(TimeSpan value) => Duration(value, CultureInfo.CurrentUICulture);
+
+    /// <inheritdoc cref="Duration(TimeSpan)"/>
+    public static string Duration(TimeSpan value, CultureInfo culture)
+    {
+        var sign = value < default(TimeSpan) ? -1 : 1;
+        var total = value.Duration();
+        var milliseconds = Round(total.TotalMilliseconds);
+        if (milliseconds == 0) return Unit(0, "second");
+        if (milliseconds < 1000) return Unit(sign * milliseconds, "millisecond");
+        if (Round(milliseconds / 100) < 600) return Unit(sign * Round(milliseconds / 100) / 10, "second");
+        // The smaller unit is rounded first: 59 minutes and 59.9 seconds are 1 hour, not 59 minutes and 60 seconds.
+        var index = Array.FindIndex(durationUnits, unit => total >= unit.Size);
+        index = index < 0 ? durationUnits.Length - 2 : Math.Min(index, durationUnits.Length - 2);
+        TimeSpan rounded;
+        while (true)
+        {
+            var smaller = durationUnits[index + 1].Size;
+            rounded = Round(total / smaller) * smaller;
+            if (index == 0 || rounded < durationUnits[index - 1].Size) break;
+            index--;
+        }
+        var (unit, size) = durationUnits[index];
+        var (restUnit, restSize) = durationUnits[index + 1];
+        var count = Math.Floor(rounded / size);
+        var rest = Round((rounded - count * size) / restSize);
+        return rest == 0 ? Unit(sign * count, unit) : $"{Unit(sign * count, unit)} {Unit(rest, restUnit)}";
+
+        static double Round(double number) => Math.Round(number, MidpointRounding.AwayFromZero);
+
+        string Unit(double amount, string name) => Icu(amount, $"unit/{name} unit-width-narrow .#", culture);
+    }
+
     static readonly (int Unit, TimeSpan Size)[] relativeUnits =
     [
         // The numbers are values of URelativeDateTimeUnit of ICU.

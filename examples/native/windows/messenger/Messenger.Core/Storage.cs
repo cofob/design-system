@@ -23,6 +23,10 @@ public sealed class Storage(string folder)
 
     readonly string state = Path.Combine(folder, "state.json");
     readonly string files = Path.Combine(folder, "files");
+    bool isLocked;
+
+    /// <summary>Why the app does not show the saved messages, or null. The window tells it to the person.</summary>
+    public string? ReadError { get; private set; }
 
     /// <summary>The size of the saved messages in bytes.</summary>
     public long StateSize => File.Exists(state) ? new FileInfo(state).Length : 0;
@@ -55,21 +59,44 @@ public sealed class Storage(string folder)
         return (prefix + name, Path.Combine(files, name));
     }
 
+    /// <summary>Without a result, the app starts with the first data. A file that it cannot read stays.</summary>
     internal Saved? Read()
+    {
+        (isLocked, ReadError) = (false, null);
+        if (!File.Exists(state)) return null;
+        try
+        {
+            if (Parse(File.ReadAllBytes(state)) is { } saved) return saved;
+            // The next change writes a new file, so the old one gets another name.
+            var copy = Path.Combine(folder, $"state-damaged-{DateTime.Now:yyyyMMdd-HHmmss-fff}.json");
+            File.Move(state, copy);
+            ReadError = $"The file has an error, or it is from another version of the app. It is now {copy}.";
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            isLocked = true;
+            ReadError = $"Windows does not allow the app to use {state}. Until the next start, the app does not save.";
+        }
+        return null;
+    }
+
+    static Saved? Parse(byte[] bytes)
     {
         try
         {
-            return File.Exists(state) && JsonSerializer.Deserialize<Saved>(File.ReadAllBytes(state), Seed.Options) is { Version: 1 } saved ? saved : null;
+            return JsonSerializer.Deserialize<Saved>(bytes, Seed.Options) is
+                { Version: 1, Chats: not null, Changed: not null, Removed: not null, Folders: not null, Settings: not null } saved ? saved : null;
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
+        catch (JsonException)
         {
-            // The app starts with the first data.
             return null;
         }
     }
 
     internal bool Write(Saved saved)
     {
+        // The file has messages that the app did not read.
+        if (isLocked) return false;
         try
         {
             Directory.CreateDirectory(folder);
@@ -87,7 +114,13 @@ public sealed class Storage(string folder)
     /// <summary>Deletes the messages and the files. A file that a player still has open stays until the next time.</summary>
     internal void Clear()
     {
-        foreach (var path in Directory.Exists(files) ? [state, .. Directory.GetFiles(files)] : (string[])[state])
+        string[] paths =
+        [
+            state,
+            .. Directory.Exists(folder) ? Directory.GetFiles(folder, "state-damaged-*.json") : [],
+            .. Directory.Exists(files) ? Directory.GetFiles(files) : [],
+        ];
+        foreach (var path in paths)
         {
             try
             {

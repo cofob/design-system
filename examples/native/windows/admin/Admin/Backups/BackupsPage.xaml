@@ -1,0 +1,114 @@
+<local:PageView
+    x:Class="Cofob.Admin.UI.BackupsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem"
+    xmlns:local="using:Cofob.Admin.UI">
+    <local:PageLayout x:Name="Layout" Title="Backups">
+        <local:PageLayout.Actions>
+            <Button Click="Import" Content="Import backup" />
+        </local:PageLayout.Actions>
+        <StackPanel cf:Cf.Gap="Md">
+            <cf:CfGrid
+                Columns="4"
+                Gap="Sm"
+                MinColumnWidth="152">
+                <cf:CfCombobox
+                    x:Name="ServiceBox"
+                    Header="Service"
+                    IsClearable="True"
+                    PlaceholderText="All services"
+                    SelectionChanged="Filter" />
+                <ComboBox
+                    x:Name="KindBox"
+                    HorizontalAlignment="Stretch"
+                    Header="Kind"
+                    SelectionChanged="Filter" />
+            </cf:CfGrid>
+            <local:FailureBar x:Name="Failure" />
+            <TextBlock
+                x:Name="Count"
+                cf:Cf.Size="Sm"
+                cf:Cf.Tone="Muted"
+                AutomationProperties.LiveSetting="Polite" />
+            <cf:CfTable
+                x:Name="Table"
+                VerticalContentAlignment="Center"
+                AutomationProperties.Name="Backups"
+                LoadingLabel="Loading backups"
+                LoadingRows="12"
+                MinTableWidth="704">
+                <cf:CfTableColumn
+                    Width="1.6*"
+                    Header="Service"
+                    IsRowHeader="True">
+                    <DataTemplate x:DataType="local:BackupRow">
+                        <Grid>
+                            <HyperlinkButton
+                                Click="Open"
+                                Content="{x:Bind ServiceId, Mode=OneWay}"
+                                Visibility="{x:Bind LinkVisibility, Mode=OneWay}" />
+                            <StackPanel Visibility="{x:Bind DeletedVisibility, Mode=OneWay}">
+                                <TextBlock Style="{StaticResource CfTableRowHeaderStyle}" Text="{x:Bind ServiceId, Mode=OneWay}" />
+                                <TextBlock cf:Cf.Size="Sm" cf:Cf.Tone="Muted" Text="deleted" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </cf:CfTableColumn>
+                <cf:CfTableColumn Header="Created">
+                    <DataTemplate x:DataType="local:BackupRow">
+                        <TextBlock
+                            cf:Cf.RelativeTime="{x:Bind CreatedAt, Mode=OneWay}"
+                            Language="{x:Bind Language}"
+                            Style="{StaticResource CfTableTextStyle}" />
+                    </DataTemplate>
+                </cf:CfTableColumn>
+                <cf:CfTableColumn Header="Kind">
+                    <DataTemplate x:DataType="local:BackupRow">
+                        <TextBlock Style="{StaticResource CfTableTextStyle}" Text="{x:Bind Kind, Mode=OneWay}" />
+                    </DataTemplate>
+                </cf:CfTableColumn>
+                <cf:CfTableColumn Width="96" Header="Size" IsNumeric="True">
+                    <DataTemplate x:DataType="local:BackupRow">
+                        <TextBlock Style="{StaticResource CfTableTextStyle}" Text="{x:Bind Size, Mode=OneWay}" />
+                    </DataTemplate>
+                </cf:CfTableColumn>
+                <cf:CfTableColumn Width="176" Header="Actions">
+                    <DataTemplate x:DataType="local:BackupRow">
+                        <Grid>
+                            <cf:CfProgress
+                                Label="{x:Bind ProgressLabel, Mode=OneWay}"
+                                Maximum="100"
+                                Visibility="{x:Bind ProgressVisibility, Mode=OneWay}"
+                                Value="{x:Bind Progress, Mode=OneWay}" />
+                            <StackPanel
+                                cf:Cf.Gap="Sm"
+                                Orientation="Horizontal"
+                                Visibility="{x:Bind ActionsVisibility, Mode=OneWay}">
+                                <Button
+                                    cf:Cf.Size="Sm"
+                                    cf:Cf.Variant="Secondary"
+                                    AutomationProperties.Name="{x:Bind RestoreLabel, Mode=OneWay}"
+                                    Click="Restore"
+                                    Content="Restore" />
+                                <Button
+                                    cf:Cf.IsIconOnly="True"
+                                    cf:Cf.Size="Sm"
+                                    cf:Cf.Variant="Ghost"
+                                    AutomationProperties.Name="{x:Bind DeleteLabel, Mode=OneWay}"
+                                    Click="Delete"
+                                    ToolTipService.ToolTip="Delete">
+                                    <FontIcon Glyph="&#xE74D;" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </cf:CfTableColumn>
+            </cf:CfTable>
+            <cf:CfPagination
+                x:Name="Pages"
+                HorizontalAlignment="Center"
+                PageChanged="GoToPage" />
+        </StackPanel>
+    </local:PageLayout>
+</local:PageView>

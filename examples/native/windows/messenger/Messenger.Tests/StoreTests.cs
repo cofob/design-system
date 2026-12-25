@@ -88,11 +88,40 @@ public class StoreTests
     }
 
     [TestMethod]
-    public void Broken_state_starts_with_the_first_data()
+    [DataRow("{ \"Version\": 1, ")]
+    [DataRow("{ \"Version\": 2 }")]
+    [DataRow("")]
+    public void Broken_state_starts_with_the_first_data_and_stays_in_a_copy(string text)
     {
         using var app = new TestApp();
-        File.WriteAllText(Path.Combine(app.Folder, "state.json"), "{ \"version\": 1, ");
-        Assert.HasCount(16, app.Start().Chats);
+        var photo = app.Store.Storage.Add([1, 2, 3], ".jpg");
+        File.WriteAllText(Path.Combine(app.Folder, "state.json"), text);
+        var next = app.Start();
+        Assert.HasCount(16, next.Chats);
+        var copy = Directory.GetFiles(app.Folder, "state-damaged-*.json").Single();
+        Assert.Contains(copy, next.Storage.ReadError!);
+        next.AddFolder("Later");
+        next.Save();
+        Assert.IsTrue(next.IsSaved);
+        Assert.AreEqual(text, File.ReadAllText(copy));
+        Assert.IsTrue(File.Exists(next.Storage.PathOf(photo)));
+        Assert.IsNull(app.Start().Storage.ReadError);
+    }
+
+    [TestMethod]
+    public void State_that_another_program_holds_is_not_replaced()
+    {
+        using var app = new TestApp();
+        app.Store.AddFolder("Later");
+        app.Store.Save();
+        var path = Path.Combine(app.Folder, "state.json");
+        Store next;
+        using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.None)) next = app.Start();
+        Assert.IsNotNull(next.Storage.ReadError);
+        next.AddFolder("Other");
+        next.Save();
+        Assert.IsFalse(next.IsSaved);
+        Assert.AreEqual("Later", app.Start().Folders[^1].Name);
     }
 
     [TestMethod]

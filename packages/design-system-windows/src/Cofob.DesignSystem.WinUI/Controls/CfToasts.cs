@@ -81,9 +81,17 @@ public sealed partial class CfToasts
     /// <param name="pending">The title while the task runs.</param>
     /// <param name="success">Changes the message after the task, for example its title.</param>
     /// <param name="error">Changes the message after the task failed.</param>
-    public async Task<T> ShowTask<T>(Task<T> task, string pending, Action<CfToast, T> success, Action<CfToast, Exception> error)
+    public Task<T> ShowTask<T>(Task<T> task, string pending, Action<CfToast, T> success, Action<CfToast, Exception> error) =>
+        ShowTask(task, new CfToast { Title = pending }, success, error);
+
+    /// <summary>
+    /// Shows a message while a task runs, and then its result in the same message. The message can have a button, for example to
+    /// open the running task.
+    /// </summary>
+    public async Task<T> ShowTask<T>(Task<T> task, CfToast toast, Action<CfToast, T> success, Action<CfToast, Exception> error)
     {
-        var toast = Show(new CfToast { Title = pending, IsPending = true });
+        toast.IsPending = true;
+        Show(toast);
         try
         {
             var result = await task;

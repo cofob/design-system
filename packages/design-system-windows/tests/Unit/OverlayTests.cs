@@ -158,6 +158,40 @@ public class OverlayTests
     }, style);
 
     [TestMethod]
+    public Task Dialog_stays_open_until_the_action_of_its_form_succeeds() => Ui.Run(async app =>
+    {
+        var opener = await Opener(app);
+        var name = new TextBox { Header = "Name", IsRequired = true, Name = "NameField", Text = "shop" };
+        var answer = new TaskCompletionSource<bool>();
+        var form = new CfForm { Children = { name }, Action = () => answer.Task };
+        var dialog = new ContentDialog { Title = "Add service", Content = form, PrimaryButtonText = "Add", CloseButtonText = "Cancel" };
+        CfForm.SetIsSubmit(dialog, true);
+        var shown = (Task<ContentDialogResult>)await Open(dialog, () => dialog.ShowAsync(opener));
+        var add = Part<Button>(app, "PrimaryButton");
+        add.Focus(FocusState.Programmatic);
+        Ui.Click(add);
+        await Ui.Settle();
+        Assert.IsTrue(form.IsPending);
+        Assert.IsTrue(add.IsLoading);
+        dialog.Hide();
+        await Ui.Settle();
+        Assert.IsFalse(shown.IsCompleted);
+
+        form.Errors = new Dictionary<string, string> { ["NameField"] = "shop exists already." };
+        answer.SetResult(false);
+        await Ui.Settle();
+        Assert.IsFalse(shown.IsCompleted);
+        Assert.IsFalse(form.IsPending);
+        Assert.IsFalse(add.IsLoading);
+        Assert.AreEqual("shop exists already.", name.Error);
+        Assert.AreSame(name, Focused(app));
+
+        form.Action = () => Task.FromResult(true);
+        Ui.Click(add);
+        Assert.AreEqual(ContentDialogResult.Primary, await shown.WaitAsync(TimeSpan.FromSeconds(3)));
+    });
+
+    [TestMethod]
     [DataRow("menu", CfStyle.Cofob)]
     [DataRow("menu", CfStyle.System)]
     [DataRow("flyout", CfStyle.Cofob)]
@@ -391,6 +425,11 @@ public class OverlayTests
         await Assert.ThrowsExactlyAsync<InvalidDataException>(() => toasts.ShowTask(
             Task.FromException<int>(new InvalidDataException("Empty")), "Importing", (_, _) => { }, (toast, error) => toast.Title = error.Message));
         Assert.AreEqual(("Empty", CfTone.Danger), (toasts.Items[1].Title, toasts.Items[1].Tone));
+
+        var open = new CfToast { Title = "Deploying", ActionLabel = "Open" };
+        await toasts.ShowTask(Task.FromResult(1), open, (toast, _) => toast.Title = "Live", (_, _) => { });
+        Assert.AreSame(open, toasts.Items[2]);
+        Assert.AreEqual(("Live", "Open", false), (open.Title, open.ActionLabel, open.IsPending));
     });
 
     static CfCommandPalette Palette() => new()

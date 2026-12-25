@@ -13,9 +13,9 @@
     </local:Example>
 
     <local:Example Title="Errors from a server">
-        <cf:CfForm x:Name="Account" Width="400" Submitted="Register">
+        <cf:CfForm x:Name="Account" Width="400">
             <TextBox x:Name="Email" cf:Cf.IsRequired="True" Header="Email" InputScope="EmailSmtpAddress" Text="mira@example.com" />
-            <Button x:Name="Create" cf:CfForm.IsSubmit="True" Content="Create account" />
+            <Button cf:CfForm.IsSubmit="True" Content="Create account" />
         </cf:CfForm>
     </local:Example>
 
