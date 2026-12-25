@@ -1,0 +1,40 @@
+import XCTest
+
+/// The area of each control has at least 44 pt at each density, and areas of neighbors do not overlap.
+final class TargetTests: GalleryTestCase {
+  func testButton() { check("Button") }
+  func testSwitch() { check("Switch") }
+  func testTextField() { check("TextField") }
+
+  private func check(_ page: String) {
+    for style in Self.styles {
+      for density in ["comfortable", "compact", "dense"] {
+        let controls = controls(in: open(page, style: style, density: density))
+        XCTAssertFalse(controls.isEmpty)
+        for (index, control) in controls.enumerated() {
+          let place = "\(control.name), \(style), \(density): \(control.frame)"
+          XCTAssertGreaterThanOrEqual(control.frame.height, 43.9, place)
+          XCTAssertGreaterThanOrEqual(control.frame.width, 43.9, place)
+          for other in controls.dropFirst(index + 1) {
+            let overlap = control.frame.intersection(other.frame)
+            XCTAssertFalse(overlap.width > 0.5 && overlap.height > 0.5, "\(place) covers \(other)")
+          }
+        }
+      }
+    }
+  }
+
+  /// A press on the edge of the area reaches the control.
+  func testEdgeOfTarget() {
+    for style in Self.styles {
+      let app = open("Switch", style: style, density: "dense")
+      let control = app.switches["Build notifications"]
+      control.coordinate(withNormalizedOffset: CGVector(dx: style == "cofob" ? 0.5 : 0.95, dy: 0.04)).tap()
+      XCTAssertEqual(control.value as? String, "1", style)
+    }
+    let app = open("TextField", density: "dense")
+    app.textFields["Name"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.04)).tap()
+    app.typeText("a")
+    XCTAssertEqual(app.textFields["Name"].firstMatch.value as? String, "a")
+  }
+}
