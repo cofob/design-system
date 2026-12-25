@@ -93,6 +93,36 @@ test("a native tab says why a component is not available", async ({ page }) => {
   }
 });
 
+test("the native page starts the showroom app of each package", async ({ page }) => {
+  await page.goto("/native/");
+  for (const [platform, command] of [
+    ["Windows", "dotnet run --project gallery"],
+    ["macOS, iOS, and iPadOS", "Gallery.xcodeproj"],
+    ["Android", "./gradlew :gallery:installDebug"],
+    ["gpui", "cargo run -p cofob-design-system-gallery"],
+  ] as const) {
+    await expect(page.getByRole("region", { name: `${platform} showroom app` })).toContainText(command);
+  }
+});
+
+test("the examples page shows the native applications in the theme of the page", async ({ page }) => {
+  await page.goto("/examples/");
+  const link = page.getByRole("link", { name: "Source code for gpui: Messenger" });
+  await expect(link).toHaveAttribute(
+    "href",
+    "https://github.com/cofob/design-system/tree/main/examples/native/gpui/messenger",
+  );
+  const picture = page.getByRole("listitem").filter({ has: link }).getByRole("img");
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((value) => document.documentElement.setAttribute("data-theme", value), theme);
+    await expect(picture).toHaveCount(1);
+    await expect(picture).toHaveAccessibleName("Messenger for gpui");
+    await expect(picture).toHaveAttribute("data-mode", theme);
+    await picture.scrollIntoViewIfNeeded();
+    await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(960);
+  }
+});
+
 for (const width of [320, 390]) {
   test(`every framework tab is visible at ${width} pixels`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });

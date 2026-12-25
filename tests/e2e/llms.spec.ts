@@ -99,6 +99,9 @@ test("the examples page links to files that exist", async ({ request }) => {
   const examples = await read(request, "/llms/examples.md");
   const links = [...examples.matchAll(/\]\(https:\/\/design\.cofob\.dev([^)]+)\)/g)].map(([, path]) => path!);
   expect(links).toContain("/llms/projects/messenger.md");
+  const native = "https://github.com/cofob/design-system/tree/main/examples/native/gpui/messenger";
+  expect(examples).toContain(`[Source code for gpui](${native})`);
+  expect(await read(request, "/llms-rust.txt")).toContain(`- [Messenger](${native}): `);
   for (const path of new Set(links)) await read(request, path);
 });
 

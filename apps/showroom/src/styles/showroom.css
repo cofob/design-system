@@ -990,6 +990,52 @@
   background: var(--cf-color-canvas);
 }
 
+.astro-native-apps {
+  display: grid;
+  gap: var(--cf-space-8);
+  margin-block-start: var(--cf-space-12);
+}
+
+.astro-native-apps > :is(h2, p) {
+  margin: 0;
+}
+
+.astro-native-app-platforms {
+  display: grid;
+  gap: var(--cf-space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  margin-block: var(--cf-space-2) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.astro-native-app-platforms > li {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--cf-space-2);
+}
+
+.astro-native-app-picture {
+  inline-size: 100%;
+}
+
+.astro-native-app-picture > img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 8 / 5;
+  border: 1px solid var(--cf-color-border);
+  border-radius: var(--cf-radius-lg);
+  background: var(--cf-color-surface-muted);
+  object-fit: contain;
+}
+
+:root:not([data-theme="dark"]) .astro-native-app-picture > [data-mode="dark"],
+:root[data-theme="dark"] .astro-native-app-picture > [data-mode="light"] {
+  display: none;
+}
+
 .astro-density-switch {
   margin-block: var(--cf-space-8) var(--cf-space-4);
 }
