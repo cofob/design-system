@@ -11,11 +11,11 @@ namespace Cofob.DesignSystem.UITests;
 [TestClass]
 public class ScreenshotTests
 {
-    /// <summary>A pixel is different if a channel differs by more than this value.</summary>
-    const int Tolerance = 4;
-
-    /// <summary>The part of the pixels that can be different.</summary>
-    const double Allowed = 0.0002;
+    /// <summary>
+    /// The part of the pixels in which a channel can differ by more than Levels. The values are the largest difference
+    /// between the runner and another computer. The first one finds a weak color change on a large surface.
+    /// </summary>
+    static readonly (int Levels, double Share)[] limits = [(4, 0.0014), (16, 0.00025)];
 
     static readonly string baselines = Environment.GetEnvironmentVariable("CF_BASELINES")
         ?? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../Baselines"));
@@ -64,13 +64,16 @@ public class ScreenshotTests
 
         var (before, after) = (await Read(expected), await Read(actual));
         Assert.AreEqual((before.Width, before.Height), (after.Width, after.Height), "size");
-        var different = 0;
-        for (var index = 0; index < before.Pixels.Length; index += 4)
+        foreach (var (levels, allowed) in limits)
         {
-            if (Enumerable.Range(index, 3).Any(i => Math.Abs(before.Pixels[i] - after.Pixels[i]) > Tolerance)) different++;
+            var different = 0;
+            for (var index = 0; index < before.Pixels.Length; index += 4)
+            {
+                if (Enumerable.Range(index, 3).Any(i => Math.Abs(before.Pixels[i] - after.Pixels[i]) > levels)) different++;
+            }
+            var share = different / (before.Pixels.Length / 4.0);
+            Assert.IsLessThanOrEqualTo(allowed, share, $"{different} pixels differ by more than {levels} levels.");
         }
-        var share = different / (before.Pixels.Length / 4.0);
-        Assert.IsLessThanOrEqualTo(Allowed, share, $"{different} pixels are different.");
     }
 
     static async Task<(uint Width, uint Height, byte[] Pixels)> Read(string path)
