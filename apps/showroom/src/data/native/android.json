@@ -86,16 +86,24 @@
     "styles": ["cofob", "system"]
   },
   "Splitter": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSplitter",
+    "styles": ["cofob", "system"]
   },
   "Panel": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPanel",
+    "styles": ["cofob", "system"]
   },
   "StatusBar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfStatusBar",
+    "styles": ["cofob", "system"]
   },
   "ActionBar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfActionBar",
+    "styles": ["cofob", "system"]
   },
   "Separator": {
     "state": "done",
@@ -282,22 +290,35 @@
     "reason": "Web check."
   },
   "Badge": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfBadge",
+    "styles": ["cofob", "system"]
   },
   "StatusIndicator": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfStatusIndicator",
+    "styles": ["cofob", "system"]
   },
   "Tag": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTag",
+    "styles": ["cofob", "system"]
   },
   "Alert": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAlert",
+    "styles": ["cofob", "system"],
+    "note": "A live region. Errors interrupt the screen reader."
   },
   "Card": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCard",
+    "styles": ["cofob", "system"]
   },
   "EmptyState": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfEmptyState",
+    "styles": ["cofob", "system"]
   },
   "CodeBlock": {
     "state": "planned"
@@ -309,37 +330,62 @@
     "state": "planned"
   },
   "Log": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfLog",
+    "styles": ["cofob", "system"]
   },
   "AsciinemaPlayer": {
     "state": "planned"
   },
   "Table": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTable",
+    "styles": ["cofob", "system"],
+    "note": "A LazyColumn with a fixed header. CofobDensity makes a dense table."
   },
   "TableSortHeader": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTableColumn",
+    "styles": ["cofob", "system"],
+    "note": "With sortKey."
   },
   "TableSelection": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTableSelection",
+    "styles": ["cofob", "system"]
   },
   "TableCheckbox": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTableSelection",
+    "styles": ["cofob", "system"],
+    "note": "CfTable draws the checkboxes."
   },
   "TableSkeleton": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTable",
+    "styles": ["cofob", "system"],
+    "note": "With loadingRows."
   },
   "TableEmpty": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTable",
+    "styles": ["cofob", "system"],
+    "note": "With empty."
   },
   "DescriptionList": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfDescriptionList",
+    "styles": ["cofob", "system"]
   },
   "List": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfList",
+    "styles": ["cofob", "system"]
   },
   "Tree": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTree",
+    "styles": ["cofob", "system"]
   },
   "Board": {
     "state": "planned"
@@ -348,7 +394,9 @@
     "state": "planned"
   },
   "Stat": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfStat",
+    "styles": ["cofob", "system"]
   },
   "Sparkline": {
     "state": "planned"
@@ -357,28 +405,47 @@
     "state": "planned"
   },
   "Swatch": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSwatch",
+    "styles": ["cofob", "system"]
   },
   "FormatNumber": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfFormatNumber",
+    "styles": ["cofob", "system"],
+    "note": "A function that returns a text, on NumberFormatter."
   },
   "FormatBytes": {
-    "state": "planned"
+    "state": "done",
+    "api": "cfFormatBytes",
+    "styles": ["cofob", "system"],
+    "note": "A function that returns a text, on NumberFormatter."
   },
   "RelativeTime": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfRelativeTime",
+    "styles": ["cofob", "system"],
+    "note": "On RelativeDateTimeFormatter. A long press shows the date."
   },
   "Timeline": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTimeline",
+    "styles": ["cofob", "system"]
   },
   "Kbd": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfKbd",
+    "styles": ["cofob", "system"]
   },
   "Progress": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfProgress",
+    "styles": ["cofob", "system"]
   },
   "Meter": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfMeter",
+    "styles": ["cofob", "system"]
   },
   "UptimeBar": {
     "state": "planned"
@@ -389,10 +456,14 @@
     "styles": ["cofob", "system"]
   },
   "CircularProgress": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCircularProgress",
+    "styles": ["cofob", "system"]
   },
   "Skeleton": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSkeleton",
+    "styles": ["cofob", "system"]
   },
   "AudioPlayer": {
     "state": "planned"
@@ -401,67 +472,114 @@
     "state": "planned"
   },
   "Pagination": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPagination",
+    "styles": ["cofob", "system"]
   },
   "PageLinks": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPageLinks",
+    "styles": ["cofob", "system"]
   },
   "Breadcrumbs": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfBreadcrumbs",
+    "styles": ["cofob", "system"]
   },
   "Stepper": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfStepper",
+    "styles": ["cofob", "system"]
   },
   "TableOfContents": {
     "state": "planned"
   },
   "Sidebar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfSidebar",
+    "styles": ["cofob", "system"],
+    "note": "CfSidebarScaffold puts it into a drawer below 768 dp."
   },
   "CommandPalette": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfCommandPalette",
+    "styles": ["cofob", "system"],
+    "note": "The app opens it. There is no global shortcut."
   },
   "Dialog": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfDialog",
+    "styles": ["cofob", "system"]
   },
   "ConfirmDialog": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfConfirmDialog",
+    "styles": ["cofob", "system"],
+    "note": "To ask from code, use CfConfirmState and CfConfirmHost."
   },
   "Drawer": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfDrawer",
+    "styles": ["cofob", "system"],
+    "note": "The default side is the bottom, with the sheet of Material."
   },
   "Popover": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfPopover",
+    "styles": ["cofob", "system"]
   },
   "DropdownMenu": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfDropdownMenu",
+    "styles": ["cofob", "system"],
+    "note": "A submenu replaces the menu."
   },
   "ContextMenu": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfContextMenu",
+    "styles": ["cofob", "system"],
+    "note": "Opens after a long press, with the right mouse button, and with the menu key."
   },
   "MenuBar": {
-    "state": "planned"
+    "state": "none",
+    "reason": "Android has no menu bar. Put a DropdownMenu into the Navbar."
   },
   "Tabs": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTabs",
+    "styles": ["cofob", "system"]
   },
   "TabNav": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTabNav",
+    "styles": ["cofob", "system"]
   },
   "Accordion": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAccordion",
+    "styles": ["cofob", "system"]
   },
   "Disclosure": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfDisclosure",
+    "styles": ["cofob", "system"]
   },
   "Tooltip": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfTooltip",
+    "styles": ["cofob", "system"]
   },
   "ToastProvider": {
-    "state": "planned"
+    "state": "done",
+    "api": "rememberCfToastState",
+    "styles": ["cofob", "system"],
+    "note": "One toast at a time, as in Material."
   },
   "ToastViewport": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfToastHost",
+    "styles": ["cofob", "system"],
+    "note": "The layout of the app sets the position."
   },
   "BlueLine": {
     "state": "done",
@@ -469,7 +587,10 @@
     "styles": ["cofob", "system"]
   },
   "Navbar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfNavbar",
+    "styles": ["cofob", "system"],
+    "note": "The links are in CfNavScaffold: a bar at the bottom of a phone, and a rail from 600 dp."
   },
   "Footer": {
     "state": "none",
@@ -485,10 +606,15 @@
     "state": "planned"
   },
   "ResponsiveImage": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfResponsiveImage",
+    "styles": ["cofob", "system"],
+    "note": "Takes a Painter. Load images with a library, for example Coil."
   },
   "Avatar": {
-    "state": "planned"
+    "state": "done",
+    "api": "CfAvatar",
+    "styles": ["cofob", "system"]
   },
   "InlineEmoji": {
     "state": "planned"

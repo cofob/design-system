@@ -49,5 +49,9 @@ internal object SystemRenderers : CfRenderers {
     override fun MenuOption(props: MenuOptionProps, modifier: Modifier) = SystemMenuOption(props, modifier)
 
     @Composable
+    override fun MenuItems(groups: List<CfMenuGroup>, size: CfSize, onClick: (CfMenuItem) -> Unit) =
+        SystemMenuItems(groups, size, onClick)
+
+    @Composable
     override fun Chips(chips: List<FieldChip>, enabled: Boolean) = SystemChips(chips, enabled)
 }

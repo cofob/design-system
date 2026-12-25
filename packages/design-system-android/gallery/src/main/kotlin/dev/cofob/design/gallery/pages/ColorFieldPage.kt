@@ -9,10 +9,16 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.cofob.design.CfColorField
 import dev.cofob.design.CfSize
+import dev.cofob.design.CfTable
+import dev.cofob.design.CfTableColumn
 import dev.cofob.design.CofobTheme
 import dev.cofob.design.gallery.Example
 import dev.cofob.design.gallery.Page
@@ -59,6 +65,28 @@ fun ColorFieldStateExample() {
     }
 }
 
+@Composable
+fun ColorFieldTableRowExample() {
+    var color by remember { mutableStateOf<Color?>(Color(0xFF0284C7)) }
+    CfTable(
+        listOf("Visitors"),
+        listOf(
+            CfTableColumn("Series", width = 112.dp) { Text(it) },
+            CfTableColumn("Color") {
+                CfColorField(
+                    color,
+                    { color = it },
+                    Modifier.semantics { contentDescription = "Visitors" },
+                    size = CfSize.Sm,
+                    pickerLabel = "Choose a color",
+                )
+            },
+        ),
+        label = "Series",
+        verticalAlignment = Alignment.CenterVertically,
+    )
+}
+
 val ColorFieldPage = Page(
     "ColorField",
     listOf(
@@ -66,6 +94,7 @@ val ColorFieldPage = Page(
         Example("Sizes") { ColorFieldSizesExample() },
         Example("Hint, error, and disabled") { ColorFieldStatesExample() },
         Example("State") { ColorFieldStateExample() },
+        Example("In a table row") { ColorFieldTableRowExample() },
     ),
     control = true,
 )

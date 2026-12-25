@@ -3,12 +3,15 @@ package dev.cofob.design
 import androidx.compose.foundation.Indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
 
 /**
@@ -26,8 +29,14 @@ public fun CfSwitch(
     enabled: Boolean = true,
     description: String? = null,
     error: String? = null,
+    labelHidden: Boolean = false,
 ) {
-    CfSwitch(checked, onCheckedChange, modifier, size, enabled, description, error) { Text(label) }
+    CfSwitch(checked, onCheckedChange, modifier, size, enabled, description, error) { ChoiceLabel(label, labelHidden) }
+}
+
+@Composable
+internal fun ChoiceLabel(label: String, hidden: Boolean) {
+    if (hidden) Spacer(Modifier.semantics { contentDescription = label }) else Text(label)
 }
 
 /** A switch with other content in the label, for example a badge. */

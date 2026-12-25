@@ -6,7 +6,6 @@ import android.content.Intent
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.provider.OpenableColumns
-import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContract
@@ -33,7 +32,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -337,8 +335,8 @@ private fun FileDetails(file: CfFile, state: CfFileState?, modifier: Modifier) {
     val metrics = CofobTheme.metrics
     val progress = state?.progress.takeIf { state?.error == null }
     val meta = listOfNotNull(
-        file.size?.let { Formatter.formatShortFileSize(LocalContext.current, it) },
-        progress?.let { if (it >= 1) stringResource(R.string.cf_uploaded) else "${(it * 100).roundToInt()}%" },
+        file.size?.let { cfFormatBytes(it) },
+        progress?.let { if (it >= 1) stringResource(R.string.cf_uploaded) else formatPercent(it) },
     )
     Column(modifier) {
         Text(file.name)
@@ -351,7 +349,7 @@ private fun FileDetails(file: CfFile, state: CfFileState?, modifier: Modifier) {
         }
         state?.error?.let { ErrorText(it) }
         if (progress != null && progress < 1) {
-            UploadProgress(
+            ProgressTrack(
                 progress,
                 Modifier
                     .fillMaxWidth()
@@ -360,23 +358,6 @@ private fun FileDetails(file: CfFile, state: CfFileState?, modifier: Modifier) {
                     .semantics { contentDescription = file.name },
             )
         }
-    }
-}
-
-@Composable
-private fun UploadProgress(progress: Float, modifier: Modifier) {
-    if (CofobTheme.style == CfStyle.Cofob) {
-        val colors = CofobTheme.colors
-        LinearProgressIndicator(
-            { progress },
-            modifier,
-            colors.accent,
-            colors.surfaceMuted,
-            gapSize = 0.dp,
-            drawStopIndicator = {},
-        )
-    } else {
-        LinearProgressIndicator({ progress }, modifier)
     }
 }
 

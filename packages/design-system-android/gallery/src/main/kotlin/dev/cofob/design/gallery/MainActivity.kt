@@ -14,6 +14,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import dev.cofob.design.CfColorMode
 import dev.cofob.design.CfDensity
+import dev.cofob.design.CfOption
+import dev.cofob.design.CfSegmentedControl
+import dev.cofob.design.CfSelect
 import dev.cofob.design.CfStyle
 import dev.cofob.design.CofobTheme
 
@@ -39,9 +42,12 @@ class MainActivity : ComponentActivity() {
                     page = pages.find { it.title == page },
                     onPageChange = { page = it?.title },
                     settings = {
-                        Choice(listOf("Cofob", "System"), if (system) "System" else "Cofob") { system = it == "System" }
-                        Choice(CfColorMode.entries, mode) { mode = it }
-                        Choice(CfDensity.entries, density) { density = it }
+                        val styles = listOf(CfOption(false, "cofob"), CfOption(true, "system"))
+                        CfSegmentedControl(styles, system, { system = it }, "Style", labelHidden = true, fullWidth = true)
+                        val modes = CfColorMode.entries.map { CfOption(it, it.name) }
+                        CfSegmentedControl(modes, mode, { mode = it }, "Theme", labelHidden = true, fullWidth = true)
+                        val densities = CfDensity.entries.map { CfOption(it, it.name) }
+                        CfSelect(densities, density, { density = it }, label = "Density")
                     },
                 )
             }

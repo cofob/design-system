@@ -42,5 +42,9 @@ internal object CofobRenderers : CfRenderers {
     override fun MenuOption(props: MenuOptionProps, modifier: Modifier) = CofobMenuOption(props, modifier)
 
     @Composable
+    override fun MenuItems(groups: List<CfMenuGroup>, size: CfSize, onClick: (CfMenuItem) -> Unit) =
+        CofobMenuItems(groups, size, onClick)
+
+    @Composable
     override fun Chips(chips: List<FieldChip>, enabled: Boolean) = CofobChips(chips, enabled)
 }

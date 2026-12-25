@@ -9,8 +9,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -27,6 +27,11 @@ import dev.cofob.design.gallery.pages.ButtonGroupPage
 import dev.cofob.design.gallery.pages.ButtonPage
 import dev.cofob.design.gallery.pages.CheckboxPage
 import dev.cofob.design.gallery.pages.ColorFieldPage
+import dev.cofob.design.gallery.pages.CommandPalettePage
+import dev.cofob.design.gallery.pages.ConfirmDialogPage
+import dev.cofob.design.gallery.pages.DialogPage
+import dev.cofob.design.gallery.pages.DrawerPage
+import dev.cofob.design.gallery.pages.DropdownMenuPage
 import dev.cofob.design.gallery.pages.FieldLayoutPage
 import dev.cofob.design.gallery.pages.FieldRowPage
 import dev.cofob.design.gallery.pages.FileUploadPage
@@ -34,11 +39,14 @@ import dev.cofob.design.gallery.pages.FormPage
 import dev.cofob.design.gallery.pages.HighlightPage
 import dev.cofob.design.gallery.pages.ListboxPage
 import dev.cofob.design.gallery.pages.NumberFieldPage
+import dev.cofob.design.gallery.pages.PopoverPage
 import dev.cofob.design.gallery.pages.SegmentedControlPage
 import dev.cofob.design.gallery.pages.SliderPage
 import dev.cofob.design.gallery.pages.SwitchPage
 import dev.cofob.design.gallery.pages.TagsInputPage
 import dev.cofob.design.gallery.pages.TextFieldPage
+import dev.cofob.design.gallery.pages.ToastPage
+import dev.cofob.design.gallery.pages.TooltipPage
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -95,7 +103,10 @@ class ScreenshotTest(private val page: Page, private val look: Look) {
         val rightToLeft: Boolean = false,
         private val storedPages: List<Page>? = null,
     ) {
-        fun isStored(page: Page) = storedPages == null || page in storedPages
+        fun isStored(page: Page) = when {
+            storedPages != null -> page in storedPages
+            else -> name == "cofob.light" || page !in closedPages
+        }
 
         override fun toString() = name
     }
@@ -115,6 +126,11 @@ class ScreenshotTest(private val page: Page, private val look: Look) {
         /** The pages with parts that have a left and a right side. */
         private val directionPages = listOf(
             ButtonGroupPage, TextFieldPage, NumberFieldPage, SliderPage, ColorFieldPage, SwitchPage, SegmentedControlPage,
+        )
+
+        /** The pages with buttons only. SurfaceTest stores what they open. */
+        private val closedPages = listOf(
+            DialogPage, ConfirmDialogPage, DrawerPage, PopoverPage, DropdownMenuPage, CommandPalettePage, ToastPage, TooltipPage,
         )
 
         private val looks = listOf(

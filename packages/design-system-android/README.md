@@ -19,6 +19,20 @@ CofobTheme {
 
 R8 removes the style that an app does not use.
 
+## Navigation
+
+- `CfNavbar`: the bar at the top, with the title and the actions.
+- `CfNavScaffold`: the main pages of the app. They are in a bar at the bottom, or in a rail from 600 dp.
+- `CfSidebarScaffold`: many pages in groups. They are in a drawer, or beside the content from 768 dp.
+- `CfTabs` and `CfTabNav`: parts of one page.
+
+Android has no menu bar. Put a `CfDropdownMenu` into the `CfNavbar`.
+
+## Long content
+
+`CfTable`, `CfList`, `CfTree`, and `CfLog` draw only the rows on the screen if they have a limited height. In a page that
+scrolls, set a height, for example `Modifier.height(320.dp)`.
+
 ## Modules
 
 - `core`: the components.

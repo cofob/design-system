@@ -7,15 +7,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziATFAccessibilityCheckOptions
@@ -27,6 +30,7 @@ import com.google.android.apps.common.testing.accessibility.framework.checks.Tex
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Locale
+import java.util.concurrent.TimeUnit
 import org.hamcrest.Description
 import org.hamcrest.TypeSafeMatcher
 import org.junit.Assert.assertThrows
@@ -36,6 +40,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.ParameterizedRobolectricTestRunner.Parameters
+import org.robolectric.shadows.ShadowLooper
 
 /** Checks names, touch targets, and text contrast with the Accessibility Test Framework. */
 @OptIn(ExperimentalRoborazziApi::class)
@@ -55,7 +60,10 @@ class AccessibilityTest(private val style: CfStyle, private val colorMode: CfCol
                 }
             }
         }
-        rule.onRoot().checkRoboAccessibility(
+        // Draws a new window.
+        ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS)
+        // The last root is the open dialog or menu.
+        rule.onAllNodes(isRoot()).onLast().checkRoboAccessibility(
             RoborazziATFAccessibilityCheckOptions(
                 RoborazziATFAccessibilityChecker(AccessibilityCheckPreset.LATEST, suppressions = borderAsText),
                 failureLevel = RoborazziATFAccessibilityChecker.CheckLevel.Warning,
@@ -141,6 +149,78 @@ class AccessibilityTest(private val style: CfStyle, private val colorMode: CfCol
     }
 
     @Test
+    fun status() = check {
+        CfTone.entries.forEach { tone ->
+            // Space for the touch targets of the small buttons.
+            Row(Modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                CfBadgeVariant.entries.forEach { CfBadge("$tone $it", tone = tone, variant = it) }
+                CfTag("Tag of $tone", tone = tone, onRemove = {})
+            }
+        }
+    }
+
+    @Test
+    fun alerts() = check {
+        CfTone.entries.forEach { tone ->
+            CfAlert(
+                Modifier.padding(vertical = 10.dp),
+                title = "Alert $tone",
+                tone = tone,
+                onDismiss = {},
+                dismissLabel = "Dismiss $tone",
+            ) { Text("Text of $tone") }
+        }
+    }
+
+    @Test
+    fun values() = check {
+        CfStatusIndicator("Operational", tone = CfTone.Success)
+        CfStat("Visitors", "12,480", trend = CfTrend("6 s", CfTrendDirection.Down, CfTone.Success))
+        CfDescriptionList(listOf(CfDescription("Branch", "main", detail = "Default")))
+    }
+
+    @Test
+    fun content() = check {
+        CfCard(onClick = {}) { Text("Reports") }
+        CfEmptyState("No comments", description = "They appear here.")
+        CfProgress(0.4f, label = "Upload")
+        CfMeter(80f, label = "Disk")
+        CfCircularProgress(0.3f, "Synchronization")
+        CfTimeline(listOf(CfTimelineItem("Deployed", time = "09:04", tone = CfTone.Success)))
+        CfDisclosure("Requirements", initiallyOpen = true) { Text("2 GB of memory") }
+    }
+
+    @Test
+    fun pageNavigation() = check {
+        CfStepper(listOf(CfStep("a", "Address"), CfStep("b", "Payment")), "b", onStepChange = {})
+        CfPagination(2, 3, {})
+        CfPageLinks(previous = CfPageLink("Installation") {}, next = CfPageLink("Backups") {})
+        CfBreadcrumbs(listOf(CfBreadcrumb("Home") {}, CfBreadcrumb("Photos")))
+    }
+
+    @Test
+    fun dialog() = check {
+        CfDialog({}, title = "Rename", footer = { CfButton(onClick = {}) { Text("Save") } }) { Text("Name of the project") }
+    }
+
+    /** Without the popup, because the check of the contrast reads the pixels of the window below it. */
+    @Test
+    fun menu() = check {
+        val groups = listOf(
+            CfMenuGroup("view", "View", listOf(CfMenuItem("grid", "Grid", type = CfMenuItemType.Checkbox, checked = true))),
+            CfMenuGroup("edit", items = listOf(CfMenuItem("copy", "Copy", shortcut = "mod+c"))),
+            CfMenuGroup("delete", items = listOf(CfMenuItem("delete", "Delete", destructive = true))),
+        )
+        CofobTheme.style.renderers.MenuItems(groups, CfSize.Md) {}
+    }
+
+    @Test
+    fun commandPalette() = check {
+        val commands = listOf(CfCommand("new", "New note", description = "Start an empty note", shortcut = "N"))
+        CfCommandPalette({}, {}, groups = listOf(CfCommandGroup("a", "Actions", commands)))
+    }
+
+    @Test
     fun choice() = check {
         fun options(name: String) =
             listOf(CfOption("a", "$name one"), CfOption("b", "$name two", description = "$name text"))
@@ -223,5 +303,61 @@ class AccessibilityTest(private val style: CfStyle, private val colorMode: CfCol
                 CfDensity.entries.map { arrayOf(style, mode, it) }
             }
         }
+    }
+
+    @Test
+    fun navigation() = check {
+        val items = listOf("Home", "Inbox").mapIndexed { index, label ->
+            CfNavItem(label, index == 0, { Icon(CfIcons.Search, contentDescription = null) }, badge = "3") {}
+        }
+        CfNavScaffold(items, Modifier.requiredHeight(200.dp), topBar = { CfNavbar({ Text("Title") }) }) {}
+        CfTabNav(items.map { CfNavItem("Go to ${it.label}", it.selected) {} })
+    }
+
+    @Test
+    fun sidebar() = check {
+        val items = listOf("Home", "Inbox").mapIndexed { index, label -> CfNavItem(label, index == 0, badge = "3") {} }
+        CfSidebar(listOf(CfSidebarGroup("a", items, "Group", collapsible = true)))
+    }
+
+    @Test
+    fun tabs() = check {
+        CfTabs(listOf(CfTab("a", "First") { Text("Content") }, CfTab("b", "Second") {}))
+        CfTabs(listOf(CfTab("a", "Profile") { Text("Name") }, CfTab("b", "Security") {}), vertical = true)
+    }
+
+    @Test
+    fun panels() = check {
+        CfPanel(Modifier.requiredHeight(150.dp), title = "Panel", description = "Description", footer = { CfStatusBar { Text("Status") } }) {
+            Text("Content")
+        }
+        CfActionBar({ CfButton(onClick = {}) { Text("Save") } }) { Text("Not saved") }
+    }
+
+    @Test
+    fun table() = check {
+        val columns = listOf(CfTableColumn<String>("Name", sortKey = "name") { Text(it) }, CfTableColumn("Size") { Text("${it.length}") })
+        val selection = CfTableSelection(setOf("Ada"), {}, "All") { "Select $it" }
+        CfTable(listOf("Ada", "Grace"), columns, "Members", sort = CfTableSort("name"), selection = selection)
+        CfTable(emptyList(), columns, "Files", mutedHeader = true) { Text("No files") }
+    }
+
+    @Test
+    fun list() = check {
+        CfListVariant.entries.forEach { variant ->
+            CfList(listOf(CfListItem("a", "Open $variant", "Text $variant", trailing = { Text("Value $variant") }) {}), variant = variant)
+        }
+    }
+
+    @Test
+    fun tree() = check {
+        val hide = CfTreeAction("Hide", { Icon(CfIcons.Eye, contentDescription = null) }) {}
+        val items = listOf(CfTreeItem("a", "Folder", listOf(CfTreeItem("b", "File"), CfTreeItem("c", "Other", actions = listOf(hide)))))
+        CfTree(items, "Tree", state = CfTreeState(setOf("b"), setOf("a")))
+    }
+
+    @Test
+    fun log() = check {
+        CfLog(listOf("info", "debug", "warn", "error").map { CfLogLine(it, "Text of $it", level = it) }, "Log", query = "info")
     }
 }

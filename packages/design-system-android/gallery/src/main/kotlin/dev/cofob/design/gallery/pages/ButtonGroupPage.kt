@@ -13,7 +13,9 @@ import androidx.compose.ui.semantics.semantics
 import dev.cofob.design.CfButton
 import dev.cofob.design.CfButtonGroup
 import dev.cofob.design.CfButtonVariant
+import dev.cofob.design.CfDropdownMenu
 import dev.cofob.design.CfIconButton
+import dev.cofob.design.CfMenuItem
 import dev.cofob.design.CfOrientation
 import dev.cofob.design.gallery.Example
 import dev.cofob.design.gallery.Icons
@@ -64,6 +66,21 @@ fun ButtonGroupSelectionExample() {
     CfButtonGroup("View", { option("List") }, { option("Board") }, attached = true)
 }
 
+@Composable
+fun ButtonGroupMenuExample() {
+    var open by remember { mutableStateOf(false) }
+    val actions = listOf(CfMenuItem("schedule", "Schedule"), CfMenuItem("discard", "Discard", destructive = true))
+    CfButtonGroup(
+        "Publish actions",
+        { CfButton(onClick = {}, variant = CfButtonVariant.Secondary) { Text("Publish") } },
+        {
+            CfButton(onClick = { open = true }, variant = CfButtonVariant.Secondary) { Text("More") }
+            CfDropdownMenu(open, { open = false }, actions, onSelect = {})
+        },
+        attached = true,
+    )
+}
+
 val ButtonGroupPage = Page(
     "ButtonGroup",
     listOf(
@@ -71,6 +88,7 @@ val ButtonGroupPage = Page(
         Example("Attached") { ButtonGroupAttachedExample() },
         Example("Vertical") { ButtonGroupVerticalExample() },
         Example("Selection") { ButtonGroupSelectionExample() },
+        Example("With a menu") { ButtonGroupMenuExample() },
     ),
     control = true,
 )

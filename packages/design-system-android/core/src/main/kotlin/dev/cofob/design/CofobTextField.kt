@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -264,6 +265,7 @@ internal fun FieldButton(
     size: CfSize,
     enabled: Boolean,
     iconSize: Dp = CofobTheme.metrics.icon4_5,
+    tint: Color = Color.Unspecified,
 ) {
     val colors = CofobTheme.colors
     val metrics = CofobTheme.metrics
@@ -271,6 +273,11 @@ internal fun FieldButton(
     val pressed by interactionSource.collectIsPressedAsState()
     val hovered by interactionSource.collectIsHoveredAsState()
     val highlighted = enabled && (pressed || hovered)
+    val highlight = when {
+        !highlighted -> Color.Transparent
+        tint.isSpecified -> tint.copy(alpha = 0.1f)
+        else -> colors.accentSoft
+    }
     val box = minOf(metrics.controlHeightXs, controlHeight(size) - 2.dp)
     Box(
         Modifier
@@ -280,7 +287,7 @@ internal fun FieldButton(
                 layout(button.width, height) { button.place(0, (height - button.height) / 2) }
             }
             .focusRing(interactionSource, metrics.radiusSm)
-            .background(if (highlighted) colors.accentSoft else Color.Transparent, RoundedCornerShape(metrics.radiusSm))
+            .background(highlight, RoundedCornerShape(metrics.radiusSm))
             .clickable(interactionSource, null, enabled, role = Role.Button, onClick = action.onClick)
             .then(action.semantics),
         contentAlignment = Alignment.Center,
@@ -289,7 +296,11 @@ internal fun FieldButton(
             action.icon,
             contentDescription = null,
             Modifier.size(minOf(iconSize, metrics.iconMaxSize ?: iconSize)),
-            tint = if (highlighted) colors.accent else colors.textMuted,
+            tint = when {
+                tint.isSpecified -> tint
+                highlighted -> colors.accent
+                else -> colors.textMuted
+            },
         )
     }
 }
