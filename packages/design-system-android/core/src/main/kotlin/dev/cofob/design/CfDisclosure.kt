@@ -47,6 +47,7 @@ import dev.cofob.design.tokens.CfConstants
  * Heading that shows and hides its content. For more than one, use [CfAccordion].
  *
  * @param divided shows a line above and below. Without lines, it is lower and fits directly under other content.
+ * @param trailing content after the heading, for example a [CfBadge].
  */
 @Composable
 public fun CfDisclosure(
@@ -55,10 +56,11 @@ public fun CfDisclosure(
     initiallyOpen: Boolean = false,
     animate: Boolean = true,
     divided: Boolean = true,
+    trailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     var open by rememberSaveable { mutableStateOf(initiallyOpen) }
-    CfDisclosure(open, { open = it }, heading, modifier, animate, divided, content)
+    CfDisclosure(open, { open = it }, heading, modifier, animate, divided, trailing, content)
 }
 
 /** [CfDisclosure] with its state in the app. */
@@ -70,6 +72,7 @@ public fun CfDisclosure(
     modifier: Modifier = Modifier,
     animate: Boolean = true,
     divided: Boolean = true,
+    trailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = CofobTheme.colors
@@ -77,7 +80,7 @@ public fun CfDisclosure(
     Column(modifier.fillMaxWidth()) {
         val space = if (divided) metrics.space4 else metrics.space2
         if (divided) HorizontalDivider(color = colors.border)
-        DisclosureItem(open, onOpenChange, heading, animate, space) {
+        DisclosureItem(open, onOpenChange, heading, animate, space, trailing) {
             Column(Modifier.fillMaxWidth().padding(bottom = space), content = content)
         }
         if (divided) HorizontalDivider(color = colors.border)
@@ -91,6 +94,7 @@ internal fun DisclosureItem(
     heading: String,
     animate: Boolean,
     space: Dp = CofobTheme.metrics.space4,
+    trailing: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val colors = CofobTheme.colors
@@ -127,7 +131,10 @@ internal fun DisclosureItem(
         Arrangement.spacedBy(metrics.space4),
         Alignment.CenterVertically,
     ) {
-        Text(heading, Modifier.weight(1f), colors.textStrong, fontWeight = CfConstants.fontWeightSemibold)
+        Row(Modifier.weight(1f), Arrangement.spacedBy(metrics.space2), Alignment.CenterVertically) {
+            Text(heading, Modifier.weight(1f, fill = false), colors.textStrong, fontWeight = CfConstants.fontWeightSemibold)
+            trailing?.invoke()
+        }
         Icon(CfIcons.ChevronDown, contentDescription = null, Modifier.size(metrics.icon4).rotate(rotation), colors.textStrong)
     }
     val size = if (animate) tween<IntSize>(CfConstants.durationSlow, easing = CfConstants.easeEmphasized) else snap()

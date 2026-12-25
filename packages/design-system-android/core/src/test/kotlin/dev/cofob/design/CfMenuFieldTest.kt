@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
@@ -18,6 +19,8 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -27,6 +30,7 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.delay
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -60,8 +64,15 @@ class CfMenuFieldTest(style: CfStyle) : StyleTest(style) {
     @Test
     fun selectOpensWithTheKeyboard() {
         setContent { CfSelect(options, "a", {}, label = "Letter") }
+        // Also for the window of the menu.
+        InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
         rule.onNodeWithText("Letter").requestFocus().performKeyInput { pressKey(Key.Enter) }
         rule.onNode(isPopup()).assertExists()
+        val menu = rule.onAllNodes(isRoot()).onLast()
+        menu.performKeyInput { pressKey(Key.B) }
+        option("Beta").assertIsFocused()
+        menu.performKeyInput { pressKey(Key.MoveHome) }
+        option("Alpha").assertIsFocused()
     }
 
     @Test

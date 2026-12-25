@@ -30,6 +30,17 @@ public fun CfRelativeTime(
     timeZone: ZoneId = ZoneId.systemDefault(),
     locale: Locale = currentLocale(),
 ) {
+    val date = remember(value, timeZone, locale) {
+        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.LONG, FormatStyle.SHORT)
+            .withLocale(locale)
+            .format(value.atZone(timeZone))
+    }
+    CfTooltip(date, modifier) { Text(cfRelativeTime(value, now, locale)) }
+}
+
+/** The text of [CfRelativeTime], for a part of another text. It stays current. */
+@Composable
+public fun cfRelativeTime(value: Instant, now: Instant? = null, locale: Locale = currentLocale()): String {
     val time by produceState(now ?: Instant.now(), value, now) {
         while (now == null) {
             this.value = Instant.now()
@@ -37,12 +48,7 @@ public fun CfRelativeTime(
             delay(relativeTimeDelay(value, this.value).coerceIn(50, HOUR))
         }
     }
-    val date = remember(value, timeZone, locale) {
-        DateTimeFormatter.ofLocalizedDateTime(FormatStyle.LONG, FormatStyle.SHORT)
-            .withLocale(locale)
-            .format(value.atZone(timeZone))
-    }
-    CfTooltip(date, modifier) { Text(formatRelativeTime(value, time, locale)) }
+    return formatRelativeTime(value, time, locale)
 }
 
 private const val MINUTE = 60_000L

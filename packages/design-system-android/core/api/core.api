@@ -496,8 +496,8 @@ public final class dev/cofob/design/CfDialogKt {
 }
 
 public final class dev/cofob/design/CfDisclosureKt {
-	public static final fun CfDisclosure (Ljava/lang/String;Landroidx/compose/ui/Modifier;ZZZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
-	public static final fun CfDisclosure (ZLkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;ZZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun CfDisclosure (Ljava/lang/String;Landroidx/compose/ui/Modifier;ZZZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun CfDisclosure (ZLkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;ZZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class dev/cofob/design/CfDrawerKt {
@@ -610,6 +610,7 @@ public final class dev/cofob/design/CfFormKt {
 
 public final class dev/cofob/design/CfFormatKt {
 	public static final fun cfFormatBytes (JLdev/cofob/design/CfByteUnits;Ljava/util/Locale;Landroidx/compose/runtime/Composer;II)Ljava/lang/String;
+	public static final fun cfFormatDuration-gRj5Bb8 (JLjava/util/Locale;Landroidx/compose/runtime/Composer;II)Ljava/lang/String;
 	public static final fun cfFormatNumber (Ljava/lang/Number;Ljava/util/Locale;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)Ljava/lang/String;
 }
 
@@ -1175,6 +1176,7 @@ public final class dev/cofob/design/CfReactionsKt {
 
 public final class dev/cofob/design/CfRelativeTimeKt {
 	public static final fun CfRelativeTime (Ljava/time/Instant;Landroidx/compose/ui/Modifier;Ljava/time/Instant;Ljava/time/ZoneId;Ljava/util/Locale;Landroidx/compose/runtime/Composer;II)V
+	public static final fun cfRelativeTime (Ljava/time/Instant;Ljava/time/Instant;Ljava/util/Locale;Landroidx/compose/runtime/Composer;II)Ljava/lang/String;
 }
 
 public final class dev/cofob/design/CfResponsiveImageKt {
@@ -1650,10 +1652,12 @@ public final class dev/cofob/design/CfTimelineItem {
 	public static final field $stable I
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ldev/cofob/design/CfTone;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ldev/cofob/design/CfTone;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Ldev/cofob/design/CfTone;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Ldev/cofob/design/CfTone;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getContent ()Lkotlin/jvm/functions/Function2;
 	public final fun getMarker ()Lkotlin/jvm/functions/Function2;
-	public final fun getTime ()Ljava/lang/String;
-	public final fun getTitle ()Ljava/lang/String;
+	public final fun getTime ()Lkotlin/jvm/functions/Function2;
+	public final fun getTitle ()Lkotlin/jvm/functions/Function2;
 	public final fun getTone ()Ldev/cofob/design/CfTone;
 	public final fun getToneLabel ()Ljava/lang/String;
 }

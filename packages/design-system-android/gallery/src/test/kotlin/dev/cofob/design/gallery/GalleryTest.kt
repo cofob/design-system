@@ -41,11 +41,16 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import com.github.takahirom.roborazzi.checkRoboAccessibility
 import com.google.android.apps.common.testing.accessibility.framework.AccessibilityCheckPreset
+import com.google.android.apps.common.testing.accessibility.framework.AccessibilityViewCheckResult
 import com.google.android.apps.common.testing.accessibility.framework.checks.DuplicateSpeakableTextCheck
 import com.google.android.apps.common.testing.accessibility.framework.checks.LinkPurposeUnclearCheck
+import com.google.android.apps.common.testing.accessibility.framework.checks.TextContrastCheck
+import com.google.android.apps.common.testing.accessibility.framework.uielement.ViewHierarchyElement
 import dev.cofob.design.CfColorMode
 import dev.cofob.design.CfDensity
 import dev.cofob.design.CofobTheme
+import org.hamcrest.Description
+import org.hamcrest.TypeSafeMatcher
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -177,6 +182,22 @@ class GalleryTest {
         }
     }
 
+    /**
+     * WCAG has no minimum contrast for controls that people cannot use. The framework skips a disabled element, but not the text
+     * in it, because only the button around the text is disabled.
+     */
+    private val contrastOfDisabledElements = object : TypeSafeMatcher<AccessibilityViewCheckResult>() {
+        override fun matchesSafely(result: AccessibilityViewCheckResult): Boolean {
+            var element: ViewHierarchyElement? = result.element
+            while (element != null && element.isEnabled) element = element.parentView
+            return element != null && result.accessibilityHierarchyCheck == TextContrastCheck::class.java
+        }
+
+        override fun describeTo(description: Description) {
+            description.appendText("the contrast of a disabled element")
+        }
+    }
+
     private fun check(page: String, mode: CfColorMode) {
         start(page, mode = mode)
         rule.waitForIdle()
@@ -186,6 +207,7 @@ class GalleryTest {
                 RoborazziATFAccessibilityChecker(
                     AccessibilityCheckPreset.getAccessibilityHierarchyChecksForPreset(AccessibilityCheckPreset.LATEST)
                         .filterNotTo(mutableSetOf()) { it is DuplicateSpeakableTextCheck || it is LinkPurposeUnclearCheck },
+                    suppressions = contrastOfDisabledElements,
                 ),
                 failureLevel = RoborazziATFAccessibilityChecker.CheckLevel.Warning,
             ),
@@ -197,7 +219,7 @@ class GalleryTest {
 
     @Test
     @Config(qualifiers = "w411dp-h3000dp-xhdpi")
-    fun accessibilityOfAComponent() = check("Card", CfColorMode.Light)
+    fun accessibilityOfAComponent() = check("Button", CfColorMode.Light)
 
     @Test
     @Config(qualifiers = "w1280dp-h3000dp-xhdpi")
