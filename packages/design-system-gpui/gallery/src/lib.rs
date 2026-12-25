@@ -1,5 +1,6 @@
 //! One page for each component of the cofob design system.
 
+mod drawings;
 mod example;
 mod gallery;
 mod icons;

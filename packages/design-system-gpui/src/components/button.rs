@@ -52,6 +52,13 @@ pub(crate) struct Look {
     /// The width, the height, and the radius of a button that shows only its icon.
     pub(crate) square: Option<(f32, f32)>,
     pub(crate) text: Option<Hsla>,
+    pub(crate) hover: Option<Hsla>,
+    pub(crate) background: Option<Hsla>,
+    /// The label is at the start and the icon at the end of this width.
+    pub(crate) min_width: Option<f32>,
+    pub(crate) weight: Option<f32>,
+    /// Other keys than Tab move the focus here.
+    pub(crate) skipped_by_tab: bool,
     pub(crate) border: Option<Hsla>,
     pub(crate) padding: Option<f32>,
     /// The handle, if another element moves the focus to the button.
@@ -234,6 +241,7 @@ impl RenderOnce for Button {
 
         let button = base::Button::new(self.id)
             .track_focus(&focus)
+            .tab_stop(!self.look.skipped_by_tab)
             .accessibility_label(self.accessibility_label.unwrap_or(self.label))
             .when(href.is_some(), |this| this.role(Role::Link))
             .when_some(self.pressed, |this, pressed| {
@@ -269,6 +277,9 @@ impl RenderOnce for Button {
             .when(self.full_width || (vertical && square.is_none()), |this| {
                 this.w_full()
             })
+            .when_some(self.look.min_width, |this, width| {
+                this.min_w(length(width)).justify_between()
+            })
             .gap(length(metrics.space_2))
             .border_1()
             .border_color(border.opacity(opacity))
@@ -276,25 +287,28 @@ impl RenderOnce for Button {
             .rounded_tr(corner(vertical, !vertical))
             .rounded_bl(corner(!vertical, vertical))
             .rounded_br(corner(false, true))
-            .bg(background.opacity(opacity))
+            .bg(self.look.background.unwrap_or(background).opacity(opacity))
             .text_color(text)
             .text_size(font_size)
-            .font_weight(gpui::FontWeight(FONT_WEIGHT_SEMIBOLD))
+            .font_weight(gpui::FontWeight(
+                self.look.weight.unwrap_or(FONT_WEIGHT_SEMIBOLD),
+            ))
             .cursor(if inactive {
                 CursorStyle::OperationNotAllowed
             } else {
                 CursorStyle::PointingHand
             })
             .when(!inactive, |this| {
-                this.hover(|style| style.bg(hover)).active(|style| {
-                    style.shadow(vec![BoxShadow {
-                        color: text.opacity(0.28),
-                        offset: point(px(0.), px(0.)),
-                        blur_radius: px(0.),
-                        spread_radius: px(1.),
-                        inset: true,
-                    }])
-                })
+                this.hover(|style| style.bg(self.look.hover.unwrap_or(hover)))
+                    .active(|style| {
+                        style.shadow(vec![BoxShadow {
+                            color: text.opacity(0.28),
+                            offset: point(px(0.), px(0.)),
+                            blur_radius: px(0.),
+                            spread_radius: px(1.),
+                            inset: true,
+                        }])
+                    })
             })
             .when(
                 href.is_some() || on_click.is_some() || on_press.is_some(),

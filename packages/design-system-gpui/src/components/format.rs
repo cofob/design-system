@@ -162,6 +162,17 @@ const RELATIVE_UNITS: [(i64, &str); 6] = [
     (MINUTE, "minute"),
 ];
 
+/// The time of a player: minutes and seconds, with hours from one hour.
+pub(crate) fn format_duration(value: Duration) -> String {
+    let total = value.as_secs();
+    let (hours, minutes, seconds) = (total / 3600, total % 3600 / 60, total % 60);
+    if hours > 0 {
+        format!("{hours}:{minutes:02}:{seconds:02}")
+    } else {
+        format!("{minutes}:{seconds:02}")
+    }
+}
+
 /// The distance to `now` with one unit, for example `5 minutes ago`. Less than a minute is `now`.
 pub fn format_relative_time(value: Timestamp, now: Timestamp) -> String {
     let distance = value.as_millisecond() - now.as_millisecond();
@@ -476,6 +487,14 @@ mod tests {
         assert_eq!(decimal(0.), "0 bytes");
         assert_eq!(decimal(999.), "999 bytes");
         assert_eq!(decimal(5e18), "5,000 PB");
+    }
+
+    #[test]
+    fn a_player_shows_hours_only_when_it_needs_them() {
+        let text = |seconds| format_duration(Duration::from_secs(seconds));
+        assert_eq!(text(0), "0:00");
+        assert_eq!(text(65), "1:05");
+        assert_eq!(text(3_725), "1:02:05");
     }
 
     #[test]

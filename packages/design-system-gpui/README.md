@@ -11,6 +11,11 @@ gpui_kit::platform::application().run(|cx| {
 
 Use `open_window` and not `cx.open_window`. It adds the theme, the focus order, and the layer for dialogs and menus.
 
+The font is Manrope, under the OFL. It has no italic, so the italic fonts here are made from the upright fonts.
+
+Pictures can come from bytes, from files, or from a URL. For URLs, the application sets an HTTP client with
+`cx.set_http_client`. The media of the stickers is at `https://sticks.cfb.wtf`. Animated stickers use the WebP files.
+
 Large text grows with the width of the window between 320 and 1200 pixels. Controls keep their size.
 
 ## Values and focus
@@ -22,6 +27,19 @@ A control with an identifier takes the focus from `focus_handle`. Use it for the
 state, such as `TextField`, has the handle in the state.
 
 The file dialog of the system cannot show only some types. `FileUpload` checks the files after the selection.
+
+## Markdown
+
+The `Markdown` component needs the feature `markdown`. The package has no code highlighter. `CodeBlock::tokens`
+takes the colors of the code, and `Markdown::highlight` takes a function that returns them.
+
+The value of a `RichTextEditor` is Markdown. The marks stay visible, and headings have the size of the text. There are
+no tables, pictures, or task boxes. They stay as text.
+
+## Media
+
+The package plays no audio and no video, and it does not use the microphone. `AudioPlayer` and `VoiceRecorder` show the
+state that the application gives them. `VideoPlayer` opens the player of the system.
 
 ## Long lists
 

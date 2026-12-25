@@ -12,7 +12,7 @@ use image::RgbaImage;
 const WIDTH: f32 = 640.;
 /// A window that is wide enough for the links of a sidebar and a navbar.
 const WIDE: f32 = 800.;
-const HEIGHT: f32 = 3600.;
+const HEIGHT: f32 = 5800.;
 
 /// Pages whose layer covers the window. Their open image has the height of a small window.
 const LAYERS: &[&str] = &[
@@ -20,6 +20,8 @@ const LAYERS: &[&str] = &[
     "confirm-dialog",
     "dialog",
     "drawer",
+    "lightbox",
+    "rich-text-editor",
     "sidebar",
     "toast-provider",
 ];
@@ -42,6 +44,10 @@ const OPEN: &[(&str, &[&str])] = &[
         &["tab", "tab", "enter", "tab", "tab", "enter"],
     ),
     ("tooltip", &["tab"]),
+    (
+        "rich-text-editor",
+        &["tab", "tab", "a", "ctrl-a", "ctrl-b", "ctrl-k"],
+    ),
     ("confirm-dialog", &["tab", "tab", "enter"]),
     ("dialog", &["tab", "tab", "enter"]),
     ("drawer", &["tab", "tab", "enter"]),
@@ -63,6 +69,7 @@ const OPEN: &[(&str, &[&str])] = &[
     ("navbar", &["tab", "enter"]),
     ("popover", &["tab", "enter"]),
     ("sidebar", &["tab", "tab", "tab", "enter"]),
+    ("lightbox", &["tab", "enter"]),
     ("listbox", &["tab"]),
     ("select", &["tab", "tab", "tab", "space", "down"]),
 ];

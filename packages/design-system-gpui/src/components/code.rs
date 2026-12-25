@@ -1,9 +1,9 @@
 use std::{rc::Rc, time::Duration};
 
 use gpui::{
-    AnyElement, App, CursorStyle, ElementId, InteractiveElement as _, IntoElement,
-    ParentElement as _, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
-    Styled as _, Window, div, prelude::FluentBuilder as _, relative,
+    AnyElement, App, CursorStyle, ElementId, Font, InteractiveElement as _, IntoElement,
+    ParentElement as _, Pixels, RenderOnce, Role, SharedString, StatefulInteractiveElement as _,
+    Styled as _, Window, div, prelude::FluentBuilder as _, px, relative,
 };
 use gpui_kit::base;
 
@@ -11,12 +11,15 @@ use crate::{
     Icon,
     components::{
         copy::{self, CopyHandler},
+        selectable::run_text,
         text_flow::TextPart,
     },
     focus_ring::{focus_ring, focus_visible},
-    icons,
+    icons, scope,
     theme::{ROOT_FONT_SIZE, Theme, color, length, mix},
 };
+
+const LINE_HEIGHT: f32 = 1.2;
 
 /// How a person copies a [`Code`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -103,20 +106,46 @@ impl RenderOnce for Code {
         let (palette, metrics) = (theme.palette, theme.metrics);
         let font_size = window.text_style().font_size.to_pixels(window.rem_size());
         let font = base::Theme::global(cx).tokens.typography.mono.clone();
+        let (code_size, padding) = (font_size * 0.9, length(metrics.space_0_5));
+        // The line puts the bottoms of its parts next to each other, so the code moves to the baseline.
+        let lift = if scope::values().inline {
+            let style = window.text_style();
+            let line = style
+                .line_height
+                .to_pixels(style.font_size, window.rem_size());
+            let below = |font: &Font, size: Pixels, line: Pixels| {
+                let text = window.text_system();
+                let font = text.resolve_font(font);
+                let descent = text.descent(font, size).abs();
+                (line - text.ascent(font, size) - descent) / 2. + descent
+            };
+            below(&style.font(), font_size, line)
+                - below(
+                    &gpui::font(font.clone()),
+                    code_size,
+                    code_size * LINE_HEIGHT,
+                )
+                - padding.to_pixels(window.rem_size())
+        } else {
+            px(0.)
+        };
         let surface = color(palette.surface_muted);
         let radius = length(metrics.radius_xs);
         let code = |id: Option<ElementId>| {
             div()
                 .id(id.unwrap_or_else(|| "code".into()))
+                .relative()
+                .bottom(lift)
+                .not_italic()
                 .min_w_0()
                 .font_family(font)
-                .text_size(font_size * 0.9)
+                .text_size(code_size)
                 .px(length(metrics.space_1))
-                .py(length(metrics.space_0_5))
+                .py(padding)
                 .rounded(radius)
                 .bg(surface)
-                .line_height(relative(1.2))
-                .child(self.text.clone())
+                .line_height(relative(LINE_HEIGHT))
+                .child(run_text(self.text.clone()))
         };
         let Some((id, mode)) = self.copyable else {
             return code(Some(ElementId::from(self.text.clone())))
