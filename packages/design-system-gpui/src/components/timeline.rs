@@ -10,6 +10,7 @@ use crate::{
         text_flow::{TextPart, line},
         tone::Tone,
     },
+    sign_fonts,
     theme::{Theme, color, length},
     tokens::{FONT_WEIGHT_BOLD, FONT_WEIGHT_SEMIBOLD},
 };
@@ -144,6 +145,7 @@ fn marker(item: &mut TimelineItem, theme: &Theme, window: &Window) -> AnyElement
         .text_size(theme.font_size(metrics.font_sm, window))
         .font_weight(FontWeight(FONT_WEIGHT_BOLD))
         .line_height(relative(1.))
+        .map(sign_fonts)
         .map(|this| match content {
             None => this.child(
                 div()
