@@ -23,7 +23,7 @@ enum RichTextKind
 /// <summary>A paragraph, a heading, or an item of a list. It does not change.</summary>
 sealed class RichTextLine
 {
-    public static readonly RichTextLine Empty = new("", [], RichTextKind.Paragraph);
+    public static readonly RichTextLine Empty = new("", Array.Empty<RichTextRun>(), RichTextKind.Paragraph);
 
     public RichTextLine(string text, IEnumerable<RichTextRun> runs, RichTextKind kind, int level = 0)
     {
@@ -149,7 +149,7 @@ sealed partial class RichText(IReadOnlyList<RichTextLine> lines)
         var added = new List<RichTextLine>();
         for (var index = 0; index < parts.Length; index++)
         {
-            var line = new RichTextLine(parts[index], [new(parts[index].Length, style)], RichTextKind.Paragraph);
+            var line = new RichTextLine(parts[index], new RichTextRun[] { new(parts[index].Length, style) }, RichTextKind.Paragraph);
             var (kind, level) = (head.Kind, head.Level);
             if (index > 0 && !head.IsList)
             {
@@ -236,7 +236,8 @@ sealed partial class RichText(IReadOnlyList<RichTextLine> lines)
         }
     }
 
-    RichText Splice(int first, int last, IReadOnlyList<RichTextLine> added) => new([.. Lines.Take(first), .. added, .. Lines.Skip(last + 1)]);
+    RichText Splice(int first, int last, IReadOnlyList<RichTextLine> added) =>
+        new(Lines.Take(first).Concat(added).Concat(Lines.Skip(last + 1)).ToArray());
 
     /// <summary>
     /// What a person changed. A repeated character fits at several places, and the cursor after the change says which one it is.
@@ -299,7 +300,7 @@ sealed partial class RichText(IReadOnlyList<RichTextLine> lines)
                     var isCode = leaf is CodeBlock;
                     foreach (var line in leaf.Lines.ToString().Split('\n').Select(line => line.TrimEnd('\r')).Where(line => line.Length > 0))
                     {
-                        lines.Add(new(line, [new(line.Length, new(IsCode: isCode))], kind));
+                        lines.Add(new(line, new RichTextRun[] { new(line.Length, new(IsCode: isCode)) }, kind));
                     }
                     break;
             }

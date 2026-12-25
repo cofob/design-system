@@ -39,4 +39,20 @@ static partial class MarkdownUrl
         else if (!Protocol.IsMatch(compact)) return null;
         return Uri.TryCreate(url, UriKind.Absolute, out var address) && Contains(protocols, address.Scheme) ? address : null;
     }
+
+    [GeneratedRegex(@"^[^\s/:@]+@[^\s/:@]+\.[^\s/:@]+$")]
+    private static partial Regex Email { get; }
+
+    [GeneratedRegex(@"^(?:[\w-]+\.)+\p{L}{2,}(?::\d+)?(?:[/?#]|$)")]
+    private static partial Regex Host { get; }
+
+    /// <summary>The address that a person means with <c>example.com</c> or <c>name@example.com</c>, or null if it is not allowed.</summary>
+    public static string? Complete(string text, IReadOnlyList<string> protocols)
+    {
+        var url = text.Trim();
+        if (url.Length == 0) return null;
+        if (Email.IsMatch(url)) url = $"mailto:{url}";
+        else if (Host.IsMatch(url)) url = $"https://{url}";
+        return IsAllowed(url, protocols) ? url : null;
+    }
 }

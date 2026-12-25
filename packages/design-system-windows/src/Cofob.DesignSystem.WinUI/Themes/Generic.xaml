@@ -463,6 +463,7 @@
                         Hint="{TemplateBinding Description}"
                         Kind="Plain"
                         LabelWidth="{TemplateBinding cf:CfTemplate.LabelWidth}"
+                        MessageEnd="{TemplateBinding MessageEnd}"
                         RequiredVisibility="{TemplateBinding cf:CfTemplate.RequiredVisibility}" />
                 </ControlTemplate>
             </Setter.Value>

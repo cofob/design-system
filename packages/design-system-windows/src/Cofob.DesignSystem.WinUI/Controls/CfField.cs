@@ -23,6 +23,10 @@ public partial class CfField : ContentControl
     public static readonly DependencyProperty DescriptionProperty =
         DependencyProperty.Register(nameof(Description), typeof(object), typeof(CfField), new(null));
 
+    /// <summary>Shown at the end of the message, such as the number of characters.</summary>
+    public static readonly DependencyProperty MessageEndProperty =
+        DependencyProperty.Register(nameof(MessageEnd), typeof(object), typeof(CfField), new(null));
+
     /// <summary>Creates the field.</summary>
     public CfField()
     {
@@ -38,11 +42,14 @@ public partial class CfField : ContentControl
     /// <inheritdoc cref="DescriptionProperty"/>
     public object? Description { get => GetValue(DescriptionProperty); set => SetValue(DescriptionProperty, value); }
 
+    /// <inheritdoc cref="MessageEndProperty"/>
+    public object? MessageEnd { get => GetValue(MessageEndProperty); set => SetValue(MessageEndProperty, value); }
+
     /// <summary>The controls that have the error of the field.</summary>
-    private protected virtual Control[] Controls => FirstControl(Content as DependencyObject) is { } first ? [first] : [];
+    protected virtual Control[] Controls => FirstControl(Content as DependencyObject) is { } first ? [first] : [];
 
     /// <summary>The label is also the name of the control.</summary>
-    private protected virtual bool NamesControls => true;
+    protected virtual bool NamesControls => true;
 
     /// <summary>Gives the control the name, the message, and the border of the field.</summary>
     void Describe()
@@ -66,6 +73,7 @@ public partial class CfField : ContentControl
 
     internal static Control? FirstControl(DependencyObject? root)
     {
+        if (root is CfField field) return field.Controls.FirstOrDefault();
         if (root is Control { IsTabStop: true } or AutoSuggestBox or NumberBox or TimePicker) return (Control)root;
         for (var index = 0; root is not null && index < VisualTreeHelper.GetChildrenCount(root); index++)
         {
@@ -116,9 +124,10 @@ public sealed partial class CfFieldRow : CfField
     public object? Action { get => GetValue(ActionProperty); set => SetValue(ActionProperty, value); }
 
     /// <summary>The label is the name of the group, and each control has its own name.</summary>
-    private protected override bool NamesControls => false;
+    protected override bool NamesControls => false;
 
-    private protected override Control[] Controls => [.. panel.Children.OfType<Control>()];
+    /// <inheritdoc/>
+    protected override Control[] Controls => [.. panel.Children.OfType<Control>()];
 
     /// <inheritdoc/>
     protected override AutomationPeer OnCreateAutomationPeer() => new CfGroupPeer(this, () => Header as string);

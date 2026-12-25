@@ -11,7 +11,7 @@ using Windows.System;
 namespace Cofob.DesignSystem;
 
 /// <summary>A control of the design system that can be a required field of a <see cref="CfForm"/>.</summary>
-interface ICfField
+public interface ICfField
 {
     /// <summary>There is no value.</summary>
     bool IsEmpty { get; }

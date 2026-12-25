@@ -147,6 +147,7 @@ public record PageNames(
         new("AudioPlayer", Dark: true, Dense: true),
         new("VideoPlayer", Dark: true),
         new("AsciinemaPlayer", Sizes: false),
+        new("RichTextEditor", Dark: true, Rtl: true, Dense: true),
         new("VoiceRecorder", Dark: true, Rtl: true),
     ];
 
