@@ -92,7 +92,11 @@ public struct CfTextField<Leading: View, Trailing: View>: View {
 
   /// The stock field. All drawing is around it.
   private var editor: some View {
-    TextField(text: $text, prompt: prompt.map { Text($0).foregroundStyle(.cf(\.textSubtle)) }) {
+    // Without a prompt the stock field shows the label in its place.
+    TextField(
+      text: $text,
+      prompt: Text(verbatim: prompt.map { String(localized: $0) } ?? "").foregroundStyle(.cf(\.textSubtle))
+    ) {
       Text(label)
     }
     .labelsHidden()
@@ -116,6 +120,7 @@ public struct CfTextField<Leading: View, Trailing: View>: View {
     .background(.cf(isEnabled ? \.surfaceRaised : \.surfaceMuted), in: shape)
     .overlay { shape.strokeBorder(.cf(error == nil ? \.borderStrong : \.danger)) }
     .cfFocusRing(isFocused, cornerRadius: metrics.radiusMd)
+    .compositingGroup()
     .opacity(isEnabled ? 1 : 0.7)
     .cfTarget()
     .contentShape(.rect)

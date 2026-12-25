@@ -90,6 +90,7 @@ private struct CofobSwitchBody: View {
       .foregroundStyle(.cf(\.text))
     }
     .frame(minHeight: metrics.targetSize)
+    .compositingGroup()
     .opacity(isEnabled ? 1 : 0.52)
     .cfTarget()
     .contentShape(.rect)
@@ -98,7 +99,7 @@ private struct CofobSwitchBody: View {
   private var track: some View {
     let height = (metrics.icon4_5 + 4) * scale
     let thumb = (metrics.icon4_5 - 2) * scale
-    return Capsule()
+    return Capsule(style: .circular)
       .fill(.cf(isOn ? \.accent : \.surfaceMuted))
       .strokeBorder(.cf(isOn ? \.accent : \.borderStrong))
       .overlay(alignment: isOn ? .trailing : .leading) {

@@ -16,7 +16,13 @@ let package = Package(
       dependencies: ["CofobTokens"],
       resources: [.copy("Resources/Fonts"), .process("Resources/Localizable.xcstrings")]
     ),
-    .testTarget(name: "CofobDesignTests", dependencies: ["CofobDesign"]),
+    // The pages of the gallery for the snapshot tests. The gallery app compiles the same files.
+    .target(name: "GalleryPages", dependencies: ["CofobDesign"], path: "Gallery/Pages"),
+    .testTarget(
+      name: "CofobDesignTests",
+      dependencies: ["CofobDesign", "GalleryPages"],
+      exclude: ["Snapshots"]
+    ),
   ],
   swiftLanguageModes: [.v6]
 )
