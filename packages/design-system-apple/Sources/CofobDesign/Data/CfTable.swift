@@ -129,7 +129,8 @@ private struct CfTableSkeleton: ViewModifier {
         if isLoading {
           Color.clear
             .accessibilityElement()
-            .accessibilityAddTraits(.isStaticText)
+            // Only the Mac needs a role, and the audit of iOS would look for the text.
+            .accessibilityAddTraits(CfPlatform.hasPointer ? .isStaticText : [])
             .accessibilityLabel(label.map { Text($0) } ?? Text("Loading", bundle: .module))
         }
       }
