@@ -8,6 +8,7 @@ on:
       - packages/design-system-apple/**
       - packages/design-system-gpui/**
       - packages/design-system-windows/**
+      - scripts/apple-mirror.mjs
       - tools/native-tokens/**
   workflow_dispatch:
 
@@ -45,6 +46,9 @@ jobs:
         env:
           # The tests of the copy buttons change the clipboard. xcodebuild removes TEST_RUNNER_ from the name.
           TEST_RUNNER_CLIPBOARD_TESTS: "1"
+      # The package of the mirror repository, see docs/OPERATIONS.md.
+      - run: node ../../scripts/apple-mirror.mjs "$RUNNER_TEMP/mirror" && swift build --package-path "$RUNNER_TEMP/mirror"
+        if: success() || failure()
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -111,6 +115,8 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+      # Builds the crate from the files that crates.io would get. It uploads nothing.
+      - run: cargo package -p cofob-design-system --features markdown --locked
       - name: Check licenses
         run: |
           file=cargo-deny-$CARGO_DENY-x86_64-unknown-linux-musl
@@ -169,6 +175,8 @@ jobs:
       # Two runs, because the tests and R8 at the same time need more memory.
       - run: ./gradlew testDebugUnitTest verifyRoborazziDebug checkAbi
       - run: ./gradlew lintDebug assembleRelease :cofob-only:checkUnusedStyle
+      # Into ~/.m2 of the container. It uploads nothing.
+      - run: ./gradlew publishToMavenLocal
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
