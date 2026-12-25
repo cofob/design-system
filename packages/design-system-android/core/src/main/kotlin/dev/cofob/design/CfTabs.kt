@@ -202,11 +202,18 @@ private fun SystemTabStrip(tabs: List<TabItem>, index: Int, primary: Boolean, mo
         }
     }
     val row = modifier.fillMaxWidth()
+    // The color of the parent, for example of a panel.
+    val container = Color.Transparent
     when {
-        tabs.size > 3 && primary -> PrimaryScrollableTabRow(selected, row, edgePadding = 0.dp, indicator = indicator, tabs = content)
-        tabs.size > 3 -> SecondaryScrollableTabRow(selected, row, edgePadding = 0.dp, indicator = indicator, tabs = content)
-        primary -> PrimaryTabRow(selected, row, indicator = indicator, tabs = content)
-        else -> SecondaryTabRow(selected, row, indicator = indicator, tabs = content)
+        tabs.size > 3 && primary ->
+            PrimaryScrollableTabRow(selected, row, containerColor = container, edgePadding = 0.dp, indicator = indicator, tabs = content)
+
+        tabs.size > 3 ->
+            SecondaryScrollableTabRow(selected, row, containerColor = container, edgePadding = 0.dp, indicator = indicator, tabs = content)
+
+        primary -> PrimaryTabRow(selected, row, containerColor = container, indicator = indicator, tabs = content)
+
+        else -> SecondaryTabRow(selected, row, containerColor = container, indicator = indicator, tabs = content)
     }
 }
 

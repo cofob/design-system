@@ -58,6 +58,7 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import dev.cofob.design.tokens.CfConstants
 
 /** An item or a group of items in a [CfDropdownMenu] or a [CfContextMenu]. */
@@ -137,12 +138,14 @@ internal fun MenuPopup(
     // The ids of the open submenus. The menu starts at the first level each time.
     var path by remember { mutableStateOf(emptyList<String>()) }
     LaunchedEffect(open) { if (open) path = emptyList() }
+    // As on the web, 12 entries. They are higher here.
+    val entry = LocalMinimumInteractiveComponentSize.current.let { if (it.isSpecified) maxOf(it, 32.dp) else 32.dp }
     DropdownMenuPopup(
         open,
         onDismissRequest,
         modifier
             .widthIn(min = 192.dp * metrics.densityScale, max = 384.dp)
-            .heightIn(max = minOf(384.dp, LocalWindowInfo.current.containerDpSize.height - 32.dp))
+            .heightIn(max = minOf(entry * 12, LocalWindowInfo.current.containerDpSize.height - 32.dp))
             .semantics { paneTitle = label },
         position,
     ) {
