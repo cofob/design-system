@@ -1,0 +1,88 @@
+<UserControl
+    x:Class="Cofob.Messenger.UI.SettingsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cf="using:Cofob.DesignSystem">
+    <StackPanel cf:Cf.Gap="Lg">
+        <cf:CfSegmentedControl
+            x:Name="ThemeChoice"
+            cf:Cf.Size="Sm"
+            Header="Theme"
+            IsFullWidth="True">
+            <RadioButton Content="Light" />
+            <RadioButton Content="Dark" />
+            <RadioButton Content="System" />
+        </cf:CfSegmentedControl>
+        <cf:CfSegmentedControl
+            x:Name="DensityChoice"
+            cf:Cf.Size="Sm"
+            Header="Density"
+            IsFullWidth="True">
+            <RadioButton Content="Comfortable" />
+            <RadioButton Content="Compact" />
+            <RadioButton Content="Dense" />
+        </cf:CfSegmentedControl>
+        <StackPanel cf:Cf.Gap="Sm">
+            <ToggleSwitch x:Name="Notify" Header="Notifications" />
+            <ToggleSwitch cf:CfAnimatedStickers.IsSwitch="True" Header="Animated stickers" />
+            <ToggleSwitch x:Name="Activity" Header="Answers of the other people" />
+        </StackPanel>
+        <cf:CfFieldset Header="Folders">
+            <cf:CfDescriptionList
+                x:Name="Folders"
+                IsEndAligned="True"
+                Layout="SideBySide" />
+            <cf:CfForm Submitted="AddFolder">
+                <TextBox x:Name="FolderName" Header="New folder" MaxLength="24">
+                    <cf:Cf.Trailing>
+                        <Button
+                            cf:Cf.IsIconOnly="True"
+                            cf:Cf.Size="Sm"
+                            cf:Cf.Variant="Ghost"
+                            AutomationProperties.Name="Add folder"
+                            Click="AddFolder"
+                            ToolTipService.ToolTip="Add folder">
+                            <FontIcon Glyph="&#xE710;" />
+                        </Button>
+                    </cf:Cf.Trailing>
+                </TextBox>
+            </cf:CfForm>
+        </cf:CfFieldset>
+        <cf:CfFieldset Header="Shortcuts">
+            <cf:CfDescriptionList IsEndAligned="True" Layout="SideBySide">
+                <cf:CfDescription Term="Search">
+                    <cf:CfKbd Keys="Ctrl+K" />
+                </cf:CfDescription>
+                <cf:CfDescription Term="Search in the open chat">
+                    <cf:CfKbd Keys="Ctrl+F" />
+                </cf:CfDescription>
+                <cf:CfDescription Term="Next chat">
+                    <cf:CfKbd Keys="Alt+Down" />
+                </cf:CfDescription>
+                <cf:CfDescription Term="Previous chat">
+                    <cf:CfKbd Keys="Alt+Up" />
+                </cf:CfDescription>
+                <cf:CfDescription Term="Back">
+                    <cf:CfKbd Keys="Alt+Left" />
+                </cf:CfDescription>
+                <cf:CfDescription Term="Edit your last message, if the field is empty">
+                    <cf:CfKbd Keys="Up" />
+                </cf:CfDescription>
+                <cf:CfDescription Term="Cancel a reply, a change, or a selection">
+                    <cf:CfKbd Keys="Esc" />
+                </cf:CfDescription>
+            </cf:CfDescriptionList>
+        </cf:CfFieldset>
+        <cf:CfFieldset Header="Storage">
+            <cf:CfDescriptionList IsEndAligned="True" Layout="SideBySide">
+                <cf:CfDescription x:Name="MessageSize" Term="Messages" />
+                <cf:CfDescription x:Name="FileSize" Term="Files" />
+            </cf:CfDescriptionList>
+            <Button
+                x:Name="Delete"
+                cf:Cf.Size="Sm"
+                cf:Cf.Variant="Danger"
+                Content="Delete all changes" />
+        </cf:CfFieldset>
+    </StackPanel>
+</UserControl>

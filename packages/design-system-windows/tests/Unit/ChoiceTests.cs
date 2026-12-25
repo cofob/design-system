@@ -170,6 +170,25 @@ public class ChoiceTests
         if (style == CfStyle.Cofob) Assert.AreEqual(app.Token("Accent"), time.Part<TextBlock>("Label").Foreground.Color());
     }, style);
 
+    /// <summary>The name of the item has the names of the icon and of the content at the end, also after a change.</summary>
+    [TestMethod]
+    public Task List_item_with_an_icon_and_marks() => Ui.Run(async app =>
+    {
+        var status = new FontIcon { Glyph = "\uE73E" };
+        var badge = new CfBadge { Content = "2" };
+        AutomationProperties.SetName(status, "Sent");
+        AutomationProperties.SetName(badge, "2 new messages");
+        var item = new CfListItem { Label = "Mira", Description = "The mirror is broken", Meta = "14:00", MetaIcon = status, Trailing = badge, Highlight = "mir" };
+        var list = await app.Show(new ListView { Width = 300, Items = { item } });
+        var row = (ListViewItem)list.ContainerFromItem(item);
+        Assert.AreEqual("Mira, The mirror is broken, Sent, 14:00, 2 new messages", Peer(row).GetName());
+        AutomationProperties.SetName(status, "Read");
+        Assert.AreEqual("Mira, The mirror is broken, Read, 14:00, 2 new messages", Peer(row).GetName());
+        Assert.HasCount(1, item.Part<TextBlock>("Label").TextHighlighters);
+        Assert.HasCount(1, item.Part<TextBlock>("Description").TextHighlighters);
+        Assert.IsGreaterThan(0, status.ActualWidth);
+    });
+
     [TestMethod]
     public Task Combobox_search() => Ui.Run(async app =>
     {

@@ -3,6 +3,7 @@ using Cofob.DesignSystem;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Media.Imaging;
 
@@ -131,6 +132,13 @@ public sealed partial class ChatThreadPage : GalleryPage
         AutomationProperties.SetName(button, $"Answer {message.Author}");
         button.Click += (_, _) => Answered.Text = $"Answer to: {message.Text}";
         return button;
+    };
+
+    public Func<CfChatMessage, FlyoutBase?> AnswerMenu => message =>
+    {
+        var item = new MenuFlyoutItem { Text = "Answer" };
+        item.Click += (_, _) => Answered.Text = $"Answer to: {message.Text}";
+        return new MenuFlyout { Items = { item } };
     };
 
     static CfChatMessage Mira(int number, string text) => new($"{number}", "Mira", text);

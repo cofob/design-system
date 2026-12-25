@@ -6,7 +6,10 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Windows.Foundation;
 
 namespace Cofob.DesignSystem;
 
@@ -62,7 +65,7 @@ public sealed partial class CfChatThread : Control
     EventHandler<CfChatMessage>? retry;
     int version, placing;
     double settledOffset;
-    bool isQueued, isFollowQueued, isPaging, isJumping, isPlacing, isFull, hasAskedOlder, hasAskedNewer;
+    bool hasMenu, isQueued, isFollowQueued, isPaging, isJumping, isPlacing, isFull, hasAskedOlder, hasAskedNewer;
     bool isFollowing = true, isOpening = true;
     string? marked;
     DispatcherQueueTimer? timer;
@@ -104,6 +107,20 @@ public sealed partial class CfChatThread : Control
 
     /// <summary>Makes the elements next to a message, such as a button that opens a menu.</summary>
     public Func<CfChatMessage, UIElement?>? Actions { get; set => Set(ref field, value); }
+
+    /// <summary>
+    /// Makes the menu of a message. It opens with the right mouse button, a long touch, the menu key, or Shift+F10. A button from
+    /// <see cref="Actions"/> can show the same menu.
+    /// </summary>
+    public Func<CfChatMessage, FlyoutBase?>? MessageFlyout
+    {
+        get;
+        set
+        {
+            field = value;
+            FollowContextRequests();
+        }
+    }
 
     /// <summary>A person changed the selection.</summary>
     public event EventHandler<IReadOnlyList<string>>? SelectedIdsChanged;
@@ -168,13 +185,15 @@ public sealed partial class CfChatThread : Control
     /// Goes to a message, moves the focus to it, and marks it for a moment. The result is false if the thread does not have the
     /// message.
     /// </summary>
-    public bool ShowMessage(string id)
+    /// <param name="id">The key of the message.</param>
+    /// <param name="movesFocus">False leaves the focus where it is, for example in a search.</param>
+    public bool ShowMessage(string id, bool movesFocus = true)
     {
         if (entries.FirstOrDefault(entry => entry.Id == id) is not { } entry) return false;
         Mark(id);
         timer ??= CreateTimer();
         timer.Start();
-        Place(entry, height => Math.Max(0, (scroller!.ViewportHeight - height) / 2), true);
+        Place(entry, height => Math.Max(0, (scroller!.ViewportHeight - height) / 2), movesFocus);
         return true;
 
         DispatcherQueueTimer CreateTimer()
@@ -221,6 +240,7 @@ public sealed partial class CfChatThread : Control
             if (args.InRecycleQueue) row.Clear();
             else ShowRow(args.ItemContainer, row, (CfChatEntry)args.Item);
         };
+        FollowContextRequests();
         list.Loaded += (_, _) =>
         {
             FindScroller();
@@ -237,6 +257,24 @@ public sealed partial class CfChatThread : Control
         list.ItemsSource = entries;
         ShowFrame();
         Queue();
+    }
+
+    void FollowContextRequests()
+    {
+        if (hasMenu || list is null || MessageFlyout is null) return;
+        hasMenu = true;
+        // A selectable text has a menu of its own and handles the event. The menu of the message takes its place.
+        list.AddHandler(ContextRequestedEvent, new TypedEventHandler<UIElement, ContextRequestedEventArgs>(OnContextRequested), true);
+    }
+
+    void OnContextRequested(UIElement sender, ContextRequestedEventArgs args)
+    {
+        var element = args.OriginalSource as DependencyObject;
+        while (element is not null and not ListViewItem) element = VisualTreeHelper.GetParent(element);
+        if (element is not ListViewItem row || list!.ItemFromContainer(row) is not CfChatEntry entry) return;
+        if (entry.State.Message is not { Variant: not CfMessageVariant.Event } message || MessageFlyout?.Invoke(message) is not { } flyout) return;
+        args.Handled = true;
+        flyout.ShowAt(row, args.TryGetPosition(row, out var point) ? new() { Position = point } : new());
     }
 
     void FindScroller()
@@ -405,7 +443,15 @@ public sealed partial class CfChatThread : Control
 
     void ShowRow(FrameworkElement container, CfChatRow row, CfChatEntry entry)
     {
+        // A row makes its parts again. The focus stays in the content, or in the message if the part is gone.
+        var focused = XamlRoot is null ? null : FocusManager.GetFocusedElement(XamlRoot) as Control;
+        var (hasFocus, state) = (focused is not null && Contains(row, focused), focused?.FocusState ?? FocusState.Unfocused);
         row.Show(this, entry);
+        if (hasFocus && state != FocusState.Unfocused)
+        {
+            row.UpdateLayout();
+            if (!Contains(row, focused!) || !focused!.Focus(state)) (container as Control)?.Focus(state);
+        }
         var message = entry.State.Message;
         AutomationProperties.SetName(container, message.Variant == CfMessageVariant.Event ? message.Text : string.Join(", ", ((string[])
         [
@@ -414,6 +460,12 @@ public sealed partial class CfChatThread : Control
             TimeOf(message),
             Labels.Of(message.Status),
         ]).Where(part => part.Length > 0)));
+    }
+
+    static bool Contains(DependencyObject root, DependencyObject element)
+    {
+        for (var parent = element; parent is not null; parent = VisualTreeHelper.GetParent(parent)) if (parent == root) return true;
+        return false;
     }
 
     /// <summary>The thread is at its place, and no change waits.</summary>

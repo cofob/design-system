@@ -95,8 +95,8 @@ public sealed partial class CfPane : ContentControl
 
         var footer = (Border)GetTemplateChild("FooterPart");
         footer.Visibility = Show(Footer is not null);
-        footer.BorderThickness = Footer is CfStatusBar ? default : new(0, 1, 0, 0);
-        if (Footer is CfStatusBar)
+        footer.BorderThickness = Footer is CfStatusBar or CfActionBar ? default : new(0, 1, 0, 0);
+        if (Footer is CfStatusBar or CfActionBar)
         {
             footer.ClearResource(Border.PaddingProperty);
             footer.Padding = default;

@@ -139,6 +139,25 @@ public class OverlayTests
     }, style);
 
     [TestMethod]
+    [DataRow(CfStyle.Cofob)]
+    [DataRow(CfStyle.System)]
+    public Task Primary_button_of_a_dialog_submits_its_form(CfStyle style) => Ui.Run(async app =>
+    {
+        var opener = await Opener(app);
+        var name = new TextBox { Header = "Name", IsRequired = true, Text = " " };
+        var dialog = new ContentDialog { Title = "New group", Content = new CfForm { Children = { name } }, PrimaryButtonText = "Create" };
+        CfForm.SetIsSubmit(dialog, true);
+        var shown = (Task<ContentDialogResult>)await Open(dialog, () => dialog.ShowAsync(opener));
+        Ui.Click(Part<Button>(app, "PrimaryButton"));
+        await Ui.Settle();
+        Assert.IsFalse(shown.IsCompleted);
+        Assert.AreEqual("Fill in this field.", name.Error);
+        name.Text = "Trips";
+        Ui.Click(Part<Button>(app, "PrimaryButton"));
+        Assert.AreEqual(ContentDialogResult.Primary, await shown.WaitAsync(TimeSpan.FromSeconds(3)));
+    }, style);
+
+    [TestMethod]
     [DataRow("menu", CfStyle.Cofob)]
     [DataRow("menu", CfStyle.System)]
     [DataRow("flyout", CfStyle.Cofob)]

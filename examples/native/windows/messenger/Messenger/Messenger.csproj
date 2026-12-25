@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.26100.0</TargetPlatformMinVersion>
+    <RootNamespace>Cofob.Messenger.UI</RootNamespace>
+    <!-- LibraryImport needs it. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseWinUI>true</UseWinUI>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="Assets/**" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <ProjectReference Include="../Messenger.Core/Messenger.Core.csproj" />
+    <!-- In a copy of this project, use the packages in place of these three projects. See the README. -->
+    <ProjectReference Include="../../../../../packages/design-system-windows/src/Cofob.DesignSystem.WinUI/Cofob.DesignSystem.WinUI.csproj" />
+    <ProjectReference Include="../../../../../packages/design-system-windows/src/Cofob.DesignSystem.WinUI.Markdown/Cofob.DesignSystem.WinUI.Markdown.csproj" />
+    <ProjectReference Include="../../../../../packages/design-system-windows/src/Cofob.DesignSystem.WinUI.Stickers/Cofob.DesignSystem.WinUI.Stickers.csproj" />
+  </ItemGroup>
+</Project>

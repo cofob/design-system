@@ -90,6 +90,8 @@ public sealed partial class CfTheme : ResourceDictionary
             field = value;
             MergedDictionaries[2] = Load($"Density.{value}");
             foreach (var window in windows) Refresh(window.Content as FrameworkElement);
+            // The settings of an application can be in a dialog, which is not in the content of the window.
+            if (Cf.OpenDialog is { } dialog && Cf.GetDensity(dialog) is null) Refresh(dialog);
         }
     } = CfDensity.Compact;
 

@@ -58,6 +58,24 @@ public class NavigationTests
     });
 
     [TestMethod]
+    public Task Splitter_keeps_the_focus_when_a_pane_opens_or_closes() => Ui.Run(async app =>
+    {
+        var button = new Button { Content = "Information" };
+        var last = new CfSplitterPane { Size = new(150) };
+        var splitter = await app.Show(new CfSplitter { Width = 600, Height = 200, Panes = { new() { Size = new(150) }, new() { Content = button } } });
+        Assert.IsTrue(button.Focus(FocusState.Programmatic));
+        splitter.Panes.Add(last);
+        await Ui.Settle();
+        Assert.AreSame(button, FocusManager.GetFocusedElement(app.Root.XamlRoot));
+        Assert.HasCount(2, splitter.Lines.ToArray());
+        splitter.Panes.RemoveAt(0);
+        splitter.Panes.Remove(last);
+        await Ui.Settle();
+        Assert.AreSame(button, FocusManager.GetFocusedElement(app.Root.XamlRoot));
+        Assert.HasCount(1, splitter.Children);
+    });
+
+    [TestMethod]
     public Task Splitter_goes_back_after_Escape_during_a_drag() => Ui.Run(async app =>
     {
         var first = new CfSplitterPane { Label = "Notes", DefaultSize = new(40, true) };

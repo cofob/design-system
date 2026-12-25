@@ -65,6 +65,7 @@
             <cf:CfChatThread
                 Actions="{x:Bind AnswerButton}"
                 Label="Team"
+                MessageFlyout="{x:Bind AnswerMenu}"
                 Messages="{x:Bind Team}" />
             <TextBlock x:Name="Answered" />
         </StackPanel>

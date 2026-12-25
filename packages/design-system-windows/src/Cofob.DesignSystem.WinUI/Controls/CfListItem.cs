@@ -24,11 +24,24 @@ public sealed partial class CfListItem : Control
     /// <summary>An icon or a picture before the label.</summary>
     public static readonly DependencyProperty LeadingProperty = Register(nameof(Leading), typeof(object), null);
 
-    /// <summary>A short text or a badge at the end.</summary>
-    public static readonly DependencyProperty TrailingProperty = Register(nameof(Trailing), typeof(object), null);
+    /// <summary>
+    /// A short text, a badge, or other content at the end. Assistive technology reads the text, or the AutomationProperties.Name of
+    /// the content.
+    /// </summary>
+    public static readonly DependencyProperty TrailingProperty = DependencyProperty.Register(
+        nameof(Trailing), typeof(object), typeof(CfListItem), new(null, FollowName));
 
     /// <summary>A short text at the end of the first line, such as a time. The item then has two lines that do not wrap.</summary>
     public static readonly DependencyProperty MetaProperty = Register(nameof(Meta), typeof(string), "");
+
+    /// <summary>
+    /// An icon before <see cref="Meta"/>, such as the status of a message. Assistive technology reads its AutomationProperties.Name.
+    /// </summary>
+    public static readonly DependencyProperty MetaIconProperty = DependencyProperty.Register(
+        nameof(MetaIcon), typeof(object), typeof(CfListItem), new(null, FollowName));
+
+    /// <summary>Marks each place in the label and the description that is equal to this text.</summary>
+    public static readonly DependencyProperty HighlightProperty = Register(nameof(Highlight), typeof(string), "");
 
     /// <summary>Shows the item in a weak color.</summary>
     public static readonly DependencyProperty IsMutedProperty = Register(nameof(IsMuted), typeof(bool), false);
@@ -43,6 +56,7 @@ public sealed partial class CfListItem : Control
     /// <summary>The name of the field for a new label.</summary>
     public static readonly DependencyProperty RenameLabelProperty = Register(nameof(RenameLabel), typeof(string), "New name");
 
+    readonly Dictionary<DependencyObject, long> names = [];
     SelectorItem? item;
     ListView? list;
     bool isActive;
@@ -61,6 +75,8 @@ public sealed partial class CfListItem : Control
     public object? Leading { get => GetValue(LeadingProperty); set => SetValue(LeadingProperty, value); }
     public object? Trailing { get => GetValue(TrailingProperty); set => SetValue(TrailingProperty, value); }
     public string Meta { get => (string)GetValue(MetaProperty); set => SetValue(MetaProperty, value); }
+    public object? MetaIcon { get => GetValue(MetaIconProperty); set => SetValue(MetaIconProperty, value); }
+    public string Highlight { get => (string)GetValue(HighlightProperty); set => SetValue(HighlightProperty, value); }
     public bool IsMuted { get => (bool)GetValue(IsMutedProperty); set => SetValue(IsMutedProperty, value); }
     public bool HidesTrailing { get => (bool)GetValue(HidesTrailingProperty); set => SetValue(HidesTrailingProperty, value); }
     public bool IsRenaming { get => (bool)GetValue(IsRenamingProperty); set => SetValue(IsRenamingProperty, value); }
@@ -164,6 +180,11 @@ public sealed partial class CfListItem : Control
             text.TextWrapping = hasMeta ? TextWrapping.NoWrap : TextWrapping.Wrap;
             text.TextTrimming = hasMeta ? TextTrimming.CharacterEllipsis : TextTrimming.None;
         }
+        Cf.SetHighlight(label, Highlight);
+        Cf.SetHighlight(description, Highlight);
+        var metaIcon = (ContentPresenter)GetTemplateChild("MetaIcon");
+        metaIcon.Content = MetaIcon;
+        metaIcon.Visibility = Show(MetaIcon is not null);
         trailing.Content = Trailing;
         trailing.Visibility = Show(Trailing is not null and not "");
         Grid.SetRow(trailing, hasMeta ? 1 : 0);
@@ -190,15 +211,35 @@ public sealed partial class CfListItem : Control
         else label.ClearResource(TextBlock.ForegroundProperty);
         if (selected || IsMuted) trailing.ClearResource(ContentPresenter.ForegroundProperty);
         else trailing.SetBrush(ContentPresenter.ForegroundProperty, CfColor.TextMuted);
-        if (selected) meta.ClearResource(TextBlock.ForegroundProperty);
-        else meta.SetBrush(TextBlock.ForegroundProperty, CfColor.TextMuted);
+        if (selected)
+        {
+            meta.ClearResource(TextBlock.ForegroundProperty);
+            metaIcon.ClearResource(ContentPresenter.ForegroundProperty);
+        }
+        else
+        {
+            meta.SetBrush(TextBlock.ForegroundProperty, CfColor.TextMuted);
+            metaIcon.SetBrush(ContentPresenter.ForegroundProperty, CfColor.TextMuted);
+        }
         if (IsMuted) trailing.SetBrush(ContentPresenter.ForegroundProperty, CfColor.TextSubtle);
 
         static Visibility Show(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>All texts. They are the name of the item in the list.</summary>
-    public override string ToString() => string.Join(", ", ((string?[])[Label, Description, Meta, Trailing as string ?? (Trailing as CfPill)?.Content as string]).Where(text => !string.IsNullOrEmpty(text)));
+    public override string ToString() => string.Join(", ", ((string?[])[Label, Description, NameOf(MetaIcon), Meta, NameOf(Trailing)]).Where(text => !string.IsNullOrEmpty(text)));
+
+    static string? NameOf(object? part) => part as string ?? (part as DependencyObject is { } element && AutomationProperties.GetName(element) is { Length: > 0 } name
+        ? name : (part as CfPill)?.Content as string);
+
+    /// <summary>The names of the parts can change without another part.</summary>
+    static void FollowName(DependencyObject target, DependencyPropertyChangedEventArgs args)
+    {
+        var item = (CfListItem)target;
+        if (args.OldValue is DependencyObject old && item.names.Remove(old, out var token)) old.UnregisterPropertyChangedCallback(AutomationProperties.NameProperty, token);
+        if (args.NewValue is DependencyObject next) item.names[next] = next.RegisterPropertyChangedCallback(AutomationProperties.NameProperty, (_, _) => item.NameItem());
+        item.Update();
+    }
 
     sealed partial class Peer(CfListItem owner) : FrameworkElementAutomationPeer(owner)
     {

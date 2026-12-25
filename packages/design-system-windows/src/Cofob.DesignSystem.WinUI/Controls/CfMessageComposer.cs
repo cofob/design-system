@@ -172,10 +172,16 @@ public sealed partial class CfMessageComposer : Control
         Suggest();
     }
 
-    /// <summary>Adds the marks around the selection, or removes them. The person can undo it.</summary>
-    internal void Format(string mark)
+    /// <summary>
+    /// Adds the marks of Markdown, such as **, around the selection, or removes them. The person can undo it. Use it for a menu
+    /// with the same commands as the shortcuts of <see cref="HasFormatting"/>.
+    /// </summary>
+    public void ToggleTextMark(string mark)
     {
-        var (start, length, text, inset) = CfTextMarks.Toggle(input!.Text, input.SelectionStart, input.SelectionLength, mark);
+        if (input is null || input.IsReadOnly) return;
+        if (!hadFocus) input.Select(input.Text.Length, 0);
+        FocusInput();
+        var (start, length, text, inset) = CfTextMarks.Toggle(input.Text, input.SelectionStart, input.SelectionLength, mark);
         Replace(start, length, text, inset, text.Length - 2 * inset);
     }
 
@@ -254,7 +260,7 @@ public sealed partial class CfMessageComposer : Control
         }
         if (HasFormatting && isControl && !isAlt && CfTextMarks.Find(key, isShift) is { } mark && !input!.IsReadOnly)
         {
-            Format(mark);
+            ToggleTextMark(mark);
             return true;
         }
         if (key != VirtualKey.Enter || isShift || isControl || isAlt) return false;

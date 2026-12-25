@@ -114,7 +114,7 @@ public sealed partial class CfSplitter : Panel
 {
     /// <summary>Puts the panes next to each other or under each other.</summary>
     public static readonly DependencyProperty OrientationProperty = DependencyProperty.Register(
-        nameof(Orientation), typeof(Orientation), typeof(CfSplitter), new(Orientation.Horizontal, (target, _) => ((CfSplitter)target).Build()));
+        nameof(Orientation), typeof(Orientation), typeof(CfSplitter), new(Orientation.Horizontal, (target, _) => ((CfSplitter)target).Build(true)));
 
     const double smallest = 40;
     double[] sizes = [];
@@ -150,21 +150,32 @@ public sealed partial class CfSplitter : Panel
         return index < Flexible ? (index, 1) : (index + 1, -1);
     }
 
-    void Build()
+    /// <summary>A pane that stays is always in the window, so its content keeps the focus and its position.</summary>
+    void Build(bool isTurned = false)
     {
-        Children.Clear();
+        var lines = isTurned ? [] : Lines.ToList();
+        var next = new List<UIElement>();
         for (var index = 0; index < Panes.Count; index++)
         {
-            if (index > 0)
-            {
-                var line = new CfSplitterLine(this);
-                // The line is over the panes, because its target is wider than the line.
-                Canvas.SetZIndex(line, 1);
-                Children.Add(line);
-            }
-            Children.Add(Panes[index]);
+            if (index > 0) next.Add(index <= lines.Count ? lines[index - 1] : CreateLine());
+            next.Add(Panes[index]);
+        }
+        foreach (var old in Children.Except(next).ToArray()) Children.Remove(old);
+        for (var index = 0; index < next.Count; index++)
+        {
+            if (index < Children.Count && Children[index] == next[index]) continue;
+            Children.Remove(next[index]);
+            Children.Insert(index, next[index]);
         }
         InvalidateMeasure();
+
+        CfSplitterLine CreateLine()
+        {
+            var line = new CfSplitterLine(this);
+            // The line is over the panes, because its target is wider than the line.
+            Canvas.SetZIndex(line, 1);
+            return line;
+        }
     }
 
     CfLength SizeOf(int index) => Panes[index].Size is { IsSet: true } size ? size : new(100d / Panes.Count, true);
