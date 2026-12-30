@@ -5734,6 +5734,12 @@
     box-shadow: var(--cf-shadow-sm);
   }
 
+  /* The shadow has the shape of the box, not of a picture without a background. */
+  .cf-sticker[data-image="true"][data-transparent="true"] {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
   .cf-sticker[data-image="true"] img {
     display: block;
     inline-size: 100%;
