@@ -5385,6 +5385,31 @@
     }
   }
 
+  /* Content for one theme. The visible element keeps its own display. A printed page has the light colors. */
+  .cf-only-dark {
+    display: none;
+  }
+
+  @media screen {
+    :root[data-theme="dark"] .cf-only-dark {
+      display: revert-layer;
+    }
+
+    :root[data-theme="dark"] .cf-only-light {
+      display: none;
+    }
+  }
+
+  @media screen and (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .cf-only-dark {
+      display: revert-layer;
+    }
+
+    :root:not([data-theme]) .cf-only-light {
+      display: none;
+    }
+  }
+
   figure.cf-responsive-image > figcaption {
     color: var(--cf-color-text-muted);
     padding-block-start: var(--cf-space-2);
