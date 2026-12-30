@@ -10,6 +10,8 @@ export function emitAndroid(tokens) {
     fonts: steps.dense.fonts,
     numbers: steps.dense.numbers.map(([name, value]) => [name, tokens.denseTouch[name] ?? value]),
   };
+  const accents = [...colors.filter((name) => name.startsWith("accent")), "focus", "marker"];
+  const radii = numbers.map(([name]) => name).filter((name) => name.startsWith("radius") && name !== "radius-full");
   const map = (names) => names.map((name) => `        "${camel(name)}" to ${camel(name)},`).join("\n");
   const named = (type) => numbers.map(([name]) => name).filter((name) => kind(name) === type);
   const iconMaxSize = (step) => tokens.density[step === "dense-touch" ? "dense" : step].iconMaxSize;
@@ -54,6 +56,13 @@ public class CfShadow internal constructor(public val x: Dp, public val y: Dp, p
 public class CfColors internal constructor(
 ${colors.map((name) => `    public val ${camel(name)}: Color,`).join("\n")}
 ) {
+    /** The theme with another accent. */
+    internal fun copy(
+${accents.map((name) => `        ${camel(name)}: Color,`).join("\n")}
+    ): CfColors = CfColors(
+${colors.map((name) => `        ${camel(name)} = ${camel(name)},`).join("\n")}
+    )
+
     /** All colors with their names, for example for a theme editor. */
     public fun toMap(): Map<String, Color> = mapOf(
 ${map(colors)}
@@ -78,6 +87,14 @@ ${numbers.map(([name]) => `    public val ${camel(name)}: ${kind(name)},`).join(
     /** Largest icon in a control, or null for no limit. */
     public val iconMaxSize: Dp?,
 ) {
+    /** The same step with other corners. */
+    internal fun copy(
+${radii.map((name) => `        ${camel(name)}: Dp,`).join("\n")}
+    ): CfMetrics = CfMetrics(
+${[...fonts, ...numbers].map(([name]) => `        ${camel(name)} = ${camel(name)},`).join("\n")}
+        iconMaxSize = iconMaxSize,
+    )
+
     /** All font sizes with their names. */
     public fun fontSizes(): Map<String, CfFontSize> = mapOf(
 ${map(fonts.map(([name]) => name))}

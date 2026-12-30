@@ -44,11 +44,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isAltPressed
-import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -229,7 +226,7 @@ private fun BoardCard(item: CfBoardItem, state: BoardState, line: Float?) {
     val interactionSource = remember { MutableInteractionSource() }
     val space = metrics.space2
     DisposableEffect(item.id) { onDispose { state.cards -= item.id } }
-    val actions = if (state.onMove == null) emptyList() else boardActions(state, item.id)
+    val actions = if (state.onMove == null) emptyList() else moveActions(state.columns, state.labels, item.id)
     val click = item.onClick?.let { Modifier.clickable(interactionSource, clickIndication(), onClick = it) } ?: Modifier
     Row(
         Modifier
@@ -293,23 +290,9 @@ private fun MoveButton(item: CfBoardItem, state: BoardState, actions: List<Pair<
     }
 }
 
-private fun boardActions(state: BoardState, id: String): List<Pair<String, CfBoardMove>> = buildList {
-    findBoardMove(state.columns, id, BoardDirection.Up)?.let { add(state.labels.up to it) }
-    findBoardMove(state.columns, id, BoardDirection.Down)?.let { add(state.labels.down to it) }
-    state.columns.filter { column -> column.items.none { it.id == id } }.forEach {
-        add(state.labels.to(it.label) to moveToColumn(id, it))
-    }
-}
-
 private fun onBoardKey(state: BoardState, id: String, event: KeyEvent): Boolean {
-    if (!event.isAltPressed || state.onMove == null) return false
-    val direction = when (event.key) {
-        Key.DirectionUp -> BoardDirection.Up
-        Key.DirectionDown -> BoardDirection.Down
-        Key.DirectionLeft -> BoardDirection.Previous
-        Key.DirectionRight -> BoardDirection.Next
-        else -> return false
-    }
+    val direction = moveDirection(event)
+    if (direction == null || state.onMove == null) return false
     if (event.type == KeyEventType.KeyDown) state.move(findBoardMove(state.columns, id, direction))
     return true
 }

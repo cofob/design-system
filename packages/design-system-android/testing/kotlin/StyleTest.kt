@@ -18,7 +18,7 @@ abstract class StyleTest(protected val style: CfStyle) {
     val rule = createComposeRule()
 
     protected fun setContent(density: CfDensity = CfDensity.Comfortable, content: @Composable () -> Unit) {
-        rule.setContentWithKeyboard { CofobTheme(style, CfColorMode.Light, density, content) }
+        rule.setContentWithKeyboard { CofobTheme(style, CfColorMode.Light, density, content = content) }
     }
 
     companion object {

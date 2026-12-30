@@ -48,6 +48,9 @@ public enum class CfColorMode { Light, Dark, System }
 /** Size of text, controls, and gaps. */
 public enum class CfDensity { Comfortable, Compact, Dense }
 
+/** The corners of controls and surfaces. */
+public enum class CfCorners { Normal, Square, Round }
+
 /** Size of a control. */
 public enum class CfSize { Sm, Md, Lg }
 
@@ -55,12 +58,18 @@ public enum class CfSize { Sm, Md, Lg }
  * Sets the theme for [content]. Put it at the root of the app.
  *
  * A change of [style] resets the state of the controls.
+ *
+ * @param accent another color for buttons, links, and the focus. The default is the blue of cofob.
+ * @param motion false removes the animations. They are also away if people remove them in the settings of the device.
  */
 @Composable
 public fun CofobTheme(
     style: CfStyle = CfStyle.Cofob,
     colorMode: CfColorMode = CfColorMode.System,
     density: CfDensity = CfDensity.Comfortable,
+    accent: CfHue? = null,
+    corners: CfCorners = CfCorners.Normal,
+    motion: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val dark = when (colorMode) {
@@ -69,13 +78,23 @@ public fun CofobTheme(
         CfColorMode.System -> isSystemInDarkTheme()
     }
     val highContrast = isHighContrast()
-    val colors = when {
+    val base = when {
         highContrast && dark -> CfColors.HighContrastDark
         highContrast -> CfColors.HighContrastLight
         dark -> CfColors.Dark
         else -> CfColors.Light
     }
-    CompositionLocalProvider(LocalCfStyle provides style, LocalCfColors provides colors, LocalCfDark provides dark) {
+    // The high contrast is more important than the color.
+    val colors = remember(base, accent, dark, highContrast) {
+        if (accent == null || highContrast) base else base.withAccent(accent, dark)
+    }
+    CompositionLocalProvider(
+        LocalCfStyle provides style,
+        LocalCfColors provides colors,
+        LocalCfDark provides dark,
+        LocalCfCorners provides corners,
+        LocalCfMotion provides remember(motion) { cfMotion(motion) },
+    ) {
         CofobDensity(density, content)
     }
 }
@@ -84,11 +103,13 @@ public fun CofobTheme(
 @Composable
 public fun CofobDensity(density: CfDensity, content: @Composable () -> Unit) {
     val touch = LocalConfiguration.current.touchscreen != Configuration.TOUCHSCREEN_NOTOUCH
-    val metrics = when (density) {
+    val corners = LocalCfCorners.current
+    val step = when (density) {
         CfDensity.Comfortable -> CfMetrics.Comfortable
         CfDensity.Compact -> CfMetrics.Compact
         CfDensity.Dense -> if (touch) CfMetrics.DenseTouch else CfMetrics.Dense
     }
+    val metrics = remember(step, corners) { step.withCorners(corners) }
     CompositionLocalProvider(LocalCfDensity provides density, LocalCfMetrics provides metrics) {
         val colors = CofobTheme.colors
         CofobTheme.style.renderers.Theme {
@@ -101,6 +122,12 @@ public fun CofobDensity(density: CfDensity, content: @Composable () -> Unit) {
             )
         }
     }
+}
+
+private fun CfMetrics.withCorners(corners: CfCorners): CfMetrics = when (corners) {
+    CfCorners.Normal -> this
+    CfCorners.Square -> copy(0.dp, 0.dp, 0.dp, 0.dp, 0.dp, 0.dp)
+    CfCorners.Round -> copy(6.dp, 10.dp, 14.dp, 16.dp, 22.dp, 28.dp)
 }
 
 /** Values of the current theme. */
@@ -121,12 +148,22 @@ public object CofobTheme {
     public val metrics: CfMetrics
         @Composable @ReadOnlyComposable
         get() = LocalCfMetrics.current
+
+    public val motion: CfMotion
+        @Composable @ReadOnlyComposable
+        get() = LocalCfMotion.current
+
+    /** Whether the theme is dark. */
+    public val isDark: Boolean
+        @Composable @ReadOnlyComposable
+        get() = LocalCfDark.current
 }
 
 private val LocalCfStyle = staticCompositionLocalOf<CfStyle> { CfStyle.Cofob }
 private val LocalCfColors = staticCompositionLocalOf { CfColors.Light }
 private val LocalCfDensity = staticCompositionLocalOf { CfDensity.Comfortable }
 private val LocalCfMetrics = staticCompositionLocalOf { CfMetrics.Comfortable }
+private val LocalCfCorners = staticCompositionLocalOf { CfCorners.Normal }
 internal val LocalCfDark = staticCompositionLocalOf { false }
 
 /** The contrast setting of Android 14 and newer. */

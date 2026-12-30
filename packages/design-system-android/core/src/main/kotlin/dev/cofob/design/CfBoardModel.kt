@@ -10,21 +10,37 @@ import androidx.compose.ui.res.stringResource
  *
  * @param label name of the card. It is the content too, if there is no [content].
  * @param onClick opens the card. Its [label] is above the [content] then.
+ * @param onLongClick runs after a long press without a move, for example to open a menu. Only for [CfBoardArea].
+ * @param media a picture over the full width of the card, above the text. Only for [CfBoardArea].
+ * @param showLabel false if the [content] has the name already. Only for [CfBoardArea].
  */
 @Immutable
 public class CfBoardItem(
     public val id: String,
     public val label: String,
     public val onClick: (() -> Unit)? = null,
+    public val onLongClick: (() -> Unit)? = null,
+    public val media: (@Composable () -> Unit)? = null,
+    public val showLabel: Boolean = true,
     public val content: (@Composable () -> Unit)? = null,
 )
 
+/** @param hue color of the column. Only for [CfBoardArea]. */
 @Immutable
-public class CfBoardColumn(public val id: String, public val label: String, public val items: List<CfBoardItem>)
+public class CfBoardColumn(
+    public val id: String,
+    public val label: String,
+    public val items: List<CfBoardItem>,
+    public val hue: CfHue? = null,
+)
 
 /** A card that goes to a place in a column: before the card [before], or to the end. */
 @Immutable
 public data class CfBoardMove(val id: String, val column: String, val before: String?)
+
+/** A column of a [CfBoardArea] that goes before the column [before], or to the end. */
+@Immutable
+public data class CfBoardColumnMove(val id: String, val before: String?)
 
 /** The texts of the buttons and messages of [CfBoard]. */
 @Immutable
@@ -61,8 +77,26 @@ public fun cfMoveBoardItems(columns: List<CfBoardColumn>, move: CfBoardMove): Li
             val index = items.indexOfFirst { it.id == move.before }
             items.add(if (index < 0) items.size else index, moved)
         }
-        CfBoardColumn(column.id, column.label, items)
+        CfBoardColumn(column.id, column.label, items, column.hue)
     }
+}
+
+/** Returns the columns after a move. Use it in `onMoveColumn` of [CfBoardArea]. */
+public fun cfMoveBoardColumns(columns: List<CfBoardColumn>, move: CfBoardColumnMove): List<CfBoardColumn> {
+    val moved = columns.find { it.id == move.id }
+    if (moved == null || move.before == move.id) return columns
+    val rest = columns.filterNot { it.id == move.id }.toMutableList()
+    val index = rest.indexOfFirst { it.id == move.before }
+    rest.add(if (index < 0) rest.size else index, moved)
+    return rest
+}
+
+/** The moves of a card for menus and screen readers, with their names. */
+internal fun moveActions(columns: List<CfBoardColumn>, labels: CfBoardLabels?, id: String): List<Pair<String, CfBoardMove>> = buildList {
+    if (labels == null) return@buildList
+    findBoardMove(columns, id, BoardDirection.Up)?.let { add(labels.up to it) }
+    findBoardMove(columns, id, BoardDirection.Down)?.let { add(labels.down to it) }
+    columns.filter { column -> column.items.none { it.id == id } }.forEach { add(labels.to(it.label) to moveToColumn(id, it)) }
 }
 
 internal enum class BoardDirection { Up, Down, Previous, Next }
