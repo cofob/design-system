@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.toSize
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** A column on the screen. */
@@ -92,11 +94,16 @@ internal class BoardAreaState(private val scope: CoroutineScope, columns: List<C
 
     val lifted = mutableStateListOf<Lifted>()
     private var held by mutableStateOf<Lifted?>(null)
-    private var pointer = Offset.Zero
+    private var pointer by mutableStateOf(Offset.Zero)
     private var grip = Offset.Zero
     private var origin = Offset.Zero
     private var traveled = 0f
     val isDragging: Boolean get() = held != null
+    val drag by derivedStateOf {
+        val card = held?.takeUnless { it.isColumn }?.id ?: return@derivedStateOf null
+        val from = columnsOfItems(source)[card] ?: return@derivedStateOf null
+        CfBoardDrag(card, from, columnsOfItems(this.columns)[card] ?: from)
+    }
 
     /** The card with an open menu. */
     var menu by mutableStateOf<String?>(null)
@@ -147,7 +154,8 @@ internal class BoardAreaState(private val scope: CoroutineScope, columns: List<C
         if (cards[id]?.first === owner) cards -= id
     }
 
-    fun isLifted(id: String) = lifted.any { it.id == id }
+    /** A card and a column can have the same ID. */
+    fun isLifted(id: String, isColumn: Boolean = false) = lifted.any { it.id == id && it.isColumn == isColumn }
 
     fun isElsewhere(id: String, column: String) = columns.any { it.id != column && it.items.any { item -> item.id == id } }
 
@@ -175,7 +183,7 @@ internal class BoardAreaState(private val scope: CoroutineScope, columns: List<C
     }
 
     fun lift(picture: Lifted, position: Offset) {
-        lifted.removeAll { it.id == picture.id }
+        lifted.removeAll { it.id == picture.id && it.isColumn == picture.isColumn }
         lifted += picture
         held = picture
         pointer = position
@@ -299,21 +307,26 @@ internal class BoardAreaState(private val scope: CoroutineScope, columns: List<C
 
     /** Scrolls the lists below the pointer while it is near their edges. */
     suspend fun scrollAtEdges() {
-        var last = withFrameNanos { it }
+        var last = 0L
         while (true) {
-            val now = withFrameNanos { it }
-            val step = (now - last) / 1e9f * with(density) { SPEED.toPx() }
-            last = now
             val picture = held ?: return
             val place = places.values.find { bounds(it.column)?.let { box -> pointer.x in box.left..box.right } == true }
-            var scrolled = 0f
-            if (!picture.isColumn && place != null) {
-                bounds(place.cards)?.let { scrolled += place.list.dispatchRawDelta(step * speed(it.top, it.bottom, pointer.y)) }
+            val cards = if (picture.isColumn) null else bounds(place?.cards)
+            val columns = bounds(rowPlace)?.takeIf { it.contains(pointer) }
+            val down = cards?.let { speed(it.top, it.bottom, pointer.y) } ?: 0f
+            val right = columns?.let { speed(it.left, it.right, pointer.x) } ?: 0f
+            val before = pointer
+            val now = withFrameNanos { it }
+            val step = if (last == 0L) 0f else (now - last) / 1e9f * with(density) { SPEED.toPx() }
+            last = now
+            val scrolled = (place?.list?.dispatchRawDelta(step * down) ?: 0f) + (row?.dispatchRawDelta(step * right) ?: 0f)
+            if (scrolled != 0f) {
+                retarget(picture)
+            } else if (step != 0f || down == 0f && right == 0f) {
+                // In the middle and at the end of a list, nothing happens until the pointer moves.
+                snapshotFlow { pointer }.first { it != before }
+                last = 0
             }
-            bounds(rowPlace)?.takeIf { it.contains(pointer) }?.let {
-                scrolled += row?.dispatchRawDelta(step * speed(it.left, it.right, pointer.x)) ?: 0f
-            }
-            if (scrolled != 0f) retarget(picture)
         }
     }
 

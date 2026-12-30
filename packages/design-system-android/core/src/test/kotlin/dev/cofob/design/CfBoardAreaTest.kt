@@ -27,8 +27,11 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.DpRect
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import dev.cofob.design.tokens.CfColors
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -40,6 +43,7 @@ class CfBoardAreaTest(style: CfStyle) : StyleTest(style) {
     private var held by mutableStateOf("")
     private var columns by mutableStateOf(emptyList<CfBoardColumn>())
     private val moves = mutableListOf<Any>()
+    private var seen: CfBoardDrag? = null
 
     private fun card(id: String) = CfBoardItem(id, "Card $id", onClick = { clicked = id }, menu = { listOf(CfMenuItem("open", "Menu of $id")) }, onMenuSelect = { held = id })
 
@@ -61,7 +65,10 @@ class CfBoardAreaTest(style: CfStyle) : StyleTest(style) {
                         moves += it
                         columns = cfMoveBoardColumns(columns, it)
                     },
-                ) { Columns() }
+                ) {
+                    seen = drag
+                    Columns()
+                }
             }
         }
     }
@@ -113,6 +120,35 @@ class CfBoardAreaTest(style: CfStyle) : StyleTest(style) {
         // The app never does it, so the card goes back.
         rule.mainClock.advanceTimeBy(5000)
         assertEquals(place("Card 2").left, place("Card 1").left)
+    }
+
+    @Test
+    fun theContentKnowsTheCardInTheAir() {
+        board()
+        assertEquals(null, seen)
+        drag("Card 1", place("Card 4")) { }
+        assertEquals(CfBoardDrag("1", "a", "b"), seen)
+        // At the edge of a list that cannot scroll, the board has nothing to do.
+        val edge = place("Done")
+        rule.onNodeWithTag("board").performTouchInput { moveTo(at(edge, 1.2f)) }
+        rule.waitForIdle()
+        rule.onNodeWithTag("board").performTouchInput { up() }
+        rule.waitForIdle()
+        assertEquals(null, seen)
+    }
+
+    @Test
+    fun aCardAndAColumnCanHaveTheSameId() {
+        val state = BoardAreaState(CoroutineScope(Dispatchers.Unconfined), emptyList())
+        state.lifted += Lifted("1", isColumn = false, Offset.Zero, IntSize(1, 1), 0f)
+        assertEquals(true to false, state.isLifted("1") to state.isLifted("1", isColumn = true))
+        board()
+        columns = listOf(CfBoardColumn("1", "First", listOf(card("2"))), CfBoardColumn("2", "Second", listOf(card("1"))))
+        rule.waitForIdle()
+        drag("Card 2", place("Card 1"), y = 0.9f)
+        assertEquals("1, 212", shape())
+        drag("First", place("Card 1"))
+        assertEquals("212, 1", shape())
     }
 
     @Test

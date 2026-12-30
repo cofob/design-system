@@ -44,6 +44,15 @@ public data class CfBoardMove(val id: String, val column: String, val before: St
 @Immutable
 public data class CfBoardColumnMove(val id: String, val before: String?)
 
+/**
+ * A card that a person moves now, see [CfBoardAreaScope.drag].
+ *
+ * @property from the column where it was.
+ * @property over the column below the pointer.
+ */
+@Immutable
+public data class CfBoardDrag(val id: String, val from: String, val over: String)
+
 /** The texts of the buttons and messages of [CfBoard]. */
 @Immutable
 public class CfBoardLabels(

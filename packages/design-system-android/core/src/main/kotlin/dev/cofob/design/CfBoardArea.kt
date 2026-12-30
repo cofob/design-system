@@ -106,7 +106,7 @@ public fun CfBoardArea(
     LaunchedEffect(state.waiting) { state.forgetWaiting() }
     Box(modifier.onPlaced { state.root = it }.boardDrag(state)) {
         area.content()
-        state.lifted.forEach { lifted -> key(lifted.id) { LiftedPicture(lifted, state, area) } }
+        state.lifted.forEach { lifted -> key(lifted.id, lifted.isColumn) { LiftedPicture(lifted, state, area) } }
         if (state.message.isNotEmpty()) {
             Box(
                 Modifier.size(1.dp).semantics {
@@ -123,6 +123,9 @@ public fun CfBoardArea(
 public class CfBoardAreaScope internal constructor(private val state: BoardAreaState) {
     /** The columns as people see them, also while they move a card. */
     public val columns: List<CfBoardColumn> get() = state.columns
+
+    /** The card in the air, or null. For example, a column at the side can make space for the others. */
+    public val drag: CfBoardDrag? get() = state.drag
 
     /**
      * Columns next to each other. They scroll, and on a narrow screen they stop at the start of a column.
@@ -173,7 +176,7 @@ public class CfBoardAreaScope internal constructor(private val state: BoardAreaS
                 flingBehavior = if (narrow) snap else ScrollableDefaults.flingBehavior(),
             ) {
                 items(columns.filter { it.id in ids }, { it.id }, { "column" }) { column ->
-                    val still = state.isLifted(column.id)
+                    val still = state.isLifted(column.id, isColumn = true)
                     Column(
                         column.id,
                         Modifier.animateItem(
@@ -230,7 +233,7 @@ public class CfBoardAreaScope internal constructor(private val state: BoardAreaS
         Column(
             modifier
                 .onPlaced { place.column = it }
-                .placeOf(state.isLifted(id), metrics.radiusXl)
+                .placeOf(state.isLifted(id, isColumn = true), metrics.radiusXl)
                 .columnSurface(column, surfaceAlpha),
         ) {
             Box(if (movable) Modifier.onPlaced { place.handle = it } else Modifier) { header(column) }
