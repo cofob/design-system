@@ -10,7 +10,8 @@ import androidx.compose.ui.res.stringResource
  *
  * @param label name of the card. It is the content too, if there is no [content].
  * @param onClick opens the card. Its [label] is above the [content] then.
- * @param onLongClick runs after a long press without a move, for example to open a menu. Only for [CfBoardArea].
+ * @param menu the actions of the card, for a long press without a move and for a click with the right mouse button. Only
+ * for [CfBoardArea], which calls it when the menu opens.
  * @param media a picture over the full width of the card, above the text. Only for [CfBoardArea].
  * @param showLabel false if the [content] has the name already. Only for [CfBoardArea].
  */
@@ -19,7 +20,8 @@ public class CfBoardItem(
     public val id: String,
     public val label: String,
     public val onClick: (() -> Unit)? = null,
-    public val onLongClick: (() -> Unit)? = null,
+    public val menu: (() -> List<CfMenuEntry>)? = null,
+    public val onMenuSelect: (CfMenuItem) -> Unit = {},
     public val media: (@Composable () -> Unit)? = null,
     public val showLabel: Boolean = true,
     public val content: (@Composable () -> Unit)? = null,

@@ -18,6 +18,10 @@ import dev.cofob.design.tokens.CfFontSize
  * The large sizes grow with the width of the window. For a heading, use [CfHeading].
  */
 public object CfTypography {
+    public val textXs: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = cfTextStyle(CofobTheme.metrics.fontXs.fluid)
+
     public val textSm: TextStyle
         @Composable @ReadOnlyComposable
         get() = cfTextStyle(CofobTheme.metrics.fontSm.fluid)
@@ -29,6 +33,10 @@ public object CfTypography {
     public val textLg: TextStyle
         @Composable @ReadOnlyComposable
         get() = cfTextStyle(CofobTheme.metrics.fontLg.fluid)
+
+    public val textXl: TextStyle
+        @Composable @ReadOnlyComposable
+        get() = cfTextStyle(CofobTheme.metrics.fontXl.fluid)
 
     /** Code in a sentence. For code with a copy action, use [CfCode]. */
     public val code: SpanStyle

@@ -3,9 +3,9 @@ package dev.cofob.design
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
-import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.gestures.ScrollableDefaults
+import androidx.compose.foundation.gestures.snapping.SnapPosition
+import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,6 +60,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -325,10 +326,15 @@ private fun AreaCard(item: CfBoardItem, state: BoardAreaState, modifier: Modifie
             .onPlaced { state.place(item.id, requester, it) }
             .placeOf(state.isLifted(item.id), radius)
             .onPreviewKeyEvent { onAreaKey(state, item.id, it) }
+            .then(if (item.menu == null) Modifier else Modifier.onRightClick { state.menu = item.id })
             .focusRequester(requester)
             .focusRing(interactionSource, radius)
             .then(item.onClick?.let { Modifier.clickable(interactionSource, null, onClick = it) } ?: Modifier)
             .semantics(mergeDescendants = item.onClick != null) {
+                if (item.menu != null) onLongClick {
+                    state.menu = item.id
+                    true
+                }
                 customActions = moveActions(state.columns, state.labels, item.id).map { (label, move) ->
                     CustomAccessibilityAction(label) {
                         state.move(move)
@@ -336,7 +342,23 @@ private fun AreaCard(item: CfBoardItem, state: BoardAreaState, modifier: Modifie
                     }
                 }
             },
-    ) { CardSurface(item) }
+    ) {
+        CardSurface(item)
+        if (item.menu != null) CardMenu(item, item.menu, state)
+    }
+}
+
+@Composable
+private fun CardMenu(item: CfBoardItem, menu: () -> List<CfMenuEntry>, state: BoardAreaState) {
+    val open = state.menu == item.id
+    // The menu keeps its items while it closes.
+    val items = remember { mutableListOf<CfMenuEntry>() }
+    if (open) {
+        items.clear()
+        items += menu()
+    }
+    if (items.isEmpty()) return
+    CfContextMenu(if (open) Offset.Zero else null, { state.menu = null }, items.toList(), item.onMenuSelect, item.label)
 }
 
 @Composable

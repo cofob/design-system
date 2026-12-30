@@ -40,7 +40,7 @@ class CfBoardAreaTest(style: CfStyle) : StyleTest(style) {
     private var columns by mutableStateOf(emptyList<CfBoardColumn>())
     private val moves = mutableListOf<Any>()
 
-    private fun card(id: String) = CfBoardItem(id, "Card $id", onClick = { clicked = id }, onLongClick = { held = id })
+    private fun card(id: String) = CfBoardItem(id, "Card $id", onClick = { clicked = id }, menu = { listOf(CfMenuItem("open", "Menu of $id")) }, onMenuSelect = { held = id })
 
     private fun board(motion: Boolean = true, answer: Boolean = true) {
         columns = listOf(
@@ -130,6 +130,7 @@ class CfBoardAreaTest(style: CfStyle) : StyleTest(style) {
         rule.onNodeWithText("Card 2").performClick()
         assertEquals("2", clicked)
         drag("Card 3", place("Card 3"))
+        rule.onNodeWithText("Menu of 3").performClick()
         assertEquals(listOf("2", "3"), listOf(clicked, held))
         // A quick move scrolls.
         drag("Card 1", place("Card 4"), rest = 0)

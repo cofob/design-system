@@ -124,7 +124,7 @@ public fun CfContextMenu(
     MenuPopup(position != null, onDismissRequest, place, items, onSelect, label, size, modifier)
 }
 
-private fun Modifier.onRightClick(onClick: (Offset) -> Unit): Modifier = pointerInput(Unit) {
+internal fun Modifier.onRightClick(onClick: (Offset) -> Unit): Modifier = pointerInput(Unit) {
     awaitEachGesture {
         val event = awaitPointerEvent(PointerEventPass.Initial)
         if (event.type == PointerEventType.Press && event.buttons.isSecondaryPressed) {

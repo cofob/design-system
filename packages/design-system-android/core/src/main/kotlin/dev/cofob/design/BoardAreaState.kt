@@ -98,6 +98,9 @@ internal class BoardAreaState(private val scope: CoroutineScope, columns: List<C
     private var traveled = 0f
     val isDragging: Boolean get() = held != null
 
+    /** The card with an open menu. */
+    var menu by mutableStateOf<String?>(null)
+
     /** The card that gets the focus in its new column. */
     var refocus by mutableStateOf<String?>(null)
     var message by mutableStateOf("")
@@ -240,7 +243,7 @@ internal class BoardAreaState(private val scope: CoroutineScope, columns: List<C
             keepScroll()
             target = null
             if (commit && !picture.isColumn && traveled < with(density) { HOLD.toPx() }) {
-                source.firstNotNullOfOrNull { column -> column.items.find { it.id == picture.id } }?.onLongClick?.invoke()
+                menu = picture.id
             }
         }
         haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
