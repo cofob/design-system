@@ -24,6 +24,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
@@ -198,6 +199,21 @@ class CfBoardAreaTest(style: CfStyle) : StyleTest(style) {
         rule.waitForIdle()
         assertEquals("h", columns.last().id)
         assertTrue(shape(), columns.last().items.any { it.id == "1" })
+    }
+
+    @Test
+    fun theEmptyAreaBelowTheColumnsScrolls() {
+        board()
+        columns = columns + ('c'..'f').map { CfBoardColumn("$it", "List $it", emptyList()) }
+        rule.waitForIdle()
+        fun swipe(from: Float, to: Float) {
+            rule.onNodeWithTag("board").performTouchInput { swipe(Offset(width * from, height * 0.95f), Offset(width * to, height * 0.95f), 100) }
+            rule.waitForIdle()
+        }
+        repeat(6) { swipe(0.9f, 0.1f) }
+        rule.onNodeWithText("List f").assertIsDisplayed()
+        repeat(6) { swipe(0.1f, 0.9f) }
+        rule.onNodeWithText("Card 1").assertIsDisplayed()
     }
 
     @Test

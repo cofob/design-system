@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -164,7 +165,8 @@ public class CfBoardAreaScope internal constructor(private val state: BoardAreaS
                 if (motion.enabled) list.animateScrollToItem(index) else list.scrollToItem(index)
             }
             LazyRow(
-                Modifier.onPlaced { state.rowPlace = it },
+                // People also scroll with the empty area below short columns.
+                Modifier.fillMaxSize().onPlaced { state.rowPlace = it },
                 list,
                 contentPadding,
                 horizontalArrangement = Arrangement.spacedBy(CofobTheme.metrics.space3),
