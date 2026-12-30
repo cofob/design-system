@@ -5385,6 +5385,31 @@
     }
   }
 
+  /* Content for one theme. The visible element keeps its own display. A printed page has the light colors. */
+  .cf-only-dark {
+    display: none;
+  }
+
+  @media screen {
+    :root[data-theme="dark"] .cf-only-dark {
+      display: revert-layer;
+    }
+
+    :root[data-theme="dark"] .cf-only-light {
+      display: none;
+    }
+  }
+
+  @media screen and (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .cf-only-dark {
+      display: revert-layer;
+    }
+
+    :root:not([data-theme]) .cf-only-light {
+      display: none;
+    }
+  }
+
   figure.cf-responsive-image > figcaption {
     color: var(--cf-color-text-muted);
     padding-block-start: var(--cf-space-2);
@@ -5707,6 +5732,12 @@
     background: transparent;
     padding: 0;
     box-shadow: var(--cf-shadow-sm);
+  }
+
+  /* The shadow has the shape of the box, not of a picture without a background. */
+  .cf-sticker[data-image="true"][data-transparent="true"] {
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .cf-sticker[data-image="true"] img {

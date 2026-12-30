@@ -75,6 +75,15 @@ theme.setPreference("dark");
 Without JavaScript, the tokens follow `prefers-color-scheme`. Explicit
 `data-theme="light"` and `data-theme="dark"` always win.
 
+`cf-only-light` and `cf-only-dark` show an element in one theme only, for example two videos of an interface. Put them
+on a wrapper without other `cf-*` classes. The hidden element is not available to assistive technology. For images, use
+the `darkImage` of ResponsiveImage.
+
+```html
+<div class="cf-only-light">Recording with light colors</div>
+<div class="cf-only-dark">Recording with dark colors</div>
+```
+
 ## Density
 
 `data-density="comfortable | compact | dense"` sets the size of text, controls, gaps, and radii. Set it on
