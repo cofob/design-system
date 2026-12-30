@@ -90,22 +90,70 @@ public final class dev/cofob/design/CfBlueLineKt {
 	public static final fun CfBlueLine (Ljava/lang/String;Landroidx/compose/ui/Modifier;ZZLandroidx/compose/runtime/Composer;II)V
 }
 
+public final class dev/cofob/design/CfBoardAreaKt {
+	public static final fun CfBoardArea (Ljava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Ldev/cofob/design/CfBoardLabels;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class dev/cofob/design/CfBoardAreaScope {
+	public static final field $stable I
+	public final fun Column (Ljava/lang/String;Landroidx/compose/ui/Modifier;FLjava/lang/String;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public final fun Columns-dsL6K2w (Landroidx/compose/ui/Modifier;Ljava/util/Collection;FLandroidx/compose/foundation/layout/PaddingValues;FLjava/lang/String;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public final fun getColumns ()Ljava/util/List;
+	public final fun getDrag ()Ldev/cofob/design/CfBoardDrag;
+}
+
 public final class dev/cofob/design/CfBoardColumn {
 	public static final field $stable I
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ldev/cofob/design/CfHue;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;Ldev/cofob/design/CfHue;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getHue ()Ldev/cofob/design/CfHue;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getItems ()Ljava/util/List;
 	public final fun getLabel ()Ljava/lang/String;
 }
 
+public final class dev/cofob/design/CfBoardColumnMove {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Ldev/cofob/design/CfBoardColumnMove;
+	public static synthetic fun copy$default (Ldev/cofob/design/CfBoardColumnMove;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ldev/cofob/design/CfBoardColumnMove;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBefore ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/cofob/design/CfBoardDrag {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ldev/cofob/design/CfBoardDrag;
+	public static synthetic fun copy$default (Ldev/cofob/design/CfBoardDrag;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ldev/cofob/design/CfBoardDrag;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFrom ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getOver ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class dev/cofob/design/CfBoardItem {
 	public static final field $stable I
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;)V
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ZLkotlin/jvm/functions/Function2;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;ZLkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getContent ()Lkotlin/jvm/functions/Function2;
 	public final fun getId ()Ljava/lang/String;
 	public final fun getLabel ()Ljava/lang/String;
+	public final fun getMedia ()Lkotlin/jvm/functions/Function2;
+	public final fun getMenu ()Lkotlin/jvm/functions/Function0;
 	public final fun getOnClick ()Lkotlin/jvm/functions/Function0;
+	public final fun getOnMenuSelect ()Lkotlin/jvm/functions/Function1;
+	public final fun getShowLabel ()Z
 }
 
 public final class dev/cofob/design/CfBoardKt {
@@ -124,6 +172,7 @@ public final class dev/cofob/design/CfBoardLabels {
 
 public final class dev/cofob/design/CfBoardModelKt {
 	public static final fun cfBoardLabels (Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)Ldev/cofob/design/CfBoardLabels;
+	public static final fun cfMoveBoardColumns (Ljava/util/List;Ldev/cofob/design/CfBoardColumnMove;)Ljava/util/List;
 	public static final fun cfMoveBoardItems (Ljava/util/List;Ldev/cofob/design/CfBoardMove;)Ljava/util/List;
 }
 
@@ -462,6 +511,15 @@ public final class dev/cofob/design/CfCopyState : java/lang/Enum {
 	public static fun values ()[Ldev/cofob/design/CfCopyState;
 }
 
+public final class dev/cofob/design/CfCorners : java/lang/Enum {
+	public static final field Normal Ldev/cofob/design/CfCorners;
+	public static final field Round Ldev/cofob/design/CfCorners;
+	public static final field Square Ldev/cofob/design/CfCorners;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/cofob/design/CfCorners;
+	public static fun values ()[Ldev/cofob/design/CfCorners;
+}
+
 public final class dev/cofob/design/CfDateFieldKt {
 	public static final fun CfDateField (Ljava/time/LocalDate;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ldev/cofob/design/CfSize;ZZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/time/LocalDate;Ljava/time/LocalDate;ZLandroidx/compose/runtime/Composer;III)V
 }
@@ -633,6 +691,34 @@ public final class dev/cofob/design/CfHeadingSize : java/lang/Enum {
 public final class dev/cofob/design/CfHighlightKt {
 	public static final fun CfHighlight (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;II)V
 	public static final fun cfHighlight (Ljava/lang/String;Ljava/lang/String;ZLandroidx/compose/runtime/Composer;II)Landroidx/compose/ui/text/AnnotatedString;
+}
+
+public final class dev/cofob/design/CfHue : java/lang/Enum {
+	public static final field Blue Ldev/cofob/design/CfHue;
+	public static final field Gray Ldev/cofob/design/CfHue;
+	public static final field Green Ldev/cofob/design/CfHue;
+	public static final field Orange Ldev/cofob/design/CfHue;
+	public static final field Pink Ldev/cofob/design/CfHue;
+	public static final field Purple Ldev/cofob/design/CfHue;
+	public static final field Red Ldev/cofob/design/CfHue;
+	public static final field Teal Ldev/cofob/design/CfHue;
+	public static final field Yellow Ldev/cofob/design/CfHue;
+	public final fun color-XeAY9LY (FFF)J
+	public static synthetic fun color-XeAY9LY$default (Ldev/cofob/design/CfHue;FFFILjava/lang/Object;)J
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/cofob/design/CfHue;
+	public static fun values ()[Ldev/cofob/design/CfHue;
+}
+
+public final class dev/cofob/design/CfHueColors {
+	public static final field $stable I
+	public final fun getOnSoft-0d7_KjU ()J
+	public final fun getSoft-0d7_KjU ()J
+	public final fun getSolid-0d7_KjU ()J
+}
+
+public final class dev/cofob/design/CfHueKt {
+	public static final fun cfHueColors (Ldev/cofob/design/CfHue;Landroidx/compose/runtime/Composer;I)Ldev/cofob/design/CfHueColors;
 }
 
 public final class dev/cofob/design/CfIconButtonKt {
@@ -934,12 +1020,30 @@ public final class dev/cofob/design/CfMeterKt {
 	public static final fun CfMeter (FLandroidx/compose/ui/Modifier;Ljava/lang/String;FFLjava/lang/Float;Ljava/lang/Float;Ljava/lang/Float;ZZLjava/lang/String;Landroidx/compose/runtime/Composer;III)V
 }
 
+public final class dev/cofob/design/CfMotion {
+	public static final field $stable I
+	public final fun effects ()Landroidx/compose/animation/core/FiniteAnimationSpec;
+	public final fun effectsSlow ()Landroidx/compose/animation/core/FiniteAnimationSpec;
+	public final fun getEnabled ()Z
+	public final fun spatial ()Landroidx/compose/animation/core/FiniteAnimationSpec;
+	public final fun spatialFast ()Landroidx/compose/animation/core/FiniteAnimationSpec;
+	public final fun spatialLarge ()Landroidx/compose/animation/core/FiniteAnimationSpec;
+}
+
 public final class dev/cofob/design/CfNarrowSide : java/lang/Enum {
 	public static final field Hidden Ldev/cofob/design/CfNarrowSide;
 	public static final field Stacked Ldev/cofob/design/CfNarrowSide;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Ldev/cofob/design/CfNarrowSide;
 	public static fun values ()[Ldev/cofob/design/CfNarrowSide;
+}
+
+public final class dev/cofob/design/CfNavAction {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;)V
+	public final fun getIcon ()Lkotlin/jvm/functions/Function2;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getOnClick ()Lkotlin/jvm/functions/Function0;
 }
 
 public final class dev/cofob/design/CfNavItem {
@@ -954,7 +1058,7 @@ public final class dev/cofob/design/CfNavItem {
 }
 
 public final class dev/cofob/design/CfNavScaffoldKt {
-	public static final fun CfNavScaffold (Ljava/util/List;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Ljava/lang/String;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun CfNavScaffold (Ljava/util/List;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Ljava/lang/String;Ldev/cofob/design/CfNavAction;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class dev/cofob/design/CfNavbarKt {
@@ -1828,6 +1932,8 @@ public final class dev/cofob/design/CfTypography {
 	public final fun getTextLg (Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/text/TextStyle;
 	public final fun getTextMd (Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/text/TextStyle;
 	public final fun getTextSm (Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/text/TextStyle;
+	public final fun getTextXl (Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/text/TextStyle;
+	public final fun getTextXs (Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/text/TextStyle;
 }
 
 public final class dev/cofob/design/CfUptimeBarKt {
@@ -1893,12 +1999,14 @@ public final class dev/cofob/design/CofobTheme {
 	public final fun getColors (Landroidx/compose/runtime/Composer;I)Ldev/cofob/design/tokens/CfColors;
 	public final fun getDensity (Landroidx/compose/runtime/Composer;I)Ldev/cofob/design/CfDensity;
 	public final fun getMetrics (Landroidx/compose/runtime/Composer;I)Ldev/cofob/design/tokens/CfMetrics;
+	public final fun getMotion (Landroidx/compose/runtime/Composer;I)Ldev/cofob/design/CfMotion;
 	public final fun getStyle (Landroidx/compose/runtime/Composer;I)Ldev/cofob/design/CfStyle;
+	public final fun isDark (Landroidx/compose/runtime/Composer;I)Z
 }
 
 public final class dev/cofob/design/CofobThemeKt {
 	public static final fun CofobDensity (Ldev/cofob/design/CfDensity;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
-	public static final fun CofobTheme (Ldev/cofob/design/CfStyle;Ldev/cofob/design/CfColorMode;Ldev/cofob/design/CfDensity;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun CofobTheme (Ldev/cofob/design/CfStyle;Ldev/cofob/design/CfColorMode;Ldev/cofob/design/CfDensity;Ldev/cofob/design/CfHue;Ldev/cofob/design/CfCorners;ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class dev/cofob/design/tokens/CfColors {

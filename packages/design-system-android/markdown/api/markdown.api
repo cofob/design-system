@@ -74,7 +74,24 @@ public final class dev/cofob/design/markdown/CfMarkdownImage {
 }
 
 public final class dev/cofob/design/markdown/CfMarkdownKt {
-	public static final fun CfMarkdown (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ldev/cofob/design/CfProseSize;ZIZLdev/cofob/design/markdown/CfMarkdownFeatures;Ldev/cofob/design/markdown/CfMarkdownHtml;Ldev/cofob/design/CfCodeHighlighter;ZZLdev/cofob/design/CfCopyLabels;Ldev/cofob/design/markdown/CfMarkdownComponents;Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ldev/cofob/design/CfSectionState;Landroidx/compose/runtime/Composer;III)V
+	public static final fun CfMarkdown (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ldev/cofob/design/CfProseSize;ZIZLdev/cofob/design/markdown/CfMarkdownFeatures;Ldev/cofob/design/markdown/CfMarkdownHtml;Ldev/cofob/design/CfCodeHighlighter;ZZLdev/cofob/design/CfCopyLabels;Ldev/cofob/design/markdown/CfMarkdownComponents;Ljava/util/List;Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ldev/cofob/design/markdown/CfMarkdownMentions;Ldev/cofob/design/CfSectionState;Landroidx/compose/runtime/Composer;III)V
+}
+
+public final class dev/cofob/design/markdown/CfMarkdownMention {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDetail ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+	public final fun isDone ()Z
+}
+
+public final class dev/cofob/design/markdown/CfMarkdownMentions {
+	public static final field $stable I
+	public fun <init> (Lkotlin/text/Regex;Lkotlin/jvm/functions/Function1;)V
+	public final fun getFind ()Lkotlin/jvm/functions/Function1;
+	public final fun getPattern ()Lkotlin/text/Regex;
 }
 
 public final class dev/cofob/design/markdown/CfMarkdownOptionsKt {
