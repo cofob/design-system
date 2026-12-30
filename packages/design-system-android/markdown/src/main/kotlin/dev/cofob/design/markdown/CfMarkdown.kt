@@ -31,6 +31,7 @@ import kotlinx.coroutines.launch
  * @param linkProtocols a link with another protocol becomes text.
  * @param transformLinkUrl changes a URL before the check. Null removes the link.
  * @param onLinkClick opens a link. By default, the browser opens it, and a relative link becomes text.
+ * @param mentions makes links from parts of the text. Keep the same object while its answers do not change.
  * @param sections positions of the headings, for a [dev.cofob.design.CfTableOfContents] and for links in the text.
  */
 @Composable
@@ -53,9 +54,10 @@ public fun CfMarkdown(
     transformLinkUrl: (String) -> String? = { it },
     transformImageUrl: (String) -> String? = { it },
     onLinkClick: ((String) -> Unit)? = null,
+    mentions: CfMarkdownMentions? = null,
     sections: CfSectionState? = null,
 ) {
-    val text = remember(source, features) { MarkdownText(source, features) }
+    val text = remember(source, features, mentions) { MarkdownText(source, features, mentions) }
     val scope = rememberCoroutineScope()
     val targets = remember { mutableMapOf<String, BringIntoViewRequester>() }
     val clickLink by rememberUpdatedState(onLinkClick)

@@ -39,6 +39,28 @@ public class CfMarkdownComponents(
     public val linkStyles: TextLinkStyles? = null,
 )
 
+/**
+ * Makes links from parts of the text, for example from `#12` or `@mira`. Code and the text of other links stay as they are.
+ *
+ * @param find gets each match of the [pattern] and returns its link, or null to keep the text.
+ */
+@Immutable
+public class CfMarkdownMentions(public val pattern: Regex, public val find: (MatchResult) -> CfMarkdownMention?)
+
+/**
+ * A link in place of a match of [CfMarkdownMentions].
+ *
+ * @param detail text after the [label], for example a title.
+ * @param isDone draws a line through the [detail].
+ */
+@Immutable
+public class CfMarkdownMention(
+    public val url: String,
+    public val label: String,
+    public val detail: String? = null,
+    public val isDone: Boolean = false,
+)
+
 /** Heading of a Markdown text, for a table of contents. */
 public data class CfMarkdownHeading(val id: String, val level: Int, val text: String)
 

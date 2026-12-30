@@ -51,6 +51,23 @@ class CfMarkdownTest(style: CfStyle) : StyleTest(style) {
     }
 
     @Test
+    fun mentionsAreLinksButNotInCodeAndLinks() {
+        val opened = mutableListOf<String>()
+        val mentions = CfMarkdownMentions(Regex("(?<![\\w/])#(\\d+)")) { match ->
+            CfMarkdownMention("/card/${match.groupValues[1]}", match.value, "Title", isDone = true).takeIf { match.value != "#9" }
+        }
+        setContent {
+            CfMarkdown("a_#1 **#2**, #9 `#3` [x #4](https://a.b/#5) https://a.b/?q#6 _#7_", mentions = mentions, onLinkClick = { opened += it })
+        }
+        val text = rule.onNodeWithText("#2 Title", substring = true).fetchSemanticsNode().config[SemanticsProperties.Text].single()
+        val links = text.getLinkAnnotations(0, text.length).map { text.substring(it.start, it.end) }
+        assertEquals(listOf("#2 Title", "x #4", "https://a.b/?q#6", "#7 Title"), links)
+        assertEquals("a_#1 #2 Title, #9 #3 x #4 https://a.b/?q#6 #7 Title", text.text)
+        rule.onNodeWithText("#2 Title", substring = true).performFirstLinkClick()
+        assertEquals(listOf("/card/2"), opened)
+    }
+
+    @Test
     fun theAppOpensLinks() {
         val opened = mutableListOf<String>()
         setContent { CfMarkdown("[page](/page)", onLinkClick = { opened += it }) }
